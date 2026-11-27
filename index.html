@@ -1,0 +1,1595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="SonicShrink Pro — Fast Audio & Video Studio. Compress, trim, extract MP3, and normalize volume privately in your browser." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://kiron78640-lang.github.io/sonicshrink/" />
+  <meta property="og:title" content="SonicShrink Pro — Audio & Video Studio" />
+  <meta property="og:description" content="Compress audio & video, trim clips, extract MP3, and normalize volume locally in your browser without uploading files." />
+  <meta property="og:url" content="https://kiron78640-lang.github.io/sonicshrink/" />
+  <meta property="og:type" content="website" />
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-NN2MBJT90F"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-NN2MBJT90F');
+  </script>
+  <title>SonicShrink Pro — Media Studio</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --ink: #0f172a;
+      --muted: #475569;
+      --subtle: #64748b;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --surface-hover: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --hairline: #eef1f5;
+      --accent: #2563eb;
+      --accent-2: #7c3aed;
+      --accent-soft: rgba(37, 99, 235, 0.08);
+      --accent-border: rgba(37, 99, 235, 0.28);
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.11);
+      --amber: #d97706;
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --radius-sm: 11px;
+      --shadow-card: 0 14px 34px -16px rgba(15, 23, 42, 0.1);
+      --shadow-btn: 0 10px 22px -8px rgba(37, 99, 235, 0.46);
+    }
+
+    body.dark {
+      --bg: #090d16;
+      --ink: #f8fafc;
+      --muted: #94a3b8;
+      --subtle: #64748b;
+      --surface: #111827;
+      --surface-soft: #162033;
+      --surface-hover: #1e293b;
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.18);
+      --hairline: rgba(255, 255, 255, 0.06);
+      --accent: #60a5fa;
+      --accent-2: #a78bfa;
+      --accent-soft: rgba(96, 165, 250, 0.13);
+      --accent-border: rgba(96, 165, 250, 0.34);
+      --emerald: #34d399;
+      --emerald-soft: rgba(52, 211, 153, 0.13);
+      --amber: #fbbf24;
+      --shadow-card: 0 18px 40px -16px rgba(0, 0, 0, 0.68);
+      --shadow-btn: 0 10px 24px -8px rgba(59, 130, 246, 0.55);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.54;
+      letter-spacing: -0.012em;
+      transition: background-color 0.15s ease, color 0.15s ease;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+    }
+
+    .hidden { display: none !important; }
+
+    header {
+      position: sticky; top: 0; z-index: 40;
+      background: var(--surface);
+      border-bottom: 1px solid var(--hairline);
+    }
+    .nav-wrap {
+      max-width: 900px; margin: 0 auto; padding: 0 20px; height: 62px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 10px;
+      font-weight: 800; font-size: 17px; letter-spacing: -0.025em;
+    }
+    .brand-mark {
+      width: 33px; height: 33px; border-radius: 11px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff; display: flex; align-items: center; justify-content: center;
+    }
+    .pro-pill {
+      font-size: 10px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
+      padding: 2px 7px; border-radius: 6px;
+      background: var(--accent-soft); color: var(--accent);
+    }
+
+    .nav-actions { display: flex; align-items: center; gap: 8px; }
+    .theme-toggle {
+      width: 36px; height: 36px; border-radius: 11px;
+      border: 1px solid var(--border); background: var(--surface-soft);
+      color: var(--ink); display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer;
+    }
+    .theme-toggle:hover { border-color: var(--border-strong); background: var(--surface-hover); }
+
+    main {
+      flex: 1; max-width: 840px; width: 100%;
+      margin: 0 auto; padding: 38px 20px 60px;
+    }
+
+    .hero { text-align: center; max-width: 600px; margin: 0 auto 28px; }
+    .hero h1 {
+      font-size: clamp(32px, 5vw, 44px);
+      font-weight: 850; letter-spacing: -0.038em; line-height: 1.1;
+      margin-bottom: 12px;
+    }
+    .hero h1 span {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .hero p { font-size: 15px; color: var(--muted); line-height: 1.62; }
+
+    .dropzone {
+      padding: 42px 26px; text-align: center; cursor: pointer;
+      border: 1.5px dashed var(--accent-border);
+      transition: border-color 0.14s ease, background 0.14s ease, transform 0.14s ease;
+    }
+    .dropzone:hover, .dropzone.over {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      transform: translateY(-2px);
+    }
+    .drop-icon {
+      width: 54px; height: 54px; margin: 0 auto 14px; border-radius: 16px;
+      background: var(--accent-soft); color: var(--accent);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .dropzone h2 { font-size: 17px; font-weight: 750; letter-spacing: -0.015em; margin-bottom: 5px; }
+    .dropzone h2 span { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+    .dropzone p { font-size: 12.5px; color: var(--subtle); }
+
+    .workspace { display: flex; flex-direction: column; gap: 16px; }
+    .top-nav-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .btn-back {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--surface); border: 1px solid var(--border);
+      color: var(--ink); font-size: 12.5px; font-weight: 650;
+      padding: 8px 14px; border-radius: var(--radius-sm); cursor: pointer;
+    }
+    .btn-back:hover { border-color: var(--border-strong); }
+
+    .file-bar {
+      padding: 18px 22px;
+      display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+    }
+    .file-left { display: flex; align-items: center; gap: 13px; min-width: 0; flex: 1; }
+    .ext-badge {
+      width: 46px; height: 46px; border-radius: 14px; flex-shrink: 0;
+      background: var(--accent-soft); color: var(--accent);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 800;
+    }
+    .ext-badge.video { background: rgba(124, 58, 237, 0.11); color: var(--accent-2); }
+    .file-title { font-size: 15px; font-weight: 750; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .file-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .tag { padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 650; background: var(--surface-soft); color: var(--ink); }
+    .tag.audio { background: var(--accent-soft); color: var(--accent); }
+    .tag.video { background: rgba(124, 58, 237, 0.11); color: var(--accent-2); }
+
+    .btn-ghost {
+      background: var(--surface-soft); border: 1px solid var(--border);
+      color: var(--ink); font-size: 12.5px; font-weight: 650;
+      padding: 8px 14px; border-radius: var(--radius-sm); cursor: pointer;
+    }
+    .btn-ghost:hover { border-color: var(--border-strong); background: var(--surface-hover); }
+
+    .controls-card { padding: 24px; display: flex; flex-direction: column; gap: 18px; }
+    .controls-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .controls-head h2 { font-size: 17px; font-weight: 750; letter-spacing: -0.015em; }
+    .controls-head p { font-size: 12.5px; color: var(--subtle); }
+
+    .segmented {
+      display: inline-flex; padding: 3px; border-radius: var(--radius-sm);
+      background: var(--surface-soft); border: 1px solid var(--border);
+    }
+    .seg-item {
+      border: none; background: transparent; padding: 6px 14px; border-radius: 8px;
+      font-size: 12.5px; font-weight: 650; color: var(--muted); cursor: pointer;
+    }
+    .seg-item.active { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+
+    .preset-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(156px, 1fr)); gap: 10px; }
+    .preset-card {
+      text-align: left; padding: 15px; border-radius: var(--radius-md); cursor: pointer;
+      background: var(--surface-soft); border: 1px solid var(--border); color: var(--ink);
+      display: flex; flex-direction: column; gap: 3px; transition: border-color 0.14s ease, background 0.14s ease;
+    }
+    .preset-card:hover { border-color: var(--border-strong); }
+    .preset-card.active { border-color: var(--accent); background: var(--accent-soft); }
+    .preset-card.vpreset.active { border-color: var(--accent-2); background: rgba(124, 58, 237, 0.09); }
+
+    .preset-top { display: flex; align-items: center; justify-content: space-between; font-size: 14px; font-weight: 750; }
+    .preset-spec { font-size: 12px; font-weight: 650; color: var(--accent); }
+    .vpreset .preset-spec { color: var(--accent-2); }
+    .preset-est { font-size: 11.5px; font-weight: 700; color: var(--emerald); margin-top: 2px; }
+    .preset-note { font-size: 11.5px; color: var(--subtle); }
+    .pill-fast {
+      font-size: 9.5px; font-weight: 750; text-transform: uppercase;
+      padding: 2px 6px; border-radius: 5px; background: var(--emerald-soft); color: var(--emerald);
+    }
+
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 600px) { .row-2 { grid-template-columns: 1fr; } }
+
+    .field-label { display: block; font-size: 12px; font-weight: 650; color: var(--muted); margin-bottom: 6px; }
+    .field-sub { font-size: 11.5px; font-weight: 650; color: var(--emerald); margin-top: 4px; }
+    .input-control {
+      width: 100%; padding: 10px 12px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border); background: var(--surface-soft);
+      font-size: 13px; font-weight: 600; color: var(--ink); outline: none;
+    }
+    .input-control:focus { border-color: var(--accent); }
+
+    .target-group {
+      display: flex; border-radius: var(--radius-sm); overflow: hidden;
+      border: 1px solid var(--border); background: var(--surface-soft);
+    }
+    .target-group input {
+      border: none; background: transparent; padding: 10px 13px;
+      font-size: 15px; font-weight: 750; color: var(--ink); width: 100%; outline: none;
+    }
+    .target-group select {
+      border: none; border-left: 1px solid var(--border); background: var(--surface);
+      padding: 0 14px; font-size: 12.5px; font-weight: 700; color: var(--ink); outline: none;
+    }
+    .quick-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+    .chip-btn {
+      border: 1px solid var(--border); background: var(--surface-soft); color: var(--muted);
+      padding: 5px 11px; border-radius: 8px; font-size: 12px; font-weight: 650; cursor: pointer;
+    }
+    .chip-btn:hover { border-color: var(--accent); color: var(--ink); }
+
+    .trim-box {
+      display: grid; grid-template-columns: 1.35fr 0.65fr; gap: 14px; align-items: center;
+      padding: 15px 16px; border-radius: var(--radius-md); background: var(--surface-soft);
+    }
+    @media (max-width: 600px) { .trim-box { grid-template-columns: 1fr; } }
+
+    .trim-controls { display: flex; align-items: center; gap: 8px; }
+    .trim-controls input[type="range"] { flex: 1; accent-color: var(--accent); cursor: pointer; }
+    .trim-num {
+      width: 66px; padding: 6px 8px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--surface);
+      color: var(--ink); font-size: 12px; font-weight: 650; text-align: center;
+    }
+    .check-label { display: inline-flex; align-items: center; gap: 9px; font-size: 13px; font-weight: 650; cursor: pointer; }
+    .check-label input { accent-color: var(--accent); width: 16px; height: 16px; }
+
+    .action-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      padding-top: 14px; border-top: 1px solid var(--hairline);
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff; border: none; padding: 11px 22px; border-radius: var(--radius-sm);
+      font-size: 13.5px; font-weight: 700; cursor: pointer; box-shadow: var(--shadow-btn);
+    }
+    .btn-primary:hover { filter: brightness(1.04); }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .progress-wrap { display: flex; flex-direction: column; gap: 6px; }
+    .progress-meta { display: flex; justify-content: space-between; font-size: 12px; font-weight: 650; color: var(--muted); }
+    .progress-track { height: 6px; border-radius: 99px; background: var(--surface-soft); overflow: hidden; }
+    .progress-fill { height: 100%; width: 0%; border-radius: 99px; background: linear-gradient(90deg, var(--accent), var(--emerald)); transition: width 0.12s ease; }
+
+    .result-card { padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+    .metrics-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; text-align: center; }
+    .metric-box { padding: 15px 10px; border-radius: var(--radius-md); background: var(--surface-soft); }
+    .metric-label { font-size: 10.5px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--subtle); }
+    .metric-val { font-size: 18px; font-weight: 800; margin-top: 3px; }
+    .metric-val.positive { color: var(--emerald); }
+
+    .player-card { padding: 16px; border-radius: var(--radius-md); background: var(--surface-soft); display: flex; flex-direction: column; gap: 12px; }
+    .player-row { display: flex; align-items: center; gap: 12px; }
+    .play-btn {
+      width: 40px; height: 40px; border-radius: 50%; border: none; flex-shrink: 0;
+      background: var(--ink); color: var(--surface); display: flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    canvas#wave { width: 100%; height: 44px; display: block; cursor: pointer; }
+    video#vidOut { width: 100%; max-height: 280px; border-radius: 12px; background: #060913; }
+    .time-row { display: flex; justify-content: space-between; font-size: 11px; font-weight: 650; color: var(--subtle); margin-top: 4px; }
+
+    .download-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .btn-download {
+      text-decoration: none; color: #fff; font-weight: 700; font-size: 13px;
+      padding: 10px 18px; border-radius: var(--radius-sm);
+      display: inline-flex; align-items: center; gap: 8px;
+      background: linear-gradient(135deg, var(--emerald), #047857);
+    }
+
+    .bento-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px;
+      margin-top: 26px;
+    }
+    @media (max-width: 600px) { .bento-grid { grid-template-columns: 1fr; } }
+
+    .bento-card {
+      padding: 22px;
+      display: flex; flex-direction: column; gap: 8px;
+      transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+    }
+    .bento-card.clickable { cursor: pointer; }
+    .bento-card.clickable:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent-border);
+      background: var(--accent-soft);
+    }
+    .bento-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .bento-pill {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 4px 10px; border-radius: 999px;
+      background: var(--accent-soft); color: var(--accent);
+      font-size: 11px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase;
+    }
+    .bento-pill.violet { background: rgba(124, 58, 237, 0.11); color: var(--accent-2); }
+    .bento-pill.emerald { background: var(--emerald-soft); color: var(--emerald); }
+    .bento-cta { font-size: 12px; font-weight: 700; color: var(--accent); }
+    .bento-card h3 { font-size: 15.5px; font-weight: 750; letter-spacing: -0.015em; }
+    .bento-card p { font-size: 13px; color: var(--muted); line-height: 1.56; }
+
+    .donate-section {
+      margin-top: 16px; padding: 22px 24px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    }
+    .donate-copy { max-width: 460px; }
+    .donate-copy h3 { font-size: 16px; font-weight: 750; margin-bottom: 4px; }
+    .donate-copy p { font-size: 12.5px; color: var(--muted); }
+    .donate-controls { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+    @media (max-width: 640px) { .donate-controls { align-items: stretch; width: 100%; } }
+    .amt-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .amt-btn {
+      border: 1px solid var(--border); background: var(--surface-soft); color: var(--ink);
+      font-size: 12px; font-weight: 700; padding: 6px 11px; border-radius: 8px; cursor: pointer;
+    }
+    .amt-btn.active { border-color: var(--emerald); background: var(--emerald-soft); color: var(--emerald); }
+    .donate-action-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+    .custom-amt-input {
+      width: 104px; padding: 8px 10px; border-radius: 9px;
+      border: 1px solid var(--border); background: var(--surface-soft); color: var(--ink);
+      font-size: 13px; font-weight: 700; outline: none;
+    }
+    .btn-donate {
+      border: none; background: linear-gradient(135deg, var(--emerald), #047857);
+      color: #fff; font-size: 13px; font-weight: 700; padding: 9px 16px; border-radius: 9px; cursor: pointer;
+    }
+    .upi-box { margin-top: 12px; padding: 14px; border-radius: 12px; background: var(--surface-soft); text-align: center; }
+    .upi-id-pill {
+      display: inline-flex; align-items: center; gap: 8px; margin-top: 6px;
+      padding: 6px 12px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border);
+      font-size: 12.5px; font-weight: 700;
+    }
+    .qr-wrap {
+      margin: 10px auto 4px; width: 144px; height: 144px; padding: 8px;
+      border-radius: 12px; background: #fff; display: flex; align-items: center; justify-content: center;
+    }
+    .qr-wrap img { width: 100%; height: 100%; display: block; }
+
+    footer {
+      margin-top: auto; background: var(--surface);
+      border-top: 1px solid var(--hairline); padding: 16px 20px;
+    }
+    .footer-inner {
+      max-width: 900px; margin: 0 auto;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      font-size: 12px; color: var(--muted);
+    }
+    .footer-nav { display: flex; flex-wrap: wrap; gap: 16px; }
+    .footer-btn { background: none; border: none; color: var(--muted); font-size: 12px; font-weight: 600; cursor: pointer; }
+    .footer-btn:hover { color: var(--ink); }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 50;
+      background: rgba(8, 12, 20, 0.55); display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-box {
+      width: 100%; max-width: 430px; max-height: 85vh; overflow-y: auto;
+      padding: 22px; border-radius: var(--radius-lg); position: relative;
+      background: var(--surface); border: 1px solid var(--border); color: var(--ink);
+    }
+    .modal-close {
+      position: absolute; top: 14px; right: 14px; width: 28px; height: 28px; border-radius: 50%;
+      border: none; background: var(--surface-soft); color: var(--ink); font-weight: 700; cursor: pointer;
+    }
+    .modal-box h2 { font-size: 17px; font-weight: 800; margin-bottom: 8px; }
+    .modal-box p { font-size: 13px; color: var(--muted); margin-bottom: 10px; line-height: 1.6; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav-wrap">
+      <div class="brand">
+        <div class="brand-mark">
+          <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+        </div>
+        <span>SonicShrink</span>
+        <span class="pro-pill">Pro</span>
+      </div>
+      <div class="nav-actions">
+        <button type="button" id="themeBtn" class="theme-toggle" aria-label="Toggle theme" title="Toggle Theme">
+          <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1>Compress, trim &amp; refine <span>in seconds</span></h1>
+      <p>Fast audio compression, target-size fitting, video shrinking, exact trimming, peak normalization &amp; MP3 extraction right in your browser.</p>
+    </section>
+
+    <section id="dropZone" class="card dropzone">
+      <input type="file" id="filePicker" accept="audio/*,video/*" class="hidden" />
+      <div class="drop-icon">
+        <svg width="24" height="24" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+        </svg>
+      </div>
+      <h2>Drop an audio or video file here, or <span>browse device</span></h2>
+      <p>MP3, WAV, M4A, OGG, FLAC &bull; MP4, WebM, MOV, MKV</p>
+    </section>
+
+    <div id="studio" class="workspace hidden">
+      <div class="top-nav-row">
+        <button type="button" id="backBtn" class="btn-back">
+          <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
+          <span>Back</span>
+        </button>
+        <span id="navContextHint" style="font-size:12px; font-weight:600; color:var(--subtle);"></span>
+      </div>
+
+      <div class="card file-bar">
+        <div class="file-left">
+          <div id="kindIcon" class="ext-badge">MP3</div>
+          <div style="min-width:0;">
+            <div id="fName" class="file-title">media.mp3</div>
+            <div class="file-meta">
+              <span id="fKindBadge" class="tag audio">Audio</span>
+              <span id="fSizeBadge" class="tag">0 MB</span>
+              <span id="fDurBadge">00:00</span>
+              <span id="fSpecBadge"></span>
+            </div>
+          </div>
+        </div>
+        <button type="button" id="replaceBtn" class="btn-ghost">Replace File</button>
+      </div>
+
+      <div class="card controls-card">
+        <div class="controls-head">
+          <div>
+            <h2>Output Settings</h2>
+            <p id="subHint">Select a preset or target size to preview estimated output</p>
+          </div>
+          <div id="audioTabs" class="segmented">
+            <button type="button" id="modePresetBtn" class="seg-item active">Presets</button>
+            <button type="button" id="modeTargetBtn" class="seg-item">Target Size</button>
+          </div>
+          <div id="videoTabs" class="segmented hidden">
+            <button type="button" id="vModeCompressBtn" class="seg-item active">Compress</button>
+            <button type="button" id="vModeAudioBtn" class="seg-item">Extract MP3</button>
+          </div>
+        </div>
+
+        <div id="audioBox" style="display:flex; flex-direction:column; gap:14px;">
+          <div id="audioPresetPanel" style="display:flex; flex-direction:column; gap:12px;">
+            <div class="preset-grid">
+              <button type="button" data-kbps="256" data-mono="0" data-sr="44100" class="preset-card apreset">
+                <div class="preset-top"><span>High</span></div>
+                <div class="preset-spec">256 kbps</div>
+                <div class="preset-est" id="est-256">Est. size: --</div>
+                <div class="preset-note">Music &amp; fidelity</div>
+              </button>
+              <button type="button" data-kbps="128" data-mono="0" data-sr="44100" class="preset-card apreset active">
+                <div class="preset-top"><span>Balanced</span></div>
+                <div class="preset-spec">128 kbps</div>
+                <div class="preset-est" id="est-128">Est. size: --</div>
+                <div class="preset-note">Standard clarity</div>
+              </button>
+              <button type="button" data-kbps="96" data-mono="0" data-sr="32000" class="preset-card apreset">
+                <div class="preset-top"><span>Voice</span></div>
+                <div class="preset-spec">96 kbps</div>
+                <div class="preset-est" id="est-96">Est. size: --</div>
+                <div class="preset-note">Speech &amp; notes</div>
+              </button>
+              <button type="button" data-kbps="64" data-mono="1" data-sr="22050" class="preset-card apreset">
+                <div class="preset-top"><span>Turbo</span><span class="pill-fast">Fast</span></div>
+                <div class="preset-spec">64 kbps &bull; Mono</div>
+                <div class="preset-est" id="est-64">Est. size: --</div>
+                <div class="preset-note">Smallest &amp; fastest</div>
+              </button>
+            </div>
+
+            <div class="row-2">
+              <div>
+                <label class="field-label">Sample Rate</label>
+                <select id="srSelect" class="input-control">
+                  <option value="44100">44.1 kHz</option>
+                  <option value="32000">32.0 kHz</option>
+                  <option value="22050">22.05 kHz</option>
+                </select>
+                <div id="srEstLine" class="field-sub"></div>
+              </div>
+              <div>
+                <label class="field-label">Channels</label>
+                <select id="chSelect" class="input-control">
+                  <option value="stereo">Stereo</option>
+                  <option value="mono">Mono (Faster)</option>
+                </select>
+                <div id="chEstLine" class="field-sub"></div>
+              </div>
+            </div>
+          </div>
+
+          <div id="audioTargetPanel" class="hidden">
+            <label class="field-label">Target Size</label>
+            <div class="target-group">
+              <input type="number" id="targetNum" min="1" step="any" value="2" />
+              <select id="targetUnit">
+                <option value="MB">MB</option>
+                <option value="KB">KB</option>
+              </select>
+            </div>
+            <div id="autoSpecLine" style="font-size:12px; font-weight:700; color:var(--accent); margin-top:8px;"></div>
+            <div class="quick-chips">
+              <button type="button" data-v="500" data-u="KB" class="chip-btn">500 KB</button>
+              <button type="button" data-v="1" data-u="MB" class="chip-btn">1 MB</button>
+              <button type="button" data-v="2" data-u="MB" class="chip-btn">2 MB</button>
+              <button type="button" data-v="5" data-u="MB" class="chip-btn">5 MB</button>
+              <button type="button" data-v="10" data-u="MB" class="chip-btn">10 MB</button>
+            </div>
+            <p id="targetWarn" class="hidden" style="font-size:12px; color:var(--amber); font-weight:650; margin-top:8px;"></p>
+          </div>
+        </div>
+
+        <div id="videoBox" class="hidden" style="display:flex; flex-direction:column; gap:14px;">
+          <div id="videoShrinkPanel">
+            <div class="preset-grid">
+              <button type="button" data-h="720" data-bps="1800000" data-fps="30" class="preset-card vpreset active">
+                <div class="preset-top"><span>720p HD</span></div>
+                <div class="preset-spec">1.8 Mbps &bull; 30fps</div>
+                <div class="preset-est" id="vest-720">Est. size: --</div>
+                <div class="preset-note">Crisp HD export</div>
+              </button>
+              <button type="button" data-h="480" data-bps="950000" data-fps="24" class="preset-card vpreset">
+                <div class="preset-top"><span>480p</span><span class="pill-fast">Fast</span></div>
+                <div class="preset-spec">950 kbps &bull; 24fps</div>
+                <div class="preset-est" id="vest-480">Est. size: --</div>
+                <div class="preset-note">Balanced weight</div>
+              </button>
+              <button type="button" data-h="360" data-bps="550000" data-fps="24" class="preset-card vpreset">
+                <div class="preset-top"><span>360p Lite</span></div>
+                <div class="preset-spec">550 kbps &bull; 24fps</div>
+                <div class="preset-est" id="vest-360">Est. size: --</div>
+                <div class="preset-note">Light sharing</div>
+              </button>
+            </div>
+          </div>
+
+          <div id="videoExtractPanel" class="hidden">
+            <div class="row-2">
+              <div>
+                <label class="field-label">MP3 Bitrate</label>
+                <select id="extractBitrate" class="input-control">
+                  <option value="192">192 kbps</option>
+                  <option value="128" selected>128 kbps</option>
+                  <option value="64">64 kbps</option>
+                </select>
+                <div id="extBrEstLine" class="field-sub"></div>
+              </div>
+              <div>
+                <label class="field-label">Channels</label>
+                <select id="extractChannels" class="input-control">
+                  <option value="stereo">Stereo</option>
+                  <option value="mono">Mono</option>
+                </select>
+                <div id="extChEstLine" class="field-sub"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="trim-box">
+          <div>
+            <label class="field-label">Trim Range (sec)</label>
+            <div class="trim-controls">
+              <input type="number" id="trimStart" min="0" step="0.1" value="0" class="trim-num" />
+              <input type="range" id="trimEndRange" min="0" max="100" step="0.5" value="100" />
+              <input type="number" id="trimEnd" min="0" step="0.1" value="0" class="trim-num" />
+            </div>
+          </div>
+          <div>
+            <label class="check-label">
+              <input type="checkbox" id="normToggle" />
+              <span>Normalize Peak Volume</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="action-bar">
+          <span id="statusHint" style="font-size:12px; font-weight:600; color:var(--subtle);">Ready for instant processing</span>
+          <button type="button" id="runBtn" class="btn-primary">Compress Now</button>
+        </div>
+
+        <div id="progBox" class="progress-wrap hidden">
+          <div class="progress-meta">
+            <span id="progText">Working...</span>
+            <span id="progPct">0%</span>
+          </div>
+          <div class="progress-track">
+            <div id="progBar" class="progress-fill"></div>
+          </div>
+        </div>
+      </div>
+
+      <section id="resultBox" class="card result-card hidden">
+        <div class="metrics-grid">
+          <div class="metric-box">
+            <div class="metric-label">Original</div>
+            <div id="kpiOrig" class="metric-val">0 MB</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Output</div>
+            <div id="kpiOut" class="metric-val positive">0 MB</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Reduction</div>
+            <div id="kpiSave" class="metric-val positive">0%</div>
+          </div>
+        </div>
+
+        <div id="audioPreviewBox" class="player-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <div id="abSeg" class="segmented">
+              <button type="button" id="abOutBtn" class="seg-item active">Output</button>
+              <button type="button" id="abOrigBtn" class="seg-item">Original</button>
+            </div>
+            <span id="outSpecText" style="font-size:12px; font-weight:650; color:var(--subtle);"></span>
+          </div>
+
+          <div class="player-row">
+            <button type="button" id="playBtn" class="play-btn">
+              <svg id="icoPlay" width="15" height="15" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+              <svg id="icoPause" width="15" height="15" fill="currentColor" viewBox="0 0 24 24" class="hidden"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+            </button>
+            <div style="flex:1; min-width:0;">
+              <canvas id="wave"></canvas>
+              <div class="time-row">
+                <span id="tCur">00:00</span>
+                <span id="tTot">00:00</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="videoPreviewBox" class="player-card hidden">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size:12px; font-weight:700; color:var(--accent-2);">Export Preview</span>
+            <span id="vidSpecText" style="font-size:12px; font-weight:650; color:var(--subtle);"></span>
+          </div>
+          <video id="vidOut" controls playsinline></video>
+        </div>
+
+        <div class="download-row">
+          <span id="speedNote" style="font-size:12px; font-weight:650; color:var(--muted);">Done</span>
+          <a id="dlAnchor" class="btn-download">
+            <span id="dlLabel">Download File</span>
+          </a>
+        </div>
+      </section>
+    </div>
+
+    <section class="bento-grid">
+      <div class="card bento-card clickable" id="openAudioCard" role="button" tabindex="0">
+        <div class="bento-top">
+          <span class="bento-pill">Audio</span>
+          <span class="bento-cta">Open &rarr;</span>
+        </div>
+        <h3>Audio Compression &amp; Trim</h3>
+        <p>Preset bitrates, exact target sizing, segment trimming &amp; peak normalization.</p>
+      </div>
+
+      <div class="card bento-card clickable" id="openVideoCard" role="button" tabindex="0">
+        <div class="bento-top">
+          <span class="bento-pill violet">Video</span>
+          <span class="bento-cta" style="color:var(--accent-2);">Open &rarr;</span>
+        </div>
+        <h3>Video Shrink &amp; MP3 Extract</h3>
+        <p>Compress resolution and bitrate or extract a clean MP3 track from video.</p>
+      </div>
+
+      <div class="card bento-card">
+        <div class="bento-top">
+          <span class="bento-pill emerald">A/B Wave</span>
+          <span style="font-size:11.5px; font-weight:700; color:var(--emerald);">Preview</span>
+        </div>
+        <h3>Waveform &amp; A/B Switch</h3>
+        <p>Compare original and compressed audio side-by-side with waveform scrubbing.</p>
+      </div>
+
+      <div class="card bento-card">
+        <div class="bento-top">
+          <span class="bento-pill">Target &amp; Gain</span>
+          <span style="font-size:11.5px; font-weight:700; color:var(--muted);">Precision</span>
+        </div>
+        <h3>Smart Target &amp; Normalization</h3>
+        <p>Hit exact KB/MB targets automatically and balance volume peaks cleanly.</p>
+      </div>
+    </section>
+
+    <section class="card donate-section" id="donationBox">
+      <div class="donate-copy">
+        <h3>Support SonicShrink Pro</h3>
+        <p>Enjoying fast browser media tools? Buy a coffee to support ongoing updates.</p>
+      </div>
+      <div class="donate-controls">
+        <div class="amt-row" role="group" aria-label="Donation amounts">
+          <button type="button" class="amt-btn" data-amt="49">&#8377;49</button>
+          <button type="button" class="amt-btn active" data-amt="99">&#8377;99</button>
+          <button type="button" class="amt-btn" data-amt="199">&#8377;199</button>
+          <button type="button" class="amt-btn" data-amt="499">&#8377;499</button>
+        </div>
+        <div class="donate-action-row">
+          <input type="number" id="customDonateAmt" min="1" step="1" value="99" class="custom-amt-input" aria-label="Custom amount in INR" />
+          <button type="button" id="openDonateModalBtn" class="btn-donate">Donate &#8377;99</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div><strong>SonicShrink Pro</strong> &bull; &copy; 2026 SonicShrink</div>
+      <nav class="footer-nav">
+        <button type="button" data-m="mAbout" class="footer-btn">About</button>
+        <button type="button" data-m="mFaq" class="footer-btn">FAQ</button>
+        <button type="button" data-m="mPrivacy" class="footer-btn">Privacy</button>
+        <button type="button" data-m="mTerms" class="footer-btn">Terms</button>
+        <button type="button" data-m="mContact" class="footer-btn">Contact</button>
+      </nav>
+    </div>
+  </footer>
+
+  <div id="modalWrap" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <button type="button" id="closeModal" class="modal-close">&#10005;</button>
+      <div id="mDonate" class="m-pane hidden">
+        <h2>Support SonicShrink Pro</h2>
+        <p>Scan QR or pay <strong id="donateSummaryAmt">&#8377;99</strong> via UPI:</p>
+        <div class="upi-box">
+          <div style="font-size:12px; font-weight:700; color:var(--muted);">Instant UPI Payment</div>
+          <div class="qr-wrap">
+            <img id="upiQrImg" alt="UPI QR Code" src="" loading="lazy" />
+          </div>
+          <div class="upi-id-pill">
+            <span id="upiIdText">sonicshrink@upi</span>
+            <button type="button" id="copyUpiBtn" class="btn-ghost" style="padding:4px 9px; font-size:11px;">Copy</button>
+          </div>
+          <div style="margin-top:12px;">
+            <a id="upiPayLink" href="upi://pay?pa=sonicshrink@upi&pn=SonicShrink%20Pro&am=99&cu=INR" class="btn-download" style="width:100%; justify-content:center;">
+              Pay &#8377;99 via UPI App
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div id="mAbout" class="m-pane hidden">
+        <h2>About SonicShrink Pro</h2>
+        <p>Fast browser audio and video compression, trimming, peak normalization, and MP3 extraction.</p>
+      </div>
+      <div id="mFaq" class="m-pane hidden">
+        <h2>FAQ</h2>
+        <p><strong>Are files uploaded?</strong><br>No. Files stay in your browser session.</p>
+        <p><strong>How do I extract MP3 from video?</strong><br>Load a video file and switch to <strong>Extract MP3</strong>.</p>
+      </div>
+      <div id="mPrivacy" class="m-pane hidden">
+        <h2>Privacy Policy</h2>
+        <p>Media files are processed directly in your browser.</p>
+      </div>
+      <div id="mTerms" class="m-pane hidden">
+        <h2>Terms of Use</h2>
+        <p>Provided "as is" for browser media processing.</p>
+      </div>
+      <div id="mContact" class="m-pane hidden">
+        <h2>Contact Us</h2>
+        <form id="cForm" style="display:flex; flex-direction:column; gap:10px;">
+          <input type="text" required placeholder="Your Name" class="input-control" />
+          <input type="email" required placeholder="Email Address" class="input-control" />
+          <textarea rows="3" required placeholder="Message..." class="input-control"></textarea>
+          <button type="submit" class="btn-primary">Send Message</button>
+          <p id="cMsg" class="hidden" style="color:var(--emerald); font-weight:700; text-align:center;"></p>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+
+    if (localStorage.getItem('ss_theme') === 'dark') document.body.classList.add('dark');
+    $('themeBtn').addEventListener('click', () => {
+      document.body.classList.toggle('dark');
+      localStorage.setItem('ss_theme', document.body.classList.contains('dark') ? 'dark' : 'light');
+      if (peaks.length) drawWave(waveRatio);
+    });
+
+    document.querySelectorAll('.footer-btn').forEach(b => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('.m-pane').forEach(p => p.classList.add('hidden'));
+        $(b.dataset.m).classList.remove('hidden');
+        $('modalWrap').classList.remove('hidden');
+      });
+    });
+    $('closeModal').addEventListener('click', () => $('modalWrap').classList.add('hidden'));
+    $('modalWrap').addEventListener('click', (e) => { if (e.target === $('modalWrap')) $('modalWrap').classList.add('hidden'); });
+    $('cForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      $('cMsg').textContent = 'Message sent!';
+      $('cMsg').classList.remove('hidden');
+      e.target.reset();
+    });
+
+    let pool = null, workerScriptUrl = null;
+    const WORKERS = Math.min(4, Math.max(2, navigator.hardwareConcurrency || 2));
+    function getPool() {
+      if (pool) return pool;
+      const workerCode = `
+        importScripts('https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.1/lame.min.js');
+        self.onmessage = function(e) {
+          const { id, leftBuf, rightBuf, channels, sampleRate, kbps, isLast } = e.data;
+          const left = new Int16Array(leftBuf);
+          const right = rightBuf ? new Int16Array(rightBuf) : null;
+          const enc = new lamejs.Mp3Encoder(channels, sampleRate, kbps);
+          const out = [];
+          const step = 1152;
+          const len = left.length;
+          let last = 0;
+          for (let i = 0; i < len; i += step) {
+            const l = left.subarray(i, i + step);
+            const buf = (channels === 2 && right) ? enc.encodeBuffer(l, right.subarray(i, i + step)) : enc.encodeBuffer(l);
+            if (buf.length) out.push(buf);
+            const pct = i / len;
+            if (pct - last >= 0.15) { last = pct; self.postMessage({ type: 'prog', id, pct }); }
+          }
+          if (isLast) {
+            const tail = enc.flush();
+            if (tail.length) out.push(tail);
+          }
+          self.postMessage({ type: 'done', id, blob: new Blob(out, { type: 'audio/mp3' }) });
+        };
+      `;
+      workerScriptUrl = URL.createObjectURL(new Blob([workerCode], { type: 'application/javascript' }));
+      pool = Array.from({ length: WORKERS }, () => new Worker(workerScriptUrl));
+      return pool;
+    }
+
+    let actx = null;
+    function getActx() {
+      if (!actx || actx.state === 'closed') {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        actx = new AC();
+      }
+      if (actx.state === 'suspended') actx.resume();
+      return actx;
+    }
+
+    let file = null, isVideo = false, mediaDuration = 0;
+    let decodedAudio = null, origUrl = null, outUrl = null;
+    let peaks = [], waveRatio = 0, abMode = 'out', playing = false;
+    let audioMode = 'preset', videoAction = 'shrink';
+    let selKbps = 128;
+    let selVideo = { h: 720, bps: 1800000, fps: 30 };
+
+    const player = new Audio();
+    player.preload = 'none';
+
+    function fmtBytes(b) {
+      if (!b || b <= 0) return '0 B';
+      const u = ['B', 'KB', 'MB', 'GB'], i = Math.floor(Math.log(b) / Math.log(1024));
+      return (b / Math.pow(1024, i)).toFixed(2) + ' ' + u[i];
+    }
+    function fmtTime(s) {
+      if (!isFinite(s) || s < 0) return '00:00';
+      return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+    }
+
+    function goBackToHome() {
+      stopAll();
+      $('studio').classList.add('hidden');
+      $('resultBox').classList.add('hidden');
+      $('dropZone').classList.remove('hidden');
+      $('filePicker').value = '';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    $('backBtn').addEventListener('click', goBackToHome);
+
+    function openStudioView(targetKind) {
+      if (file) {
+        $('dropZone').classList.add('hidden');
+        $('studio').classList.remove('hidden');
+        if (targetKind === 'video') {
+          isVideo = true;
+          switchToVideoMode('shrink');
+        } else if (targetKind === 'audio') {
+          isVideo = false;
+          switchToAudioMode();
+        }
+        refreshAllEstimates();
+        $('studio').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else {
+        $('filePicker').dataset.pendingKind = targetKind || '';
+        $('filePicker').click();
+      }
+    }
+
+    $('openAudioCard').addEventListener('click', () => openStudioView('audio'));
+    $('openAudioCard').addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openStudioView('audio'); } });
+
+    $('openVideoCard').addEventListener('click', () => openStudioView('video'));
+    $('openVideoCard').addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openStudioView('video'); } });
+
+    $('dropZone').addEventListener('click', () => {
+      $('filePicker').dataset.pendingKind = '';
+      $('filePicker').click();
+    });
+    $('replaceBtn').addEventListener('click', () => {
+      $('filePicker').dataset.pendingKind = isVideo ? 'video' : 'audio';
+      $('filePicker').click();
+    });
+    $('dropZone').addEventListener('dragover', (e) => { e.preventDefault(); $('dropZone').classList.add('over'); });
+    $('dropZone').addEventListener('dragleave', () => $('dropZone').classList.remove('over'));
+    $('dropZone').addEventListener('drop', (e) => {
+      e.preventDefault(); $('dropZone').classList.remove('over');
+      if (e.dataTransfer.files[0]) loadMedia(e.dataTransfer.files[0]);
+    });
+    $('filePicker').addEventListener('change', (e) => {
+      if (e.target.files[0]) loadMedia(e.target.files[0], e.target.dataset.pendingKind || '');
+    });
+
+    function switchToAudioMode() {
+      $('kindIcon').classList.remove('video');
+      $('fKindBadge').textContent = 'Audio';
+      $('fKindBadge').className = 'tag audio';
+      $('videoBox').classList.add('hidden');
+      $('videoTabs').classList.add('hidden');
+      $('audioBox').classList.remove('hidden');
+      $('audioTabs').classList.remove('hidden');
+      $('subHint').textContent = 'Select a preset or target size to preview estimated output';
+      $('navContextHint').textContent = 'Audio Studio';
+      $('runBtn').textContent = 'Compress Now';
+    }
+
+    function switchToVideoMode(defaultAct = 'shrink') {
+      $('kindIcon').classList.add('video');
+      $('fKindBadge').textContent = 'Video';
+      $('fKindBadge').className = 'tag video';
+      $('audioBox').classList.add('hidden');
+      $('audioTabs').classList.add('hidden');
+      $('videoBox').classList.remove('hidden');
+      $('videoTabs').classList.remove('hidden');
+      $('navContextHint').textContent = 'Video Studio';
+      setVideoAction(defaultAct);
+    }
+
+    async function loadMedia(f, forcedKind = '') {
+      stopAll();
+      file = f;
+      decodedAudio = null;
+      mediaDuration = 0;
+      if (origUrl) URL.revokeObjectURL(origUrl);
+      origUrl = URL.createObjectURL(f);
+
+      const detectedVideo = f.type.startsWith('video/') || /\.(mp4|webm|mov|mkv|avi|m4v)$/i.test(f.name);
+      isVideo = forcedKind === 'video' ? true : (forcedKind === 'audio' ? false : detectedVideo);
+      const ext = (f.name.split('.').pop() || (isVideo ? 'MP4' : 'MP3')).toUpperCase().slice(0, 4);
+
+      $('fName').textContent = f.name;
+      $('fSizeBadge').textContent = fmtBytes(f.size);
+      $('fDurBadge').textContent = 'Scanning...';
+      $('fSpecBadge').textContent = '';
+      $('resultBox').classList.add('hidden');
+      $('dropZone').classList.add('hidden');
+      $('studio').classList.remove('hidden');
+
+      $('trimStart').value = '0';
+      $('trimEnd').value = '0';
+      $('trimEndRange').value = '100';
+      $('kindIcon').textContent = ext;
+
+      if (isVideo) {
+        switchToVideoMode('shrink');
+        const v = document.createElement('video');
+        v.preload = 'metadata';
+        v.src = origUrl;
+        v.onloadedmetadata = () => {
+          mediaDuration = v.duration || 0;
+          $('fDurBadge').textContent = fmtTime(mediaDuration);
+          $('fSpecBadge').textContent = `• ${v.videoWidth || '?'}×${v.videoHeight || '?'}`;
+          initTrimBounds(mediaDuration);
+          refreshAllEstimates();
+        };
+      } else {
+        switchToAudioMode();
+        try {
+          const ab = await f.arrayBuffer();
+          decodedAudio = await getActx().decodeAudioData(ab);
+          mediaDuration = decodedAudio.duration;
+          $('fDurBadge').textContent = fmtTime(mediaDuration);
+          $('fSpecBadge').textContent = `• ${(decodedAudio.sampleRate / 1000).toFixed(1)} kHz • ${decodedAudio.numberOfChannels === 1 ? 'Mono' : 'Stereo'}`;
+          initTrimBounds(mediaDuration);
+
+          const est = Math.max(0.25, (f.size / (1024 * 1024)) * 0.45);
+          if (est < 1) { $('targetUnit').value = 'KB'; $('targetNum').value = Math.max(64, Math.round(est * 1024)); }
+          else { $('targetUnit').value = 'MB'; $('targetNum').value = est.toFixed(1); }
+
+          buildPeaks(decodedAudio);
+          refreshAllEstimates();
+          refreshTargetSpec();
+        } catch (err) {
+          alert('Unable to decode this audio file.');
+          goBackToHome();
+        }
+      }
+    }
+
+    function estimateMp3Bytes(kbps, chCount, durationSec) {
+      const dur = Math.max(0.2, durationSec || mediaDuration || 10);
+      const chFactor = chCount === 1 ? 0.94 : 1.0;
+      return Math.round(((kbps * 1000) / 8) * dur * chFactor * 1.015);
+    }
+
+    function estimateVideoBytes(bps, durationSec) {
+      const dur = Math.max(0.2, durationSec || mediaDuration || 10);
+      return Math.round(((bps + 96000) / 8) * dur);
+    }
+
+    function refreshAllEstimates() {
+      if (!file) return;
+      const { span } = getTrimSeconds();
+      const dur = Math.max(0.2, span || mediaDuration || 10);
+      const selectedCh = $('chSelect').value === 'mono' ? 1 : 2;
+      const extCh = $('extractChannels').value === 'mono' ? 1 : 2;
+      const extBr = parseInt($('extractBitrate').value, 10) || 128;
+
+      [256, 128, 96, 64].forEach((kbps) => {
+        const defaultMono = kbps === 64 ? 1 : selectedCh;
+        const estBytes = estimateMp3Bytes(kbps, defaultMono, dur);
+        const el = $('est-' + kbps);
+        if (el) el.textContent = `Est. size: ~${fmtBytes(estBytes)}`;
+      });
+
+      const activeKbps = selKbps || 128;
+      const activeCh = $('chSelect').value === 'mono' ? 1 : 2;
+      const activeSrK = (parseInt($('srSelect').value, 10) / 1000).toFixed(1);
+      $('srEstLine').textContent = `Est. @ ${activeSrK} kHz: ~${fmtBytes(estimateMp3Bytes(activeKbps, activeCh, dur))}`;
+      $('chEstLine').textContent = `Est. (${activeCh === 1 ? 'Mono' : 'Stereo'}): ~${fmtBytes(estimateMp3Bytes(activeKbps, activeCh, dur))}`;
+
+      const vMap = { 720: 1800000, 480: 950000, 360: 550000 };
+      Object.entries(vMap).forEach(([h, bps]) => {
+        const el = $('vest-' + h);
+        if (el) el.textContent = `Est. size: ~${fmtBytes(estimateVideoBytes(bps, dur))}`;
+      });
+
+      $('extBrEstLine').textContent = `Est. MP3 (${extBr} kbps): ~${fmtBytes(estimateMp3Bytes(extBr, extCh, dur))}`;
+      $('extChEstLine').textContent = `Est. (${extCh === 1 ? 'Mono' : 'Stereo'}): ~${fmtBytes(estimateMp3Bytes(extBr, extCh, dur))}`;
+    }
+
+    function initTrimBounds(dur) {
+      const safe = Math.max(0, +(dur || 0).toFixed(1));
+      $('trimStart').max = safe;
+      $('trimEnd').max = safe;
+      $('trimEnd').value = safe;
+      $('trimEndRange').value = '100';
+    }
+
+    function getTrimSeconds() {
+      const s = Math.max(0, parseFloat($('trimStart').value) || 0);
+      const rawEnd = parseFloat($('trimEnd').value);
+      const e = (isFinite(rawEnd) && rawEnd > 0) ? rawEnd : mediaDuration;
+      const start = Math.min(s, Math.max(0, mediaDuration - 0.2));
+      const end = Math.max(start + 0.2, Math.min(mediaDuration || e, e));
+      return { start, end, span: Math.max(0.2, end - start) };
+    }
+
+    $('trimStart').addEventListener('input', () => { refreshAllEstimates(); refreshTargetSpec(); });
+    $('trimEndRange').addEventListener('input', () => {
+      if (!mediaDuration) return;
+      $('trimEnd').value = (mediaDuration * (parseFloat($('trimEndRange').value) / 100)).toFixed(1);
+      refreshAllEstimates();
+      refreshTargetSpec();
+    });
+    $('trimEnd').addEventListener('input', () => {
+      if (!mediaDuration) return;
+      const v = Math.min(mediaDuration, Math.max(0, parseFloat($('trimEnd').value) || 0));
+      $('trimEndRange').value = Math.round((v / mediaDuration) * 100);
+      refreshAllEstimates();
+      refreshTargetSpec();
+    });
+
+    $('srSelect').addEventListener('change', refreshAllEstimates);
+    $('chSelect').addEventListener('change', refreshAllEstimates);
+    $('extractBitrate').addEventListener('change', refreshAllEstimates);
+    $('extractChannels').addEventListener('change', refreshAllEstimates);
+
+    $('modePresetBtn').addEventListener('click', () => {
+      audioMode = 'preset';
+      $('modePresetBtn').classList.add('active'); $('modeTargetBtn').classList.remove('active');
+      $('audioPresetPanel').classList.remove('hidden'); $('audioTargetPanel').classList.add('hidden');
+      refreshAllEstimates();
+    });
+    $('modeTargetBtn').addEventListener('click', () => {
+      audioMode = 'target';
+      $('modeTargetBtn').classList.add('active'); $('modePresetBtn').classList.remove('active');
+      $('audioTargetPanel').classList.remove('hidden'); $('audioPresetPanel').classList.add('hidden');
+      refreshTargetSpec();
+    });
+
+    document.querySelectorAll('.apreset').forEach(b => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('.apreset').forEach(x => x.classList.remove('active'));
+        b.classList.add('active');
+        selKbps = parseInt(b.dataset.kbps, 10);
+        $('chSelect').value = b.dataset.mono === '1' ? 'mono' : 'stereo';
+        $('srSelect').value = b.dataset.sr;
+        const { span } = getTrimSeconds();
+        const chNum = $('chSelect').value === 'mono' ? 1 : 2;
+        const estSize = fmtBytes(estimateMp3Bytes(selKbps, chNum, span));
+        $('statusHint').textContent = `Selected ${selKbps} kbps • Estimated output: ~${estSize}`;
+        refreshAllEstimates();
+      });
+    });
+
+    function setVideoAction(act) {
+      videoAction = act;
+      if (act === 'shrink') {
+        $('vModeCompressBtn').classList.add('active'); $('vModeAudioBtn').classList.remove('active');
+        $('videoShrinkPanel').classList.remove('hidden'); $('videoExtractPanel').classList.add('hidden');
+        $('subHint').textContent = 'Select a video preset to preview estimated size';
+        $('runBtn').textContent = 'Compress Video';
+      } else {
+        $('vModeAudioBtn').classList.add('active'); $('vModeCompressBtn').classList.remove('active');
+        $('videoExtractPanel').classList.remove('hidden'); $('videoShrinkPanel').classList.add('hidden');
+        $('subHint').textContent = 'Extract an MP3 track from your video';
+        $('runBtn').textContent = 'Extract MP3';
+      }
+      refreshAllEstimates();
+    }
+    $('vModeCompressBtn').addEventListener('click', () => setVideoAction('shrink'));
+    $('vModeAudioBtn').addEventListener('click', () => setVideoAction('extract'));
+
+    document.querySelectorAll('.vpreset').forEach(b => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('.vpreset').forEach(x => x.classList.remove('active'));
+        b.classList.add('active');
+        selVideo = { h: parseInt(b.dataset.h, 10), bps: parseInt(b.dataset.bps, 10), fps: parseInt(b.dataset.fps, 10) };
+        const { span } = getTrimSeconds();
+        $('statusHint').textContent = `Selected ${selVideo.h}p • Estimated output: ~${fmtBytes(estimateVideoBytes(selVideo.bps, span))}`;
+        refreshAllEstimates();
+      });
+    });
+
+    document.querySelectorAll('.chip-btn').forEach(c => {
+      c.addEventListener('click', () => {
+        $('targetNum').value = c.dataset.v;
+        $('targetUnit').value = c.dataset.u;
+        refreshTargetSpec();
+      });
+    });
+    $('targetNum').addEventListener('input', refreshTargetSpec);
+    $('targetUnit').addEventListener('change', refreshTargetSpec);
+
+    function calcTargetSpec() {
+      const { span } = getTrimSeconds();
+      const dur = Math.max(0.5, span || mediaDuration || 10);
+      const val = parseFloat($('targetNum').value) || 1;
+      const bytes = $('targetUnit').value === 'MB' ? val * 1024 * 1024 : val * 1024;
+      const ideal = Math.floor((bytes * 8 * 0.92) / dur / 1000);
+      const rates = [320, 256, 224, 192, 160, 128, 112, 96, 80, 64, 56, 48, 40, 32, 24, 16, 8];
+      const kbps = rates.find(r => r <= ideal) || 8;
+      let sr = 44100, ch = decodedAudio && decodedAudio.numberOfChannels > 1 ? 2 : 1;
+      if (kbps <= 48) { sr = 16000; ch = 1; }
+      else if (kbps <= 80) { sr = 22050; ch = 1; }
+      else if (kbps <= 96) { sr = 32000; }
+      return { kbps, sr, ch, dur, minBytes: (8000 * dur) / 8, tooLow: bytes < (8000 * dur) / 8 };
+    }
+
+    function refreshTargetSpec() {
+      if (!decodedAudio) return;
+      const t = calcTargetSpec();
+      const estBytes = estimateMp3Bytes(t.kbps, t.ch, t.dur);
+      $('autoSpecLine').textContent = `Auto: ${t.kbps} kbps • ${(t.sr / 1000).toFixed(1)} kHz • ${t.ch === 1 ? 'Mono' : 'Stereo'} • Est. ~${fmtBytes(estBytes)}`;
+      if (t.tooLow) {
+        $('targetWarn').textContent = `Minimum 8 kbps MP3 for ${fmtTime(t.dur)} is ~${fmtBytes(t.minBytes)}.`;
+        $('targetWarn').classList.remove('hidden');
+      } else {
+        $('targetWarn').classList.add('hidden');
+      }
+    }
+
+    $('runBtn').addEventListener('click', async () => {
+      if (!file) return;
+      const t0 = performance.now();
+      stopAll();
+      $('runBtn').disabled = true;
+      $('progBox').classList.remove('hidden');
+      $('resultBox').classList.add('hidden');
+
+      try {
+        if (!isVideo) {
+          let kbps, sr, ch;
+          if (audioMode === 'target') {
+            const t = calcTargetSpec();
+            kbps = t.kbps; sr = t.sr; ch = t.ch;
+          } else {
+            kbps = selKbps;
+            sr = parseInt($('srSelect').value, 10);
+            ch = $('chSelect').value === 'mono' ? 1 : Math.min(2, decodedAudio ? decodedAudio.numberOfChannels : 2);
+          }
+          const { start, end } = getTrimSeconds();
+          const sourceBuf = decodedAudio || await getActx().decodeAudioData(await file.arrayBuffer());
+          const blob = await encodeAudioFromBuffer(sourceBuf, start, end, kbps, sr, ch, $('normToggle').checked);
+          showAudioResult(blob, t0, `${kbps} kbps • ${(sr / 1000).toFixed(1)} kHz • ${ch === 1 ? 'Mono' : 'Stereo'}`, '-compressed.mp3');
+        } else if (videoAction === 'extract') {
+          setProg(15, 'Extracting audio...');
+          const ab = await file.arrayBuffer();
+          const vAudioBuf = await getActx().decodeAudioData(ab);
+          const { start, end } = getTrimSeconds();
+          const kbps = parseInt($('extractBitrate').value, 10);
+          const ch = $('extractChannels').value === 'mono' ? 1 : Math.min(2, vAudioBuf.numberOfChannels);
+          const sr = kbps <= 64 ? 32000 : 44100;
+          const blob = await encodeAudioFromBuffer(vAudioBuf, start, end, kbps, sr, ch, $('normToggle').checked);
+          buildPeaks(vAudioBuf);
+          showAudioResult(blob, t0, `${kbps} kbps • ${ch === 1 ? 'Mono' : 'Stereo'}`, '-audio.mp3');
+        } else {
+          await runVideoShrink(t0);
+        }
+      } catch (err) {
+        alert('Error: ' + err.message);
+      } finally {
+        $('runBtn').disabled = false;
+        setTimeout(() => $('progBox').classList.add('hidden'), 350);
+      }
+    });
+
+    async function encodeAudioFromBuffer(sourceBuf, startSec, endSec, kbps, sr, ch, norm) {
+      setProg(22, 'Processing...');
+      const s0 = Math.max(0, Math.min(sourceBuf.duration, startSec));
+      const s1 = Math.max(s0 + 0.1, Math.min(sourceBuf.duration, endSec));
+      const span = s1 - s0;
+      const frameCount = Math.max(1, Math.round(span * sourceBuf.sampleRate));
+      const startFrame = Math.min(sourceBuf.length - 1, Math.floor(s0 * sourceBuf.sampleRate));
+
+      const sliceBuf = getActx().createBuffer(sourceBuf.numberOfChannels, frameCount, sourceBuf.sampleRate);
+      for (let c = 0; c < sourceBuf.numberOfChannels; c++) {
+        sliceBuf.copyToChannel(sourceBuf.getChannelData(c).subarray(startFrame, startFrame + frameCount), c);
+      }
+
+      let workBuf = sliceBuf;
+      if (workBuf.sampleRate !== sr || workBuf.numberOfChannels !== ch) {
+        const off = new OfflineAudioContext(ch, Math.max(1, Math.ceil(span * sr)), sr);
+        const src = off.createBufferSource();
+        src.buffer = workBuf;
+        src.connect(off.destination);
+        src.start(0);
+        workBuf = await off.startRendering();
+      }
+
+      let gain = 1;
+      if (norm) {
+        let peak = 0;
+        for (let c = 0; c < workBuf.numberOfChannels; c++) {
+          const d = workBuf.getChannelData(c);
+          for (let i = 0; i < d.length; i += 8) { const a = Math.abs(d[i]); if (a > peak) peak = a; }
+        }
+        if (peak > 0 && peak < 0.98) gain = 0.96 / peak;
+      }
+
+      setProg(45, 'Encoding MP3...');
+      const l16 = floatTo16(workBuf.getChannelData(0), gain);
+      const r16 = workBuf.numberOfChannels > 1 ? floatTo16(workBuf.getChannelData(1), gain) : null;
+
+      const mp3Blob = await mp3Parallel(l16, r16, workBuf.numberOfChannels, workBuf.sampleRate, kbps, (p) => {
+        setProg(45 + Math.round(p * 54), `Encoding (${Math.round(p * 100)}%)...`);
+      });
+      setProg(100, 'Done');
+      return mp3Blob;
+    }
+
+    async function runVideoShrink(t0) {
+      if (typeof MediaRecorder === 'undefined') throw new Error('MediaRecorder not supported.');
+      setProg(12, 'Loading video...');
+      const v = document.createElement('video');
+      v.src = origUrl;
+      v.playsInline = true;
+      v.muted = false;
+
+      await new Promise((res, rej) => {
+        v.onloadedmetadata = res;
+        v.onerror = () => rej(new Error('Failed to load video.'));
+      });
+
+      const { start, end } = getTrimSeconds();
+      if (start > 0) v.currentTime = start;
+
+      const srcW = v.videoWidth || 1280, srcH = v.videoHeight || 720;
+      const scale = Math.min(1, selVideo.h / srcH);
+      const w = Math.max(2, Math.round((srcW * scale) / 2) * 2);
+      const h = Math.max(2, Math.round((srcH * scale) / 2) * 2);
+
+      const canvas = document.createElement('canvas');
+      canvas.width = w; canvas.height = h;
+      const ctx = canvas.getContext('2d');
+
+      const tracks = [...canvas.captureStream(selVideo.fps).getVideoTracks()];
+      if (v.captureStream) tracks.push(...v.captureStream().getAudioTracks());
+
+      const mimeCandidates = [
+        'video/mp4;codecs=avc1,mp4a.40.2',
+        'video/mp4',
+        'video/webm;codecs=vp9,opus',
+        'video/webm;codecs=vp8,opus',
+        'video/webm'
+      ];
+      const mime = mimeCandidates.find(m => MediaRecorder.isTypeSupported(m)) || 'video/webm';
+      const outExt = mime.startsWith('video/mp4') ? 'mp4' : 'webm';
+
+      const rec = new MediaRecorder(new MediaStream(tracks), { mimeType: mime, videoBitsPerSecond: selVideo.bps });
+      const chunks = [];
+      rec.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+      const stopped = new Promise(res => { rec.onstop = res; });
+
+      rec.start(250);
+      await v.play();
+
+      const totalSpan = Math.max(0.2, end - start);
+      await new Promise((res) => {
+        function frame() {
+          if (v.paused || v.ended || v.currentTime >= end) {
+            v.pause();
+            if (rec.state === 'recording') rec.stop();
+            res();
+            return;
+          }
+          ctx.drawImage(v, 0, 0, w, h);
+          const pct = Math.min(96, Math.round(((v.currentTime - start) / totalSpan) * 84) + 12);
+          setProg(pct, `Compressing (${w}×${h})...`);
+          requestAnimationFrame(frame);
+        }
+        requestAnimationFrame(frame);
+      });
+
+      await stopped;
+      setProg(100, 'Done');
+      const blob = new Blob(chunks, { type: mime });
+      const sec = ((performance.now() - t0) / 1000).toFixed(2);
+      if (outUrl) URL.revokeObjectURL(outUrl);
+      outUrl = URL.createObjectURL(blob);
+
+      const saved = Math.max(0, ((file.size - blob.size) / file.size) * 100);
+      $('kpiOrig').textContent = fmtBytes(file.size);
+      $('kpiOut').textContent = fmtBytes(blob.size);
+      $('kpiSave').textContent = blob.size < file.size ? `-${saved.toFixed(1)}%` : '0%';
+      $('vidSpecText').textContent = `${w}×${h} • ${(selVideo.bps / 1e6).toFixed(1)} Mbps • ${outExt.toUpperCase()}`;
+      $('speedNote').textContent = `Done in ${sec}s`;
+
+      const base = file.name.replace(/\.[^/.]+$/, '');
+      $('dlAnchor').href = outUrl;
+      $('dlAnchor').download = `${base}-shrunk.${outExt}`;
+      $('dlLabel').textContent = `Download ${outExt.toUpperCase()} (${fmtBytes(blob.size)})`;
+
+      $('audioPreviewBox').classList.add('hidden');
+      $('videoPreviewBox').classList.remove('hidden');
+      $('vidOut').src = outUrl;
+      $('resultBox').classList.remove('hidden');
+    }
+
+    function showAudioResult(blob, t0, specText, suffix) {
+      const sec = ((performance.now() - t0) / 1000).toFixed(2);
+      if (outUrl) URL.revokeObjectURL(outUrl);
+      outUrl = URL.createObjectURL(blob);
+
+      const saved = Math.max(0, ((file.size - blob.size) / file.size) * 100);
+      $('kpiOrig').textContent = fmtBytes(file.size);
+      $('kpiOut').textContent = fmtBytes(blob.size);
+      $('kpiSave').textContent = blob.size < file.size ? `-${saved.toFixed(1)}%` : '0%';
+      $('outSpecText').textContent = specText;
+      $('speedNote').textContent = `Done in ${sec}s`;
+
+      const base = file.name.replace(/\.[^/.]+$/, '');
+      $('dlAnchor').href = outUrl;
+      $('dlAnchor').download = `${base}${suffix}`;
+      $('dlLabel').textContent = `Download MP3 (${fmtBytes(blob.size)})`;
+
+      $('videoPreviewBox').classList.add('hidden');
+      $('audioPreviewBox').classList.remove('hidden');
+      abMode = 'out';
+      $('abOutBtn').classList.add('active'); $('abOrigBtn').classList.remove('active');
+      player.src = outUrl;
+      const { span } = getTrimSeconds();
+      $('tTot').textContent = fmtTime(span || mediaDuration);
+      $('tCur').textContent = '00:00';
+      $('resultBox').classList.remove('hidden');
+      drawWave(0);
+    }
+
+    function setProg(p, txt) {
+      $('progBar').style.width = p + '%';
+      $('progPct').textContent = p + '%';
+      $('progText').textContent = txt;
+    }
+
+    function floatTo16(f32, gain) {
+      const out = new Int16Array(f32.length);
+      for (let i = 0; i < f32.length; i++) {
+        const s = f32[i] * gain;
+        out[i] = s < 0 ? (s < -1 ? -32768 : s * 32768) : (s > 1 ? 32767 : s * 32767);
+      }
+      return out;
+    }
+
+    function mp3Parallel(l16, r16, ch, sr, kbps, onProg) {
+      return new Promise((resolve) => {
+        const ws = getPool();
+        const total = l16.length;
+        const count = total < 44100 * 15 ? 1 : ws.length;
+        const align = 1152 * 10;
+        const chunk = Math.ceil(Math.ceil(total / count) / align) * align;
+        const res = new Array(count), prog = new Array(count).fill(0);
+        let done = 0, sent = 0;
+
+        for (let i = 0; i < count; i++) {
+          const st = i * chunk;
+          if (st >= total) break;
+          const en = Math.min(total, st + chunk);
+          const sl = l16.slice(st, en), srBuf = r16 ? r16.slice(st, en) : null;
+          const w = ws[i], id = sent++;
+          const tr = srBuf ? [sl.buffer, srBuf.buffer] : [sl.buffer];
+          w.onmessage = (e) => {
+            if (e.data.type === 'prog') {
+              prog[e.data.id] = e.data.pct;
+              onProg(prog.reduce((a, b) => a + b, 0) / sent);
+            } else if (e.data.type === 'done') {
+              res[e.data.id] = e.data.blob;
+              if (++done === sent) resolve(new Blob(res.slice(0, sent), { type: 'audio/mp3' }));
+            }
+          };
+          w.postMessage({ id, leftBuf: sl.buffer, rightBuf: srBuf ? srBuf.buffer : null, channels: ch, sampleRate: sr, kbps, isLast: en >= total }, tr);
+        }
+      });
+    }
+
+    function buildPeaks(buf) {
+      const d = buf.getChannelData(0), bars = 84, step = Math.max(1, Math.floor(d.length / bars)), stride = Math.max(1, Math.floor(step / 25));
+      peaks = [];
+      for (let i = 0; i < bars; i++) {
+        let m = 0;
+        for (let j = 0; j < step; j += stride) { const v = Math.abs(d[i * step + j] || 0); if (v > m) m = v; }
+        peaks.push(Math.max(0.12, m));
+      }
+    }
+
+    function drawWave(ratio) {
+      waveRatio = ratio;
+      const c = $('wave'), dpr = window.devicePixelRatio || 1, r = c.getBoundingClientRect();
+      c.width = r.width * dpr; c.height = r.height * dpr;
+      const ctx = c.getContext('2d'); ctx.scale(dpr, dpr); ctx.clearRect(0, 0, r.width, r.height);
+      const bw = r.width / peaks.length;
+      const idleCol = document.body.classList.contains('dark') ? 'rgba(248, 250, 252, 0.14)' : 'rgba(15, 23, 42, 0.12)';
+      peaks.forEach((p, idx) => {
+        const h = p * r.height * 0.85, y = (r.height - h) / 2;
+        ctx.fillStyle = (idx / peaks.length) <= ratio ? (abMode === 'out' ? '#10b981' : '#2563eb') : idleCol;
+        ctx.beginPath(); ctx.roundRect(idx * bw, y, Math.max(2, bw - 2), h, 2); ctx.fill();
+      });
+    }
+
+    function switchAb(mode) {
+      if (abMode === mode) return;
+      const wasPlay = playing, cur = player.currentTime;
+      abMode = mode;
+      $('abOutBtn').classList.toggle('active', mode === 'out');
+      $('abOrigBtn').classList.toggle('active', mode === 'orig');
+      player.src = mode === 'out' ? outUrl : origUrl;
+      player.currentTime = cur;
+      if (wasPlay) player.play();
+      drawWave(cur / (player.duration || 1));
+    }
+
+    $('abOutBtn').addEventListener('click', () => switchAb('out'));
+    $('abOrigBtn').addEventListener('click', () => switchAb('orig'));
+    $('playBtn').addEventListener('click', () => playing ? player.pause() : player.play());
+    player.addEventListener('play', () => { playing = true; $('icoPlay').classList.add('hidden'); $('icoPause').classList.remove('hidden'); });
+    player.addEventListener('pause', () => { playing = false; $('icoPause').classList.add('hidden'); $('icoPlay').classList.remove('hidden'); });
+    player.addEventListener('ended', () => { playing = false; $('icoPause').classList.add('hidden'); $('icoPlay').classList.remove('hidden'); drawWave(0); });
+    player.addEventListener('timeupdate', () => {
+      const d = player.duration || mediaDuration || 1;
+      $('tCur').textContent = fmtTime(player.currentTime);
+      drawWave(player.currentTime / d);
+    });
+    $('wave').addEventListener('click', (e) => {
+      const r = e.target.getBoundingClientRect(), d = player.duration || mediaDuration || 0;
+      if (d > 0) player.currentTime = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * d;
+    });
+
+    let currentDonateAmt = 99;
+    const UPI_ID = 'sonicshrink@upi';
+    const PAYEE_NAME = 'SonicShrink Pro';
+
+    function syncDonateUI(val) {
+      const clean = Math.max(1, Math.round(Number(val) || 0));
+      currentDonateAmt = clean;
+      $('customDonateAmt').value = clean;
+      $('openDonateModalBtn').innerHTML = `Donate &#8377;${clean}`;
+      $('donateSummaryAmt').innerHTML = `&#8377;${clean}`;
+      const upiUrl = `upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=${encodeURIComponent(PAYEE_NAME)}&am=${clean}&cu=INR`;
+      $('upiPayLink').innerHTML = `Pay &#8377;${clean} via UPI App`;
+      $('upiPayLink').href = upiUrl;
+      if (!$('mDonate').classList.contains('hidden')) {
+        $('upiQrImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(upiUrl)}`;
+      }
+
+      document.querySelectorAll('.amt-btn').forEach((btn) => {
+        btn.classList.toggle('active', Number(btn.dataset.amt) === clean);
+      });
+    }
+    syncDonateUI(99);
+
+    document.querySelectorAll('.amt-btn').forEach((btn) => {
+      btn.addEventListener('click', () => syncDonateUI(btn.dataset.amt));
+    });
+    $('customDonateAmt').addEventListener('input', (e) => syncDonateUI(e.target.value));
+
+    $('openDonateModalBtn').addEventListener('click', () => {
+      syncDonateUI($('customDonateAmt').value);
+      const upiUrl = `upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=${encodeURIComponent(PAYEE_NAME)}&am=${currentDonateAmt}&cu=INR`;
+      $('upiQrImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(upiUrl)}`;
+      document.querySelectorAll('.m-pane').forEach(p => p.classList.add('hidden'));
+      $('mDonate').classList.remove('hidden');
+      $('modalWrap').classList.remove('hidden');
+    });
+
+    $('copyUpiBtn').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(UPI_ID);
+        $('copyUpiBtn').textContent = 'Copied';
+        setTimeout(() => { $('copyUpiBtn').textContent = 'Copy'; }, 1500);
+      } catch (_) {
+        $('copyUpiBtn').textContent = UPI_ID;
+      }
+    });
+
+    function stopAll() {
+      player.pause(); player.currentTime = 0; playing = false;
+      $('icoPause').classList.add('hidden'); $('icoPlay').classList.remove('hidden');
+      $('vidOut').pause();
+    }
+  </script>
+</body>
+</html>
