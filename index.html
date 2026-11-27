@@ -2,14 +2,14 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="SonicShrink Pro — Fast Audio & Video Studio. Compress, trim, extract MP3, and normalize volume privately in your browser." />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="SonicShrink Pro — Premium iOS-style audio and video compressor, MP3 extractor, trimmer, peak normalizer, and YouTube, Instagram & Facebook media studio." />
+  <meta name="keywords" content="SonicShrink Pro, audio compressor, video compressor, shrink mp3, compress video online, extract mp3, trim audio, normalize audio, youtube to mp3, instagram video tool, facebook video tool" />
   <meta name="robots" content="index, follow" />
+  <meta name="theme-color" content="#0A84FF" />
   <link rel="canonical" href="https://kiron78640-lang.github.io/sonicshrink/" />
-  <meta property="og:title" content="SonicShrink Pro — Audio & Video Studio" />
-  <meta property="og:description" content="Compress audio & video, trim clips, extract MP3, and normalize volume locally in your browser without uploading files." />
-  <meta property="og:url" content="https://kiron78640-lang.github.io/sonicshrink/" />
-  <meta property="og:type" content="website" />
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin />
+  <link rel="preconnect" href="https://www.googletagmanager.com" crossorigin />
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-NN2MBJT90F"></script>
   <script>
     window.dataLayer = window.dataLayer || [];
@@ -17,72 +17,85 @@
     gtag('js', new Date());
     gtag('config', 'G-NN2MBJT90F');
   </script>
-  <title>SonicShrink Pro — Media Studio</title>
+  <title>SonicShrink Pro — Premium Audio &amp; Video Studio</title>
   <style>
     :root {
-      --bg: #f4f6fb;
-      --ink: #0f172a;
-      --muted: #475569;
-      --subtle: #64748b;
-      --surface: #ffffff;
-      --surface-soft: #f8fafc;
-      --surface-hover: #f1f5f9;
-      --border: #e2e8f0;
-      --border-strong: #cbd5e1;
-      --hairline: #eef1f5;
-      --accent: #2563eb;
-      --accent-2: #7c3aed;
-      --accent-soft: rgba(37, 99, 235, 0.08);
-      --accent-border: rgba(37, 99, 235, 0.28);
-      --emerald: #10b981;
-      --emerald-soft: rgba(16, 185, 129, 0.11);
-      --amber: #d97706;
-      --radius-lg: 24px;
+      --bg: #F2F2F7;
+      --bg-mesh:
+        radial-gradient(at 10% 0%, rgba(10, 132, 255, 0.11), transparent 46%),
+        radial-gradient(at 90% 6%, rgba(94, 92, 230, 0.10), transparent 46%),
+        radial-gradient(at 50% 100%, rgba(48, 209, 88, 0.06), transparent 50%),
+        #F2F2F7;
+      --ink: #09090B;
+      --muted: #3A3A3C;
+      --subtle: #636366;
+      --surface: rgba(255, 255, 255, 0.86);
+      --surface-solid: #FFFFFF;
+      --surface-soft: rgba(118, 118, 128, 0.10);
+      --surface-hover: rgba(118, 118, 128, 0.16);
+      --border: rgba(60, 60, 67, 0.12);
+      --border-strong: rgba(60, 60, 67, 0.24);
+      --hairline: rgba(60, 60, 67, 0.09);
+      --accent: #0A84FF;
+      --accent-2: #5E5CE6;
+      --accent-soft: rgba(10, 132, 255, 0.12);
+      --accent-border: rgba(10, 132, 255, 0.36);
+      --emerald: #28CD41;
+      --emerald-soft: rgba(40, 205, 65, 0.14);
+      --amber: #FF9F0A;
+      --radius-xl: 26px;
+      --radius-lg: 22px;
       --radius-md: 16px;
-      --radius-sm: 11px;
-      --shadow-card: 0 14px 34px -16px rgba(15, 23, 42, 0.1);
-      --shadow-btn: 0 10px 22px -8px rgba(37, 99, 235, 0.46);
+      --radius-sm: 12px;
+      --shadow-card: 0 12px 32px -14px rgba(0, 0, 0, 0.09), 0 1px 2px rgba(0, 0, 0, 0.04);
+      --shadow-btn: 0 10px 24px -8px rgba(10, 132, 255, 0.48);
     }
 
     body.dark {
-      --bg: #090d16;
-      --ink: #f8fafc;
-      --muted: #94a3b8;
-      --subtle: #64748b;
-      --surface: #111827;
-      --surface-soft: #162033;
-      --surface-hover: #1e293b;
-      --border: rgba(255, 255, 255, 0.09);
-      --border-strong: rgba(255, 255, 255, 0.18);
-      --hairline: rgba(255, 255, 255, 0.06);
-      --accent: #60a5fa;
-      --accent-2: #a78bfa;
-      --accent-soft: rgba(96, 165, 250, 0.13);
-      --accent-border: rgba(96, 165, 250, 0.34);
-      --emerald: #34d399;
-      --emerald-soft: rgba(52, 211, 153, 0.13);
-      --amber: #fbbf24;
-      --shadow-card: 0 18px 40px -16px rgba(0, 0, 0, 0.68);
-      --shadow-btn: 0 10px 24px -8px rgba(59, 130, 246, 0.55);
+      --bg: #000000;
+      --bg-mesh:
+        radial-gradient(at 12% 0%, rgba(10, 132, 255, 0.16), transparent 46%),
+        radial-gradient(at 88% 8%, rgba(94, 92, 230, 0.14), transparent 46%),
+        #000000;
+      --ink: #FFFFFF;
+      --muted: #EBEBF5;
+      --subtle: #8E8E93;
+      --surface: rgba(28, 28, 30, 0.84);
+      --surface-solid: #1C1C1E;
+      --surface-soft: rgba(118, 118, 128, 0.22);
+      --surface-hover: rgba(118, 118, 128, 0.32);
+      --border: rgba(255, 255, 255, 0.12);
+      --border-strong: rgba(255, 255, 255, 0.24);
+      --hairline: rgba(255, 255, 255, 0.09);
+      --accent: #0A84FF;
+      --accent-2: #5E5CE6;
+      --accent-soft: rgba(10, 132, 255, 0.18);
+      --accent-border: rgba(10, 132, 255, 0.44);
+      --emerald: #30D158;
+      --emerald-soft: rgba(48, 209, 88, 0.18);
+      --amber: #FF9F0A;
+      --shadow-card: 0 16px 36px -14px rgba(0, 0, 0, 0.78);
+      --shadow-btn: 0 10px 24px -8px rgba(10, 132, 255, 0.56);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", Roboto, sans-serif;
-      background-color: var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter", system-ui, sans-serif;
+      background: var(--bg-mesh);
       color: var(--ink);
       min-height: 100vh;
       display: flex;
       flex-direction: column;
-      line-height: 1.54;
-      letter-spacing: -0.012em;
-      transition: background-color 0.15s ease, color 0.15s ease;
+      line-height: 1.48;
+      letter-spacing: -0.016em;
       -webkit-font-smoothing: antialiased;
     }
 
     .card {
       background: var(--surface);
+      backdrop-filter: blur(24px) saturate(185%);
+      -webkit-backdrop-filter: blur(24px) saturate(185%);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
       box-shadow: var(--shadow-card);
@@ -93,147 +106,150 @@
     header {
       position: sticky; top: 0; z-index: 40;
       background: var(--surface);
+      backdrop-filter: blur(24px) saturate(185%);
+      -webkit-backdrop-filter: blur(24px) saturate(185%);
       border-bottom: 1px solid var(--hairline);
     }
     .nav-wrap {
-      max-width: 900px; margin: 0 auto; padding: 0 20px; height: 62px;
+      max-width: 920px; margin: 0 auto; padding: 0 20px; height: 58px;
       display: flex; align-items: center; justify-content: space-between; gap: 12px;
     }
     .brand {
       display: flex; align-items: center; gap: 10px;
-      font-weight: 800; font-size: 17px; letter-spacing: -0.025em;
+      font-weight: 750; font-size: 17px; letter-spacing: -0.025em;
     }
     .brand-mark {
-      width: 33px; height: 33px; border-radius: 11px;
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      width: 32px; height: 32px; border-radius: 10px;
+      background: linear-gradient(145deg, var(--accent), var(--accent-2));
       color: #fff; display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 12px -3px rgba(10, 132, 255, 0.45);
     }
     .pro-pill {
-      font-size: 10px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
-      padding: 2px 7px; border-radius: 6px;
+      font-size: 10px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase;
+      padding: 2px 7px; border-radius: 999px;
       background: var(--accent-soft); color: var(--accent);
     }
-
     .nav-actions { display: flex; align-items: center; gap: 8px; }
     .theme-toggle {
-      width: 36px; height: 36px; border-radius: 11px;
+      width: 34px; height: 34px; border-radius: 999px;
       border: 1px solid var(--border); background: var(--surface-soft);
       color: var(--ink); display: inline-flex; align-items: center; justify-content: center;
-      cursor: pointer;
+      cursor: pointer; transition: transform 0.1s ease, background 0.1s ease;
     }
-    .theme-toggle:hover { border-color: var(--border-strong); background: var(--surface-hover); }
+    .theme-toggle:active { transform: scale(0.93); }
+    .theme-toggle:hover { background: var(--surface-hover); }
 
     main {
-      flex: 1; max-width: 840px; width: 100%;
-      margin: 0 auto; padding: 38px 20px 60px;
+      flex: 1; max-width: 860px; width: 100%;
+      margin: 0 auto; padding: 28px 18px 54px;
     }
 
-    .hero { text-align: center; max-width: 600px; margin: 0 auto 28px; }
+    .hero { text-align: center; max-width: 620px; margin: 0 auto 22px; }
     .hero h1 {
       font-size: clamp(32px, 5vw, 44px);
-      font-weight: 850; letter-spacing: -0.038em; line-height: 1.1;
-      margin-bottom: 12px;
+      font-weight: 800; letter-spacing: -0.036em; line-height: 1.1;
+      margin-bottom: 10px;
     }
     .hero h1 span {
       background: linear-gradient(135deg, var(--accent), var(--accent-2));
       -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     }
-    .hero p { font-size: 15px; color: var(--muted); line-height: 1.62; }
+    .hero p { font-size: 14.5px; color: var(--subtle); line-height: 1.54; }
 
     .dropzone {
-      padding: 42px 26px; text-align: center; cursor: pointer;
+      padding: 34px 22px; text-align: center; cursor: pointer;
       border: 1.5px dashed var(--accent-border);
-      transition: border-color 0.14s ease, background 0.14s ease, transform 0.14s ease;
+      transition: border-color 0.12s ease, background 0.12s ease, transform 0.12s ease;
     }
     .dropzone:hover, .dropzone.over {
       border-color: var(--accent);
       background: var(--accent-soft);
-      transform: translateY(-2px);
+      transform: translateY(-1px);
     }
     .drop-icon {
-      width: 54px; height: 54px; margin: 0 auto 14px; border-radius: 16px;
+      width: 52px; height: 52px; margin: 0 auto 12px; border-radius: 16px;
       background: var(--accent-soft); color: var(--accent);
       display: flex; align-items: center; justify-content: center;
     }
-    .dropzone h2 { font-size: 17px; font-weight: 750; letter-spacing: -0.015em; margin-bottom: 5px; }
-    .dropzone h2 span { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+    .dropzone h2 { font-size: 16.5px; font-weight: 700; margin-bottom: 4px; }
+    .dropzone h2 span { color: var(--accent); }
     .dropzone p { font-size: 12.5px; color: var(--subtle); }
 
-    .workspace { display: flex; flex-direction: column; gap: 16px; }
+    .workspace { display: flex; flex-direction: column; gap: 14px; }
     .top-nav-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
     .btn-back {
       display: inline-flex; align-items: center; gap: 6px;
       background: var(--surface); border: 1px solid var(--border);
-      color: var(--ink); font-size: 12.5px; font-weight: 650;
-      padding: 8px 14px; border-radius: var(--radius-sm); cursor: pointer;
+      color: var(--ink); font-size: 12.5px; font-weight: 600;
+      padding: 8px 14px; border-radius: 999px; cursor: pointer;
     }
     .btn-back:hover { border-color: var(--border-strong); }
 
     .file-bar {
-      padding: 18px 22px;
+      padding: 16px 20px;
       display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
     }
-    .file-left { display: flex; align-items: center; gap: 13px; min-width: 0; flex: 1; }
+    .file-left { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
     .ext-badge {
-      width: 46px; height: 46px; border-radius: 14px; flex-shrink: 0;
+      width: 44px; height: 44px; border-radius: 13px; flex-shrink: 0;
       background: var(--accent-soft); color: var(--accent);
       display: flex; align-items: center; justify-content: center;
       font-size: 11px; font-weight: 800;
     }
-    .ext-badge.video { background: rgba(124, 58, 237, 0.11); color: var(--accent-2); }
-    .file-title { font-size: 15px; font-weight: 750; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .file-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); margin-top: 3px; }
-    .tag { padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 650; background: var(--surface-soft); color: var(--ink); }
+    .ext-badge.video { background: rgba(94, 92, 230, 0.15); color: var(--accent-2); }
+    .file-title { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .file-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; font-size: 12px; color: var(--subtle); margin-top: 2px; }
+    .tag { padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; background: var(--surface-soft); color: var(--ink); }
     .tag.audio { background: var(--accent-soft); color: var(--accent); }
-    .tag.video { background: rgba(124, 58, 237, 0.11); color: var(--accent-2); }
+    .tag.video { background: rgba(94, 92, 230, 0.15); color: var(--accent-2); }
 
     .btn-ghost {
       background: var(--surface-soft); border: 1px solid var(--border);
-      color: var(--ink); font-size: 12.5px; font-weight: 650;
+      color: var(--ink); font-size: 12.5px; font-weight: 600;
       padding: 8px 14px; border-radius: var(--radius-sm); cursor: pointer;
     }
     .btn-ghost:hover { border-color: var(--border-strong); background: var(--surface-hover); }
 
-    .controls-card { padding: 24px; display: flex; flex-direction: column; gap: 18px; }
+    .controls-card { padding: 22px; display: flex; flex-direction: column; gap: 16px; }
     .controls-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-    .controls-head h2 { font-size: 17px; font-weight: 750; letter-spacing: -0.015em; }
+    .controls-head h2 { font-size: 17px; font-weight: 700; }
     .controls-head p { font-size: 12.5px; color: var(--subtle); }
 
     .segmented {
-      display: inline-flex; padding: 3px; border-radius: var(--radius-sm);
-      background: var(--surface-soft); border: 1px solid var(--border);
+      display: inline-flex; padding: 3px; border-radius: 11px;
+      background: var(--surface-soft); border: 1px solid var(--hairline);
     }
     .seg-item {
       border: none; background: transparent; padding: 6px 14px; border-radius: 8px;
-      font-size: 12.5px; font-weight: 650; color: var(--muted); cursor: pointer;
+      font-size: 12.5px; font-weight: 600; color: var(--subtle); cursor: pointer;
     }
-    .seg-item.active { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+    .seg-item.active { background: var(--surface-solid); color: var(--ink); box-shadow: 0 2px 6px rgba(0,0,0,0.09); }
 
-    .preset-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(156px, 1fr)); gap: 10px; }
+    .preset-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(154px, 1fr)); gap: 10px; }
     .preset-card {
-      text-align: left; padding: 15px; border-radius: var(--radius-md); cursor: pointer;
+      text-align: left; padding: 14px; border-radius: var(--radius-md); cursor: pointer;
       background: var(--surface-soft); border: 1px solid var(--border); color: var(--ink);
-      display: flex; flex-direction: column; gap: 3px; transition: border-color 0.14s ease, background 0.14s ease;
+      display: flex; flex-direction: column; gap: 3px; transition: border-color 0.12s ease, background 0.12s ease;
     }
     .preset-card:hover { border-color: var(--border-strong); }
     .preset-card.active { border-color: var(--accent); background: var(--accent-soft); }
-    .preset-card.vpreset.active { border-color: var(--accent-2); background: rgba(124, 58, 237, 0.09); }
+    .preset-card.vpreset.active { border-color: var(--accent-2); background: rgba(94, 92, 230, 0.14); }
 
-    .preset-top { display: flex; align-items: center; justify-content: space-between; font-size: 14px; font-weight: 750; }
-    .preset-spec { font-size: 12px; font-weight: 650; color: var(--accent); }
+    .preset-top { display: flex; align-items: center; justify-content: space-between; font-size: 14px; font-weight: 700; }
+    .preset-spec { font-size: 12px; font-weight: 600; color: var(--accent); }
     .vpreset .preset-spec { color: var(--accent-2); }
     .preset-est { font-size: 11.5px; font-weight: 700; color: var(--emerald); margin-top: 2px; }
     .preset-note { font-size: 11.5px; color: var(--subtle); }
     .pill-fast {
-      font-size: 9.5px; font-weight: 750; text-transform: uppercase;
-      padding: 2px 6px; border-radius: 5px; background: var(--emerald-soft); color: var(--emerald);
+      font-size: 9.5px; font-weight: 700; text-transform: uppercase;
+      padding: 2px 6px; border-radius: 999px; background: var(--emerald-soft); color: var(--emerald);
     }
 
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     @media (max-width: 600px) { .row-2 { grid-template-columns: 1fr; } }
 
-    .field-label { display: block; font-size: 12px; font-weight: 650; color: var(--muted); margin-bottom: 6px; }
-    .field-sub { font-size: 11.5px; font-weight: 650; color: var(--emerald); margin-top: 4px; }
+    .field-label { display: block; font-size: 12px; font-weight: 600; color: var(--subtle); margin-bottom: 6px; }
+    .field-sub { font-size: 11.5px; font-weight: 600; color: var(--emerald); margin-top: 4px; }
     .input-control {
       width: 100%; padding: 10px 12px; border-radius: var(--radius-sm);
       border: 1px solid var(--border); background: var(--surface-soft);
@@ -247,22 +263,22 @@
     }
     .target-group input {
       border: none; background: transparent; padding: 10px 13px;
-      font-size: 15px; font-weight: 750; color: var(--ink); width: 100%; outline: none;
+      font-size: 15px; font-weight: 700; color: var(--ink); width: 100%; outline: none;
     }
     .target-group select {
-      border: none; border-left: 1px solid var(--border); background: var(--surface);
+      border: none; border-left: 1px solid var(--border); background: var(--surface-solid);
       padding: 0 14px; font-size: 12.5px; font-weight: 700; color: var(--ink); outline: none;
     }
     .quick-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
     .chip-btn {
       border: 1px solid var(--border); background: var(--surface-soft); color: var(--muted);
-      padding: 5px 11px; border-radius: 8px; font-size: 12px; font-weight: 650; cursor: pointer;
+      padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer;
     }
     .chip-btn:hover { border-color: var(--accent); color: var(--ink); }
 
     .trim-box {
       display: grid; grid-template-columns: 1.35fr 0.65fr; gap: 14px; align-items: center;
-      padding: 15px 16px; border-radius: var(--radius-md); background: var(--surface-soft);
+      padding: 14px 16px; border-radius: var(--radius-md); background: var(--surface-soft);
     }
     @media (max-width: 600px) { .trim-box { grid-template-columns: 1fr; } }
 
@@ -270,10 +286,10 @@
     .trim-controls input[type="range"] { flex: 1; accent-color: var(--accent); cursor: pointer; }
     .trim-num {
       width: 66px; padding: 6px 8px; border-radius: 8px;
-      border: 1px solid var(--border); background: var(--surface);
-      color: var(--ink); font-size: 12px; font-weight: 650; text-align: center;
+      border: 1px solid var(--border); background: var(--surface-solid);
+      color: var(--ink); font-size: 12px; font-weight: 600; text-align: center;
     }
-    .check-label { display: inline-flex; align-items: center; gap: 9px; font-size: 13px; font-weight: 650; cursor: pointer; }
+    .check-label { display: inline-flex; align-items: center; gap: 9px; font-size: 13px; font-weight: 600; cursor: pointer; }
     .check-label input { accent-color: var(--accent); width: 16px; height: 16px; }
 
     .action-bar {
@@ -285,17 +301,17 @@
       color: #fff; border: none; padding: 11px 22px; border-radius: var(--radius-sm);
       font-size: 13.5px; font-weight: 700; cursor: pointer; box-shadow: var(--shadow-btn);
     }
-    .btn-primary:hover { filter: brightness(1.04); }
+    .btn-primary:hover { filter: brightness(1.05); }
     .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
 
     .progress-wrap { display: flex; flex-direction: column; gap: 6px; }
-    .progress-meta { display: flex; justify-content: space-between; font-size: 12px; font-weight: 650; color: var(--muted); }
+    .progress-meta { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; color: var(--subtle); }
     .progress-track { height: 6px; border-radius: 99px; background: var(--surface-soft); overflow: hidden; }
-    .progress-fill { height: 100%; width: 0%; border-radius: 99px; background: linear-gradient(90deg, var(--accent), var(--emerald)); transition: width 0.12s ease; }
+    .progress-fill { height: 100%; width: 0%; border-radius: 99px; background: linear-gradient(90deg, var(--accent), var(--emerald)); transition: width 0.08s ease; }
 
-    .result-card { padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+    .result-card { padding: 22px; display: flex; flex-direction: column; gap: 16px; }
     .metrics-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; text-align: center; }
-    .metric-box { padding: 15px 10px; border-radius: var(--radius-md); background: var(--surface-soft); }
+    .metric-box { padding: 14px 10px; border-radius: var(--radius-md); background: var(--surface-soft); }
     .metric-label { font-size: 10.5px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--subtle); }
     .metric-val { font-size: 18px; font-weight: 800; margin-top: 3px; }
     .metric-val.positive { color: var(--emerald); }
@@ -304,30 +320,32 @@
     .player-row { display: flex; align-items: center; gap: 12px; }
     .play-btn {
       width: 40px; height: 40px; border-radius: 50%; border: none; flex-shrink: 0;
-      background: var(--ink); color: var(--surface); display: flex; align-items: center; justify-content: center; cursor: pointer;
+      background: var(--ink); color: var(--bg); display: flex; align-items: center; justify-content: center; cursor: pointer;
     }
     canvas#wave { width: 100%; height: 44px; display: block; cursor: pointer; }
-    video#vidOut { width: 100%; max-height: 280px; border-radius: 12px; background: #060913; }
-    .time-row { display: flex; justify-content: space-between; font-size: 11px; font-weight: 650; color: var(--subtle); margin-top: 4px; }
+    video#vidOut { width: 100%; max-height: 280px; border-radius: 12px; background: #000000; }
+    .time-row { display: flex; justify-content: space-between; font-size: 11px; font-weight: 600; color: var(--subtle); margin-top: 4px; }
 
     .download-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
     .btn-download {
-      text-decoration: none; color: #fff; font-weight: 700; font-size: 13px;
-      padding: 10px 18px; border-radius: var(--radius-sm);
+      text-decoration: none; color: #fff; font-weight: 700; font-size: 13.5px;
+      padding: 11px 20px; border-radius: var(--radius-sm);
       display: inline-flex; align-items: center; gap: 8px;
-      background: linear-gradient(135deg, var(--emerald), #047857);
+      background: linear-gradient(135deg, var(--emerald), #248A3D);
+      box-shadow: 0 8px 20px -6px rgba(40, 205, 65, 0.45);
     }
 
+    /* 2x2 iOS Bento Grid */
     .bento-grid {
       display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px;
-      margin-top: 26px;
+      margin-top: 22px;
     }
-    @media (max-width: 600px) { .bento-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 620px) { .bento-grid { grid-template-columns: 1fr; } }
 
     .bento-card {
-      padding: 22px;
+      padding: 20px;
       display: flex; flex-direction: column; gap: 8px;
-      transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+      transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
     }
     .bento-card.clickable { cursor: pointer; }
     .bento-card.clickable:hover {
@@ -335,50 +353,89 @@
       border-color: var(--accent-border);
       background: var(--accent-soft);
     }
-    .bento-top {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    }
+    .bento-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .bento-pill {
       display: inline-flex; align-items: center; justify-content: center;
       padding: 4px 10px; border-radius: 999px;
       background: var(--accent-soft); color: var(--accent);
-      font-size: 11px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase;
+      font-size: 10.5px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
     }
-    .bento-pill.violet { background: rgba(124, 58, 237, 0.11); color: var(--accent-2); }
+    .bento-pill.violet { background: rgba(94, 92, 230, 0.15); color: var(--accent-2); }
     .bento-pill.emerald { background: var(--emerald-soft); color: var(--emerald); }
+    .bento-pill.amber { background: rgba(255, 159, 10, 0.15); color: var(--amber); }
     .bento-cta { font-size: 12px; font-weight: 700; color: var(--accent); }
-    .bento-card h3 { font-size: 15.5px; font-weight: 750; letter-spacing: -0.015em; }
-    .bento-card p { font-size: 13px; color: var(--muted); line-height: 1.56; }
+    .bento-card h3 { font-size: 15.5px; font-weight: 700; }
+    .bento-card p { font-size: 13px; color: var(--subtle); line-height: 1.5; }
 
-    .donate-section {
-      margin-top: 16px; padding: 22px 24px;
-      display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    /* Social Media Grid (FB / Insta / YT) */
+    .social-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+      margin-top: 14px;
     }
-    .donate-copy { max-width: 460px; }
-    .donate-copy h3 { font-size: 16px; font-weight: 750; margin-bottom: 4px; }
-    .donate-copy p { font-size: 12.5px; color: var(--muted); }
-    .donate-controls { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
-    @media (max-width: 640px) { .donate-controls { align-items: stretch; width: 100%; } }
+    @media (max-width: 680px) { .social-grid { grid-template-columns: 1fr; } }
+
+    .social-card {
+      padding: 18px;
+      display: flex; flex-direction: column; gap: 8px; cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+    }
+    .social-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent-border);
+      background: var(--accent-soft);
+    }
+    .social-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .social-badge {
+      padding: 3px 9px; border-radius: 999px; font-size: 10.5px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.04em;
+    }
+    .social-badge.yt { background: rgba(255, 59, 48, 0.14); color: #FF3B30; }
+    .social-badge.ig { background: rgba(175, 82, 222, 0.15); color: #AF52DE; }
+    .social-badge.fb { background: rgba(10, 132, 255, 0.14); color: #0A84FF; }
+    .social-card h3 { font-size: 15px; font-weight: 700; }
+    .social-card p { font-size: 12.5px; color: var(--subtle); line-height: 1.48; }
+
+    /* Bottom Highlights Grid (replacing plain Support box) */
+    .highlights-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px;
+      margin-top: 14px;
+    }
+    @media (max-width: 680px) { .highlights-grid { grid-template-columns: 1fr; } }
+
+    .highlight-card {
+      padding: 20px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+    }
+    .highlight-card h3 { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+    .highlight-card p { font-size: 12.5px; color: var(--subtle); line-height: 1.5; }
+    .stat-mini-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .stat-mini {
+      padding: 10px 8px; border-radius: 12px; background: var(--surface-soft); text-align: center;
+    }
+    .stat-mini strong { display: block; font-size: 14px; font-weight: 800; color: var(--ink); }
+    .stat-mini span { font-size: 10.5px; font-weight: 600; color: var(--subtle); }
+
+    .donate-controls { display: flex; flex-direction: column; gap: 8px; }
     .amt-row { display: flex; flex-wrap: wrap; gap: 6px; }
     .amt-btn {
       border: 1px solid var(--border); background: var(--surface-soft); color: var(--ink);
-      font-size: 12px; font-weight: 700; padding: 6px 11px; border-radius: 8px; cursor: pointer;
+      font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 999px; cursor: pointer;
     }
     .amt-btn.active { border-color: var(--emerald); background: var(--emerald-soft); color: var(--emerald); }
-    .donate-action-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+    .donate-action-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .custom-amt-input {
-      width: 104px; padding: 8px 10px; border-radius: 9px;
+      width: 104px; padding: 8px 10px; border-radius: 10px;
       border: 1px solid var(--border); background: var(--surface-soft); color: var(--ink);
       font-size: 13px; font-weight: 700; outline: none;
     }
     .btn-donate {
-      border: none; background: linear-gradient(135deg, var(--emerald), #047857);
-      color: #fff; font-size: 13px; font-weight: 700; padding: 9px 16px; border-radius: 9px; cursor: pointer;
+      border: none; background: linear-gradient(135deg, var(--emerald), #248A3D);
+      color: #fff; font-size: 13px; font-weight: 700; padding: 9px 16px; border-radius: 10px; cursor: pointer;
     }
-    .upi-box { margin-top: 12px; padding: 14px; border-radius: 12px; background: var(--surface-soft); text-align: center; }
+    .upi-box { margin-top: 12px; padding: 14px; border-radius: 14px; background: var(--surface-soft); text-align: center; }
     .upi-id-pill {
       display: inline-flex; align-items: center; gap: 8px; margin-top: 6px;
-      padding: 6px 12px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border);
+      padding: 6px 12px; border-radius: 999px; background: var(--surface-solid); border: 1px solid var(--border);
       font-size: 12.5px; font-weight: 700;
     }
     .qr-wrap {
@@ -389,32 +446,38 @@
 
     footer {
       margin-top: auto; background: var(--surface);
+      backdrop-filter: blur(24px) saturate(185%);
+      -webkit-backdrop-filter: blur(24px) saturate(185%);
       border-top: 1px solid var(--hairline); padding: 16px 20px;
     }
     .footer-inner {
-      max-width: 900px; margin: 0 auto;
+      max-width: 920px; margin: 0 auto;
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
-      font-size: 12px; color: var(--muted);
+      font-size: 12px; color: var(--subtle);
     }
     .footer-nav { display: flex; flex-wrap: wrap; gap: 16px; }
-    .footer-btn { background: none; border: none; color: var(--muted); font-size: 12px; font-weight: 600; cursor: pointer; }
+    .footer-btn { background: none; border: none; color: var(--subtle); font-size: 12px; font-weight: 600; cursor: pointer; }
     .footer-btn:hover { color: var(--ink); }
 
     .modal-backdrop {
       position: fixed; inset: 0; z-index: 50;
-      background: rgba(8, 12, 20, 0.55); display: flex; align-items: center; justify-content: center; padding: 16px;
+      background: rgba(0, 0, 0, 0.48);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex; align-items: center; justify-content: center; padding: 16px;
     }
     .modal-box {
-      width: 100%; max-width: 430px; max-height: 85vh; overflow-y: auto;
+      width: 100%; max-width: 440px; max-height: 86vh; overflow-y: auto;
       padding: 22px; border-radius: var(--radius-lg); position: relative;
-      background: var(--surface); border: 1px solid var(--border); color: var(--ink);
+      background: var(--surface-solid); border: 1px solid var(--border); color: var(--ink);
+      box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.35);
     }
     .modal-close {
       position: absolute; top: 14px; right: 14px; width: 28px; height: 28px; border-radius: 50%;
       border: none; background: var(--surface-soft); color: var(--ink); font-weight: 700; cursor: pointer;
     }
-    .modal-box h2 { font-size: 17px; font-weight: 800; margin-bottom: 8px; }
-    .modal-box p { font-size: 13px; color: var(--muted); margin-bottom: 10px; line-height: 1.6; }
+    .modal-box h2 { font-size: 17px; font-weight: 700; margin-bottom: 8px; }
+    .modal-box p { font-size: 13px; color: var(--subtle); margin-bottom: 10px; line-height: 1.55; }
   </style>
 </head>
 <body>
@@ -453,7 +516,7 @@
         </svg>
       </div>
       <h2>Drop an audio or video file here, or <span>browse device</span></h2>
-      <p>MP3, WAV, M4A, OGG, FLAC &bull; MP4, WebM, MOV, MKV</p>
+      <p>MP3, WAV, M4A, OGG, FLAC &bull; MP4, WebM, MOV, MKV &bull; Instant One-Click Export</p>
     </section>
 
     <div id="studio" class="workspace hidden">
@@ -635,8 +698,8 @@
         </div>
 
         <div class="action-bar">
-          <span id="statusHint" style="font-size:12px; font-weight:600; color:var(--subtle);">Ready for instant processing</span>
-          <button type="button" id="runBtn" class="btn-primary">Compress Now</button>
+          <span id="statusHint" style="font-size:12px; font-weight:600; color:var(--subtle);">One-click local processing &amp; instant download</span>
+          <button type="button" id="runBtn" class="btn-primary">Compress &amp; Download</button>
         </div>
 
         <div id="progBox" class="progress-wrap hidden">
@@ -672,7 +735,7 @@
               <button type="button" id="abOutBtn" class="seg-item active">Output</button>
               <button type="button" id="abOrigBtn" class="seg-item">Original</button>
             </div>
-            <span id="outSpecText" style="font-size:12px; font-weight:650; color:var(--subtle);"></span>
+            <span id="outSpecText" style="font-size:12px; font-weight:600; color:var(--subtle);"></span>
           </div>
 
           <div class="player-row">
@@ -693,13 +756,13 @@
         <div id="videoPreviewBox" class="player-card hidden">
           <div style="display:flex; justify-content:space-between; align-items:center;">
             <span style="font-size:12px; font-weight:700; color:var(--accent-2);">Export Preview</span>
-            <span id="vidSpecText" style="font-size:12px; font-weight:650; color:var(--subtle);"></span>
+            <span id="vidSpecText" style="font-size:12px; font-weight:600; color:var(--subtle);"></span>
           </div>
           <video id="vidOut" controls playsinline></video>
         </div>
 
         <div class="download-row">
-          <span id="speedNote" style="font-size:12px; font-weight:650; color:var(--muted);">Done</span>
+          <span id="speedNote" style="font-size:12px; font-weight:600; color:var(--subtle);">Done</span>
           <a id="dlAnchor" class="btn-download">
             <span id="dlLabel">Download File</span>
           </a>
@@ -707,7 +770,8 @@
       </section>
     </div>
 
-    <section class="bento-grid">
+    <!-- 2x2 iOS Grid System -->
+    <section class="bento-grid" aria-label="Core Media Tools Grid">
       <div class="card bento-card clickable" id="openAudioCard" role="button" tabindex="0">
         <div class="bento-top">
           <span class="bento-pill">Audio</span>
@@ -737,29 +801,84 @@
 
       <div class="card bento-card">
         <div class="bento-top">
-          <span class="bento-pill">Target &amp; Gain</span>
-          <span style="font-size:11.5px; font-weight:700; color:var(--muted);">Precision</span>
+          <span class="bento-pill amber">Target &amp; Gain</span>
+          <span style="font-size:11.5px; font-weight:700; color:var(--amber);">Precision</span>
         </div>
         <h3>Smart Target &amp; Normalization</h3>
         <p>Hit exact KB/MB targets automatically and balance volume peaks cleanly.</p>
       </div>
     </section>
 
-    <section class="card donate-section" id="donationBox">
-      <div class="donate-copy">
-        <h3>Support SonicShrink Pro</h3>
-        <p>Enjoying fast browser media tools? Buy a coffee to support ongoing updates.</p>
-      </div>
-      <div class="donate-controls">
-        <div class="amt-row" role="group" aria-label="Donation amounts">
-          <button type="button" class="amt-btn" data-amt="49">&#8377;49</button>
-          <button type="button" class="amt-btn active" data-amt="99">&#8377;99</button>
-          <button type="button" class="amt-btn" data-amt="199">&#8377;199</button>
-          <button type="button" class="amt-btn" data-amt="499">&#8377;499</button>
+    <!-- FB / Insta / YT Grid -->
+    <section class="social-grid" aria-label="YouTube, Instagram and Facebook Media Tools">
+      <div class="card social-card" data-social="yt" role="button" tabindex="0">
+        <div class="social-head">
+          <span class="social-badge yt">YouTube</span>
+          <span style="font-size:11.5px; font-weight:700; color:var(--subtle);">Studio &rarr;</span>
         </div>
-        <div class="donate-action-row">
-          <input type="number" id="customDonateAmt" min="1" step="1" value="99" class="custom-amt-input" aria-label="Custom amount in INR" />
-          <button type="button" id="openDonateModalBtn" class="btn-donate">Donate &#8377;99</button>
+        <h3>YouTube Audio &amp; Clip Prep</h3>
+        <p>Trim clips, normalize peaks &amp; export clean MP3 or compressed video files fast.</p>
+      </div>
+
+      <div class="card social-card" data-social="ig" role="button" tabindex="0">
+        <div class="social-head">
+          <span class="social-badge ig">Instagram</span>
+          <span style="font-size:11.5px; font-weight:700; color:var(--subtle);">Reels &rarr;</span>
+        </div>
+        <h3>Instagram Reel &amp; Story Fit</h3>
+        <p>Shrink video clips and tune 128–256 kbps audio for smooth Reel uploads.</p>
+      </div>
+
+      <div class="card social-card" data-social="fb" role="button" tabindex="0">
+        <div class="social-head">
+          <span class="social-badge fb">Facebook</span>
+          <span style="font-size:11.5px; font-weight:700; color:var(--subtle);">Share &rarr;</span>
+        </div>
+        <h3>Facebook Video &amp; Audio Slim</h3>
+        <p>Trim and slim heavy files into fast-loading formats for instant sharing.</p>
+      </div>
+    </section>
+
+    <!-- Bottom Grid: Speed & Support -->
+    <section class="highlights-grid" aria-label="Speed Engine and Support Grid">
+      <div class="card highlight-card">
+        <div>
+          <span class="bento-pill emerald" style="margin-bottom:8px;">Speed Engine</span>
+          <h3>Instant Load, Process &amp; Download</h3>
+          <p>Parallel worker MP3 encoding, zero server wait, and one-click file save.</p>
+        </div>
+        <div class="stat-mini-grid">
+          <div class="stat-mini">
+            <strong>1-Click</strong>
+            <span>Auto Save</span>
+          </div>
+          <div class="stat-mini">
+            <strong>Multi</strong>
+            <span>Workers</span>
+          </div>
+          <div class="stat-mini">
+            <strong>0 MB</strong>
+            <span>Server Lag</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card highlight-card" id="donationBox">
+        <div>
+          <h3>Support SonicShrink Pro</h3>
+          <p>Enjoying fast browser media tools? Buy a coffee to support ongoing updates.</p>
+        </div>
+        <div class="donate-controls">
+          <div class="amt-row" role="group" aria-label="Donation amounts">
+            <button type="button" class="amt-btn" data-amt="49">&#8377;49</button>
+            <button type="button" class="amt-btn active" data-amt="99">&#8377;99</button>
+            <button type="button" class="amt-btn" data-amt="199">&#8377;199</button>
+            <button type="button" class="amt-btn" data-amt="499">&#8377;499</button>
+          </div>
+          <div class="donate-action-row">
+            <input type="number" id="customDonateAmt" min="1" step="1" value="99" class="custom-amt-input" aria-label="Custom amount in INR" />
+            <button type="button" id="openDonateModalBtn" class="btn-donate">Donate &#8377;99</button>
+          </div>
         </div>
       </div>
     </section>
@@ -785,7 +904,7 @@
         <h2>Support SonicShrink Pro</h2>
         <p>Scan QR or pay <strong id="donateSummaryAmt">&#8377;99</strong> via UPI:</p>
         <div class="upi-box">
-          <div style="font-size:12px; font-weight:700; color:var(--muted);">Instant UPI Payment</div>
+          <div style="font-size:12px; font-weight:700; color:var(--subtle);">Instant UPI Payment</div>
           <div class="qr-wrap">
             <img id="upiQrImg" alt="UPI QR Code" src="" loading="lazy" />
           </div>
@@ -801,6 +920,12 @@
         </div>
       </div>
 
+      <div id="mSocial" class="m-pane hidden">
+        <h2 id="socialModalTitle">Social Media Studio</h2>
+        <p id="socialModalDesc">Pick a file from your device to compress, trim, normalize, or extract MP3 for one-click download.</p>
+        <button type="button" id="socialPickBtn" class="btn-primary" style="width:100%; margin-top:6px;">Select File From Device</button>
+      </div>
+
       <div id="mAbout" class="m-pane hidden">
         <h2>About SonicShrink Pro</h2>
         <p>Fast browser audio and video compression, trimming, peak normalization, and MP3 extraction.</p>
@@ -808,7 +933,7 @@
       <div id="mFaq" class="m-pane hidden">
         <h2>FAQ</h2>
         <p><strong>Are files uploaded?</strong><br>No. Files stay in your browser session.</p>
-        <p><strong>How do I extract MP3 from video?</strong><br>Load a video file and switch to <strong>Extract MP3</strong>.</p>
+        <p><strong>How does one-click download work?</strong><br>As soon as compression or extraction finishes, the file triggers a direct download automatically and stays available in the Download button.</p>
       </div>
       <div id="mPrivacy" class="m-pane hidden">
         <h2>Privacy Policy</h2>
@@ -857,6 +982,53 @@
       e.target.reset();
     });
 
+    const socialInfo = {
+      yt: {
+        title: 'YouTube Audio & Clip Studio',
+        desc: 'Select a video or audio clip from your device to trim, normalize volume, compress size, or extract MP3 with instant download.',
+        kind: 'video'
+      },
+      ig: {
+        title: 'Instagram Reel & Story Studio',
+        desc: 'Select a video or audio clip from your device to shrink file weight and optimize bitrate for Reels & Stories.',
+        kind: 'video'
+      },
+      fb: {
+        title: 'Facebook Video & Audio Studio',
+        desc: 'Select a video or audio clip from your device to slim down heavy files for quick Facebook sharing.',
+        kind: 'video'
+      }
+    };
+    let pendingSocialKind = 'video';
+    document.querySelectorAll('.social-card').forEach(card => {
+      const openSocial = () => {
+        const info = socialInfo[card.dataset.social] || socialInfo.yt;
+        pendingSocialKind = info.kind;
+        $('socialModalTitle').textContent = info.title;
+        $('socialModalDesc').textContent = info.desc;
+        document.querySelectorAll('.m-pane').forEach(p => p.classList.add('hidden'));
+        $('mSocial').classList.remove('hidden');
+        $('modalWrap').classList.remove('hidden');
+      };
+      card.addEventListener('click', openSocial);
+      card.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openSocial(); } });
+    });
+    $('socialPickBtn').addEventListener('click', () => {
+      $('modalWrap').classList.add('hidden');
+      $('filePicker').dataset.pendingKind = pendingSocialKind;
+      $('filePicker').click();
+    });
+
+    function triggerInstantDownload(url, filename) {
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.rel = 'noopener';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+
     let pool = null, workerScriptUrl = null;
     const WORKERS = Math.min(4, Math.max(2, navigator.hardwareConcurrency || 2));
     function getPool() {
@@ -877,7 +1049,7 @@
             const buf = (channels === 2 && right) ? enc.encodeBuffer(l, right.subarray(i, i + step)) : enc.encodeBuffer(l);
             if (buf.length) out.push(buf);
             const pct = i / len;
-            if (pct - last >= 0.15) { last = pct; self.postMessage({ type: 'prog', id, pct }); }
+            if (pct - last >= 0.25) { last = pct; self.postMessage({ type: 'prog', id, pct }); }
           }
           if (isLast) {
             const tail = enc.flush();
@@ -984,7 +1156,7 @@
       $('audioTabs').classList.remove('hidden');
       $('subHint').textContent = 'Select a preset or target size to preview estimated output';
       $('navContextHint').textContent = 'Audio Studio';
-      $('runBtn').textContent = 'Compress Now';
+      $('runBtn').textContent = 'Compress & Download';
     }
 
     function switchToVideoMode(defaultAct = 'shrink') {
@@ -1162,7 +1334,7 @@
         const { span } = getTrimSeconds();
         const chNum = $('chSelect').value === 'mono' ? 1 : 2;
         const estSize = fmtBytes(estimateMp3Bytes(selKbps, chNum, span));
-        $('statusHint').textContent = `Selected ${selKbps} kbps • Estimated output: ~${estSize}`;
+        $('statusHint').textContent = `Selected ${selKbps} kbps • Est. ~${estSize}`;
         refreshAllEstimates();
       });
     });
@@ -1173,12 +1345,12 @@
         $('vModeCompressBtn').classList.add('active'); $('vModeAudioBtn').classList.remove('active');
         $('videoShrinkPanel').classList.remove('hidden'); $('videoExtractPanel').classList.add('hidden');
         $('subHint').textContent = 'Select a video preset to preview estimated size';
-        $('runBtn').textContent = 'Compress Video';
+        $('runBtn').textContent = 'Compress & Download';
       } else {
         $('vModeAudioBtn').classList.add('active'); $('vModeCompressBtn').classList.remove('active');
         $('videoExtractPanel').classList.remove('hidden'); $('videoShrinkPanel').classList.add('hidden');
-        $('subHint').textContent = 'Extract an MP3 track from your video';
-        $('runBtn').textContent = 'Extract MP3';
+        $('subHint').textContent = 'Extract an MP3 track with one-click download';
+        $('runBtn').textContent = 'Extract MP3 & Save';
       }
       refreshAllEstimates();
     }
@@ -1191,7 +1363,7 @@
         b.classList.add('active');
         selVideo = { h: parseInt(b.dataset.h, 10), bps: parseInt(b.dataset.bps, 10), fps: parseInt(b.dataset.fps, 10) };
         const { span } = getTrimSeconds();
-        $('statusHint').textContent = `Selected ${selVideo.h}p • Estimated output: ~${fmtBytes(estimateVideoBytes(selVideo.bps, span))}`;
+        $('statusHint').textContent = `Selected ${selVideo.h}p • Est. ~${fmtBytes(estimateVideoBytes(selVideo.bps, span))}`;
         refreshAllEstimates();
       });
     });
@@ -1275,7 +1447,7 @@
         alert('Error: ' + err.message);
       } finally {
         $('runBtn').disabled = false;
-        setTimeout(() => $('progBox').classList.add('hidden'), 350);
+        setTimeout(() => $('progBox').classList.add('hidden'), 250);
       }
     });
 
@@ -1398,17 +1570,19 @@
       $('kpiOut').textContent = fmtBytes(blob.size);
       $('kpiSave').textContent = blob.size < file.size ? `-${saved.toFixed(1)}%` : '0%';
       $('vidSpecText').textContent = `${w}×${h} • ${(selVideo.bps / 1e6).toFixed(1)} Mbps • ${outExt.toUpperCase()}`;
-      $('speedNote').textContent = `Done in ${sec}s`;
+      $('speedNote').textContent = `Downloaded in ${sec}s`;
 
       const base = file.name.replace(/\.[^/.]+$/, '');
+      const dlName = `${base}-shrunk.${outExt}`;
       $('dlAnchor').href = outUrl;
-      $('dlAnchor').download = `${base}-shrunk.${outExt}`;
+      $('dlAnchor').download = dlName;
       $('dlLabel').textContent = `Download ${outExt.toUpperCase()} (${fmtBytes(blob.size)})`;
 
       $('audioPreviewBox').classList.add('hidden');
       $('videoPreviewBox').classList.remove('hidden');
       $('vidOut').src = outUrl;
       $('resultBox').classList.remove('hidden');
+      triggerInstantDownload(outUrl, dlName);
     }
 
     function showAudioResult(blob, t0, specText, suffix) {
@@ -1421,11 +1595,12 @@
       $('kpiOut').textContent = fmtBytes(blob.size);
       $('kpiSave').textContent = blob.size < file.size ? `-${saved.toFixed(1)}%` : '0%';
       $('outSpecText').textContent = specText;
-      $('speedNote').textContent = `Done in ${sec}s`;
+      $('speedNote').textContent = `Downloaded in ${sec}s`;
 
       const base = file.name.replace(/\.[^/.]+$/, '');
+      const dlName = `${base}${suffix}`;
       $('dlAnchor').href = outUrl;
-      $('dlAnchor').download = `${base}${suffix}`;
+      $('dlAnchor').download = dlName;
       $('dlLabel').textContent = `Download MP3 (${fmtBytes(blob.size)})`;
 
       $('videoPreviewBox').classList.add('hidden');
@@ -1438,6 +1613,7 @@
       $('tCur').textContent = '00:00';
       $('resultBox').classList.remove('hidden');
       drawWave(0);
+      triggerInstantDownload(outUrl, dlName);
     }
 
     function setProg(p, txt) {
@@ -1502,10 +1678,10 @@
       c.width = r.width * dpr; c.height = r.height * dpr;
       const ctx = c.getContext('2d'); ctx.scale(dpr, dpr); ctx.clearRect(0, 0, r.width, r.height);
       const bw = r.width / peaks.length;
-      const idleCol = document.body.classList.contains('dark') ? 'rgba(248, 250, 252, 0.14)' : 'rgba(15, 23, 42, 0.12)';
+      const idleCol = document.body.classList.contains('dark') ? 'rgba(255, 255, 255, 0.16)' : 'rgba(60, 60, 67, 0.14)';
       peaks.forEach((p, idx) => {
         const h = p * r.height * 0.85, y = (r.height - h) / 2;
-        ctx.fillStyle = (idx / peaks.length) <= ratio ? (abMode === 'out' ? '#10b981' : '#2563eb') : idleCol;
+        ctx.fillStyle = (idx / peaks.length) <= ratio ? (abMode === 'out' ? '#30D158' : '#0A84FF') : idleCol;
         ctx.beginPath(); ctx.roundRect(idx * bw, y, Math.max(2, bw - 2), h, 2); ctx.fill();
       });
     }
@@ -1554,7 +1730,6 @@
       if (!$('mDonate').classList.contains('hidden')) {
         $('upiQrImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(upiUrl)}`;
       }
-
       document.querySelectorAll('.amt-btn').forEach((btn) => {
         btn.classList.toggle('active', Number(btn.dataset.amt) === clean);
       });
