@@ -3,11 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="description" content="SonicShrink Pro — Premium iOS-style audio and video compressor, MP3 extractor, trimmer, peak normalizer, and YouTube, Instagram & Facebook media studio." />
-  <meta name="keywords" content="SonicShrink Pro, audio compressor, video compressor, shrink mp3, compress video online, extract mp3, trim audio, normalize audio, youtube to mp3, instagram video tool, facebook video tool" />
+  <meta name="description" content="SonicShrink Pro — Fast iOS-style browser audio and video compressor, batch processor, target size fitter, MP3 extractor, trimmer, and peak normalizer." />
+  <meta name="keywords" content="SonicShrink Pro, audio compressor, video compressor, batch audio compressor, target size video, shrink mp3, compress video online, extract mp3, trim audio, normalize audio" />
   <meta name="robots" content="index, follow" />
   <meta name="theme-color" content="#0A84FF" />
-  <link rel="canonical" href="https://kiron78640-lang.github.io/sonicshrink/" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="SonicShrink Pro" />
+  <link rel="canonical" href="https://weartrendora.com/" />
+  <link id="pwaManifestLink" rel="manifest" href="" />
   <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin />
   <link rel="preconnect" href="https://www.googletagmanager.com" crossorigin />
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-NN2MBJT90F"></script>
@@ -17,7 +21,7 @@
     gtag('js', new Date());
     gtag('config', 'G-NN2MBJT90F');
   </script>
-  <title>SonicShrink Pro — Premium Audio &amp; Video Studio</title>
+  <title>SonicShrink Pro — Studio</title>
   <style>
     :root {
       --bg: #F2F2F7;
@@ -43,7 +47,6 @@
       --emerald: #28CD41;
       --emerald-soft: rgba(40, 205, 65, 0.14);
       --amber: #FF9F0A;
-      --radius-xl: 26px;
       --radius-lg: 22px;
       --radius-md: 16px;
       --radius-sm: 12px;
@@ -117,6 +120,7 @@
     .brand {
       display: flex; align-items: center; gap: 10px;
       font-weight: 750; font-size: 17px; letter-spacing: -0.025em;
+      cursor: pointer;
     }
     .brand-mark {
       width: 32px; height: 32px; border-radius: 10px;
@@ -130,6 +134,24 @@
       background: var(--accent-soft); color: var(--accent);
     }
     .nav-actions { display: flex; align-items: center; gap: 8px; }
+    .engine-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 11px; border-radius: 999px;
+      background: var(--surface-soft); border: 1px solid var(--border);
+      font-size: 11.5px; font-weight: 650; color: var(--muted);
+    }
+    .engine-dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 0 3px var(--emerald-soft);
+    }
+    .install-btn {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 6px 12px; border-radius: 999px;
+      border: 1px solid var(--accent-border); background: var(--accent-soft);
+      color: var(--accent); font-size: 11.5px; font-weight: 700; cursor: pointer;
+    }
+    .install-btn:hover { background: var(--accent); color: #fff; }
     .theme-toggle {
       width: 34px; height: 34px; border-radius: 999px;
       border: 1px solid var(--border); background: var(--surface-soft);
@@ -144,20 +166,8 @@
       margin: 0 auto; padding: 28px 18px 54px;
     }
 
-    .hero { text-align: center; max-width: 620px; margin: 0 auto 22px; }
-    .hero h1 {
-      font-size: clamp(32px, 5vw, 44px);
-      font-weight: 800; letter-spacing: -0.036em; line-height: 1.1;
-      margin-bottom: 10px;
-    }
-    .hero h1 span {
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-    }
-    .hero p { font-size: 14.5px; color: var(--subtle); line-height: 1.54; }
-
     .dropzone {
-      padding: 34px 22px; text-align: center; cursor: pointer;
+      padding: 40px 22px; text-align: center; cursor: pointer;
       border: 1.5px dashed var(--accent-border);
       transition: border-color 0.12s ease, background 0.12s ease, transform 0.12s ease;
     }
@@ -167,13 +177,13 @@
       transform: translateY(-1px);
     }
     .drop-icon {
-      width: 52px; height: 52px; margin: 0 auto 12px; border-radius: 16px;
+      width: 52px; height: 52px; margin: 0 auto 14px; border-radius: 16px;
       background: var(--accent-soft); color: var(--accent);
       display: flex; align-items: center; justify-content: center;
     }
-    .dropzone h2 { font-size: 16.5px; font-weight: 700; margin-bottom: 4px; }
-    .dropzone h2 span { color: var(--accent); }
-    .dropzone p { font-size: 12.5px; color: var(--subtle); }
+    .dropzone h1 { font-size: clamp(19px, 3vw, 22px); font-weight: 750; margin-bottom: 6px; letter-spacing: -0.025em; }
+    .dropzone h1 span { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+    .dropzone p { font-size: 13px; color: var(--subtle); }
 
     .workspace { display: flex; flex-direction: column; gap: 14px; }
     .top-nav-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
@@ -202,6 +212,7 @@
     .tag { padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; background: var(--surface-soft); color: var(--ink); }
     .tag.audio { background: var(--accent-soft); color: var(--accent); }
     .tag.video { background: rgba(94, 92, 230, 0.15); color: var(--accent-2); }
+    .tag.batch { background: var(--emerald-soft); color: var(--emerald); }
 
     .btn-ghost {
       background: var(--surface-soft); border: 1px solid var(--border);
@@ -209,6 +220,21 @@
       padding: 8px 14px; border-radius: var(--radius-sm); cursor: pointer;
     }
     .btn-ghost:hover { border-color: var(--border-strong); background: var(--surface-hover); }
+
+    /* Batch Queue Strip */
+    .queue-card { padding: 16px 20px; display: flex; flex-direction: column; gap: 10px; }
+    .queue-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .queue-head h3 { font-size: 14px; font-weight: 700; }
+    .queue-list { display: flex; flex-direction: column; gap: 6px; max-height: 190px; overflow-y: auto; }
+    .q-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 8px 12px; border-radius: 11px; background: var(--surface-soft);
+      font-size: 12.5px; font-weight: 600;
+    }
+    .q-item.active { border: 1px solid var(--accent-border); background: var(--accent-soft); }
+    .q-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 62%; }
+    .q-status { font-size: 11px; font-weight: 700; color: var(--subtle); }
+    .q-status.done { color: var(--emerald); }
 
     .controls-card { padding: 22px; display: flex; flex-direction: column; gap: 16px; }
     .controls-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
@@ -276,11 +302,15 @@
     }
     .chip-btn:hover { border-color: var(--accent); color: var(--ink); }
 
+    /* Trim, Fade & Silence Box */
     .trim-box {
-      display: grid; grid-template-columns: 1.35fr 0.65fr; gap: 14px; align-items: center;
+      display: flex; flex-direction: column; gap: 12px;
       padding: 14px 16px; border-radius: var(--radius-md); background: var(--surface-soft);
     }
-    @media (max-width: 600px) { .trim-box { grid-template-columns: 1fr; } }
+    .trim-top-grid {
+      display: grid; grid-template-columns: 1.35fr 0.65fr; gap: 14px; align-items: center;
+    }
+    @media (max-width: 600px) { .trim-top-grid { grid-template-columns: 1fr; } }
 
     .trim-controls { display: flex; align-items: center; gap: 8px; }
     .trim-controls input[type="range"] { flex: 1; accent-color: var(--accent); cursor: pointer; }
@@ -289,8 +319,32 @@
       border: 1px solid var(--border); background: var(--surface-solid);
       color: var(--ink); font-size: 12px; font-weight: 600; text-align: center;
     }
-    .check-label { display: inline-flex; align-items: center; gap: 9px; font-size: 13px; font-weight: 600; cursor: pointer; }
-    .check-label input { accent-color: var(--accent); width: 16px; height: 16px; }
+    .audio-fx-row {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 16px;
+      padding-top: 10px; border-top: 1px solid var(--hairline);
+    }
+    .check-label { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+    .check-label input { accent-color: var(--accent); width: 15px; height: 15px; }
+
+    /* Custom Output Filename Row */
+    .filename-box {
+      display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+      padding: 11px 14px; border-radius: var(--radius-md); background: var(--surface-soft);
+    }
+    .filename-box label { font-size: 12px; font-weight: 700; color: var(--subtle); white-space: nowrap; }
+    .filename-input-wrap {
+      flex: 1; min-width: 180px; display: flex; align-items: center;
+      border-radius: 10px; border: 1px solid var(--border); background: var(--surface-solid);
+      overflow: hidden;
+    }
+    .filename-input-wrap input {
+      flex: 1; border: none; background: transparent; padding: 7px 11px;
+      font-size: 13px; font-weight: 650; color: var(--ink); outline: none;
+    }
+    .filename-ext {
+      padding: 7px 11px; font-size: 12px; font-weight: 750;
+      color: var(--subtle); background: var(--surface-soft); border-left: 1px solid var(--border);
+    }
 
     .action-bar {
       display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
@@ -335,15 +389,15 @@
       box-shadow: 0 8px 20px -6px rgba(40, 205, 65, 0.45);
     }
 
-    /* 2x2 iOS Bento Grid */
+    /* 2x2 iOS Studio Grid */
     .bento-grid {
       display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px;
-      margin-top: 22px;
+      margin-top: 20px;
     }
     @media (max-width: 620px) { .bento-grid { grid-template-columns: 1fr; } }
 
     .bento-card {
-      padding: 20px;
+      padding: 22px;
       display: flex; flex-direction: column; gap: 8px;
       transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
     }
@@ -354,68 +408,32 @@
       background: var(--accent-soft);
     }
     .bento-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-    .bento-pill {
-      display: inline-flex; align-items: center; justify-content: center;
-      padding: 4px 10px; border-radius: 999px;
-      background: var(--accent-soft); color: var(--accent);
-      font-size: 10.5px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+    .bento-tag {
+      font-size: 11px; font-weight: 750; letter-spacing: 0.05em; text-transform: uppercase;
+      color: var(--accent);
     }
-    .bento-pill.violet { background: rgba(94, 92, 230, 0.15); color: var(--accent-2); }
-    .bento-pill.emerald { background: var(--emerald-soft); color: var(--emerald); }
-    .bento-pill.amber { background: rgba(255, 159, 10, 0.15); color: var(--amber); }
-    .bento-cta { font-size: 12px; font-weight: 700; color: var(--accent); }
-    .bento-card h3 { font-size: 15.5px; font-weight: 700; }
+    .bento-tag.violet { color: var(--accent-2); }
+    .bento-tag.emerald { color: var(--emerald); }
+    .bento-cta { font-size: 12.5px; font-weight: 700; color: var(--accent); }
+    .bento-card h3 { font-size: 16.5px; font-weight: 750; letter-spacing: -0.02em; }
     .bento-card p { font-size: 13px; color: var(--subtle); line-height: 1.5; }
 
-    /* Social Media Grid (FB / Insta / YT) */
-    .social-grid {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
-      margin-top: 14px;
+    /* Bottom Support Card */
+    .support-card {
+      margin-top: 16px;
+      padding: 22px 24px;
+      display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap;
     }
-    @media (max-width: 680px) { .social-grid { grid-template-columns: 1fr; } }
+    .support-copy { flex: 1; min-width: 240px; }
+    .support-eyebrow {
+      font-size: 11px; font-weight: 750; letter-spacing: 0.05em; text-transform: uppercase;
+      color: var(--emerald); margin-bottom: 4px;
+    }
+    .support-copy h3 { font-size: 17px; font-weight: 750; margin-bottom: 4px; }
+    .support-copy p { font-size: 13px; color: var(--subtle); line-height: 1.5; }
 
-    .social-card {
-      padding: 18px;
-      display: flex; flex-direction: column; gap: 8px; cursor: pointer;
-      transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
-    }
-    .social-card:hover {
-      transform: translateY(-2px);
-      border-color: var(--accent-border);
-      background: var(--accent-soft);
-    }
-    .social-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .social-badge {
-      padding: 3px 9px; border-radius: 999px; font-size: 10.5px; font-weight: 700;
-      text-transform: uppercase; letter-spacing: 0.04em;
-    }
-    .social-badge.yt { background: rgba(255, 59, 48, 0.14); color: #FF3B30; }
-    .social-badge.ig { background: rgba(175, 82, 222, 0.15); color: #AF52DE; }
-    .social-badge.fb { background: rgba(10, 132, 255, 0.14); color: #0A84FF; }
-    .social-card h3 { font-size: 15px; font-weight: 700; }
-    .social-card p { font-size: 12.5px; color: var(--subtle); line-height: 1.48; }
-
-    /* Bottom Highlights Grid (replacing plain Support box) */
-    .highlights-grid {
-      display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px;
-      margin-top: 14px;
-    }
-    @media (max-width: 680px) { .highlights-grid { grid-template-columns: 1fr; } }
-
-    .highlight-card {
-      padding: 20px;
-      display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
-    }
-    .highlight-card h3 { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
-    .highlight-card p { font-size: 12.5px; color: var(--subtle); line-height: 1.5; }
-    .stat-mini-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .stat-mini {
-      padding: 10px 8px; border-radius: 12px; background: var(--surface-soft); text-align: center;
-    }
-    .stat-mini strong { display: block; font-size: 14px; font-weight: 800; color: var(--ink); }
-    .stat-mini span { font-size: 10.5px; font-weight: 600; color: var(--subtle); }
-
-    .donate-controls { display: flex; flex-direction: column; gap: 8px; }
+    .donate-controls { display: flex; flex-direction: column; gap: 8px; align-items: flex-end; }
+    @media (max-width: 640px) { .donate-controls { align-items: stretch; width: 100%; } }
     .amt-row { display: flex; flex-wrap: wrap; gap: 6px; }
     .amt-btn {
       border: 1px solid var(--border); background: var(--surface-soft); color: var(--ink);
@@ -424,13 +442,13 @@
     .amt-btn.active { border-color: var(--emerald); background: var(--emerald-soft); color: var(--emerald); }
     .donate-action-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .custom-amt-input {
-      width: 104px; padding: 8px 10px; border-radius: 10px;
+      width: 96px; padding: 8px 10px; border-radius: 10px;
       border: 1px solid var(--border); background: var(--surface-soft); color: var(--ink);
       font-size: 13px; font-weight: 700; outline: none;
     }
     .btn-donate {
       border: none; background: linear-gradient(135deg, var(--emerald), #248A3D);
-      color: #fff; font-size: 13px; font-weight: 700; padding: 9px 16px; border-radius: 10px; cursor: pointer;
+      color: #fff; font-size: 13px; font-weight: 700; padding: 9px 18px; border-radius: 10px; cursor: pointer;
     }
     .upi-box { margin-top: 12px; padding: 14px; border-radius: 14px; background: var(--surface-soft); text-align: center; }
     .upi-id-pill {
@@ -483,7 +501,7 @@
 <body>
   <header>
     <div class="nav-wrap">
-      <div class="brand">
+      <div class="brand" id="brandHomeBtn" role="button" tabindex="0">
         <div class="brand-mark">
           <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
             <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
@@ -493,6 +511,8 @@
         <span class="pro-pill">Pro</span>
       </div>
       <div class="nav-actions">
+        <button type="button" id="pwaInstallBtn" class="install-btn hidden" title="Install App">Install App</button>
+        <span class="engine-pill"><span class="engine-dot"></span>Local Engine</span>
         <button type="button" id="themeBtn" class="theme-toggle" aria-label="Toggle theme" title="Toggle Theme">
           <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
@@ -503,20 +523,15 @@
   </header>
 
   <main>
-    <section class="hero">
-      <h1>Compress, trim &amp; refine <span>in seconds</span></h1>
-      <p>Fast audio compression, target-size fitting, video shrinking, exact trimming, peak normalization &amp; MP3 extraction right in your browser.</p>
-    </section>
-
     <section id="dropZone" class="card dropzone">
-      <input type="file" id="filePicker" accept="audio/*,video/*" class="hidden" />
+      <input type="file" id="filePicker" accept="audio/*,video/*" multiple class="hidden" />
       <div class="drop-icon">
         <svg width="24" height="24" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
           <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
         </svg>
       </div>
-      <h2>Drop an audio or video file here, or <span>browse device</span></h2>
-      <p>MP3, WAV, M4A, OGG, FLAC &bull; MP4, WebM, MOV, MKV &bull; Instant One-Click Export</p>
+      <h1>Select one or multiple audio/video files, or <span>browse</span></h1>
+      <p>MP3, WAV, M4A, OGG, FLAC &bull; MP4, WebM, MOV, MKV &bull; Single or Batch Queue</p>
     </section>
 
     <div id="studio" class="workspace hidden">
@@ -528,6 +543,15 @@
           <span>Back</span>
         </button>
         <span id="navContextHint" style="font-size:12px; font-weight:600; color:var(--subtle);"></span>
+      </div>
+
+      <!-- Batch Queue Box (shown when 2+ files selected) -->
+      <div id="batchQueueBox" class="card queue-card hidden">
+        <div class="queue-head">
+          <h3 id="batchTitle">Batch Queue (2 files)</h3>
+          <button type="button" id="addMoreFilesBtn" class="btn-ghost" style="padding:5px 11px; font-size:11.5px;">+ Add Files</button>
+        </div>
+        <div id="queueList" class="queue-list"></div>
       </div>
 
       <div class="card file-bar">
@@ -543,7 +567,7 @@
             </div>
           </div>
         </div>
-        <button type="button" id="replaceBtn" class="btn-ghost">Replace File</button>
+        <button type="button" id="replaceBtn" class="btn-ghost">Replace / Add</button>
       </div>
 
       <div class="card controls-card">
@@ -557,7 +581,8 @@
             <button type="button" id="modeTargetBtn" class="seg-item">Target Size</button>
           </div>
           <div id="videoTabs" class="segmented hidden">
-            <button type="button" id="vModeCompressBtn" class="seg-item active">Compress</button>
+            <button type="button" id="vModeCompressBtn" class="seg-item active">Presets</button>
+            <button type="button" id="vModeTargetBtn" class="seg-item">Target Size</button>
             <button type="button" id="vModeAudioBtn" class="seg-item">Extract MP3</button>
           </div>
         </div>
@@ -613,7 +638,7 @@
           </div>
 
           <div id="audioTargetPanel" class="hidden">
-            <label class="field-label">Target Size</label>
+            <label class="field-label">Target Audio Size</label>
             <div class="target-group">
               <input type="number" id="targetNum" min="1" step="any" value="2" />
               <select id="targetUnit">
@@ -657,6 +682,25 @@
             </div>
           </div>
 
+          <div id="videoTargetPanel" class="hidden">
+            <label class="field-label">Target Video Size</label>
+            <div class="target-group">
+              <input type="number" id="vTargetNum" min="0.5" step="any" value="5" />
+              <select id="vTargetUnit">
+                <option value="MB" selected>MB</option>
+                <option value="KB">KB</option>
+              </select>
+            </div>
+            <div id="vAutoSpecLine" style="font-size:12px; font-weight:700; color:var(--accent-2); margin-top:8px;"></div>
+            <div class="quick-chips">
+              <button type="button" data-vv="2" data-vu="MB" class="chip-btn vchip-btn">2 MB</button>
+              <button type="button" data-vv="5" data-vu="MB" class="chip-btn vchip-btn">5 MB</button>
+              <button type="button" data-vv="10" data-vu="MB" class="chip-btn vchip-btn">10 MB</button>
+              <button type="button" data-vv="15" data-vu="MB" class="chip-btn vchip-btn">15 MB</button>
+              <button type="button" data-vv="25" data-vu="MB" class="chip-btn vchip-btn">25 MB</button>
+            </div>
+          </div>
+
           <div id="videoExtractPanel" class="hidden">
             <div class="row-2">
               <div>
@@ -681,19 +725,44 @@
         </div>
 
         <div class="trim-box">
-          <div>
-            <label class="field-label">Trim Range (sec)</label>
-            <div class="trim-controls">
-              <input type="number" id="trimStart" min="0" step="0.1" value="0" class="trim-num" />
-              <input type="range" id="trimEndRange" min="0" max="100" step="0.5" value="100" />
-              <input type="number" id="trimEnd" min="0" step="0.1" value="0" class="trim-num" />
+          <div class="trim-top-grid">
+            <div>
+              <label class="field-label">Trim Range (sec)</label>
+              <div class="trim-controls">
+                <input type="number" id="trimStart" min="0" step="0.1" value="0" class="trim-num" />
+                <input type="range" id="trimEndRange" min="0" max="100" step="0.5" value="100" />
+                <input type="number" id="trimEnd" min="0" step="0.1" value="0" class="trim-num" />
+              </div>
+            </div>
+            <div>
+              <label class="check-label">
+                <input type="checkbox" id="normToggle" />
+                <span>Normalize Peak Volume</span>
+              </label>
             </div>
           </div>
-          <div>
+
+          <div id="audioFxRow" class="audio-fx-row">
             <label class="check-label">
-              <input type="checkbox" id="normToggle" />
-              <span>Normalize Peak Volume</span>
+              <input type="checkbox" id="trimSilenceToggle" />
+              <span>Trim Leading &amp; Trailing Silence</span>
             </label>
+            <label class="check-label">
+              <input type="checkbox" id="fadeInToggle" />
+              <span>Fade-In (1.5s)</span>
+            </label>
+            <label class="check-label">
+              <input type="checkbox" id="fadeOutToggle" />
+              <span>Fade-Out (1.5s)</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="filename-box">
+          <label for="customFileName">Output File Name:</label>
+          <div class="filename-input-wrap">
+            <input type="text" id="customFileName" placeholder="output-file" />
+            <span id="customFileExt" class="filename-ext">.mp3</span>
           </div>
         </div>
 
@@ -770,115 +839,60 @@
       </section>
     </div>
 
-    <!-- 2x2 iOS Grid System -->
-    <section class="bento-grid" aria-label="Core Media Tools Grid">
+    <!-- 2x2 iOS Studio Bento Grid -->
+    <section class="bento-grid" aria-label="SonicShrink Studio Features">
       <div class="card bento-card clickable" id="openAudioCard" role="button" tabindex="0">
         <div class="bento-top">
-          <span class="bento-pill">Audio</span>
-          <span class="bento-cta">Open &rarr;</span>
+          <span class="bento-tag">01 / AUDIO STUDIO</span>
+          <span class="bento-cta">Open Audio &rarr;</span>
         </div>
-        <h3>Audio Compression &amp; Trim</h3>
-        <p>Preset bitrates, exact target sizing, segment trimming &amp; peak normalization.</p>
+        <h3>Batch Audio, Trim &amp; Fade</h3>
+        <p>Compress single or multiple files, trim silence, apply fade-in/out &amp; normalize peaks.</p>
       </div>
 
       <div class="card bento-card clickable" id="openVideoCard" role="button" tabindex="0">
         <div class="bento-top">
-          <span class="bento-pill violet">Video</span>
-          <span class="bento-cta" style="color:var(--accent-2);">Open &rarr;</span>
+          <span class="bento-tag violet">02 / VIDEO STUDIO</span>
+          <span class="bento-cta" style="color:var(--accent-2);">Open Video Options &rarr;</span>
         </div>
-        <h3>Video Shrink &amp; MP3 Extract</h3>
-        <p>Compress resolution and bitrate or extract a clean MP3 track from video.</p>
+        <h3>Video Target Size &amp; MP3 Extract</h3>
+        <p>Shrink video by preset or exact MB target size, or extract clean MP3 audio tracks.</p>
       </div>
 
       <div class="card bento-card">
         <div class="bento-top">
-          <span class="bento-pill emerald">A/B Wave</span>
-          <span style="font-size:11.5px; font-weight:700; color:var(--emerald);">Preview</span>
+          <span class="bento-tag">03 / PERFORMANCE</span>
         </div>
-        <h3>Waveform &amp; A/B Switch</h3>
-        <p>Compare original and compressed audio side-by-side with waveform scrubbing.</p>
+        <h3>Lean Architecture &amp; PWA</h3>
+        <p>Parallel worker pools with offline app install support for instant loading.</p>
       </div>
 
       <div class="card bento-card">
         <div class="bento-top">
-          <span class="bento-pill amber">Target &amp; Gain</span>
-          <span style="font-size:11.5px; font-weight:700; color:var(--amber);">Precision</span>
+          <span class="bento-tag emerald">04 / PRIVACY</span>
         </div>
-        <h3>Smart Target &amp; Normalization</h3>
-        <p>Hit exact KB/MB targets automatically and balance volume peaks cleanly.</p>
+        <h3>100% On-Device</h3>
+        <p>Nothing leaves your device&mdash;complete confidentiality by design.</p>
       </div>
     </section>
 
-    <!-- FB / Insta / YT Grid -->
-    <section class="social-grid" aria-label="YouTube, Instagram and Facebook Media Tools">
-      <div class="card social-card" data-social="yt" role="button" tabindex="0">
-        <div class="social-head">
-          <span class="social-badge yt">YouTube</span>
-          <span style="font-size:11.5px; font-weight:700; color:var(--subtle);">Studio &rarr;</span>
-        </div>
-        <h3>YouTube Audio &amp; Clip Prep</h3>
-        <p>Trim clips, normalize peaks &amp; export clean MP3 or compressed video files fast.</p>
+    <!-- Bottom Support Card -->
+    <section class="card support-card" id="donationBox" aria-label="Support SonicShrink Pro">
+      <div class="support-copy">
+        <div class="support-eyebrow">SUPPORT SONICSHRINK PRO</div>
+        <h3>Enjoying the tool? Buy a coffee</h3>
+        <p>SonicShrink runs free and privately on your device. If it saved you time or data, you can support its upkeep.</p>
       </div>
-
-      <div class="card social-card" data-social="ig" role="button" tabindex="0">
-        <div class="social-head">
-          <span class="social-badge ig">Instagram</span>
-          <span style="font-size:11.5px; font-weight:700; color:var(--subtle);">Reels &rarr;</span>
+      <div class="donate-controls">
+        <div class="amt-row" role="group" aria-label="Donation amounts">
+          <button type="button" class="amt-btn" data-amt="49">&#8377;49</button>
+          <button type="button" class="amt-btn active" data-amt="99">&#8377;99</button>
+          <button type="button" class="amt-btn" data-amt="199">&#8377;199</button>
+          <button type="button" class="amt-btn" data-amt="499">&#8377;499</button>
         </div>
-        <h3>Instagram Reel &amp; Story Fit</h3>
-        <p>Shrink video clips and tune 128–256 kbps audio for smooth Reel uploads.</p>
-      </div>
-
-      <div class="card social-card" data-social="fb" role="button" tabindex="0">
-        <div class="social-head">
-          <span class="social-badge fb">Facebook</span>
-          <span style="font-size:11.5px; font-weight:700; color:var(--subtle);">Share &rarr;</span>
-        </div>
-        <h3>Facebook Video &amp; Audio Slim</h3>
-        <p>Trim and slim heavy files into fast-loading formats for instant sharing.</p>
-      </div>
-    </section>
-
-    <!-- Bottom Grid: Speed & Support -->
-    <section class="highlights-grid" aria-label="Speed Engine and Support Grid">
-      <div class="card highlight-card">
-        <div>
-          <span class="bento-pill emerald" style="margin-bottom:8px;">Speed Engine</span>
-          <h3>Instant Load, Process &amp; Download</h3>
-          <p>Parallel worker MP3 encoding, zero server wait, and one-click file save.</p>
-        </div>
-        <div class="stat-mini-grid">
-          <div class="stat-mini">
-            <strong>1-Click</strong>
-            <span>Auto Save</span>
-          </div>
-          <div class="stat-mini">
-            <strong>Multi</strong>
-            <span>Workers</span>
-          </div>
-          <div class="stat-mini">
-            <strong>0 MB</strong>
-            <span>Server Lag</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="card highlight-card" id="donationBox">
-        <div>
-          <h3>Support SonicShrink Pro</h3>
-          <p>Enjoying fast browser media tools? Buy a coffee to support ongoing updates.</p>
-        </div>
-        <div class="donate-controls">
-          <div class="amt-row" role="group" aria-label="Donation amounts">
-            <button type="button" class="amt-btn" data-amt="49">&#8377;49</button>
-            <button type="button" class="amt-btn active" data-amt="99">&#8377;99</button>
-            <button type="button" class="amt-btn" data-amt="199">&#8377;199</button>
-            <button type="button" class="amt-btn" data-amt="499">&#8377;499</button>
-          </div>
-          <div class="donate-action-row">
-            <input type="number" id="customDonateAmt" min="1" step="1" value="99" class="custom-amt-input" aria-label="Custom amount in INR" />
-            <button type="button" id="openDonateModalBtn" class="btn-donate">Donate &#8377;99</button>
-          </div>
+        <div class="donate-action-row">
+          <input type="number" id="customDonateAmt" min="1" step="1" value="99" class="custom-amt-input" aria-label="Custom amount in INR" />
+          <button type="button" id="openDonateModalBtn" class="btn-donate">Donate &#8377;99</button>
         </div>
       </div>
     </section>
@@ -920,28 +934,22 @@
         </div>
       </div>
 
-      <div id="mSocial" class="m-pane hidden">
-        <h2 id="socialModalTitle">Social Media Studio</h2>
-        <p id="socialModalDesc">Pick a file from your device to compress, trim, normalize, or extract MP3 for one-click download.</p>
-        <button type="button" id="socialPickBtn" class="btn-primary" style="width:100%; margin-top:6px;">Select File From Device</button>
-      </div>
-
       <div id="mAbout" class="m-pane hidden">
         <h2>About SonicShrink Pro</h2>
-        <p>Fast browser audio and video compression, trimming, peak normalization, and MP3 extraction.</p>
+        <p>Fast on-device audio and video compression, batch queue processing, target-size video fitting, silence trimming, fade-in/out, peak normalization, and MP3 extraction.</p>
       </div>
       <div id="mFaq" class="m-pane hidden">
         <h2>FAQ</h2>
-        <p><strong>Are files uploaded?</strong><br>No. Files stay in your browser session.</p>
-        <p><strong>How does one-click download work?</strong><br>As soon as compression or extraction finishes, the file triggers a direct download automatically and stays available in the Download button.</p>
+        <p><strong>Are files uploaded?</strong><br>No. Everything runs locally on your device.</p>
+        <p><strong>Can I compress multiple files at once?</strong><br>Yes. Select multiple audio or video files and SonicShrink Pro will process and download each file automatically in sequence.</p>
       </div>
       <div id="mPrivacy" class="m-pane hidden">
         <h2>Privacy Policy</h2>
-        <p>Media files are processed directly in your browser.</p>
+        <p>Nothing leaves your device&mdash;complete confidentiality by design.</p>
       </div>
       <div id="mTerms" class="m-pane hidden">
         <h2>Terms of Use</h2>
-        <p>Provided "as is" for browser media processing.</p>
+        <p>Provided "as is" for on-device media processing.</p>
       </div>
       <div id="mContact" class="m-pane hidden">
         <h2>Contact Us</h2>
@@ -958,6 +966,62 @@
 
   <script>
     const $ = (id) => document.getElementById(id);
+
+    // PWA Manifest & Offline Service Worker Setup
+    (function initPwa() {
+      try {
+        const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="44" fill="#0A84FF"/><path d="M104 34L48 106h48l-8 52 56-72H96l8-52z" fill="#fff"/></svg>`;
+        const iconUrl = 'data:image/svg+xml;base64,' + btoa(iconSvg);
+        const manifest = {
+          name: 'SonicShrink Pro',
+          short_name: 'SonicShrink',
+          start_url: location.href,
+          display: 'standalone',
+          background_color: '#F2F2F7',
+          theme_color: '#0A84FF',
+          icons: [{ src: iconUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' }]
+        };
+        const mBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        $('pwaManifestLink').href = URL.createObjectURL(mBlob);
+
+        if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+          const swCode = `
+            const CACHE = 'sonicshrink-pro-v1';
+            self.addEventListener('install', (e) => {
+              self.skipWaiting();
+              e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./', 'https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.1/lame.min.js']).catch(() => {})));
+            });
+            self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+            self.addEventListener('fetch', (e) => {
+              if (e.request.method !== 'GET') return;
+              e.respondWith(
+                fetch(e.request).then((res) => {
+                  const copy = res.clone();
+                  caches.open(CACHE).then((c) => c.put(e.request, copy)).catch(() => {});
+                  return res;
+                }).catch(() => caches.match(e.request))
+              );
+            });
+          `;
+          const swUrl = URL.createObjectURL(new Blob([swCode], { type: 'application/javascript' }));
+          navigator.serviceWorker.register(swUrl).catch(() => {});
+        }
+      } catch (_) {}
+    })();
+
+    let deferredInstallPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      $('pwaInstallBtn').classList.remove('hidden');
+    });
+    $('pwaInstallBtn').addEventListener('click', async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      $('pwaInstallBtn').classList.add('hidden');
+    });
 
     if (localStorage.getItem('ss_theme') === 'dark') document.body.classList.add('dark');
     $('themeBtn').addEventListener('click', () => {
@@ -980,43 +1044,6 @@
       $('cMsg').textContent = 'Message sent!';
       $('cMsg').classList.remove('hidden');
       e.target.reset();
-    });
-
-    const socialInfo = {
-      yt: {
-        title: 'YouTube Audio & Clip Studio',
-        desc: 'Select a video or audio clip from your device to trim, normalize volume, compress size, or extract MP3 with instant download.',
-        kind: 'video'
-      },
-      ig: {
-        title: 'Instagram Reel & Story Studio',
-        desc: 'Select a video or audio clip from your device to shrink file weight and optimize bitrate for Reels & Stories.',
-        kind: 'video'
-      },
-      fb: {
-        title: 'Facebook Video & Audio Studio',
-        desc: 'Select a video or audio clip from your device to slim down heavy files for quick Facebook sharing.',
-        kind: 'video'
-      }
-    };
-    let pendingSocialKind = 'video';
-    document.querySelectorAll('.social-card').forEach(card => {
-      const openSocial = () => {
-        const info = socialInfo[card.dataset.social] || socialInfo.yt;
-        pendingSocialKind = info.kind;
-        $('socialModalTitle').textContent = info.title;
-        $('socialModalDesc').textContent = info.desc;
-        document.querySelectorAll('.m-pane').forEach(p => p.classList.add('hidden'));
-        $('mSocial').classList.remove('hidden');
-        $('modalWrap').classList.remove('hidden');
-      };
-      card.addEventListener('click', openSocial);
-      card.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openSocial(); } });
-    });
-    $('socialPickBtn').addEventListener('click', () => {
-      $('modalWrap').classList.add('hidden');
-      $('filePicker').dataset.pendingKind = pendingSocialKind;
-      $('filePicker').click();
     });
 
     function triggerInstantDownload(url, filename) {
@@ -1073,6 +1100,8 @@
       return actx;
     }
 
+    let fileQueue = [];
+    let activeIdx = 0;
     let file = null, isVideo = false, mediaDuration = 0;
     let decodedAudio = null, origUrl = null, outUrl = null;
     let peaks = [], waveRatio = 0, abMode = 'out', playing = false;
@@ -1093,15 +1122,69 @@
       return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
     }
 
+    function sanitizeFilename(raw, fallback) {
+      const cleaned = (raw || '').trim().replace(/[\\/:*?"<>|]+/g, '-');
+      return cleaned || fallback;
+    }
+
+    function updateCustomFilenameUI() {
+      if (!file) return;
+      const base = file.name.replace(/\.[^/.]+$/, '');
+      if (!isVideo) {
+        $('customFileName').value = `${base}-compressed`;
+        $('customFileExt').textContent = '.mp3';
+      } else if (videoAction === 'extract') {
+        $('customFileName').value = `${base}-audio`;
+        $('customFileExt').textContent = '.mp3';
+      } else {
+        $('customFileName').value = `${base}-shrunk`;
+        $('customFileExt').textContent = '.mp4';
+      }
+    }
+
+    function renderBatchQueue() {
+      if (fileQueue.length <= 1) {
+        $('batchQueueBox').classList.add('hidden');
+        return;
+      }
+      $('batchQueueBox').classList.remove('hidden');
+      $('batchTitle').textContent = `Batch Queue (${fileQueue.length} files)`;
+      $('queueList').innerHTML = '';
+      fileQueue.forEach((item, idx) => {
+        const row = document.createElement('div');
+        row.className = 'q-item' + (idx === activeIdx ? ' active' : '');
+        const left = document.createElement('span');
+        left.className = 'q-name';
+        left.textContent = `${idx + 1}. ${item.file.name} (${fmtBytes(item.file.size)})`;
+        const right = document.createElement('span');
+        right.className = 'q-status' + (item.status === 'Done' ? ' done' : '');
+        right.textContent = item.status || 'Ready';
+        row.appendChild(left);
+        row.appendChild(right);
+        row.addEventListener('click', () => {
+          if (!$('runBtn').disabled && idx !== activeIdx) {
+            selectQueueItem(idx);
+          }
+        });
+        $('queueList').appendChild(row);
+      });
+    }
+
     function goBackToHome() {
       stopAll();
+      fileQueue = [];
+      activeIdx = 0;
+      file = null;
       $('studio').classList.add('hidden');
       $('resultBox').classList.add('hidden');
+      $('batchQueueBox').classList.add('hidden');
       $('dropZone').classList.remove('hidden');
       $('filePicker').value = '';
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
     $('backBtn').addEventListener('click', goBackToHome);
+    $('brandHomeBtn').addEventListener('click', goBackToHome);
+    $('brandHomeBtn').addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); goBackToHome(); } });
 
     function openStudioView(targetKind) {
       if (file) {
@@ -1114,10 +1197,12 @@
           isVideo = false;
           switchToAudioMode();
         }
+        updateCustomFilenameUI();
         refreshAllEstimates();
         $('studio').scrollIntoView({ behavior: 'smooth', block: 'start' });
       } else {
         $('filePicker').dataset.pendingKind = targetKind || '';
+        $('filePicker').dataset.appendMode = '0';
         $('filePicker').click();
       }
     }
@@ -1130,21 +1215,60 @@
 
     $('dropZone').addEventListener('click', () => {
       $('filePicker').dataset.pendingKind = '';
+      $('filePicker').dataset.appendMode = '0';
       $('filePicker').click();
     });
     $('replaceBtn').addEventListener('click', () => {
-      $('filePicker').dataset.pendingKind = isVideo ? 'video' : 'audio';
+      $('filePicker').dataset.pendingKind = '';
+      $('filePicker').dataset.appendMode = '0';
       $('filePicker').click();
     });
+    $('addMoreFilesBtn').addEventListener('click', () => {
+      $('filePicker').dataset.pendingKind = '';
+      $('filePicker').dataset.appendMode = '1';
+      $('filePicker').click();
+    });
+
     $('dropZone').addEventListener('dragover', (e) => { e.preventDefault(); $('dropZone').classList.add('over'); });
     $('dropZone').addEventListener('dragleave', () => $('dropZone').classList.remove('over'));
     $('dropZone').addEventListener('drop', (e) => {
       e.preventDefault(); $('dropZone').classList.remove('over');
-      if (e.dataTransfer.files[0]) loadMedia(e.dataTransfer.files[0]);
+      if (e.dataTransfer.files && e.dataTransfer.files.length) {
+        handleIncomingFiles(e.dataTransfer.files, '', false);
+      }
     });
     $('filePicker').addEventListener('change', (e) => {
-      if (e.target.files[0]) loadMedia(e.target.files[0], e.target.dataset.pendingKind || '');
+      if (e.target.files && e.target.files.length) {
+        handleIncomingFiles(e.target.files, e.target.dataset.pendingKind || '', e.target.dataset.appendMode === '1');
+      }
     });
+
+    async function handleIncomingFiles(fileListObj, forcedKind = '', append = false) {
+      const incoming = Array.from(fileListObj).map(f => ({ file: f, status: 'Ready' }));
+      if (append && fileQueue.length) {
+        fileQueue = fileQueue.concat(incoming);
+        renderBatchQueue();
+        updateRunButtonLabel();
+        return;
+      }
+      fileQueue = incoming;
+      activeIdx = 0;
+      renderBatchQueue();
+      await selectQueueItem(0, forcedKind);
+    }
+
+    function updateRunButtonLabel() {
+      const count = fileQueue.length;
+      if (count > 1) {
+        $('runBtn').textContent = `Process All (${count} Files)`;
+      } else if (!isVideo) {
+        $('runBtn').textContent = 'Compress & Download';
+      } else if (videoAction === 'extract') {
+        $('runBtn').textContent = 'Extract MP3 & Save';
+      } else {
+        $('runBtn').textContent = 'Compress & Download';
+      }
+    }
 
     function switchToAudioMode() {
       $('kindIcon').classList.remove('video');
@@ -1154,9 +1278,10 @@
       $('videoTabs').classList.add('hidden');
       $('audioBox').classList.remove('hidden');
       $('audioTabs').classList.remove('hidden');
+      $('audioFxRow').classList.remove('hidden');
       $('subHint').textContent = 'Select a preset or target size to preview estimated output';
-      $('navContextHint').textContent = 'Audio Studio';
-      $('runBtn').textContent = 'Compress & Download';
+      $('navContextHint').textContent = fileQueue.length > 1 ? `Batch Studio (${fileQueue.length} files)` : 'Audio Studio';
+      updateRunButtonLabel();
     }
 
     function switchToVideoMode(defaultAct = 'shrink') {
@@ -1167,12 +1292,14 @@
       $('audioTabs').classList.add('hidden');
       $('videoBox').classList.remove('hidden');
       $('videoTabs').classList.remove('hidden');
-      $('navContextHint').textContent = 'Video Studio';
+      $('navContextHint').textContent = fileQueue.length > 1 ? `Batch Studio (${fileQueue.length} files)` : 'Video Studio';
       setVideoAction(defaultAct);
     }
 
-    async function loadMedia(f, forcedKind = '') {
+    async function selectQueueItem(idx, forcedKind = '') {
       stopAll();
+      activeIdx = idx;
+      const f = fileQueue[idx].file;
       file = f;
       decodedAudio = null;
       mediaDuration = 0;
@@ -1195,9 +1322,11 @@
       $('trimEnd').value = '0';
       $('trimEndRange').value = '100';
       $('kindIcon').textContent = ext;
+      renderBatchQueue();
 
       if (isVideo) {
         switchToVideoMode('shrink');
+        updateCustomFilenameUI();
         const v = document.createElement('video');
         v.preload = 'metadata';
         v.src = origUrl;
@@ -1207,9 +1336,11 @@
           $('fSpecBadge').textContent = `• ${v.videoWidth || '?'}×${v.videoHeight || '?'}`;
           initTrimBounds(mediaDuration);
           refreshAllEstimates();
+          refreshVideoTargetSpec();
         };
       } else {
         switchToAudioMode();
+        updateCustomFilenameUI();
         try {
           const ab = await f.arrayBuffer();
           decodedAudio = await getActx().decodeAudioData(ab);
@@ -1282,21 +1413,23 @@
       $('trimEndRange').value = '100';
     }
 
-    function getTrimSeconds() {
+    function getTrimSeconds(customDur) {
+      const activeDur = customDur !== undefined ? customDur : mediaDuration;
       const s = Math.max(0, parseFloat($('trimStart').value) || 0);
       const rawEnd = parseFloat($('trimEnd').value);
-      const e = (isFinite(rawEnd) && rawEnd > 0) ? rawEnd : mediaDuration;
-      const start = Math.min(s, Math.max(0, mediaDuration - 0.2));
-      const end = Math.max(start + 0.2, Math.min(mediaDuration || e, e));
+      const e = (isFinite(rawEnd) && rawEnd > 0 && customDur === undefined) ? rawEnd : activeDur;
+      const start = Math.min(s, Math.max(0, activeDur - 0.2));
+      const end = Math.max(start + 0.2, Math.min(activeDur || e, e));
       return { start, end, span: Math.max(0.2, end - start) };
     }
 
-    $('trimStart').addEventListener('input', () => { refreshAllEstimates(); refreshTargetSpec(); });
+    $('trimStart').addEventListener('input', () => { refreshAllEstimates(); refreshTargetSpec(); refreshVideoTargetSpec(); });
     $('trimEndRange').addEventListener('input', () => {
       if (!mediaDuration) return;
       $('trimEnd').value = (mediaDuration * (parseFloat($('trimEndRange').value) / 100)).toFixed(1);
       refreshAllEstimates();
       refreshTargetSpec();
+      refreshVideoTargetSpec();
     });
     $('trimEnd').addEventListener('input', () => {
       if (!mediaDuration) return;
@@ -1304,6 +1437,7 @@
       $('trimEndRange').value = Math.round((v / mediaDuration) * 100);
       refreshAllEstimates();
       refreshTargetSpec();
+      refreshVideoTargetSpec();
     });
 
     $('srSelect').addEventListener('change', refreshAllEstimates);
@@ -1341,20 +1475,28 @@
 
     function setVideoAction(act) {
       videoAction = act;
+      $('vModeCompressBtn').classList.toggle('active', act === 'shrink');
+      $('vModeTargetBtn').classList.toggle('active', act === 'vtarget');
+      $('vModeAudioBtn').classList.toggle('active', act === 'extract');
+      $('videoShrinkPanel').classList.toggle('hidden', act !== 'shrink');
+      $('videoTargetPanel').classList.toggle('hidden', act !== 'vtarget');
+      $('videoExtractPanel').classList.toggle('hidden', act !== 'extract');
+      $('audioFxRow').classList.toggle('hidden', act !== 'extract');
+
       if (act === 'shrink') {
-        $('vModeCompressBtn').classList.add('active'); $('vModeAudioBtn').classList.remove('active');
-        $('videoShrinkPanel').classList.remove('hidden'); $('videoExtractPanel').classList.add('hidden');
         $('subHint').textContent = 'Select a video preset to preview estimated size';
-        $('runBtn').textContent = 'Compress & Download';
+      } else if (act === 'vtarget') {
+        $('subHint').textContent = 'Set an exact MB target size for automatic video bitrate & resolution';
+        refreshVideoTargetSpec();
       } else {
-        $('vModeAudioBtn').classList.add('active'); $('vModeCompressBtn').classList.remove('active');
-        $('videoExtractPanel').classList.remove('hidden'); $('videoShrinkPanel').classList.add('hidden');
-        $('subHint').textContent = 'Extract an MP3 track with one-click download';
-        $('runBtn').textContent = 'Extract MP3 & Save';
+        $('subHint').textContent = 'Extract an MP3 track with fade, silence trim & one-click download';
       }
+      updateCustomFilenameUI();
+      updateRunButtonLabel();
       refreshAllEstimates();
     }
     $('vModeCompressBtn').addEventListener('click', () => setVideoAction('shrink'));
+    $('vModeTargetBtn').addEventListener('click', () => setVideoAction('vtarget'));
     $('vModeAudioBtn').addEventListener('click', () => setVideoAction('extract'));
 
     document.querySelectorAll('.vpreset').forEach(b => {
@@ -1368,7 +1510,7 @@
       });
     });
 
-    document.querySelectorAll('.chip-btn').forEach(c => {
+    document.querySelectorAll('.chip-btn:not(.vchip-btn)').forEach(c => {
       c.addEventListener('click', () => {
         $('targetNum').value = c.dataset.v;
         $('targetUnit').value = c.dataset.u;
@@ -1378,9 +1520,19 @@
     $('targetNum').addEventListener('input', refreshTargetSpec);
     $('targetUnit').addEventListener('change', refreshTargetSpec);
 
-    function calcTargetSpec() {
-      const { span } = getTrimSeconds();
-      const dur = Math.max(0.5, span || mediaDuration || 10);
+    document.querySelectorAll('.vchip-btn').forEach(c => {
+      c.addEventListener('click', () => {
+        $('vTargetNum').value = c.dataset.vv;
+        $('vTargetUnit').value = c.dataset.vu;
+        refreshVideoTargetSpec();
+      });
+    });
+    $('vTargetNum').addEventListener('input', refreshVideoTargetSpec);
+    $('vTargetUnit').addEventListener('change', refreshVideoTargetSpec);
+
+    function calcTargetSpec(customDur) {
+      const { span } = getTrimSeconds(customDur);
+      const dur = Math.max(0.5, span || customDur || mediaDuration || 10);
       const val = parseFloat($('targetNum').value) || 1;
       const bytes = $('targetUnit').value === 'MB' ? val * 1024 * 1024 : val * 1024;
       const ideal = Math.floor((bytes * 8 * 0.92) / dur / 1000);
@@ -1406,42 +1558,109 @@
       }
     }
 
+    function calcVideoTargetSpec(customDur) {
+      const { span } = getTrimSeconds(customDur);
+      const dur = Math.max(0.5, span || customDur || mediaDuration || 10);
+      const val = parseFloat($('vTargetNum').value) || 5;
+      const targetBytes = $('vTargetUnit').value === 'MB' ? val * 1024 * 1024 : val * 1024;
+      const totalBps = Math.floor((targetBytes * 8 * 0.88) / dur);
+      const videoBps = Math.max(180000, Math.min(4000000, totalBps - 96000));
+      let h = 720, fps = 30;
+      if (videoBps < 450000) { h = 360; fps = 24; }
+      else if (videoBps < 1100000) { h = 480; fps = 24; }
+      return { h, bps: videoBps, fps, dur };
+    }
+
+    function refreshVideoTargetSpec() {
+      if (!isVideo) return;
+      const vt = calcVideoTargetSpec();
+      $('vAutoSpecLine').textContent = `Auto: ${vt.h}p • ${(vt.bps / 1000).toFixed(0)} kbps • ${vt.fps}fps • Est. ~${fmtBytes(estimateVideoBytes(vt.bps, vt.dur))}`;
+    }
+
     $('runBtn').addEventListener('click', async () => {
-      if (!file) return;
-      const t0 = performance.now();
+      if (!fileQueue.length) return;
       stopAll();
       $('runBtn').disabled = true;
       $('progBox').classList.remove('hidden');
       $('resultBox').classList.add('hidden');
 
+      const totalFiles = fileQueue.length;
       try {
-        if (!isVideo) {
-          let kbps, sr, ch;
-          if (audioMode === 'target') {
-            const t = calcTargetSpec();
-            kbps = t.kbps; sr = t.sr; ch = t.ch;
+        for (let i = 0; i < totalFiles; i++) {
+          const item = fileQueue[i];
+          item.status = 'Processing...';
+          activeIdx = i;
+          renderBatchQueue();
+          const t0 = performance.now();
+          const f = item.file;
+          const itemIsVideo = f.type.startsWith('video/') || /\.(mp4|webm|mov|mkv|avi|m4v)$/i.test(f.name);
+          const customBase = totalFiles === 1
+            ? sanitizeFilename($('customFileName').value, f.name.replace(/\.[^/.]+$/, ''))
+            : sanitizeFilename(`${f.name.replace(/\.[^/.]+$/, '')}-shrunk`, 'output');
+
+          if (!itemIsVideo) {
+            const buf = (i === 0 && decodedAudio && f === file) ? decodedAudio : await getActx().decodeAudioData(await f.arrayBuffer());
+            let kbps, sr, ch;
+            if (audioMode === 'target') {
+              const t = calcTargetSpec(buf.duration);
+              kbps = t.kbps; sr = t.sr; ch = t.ch;
+            } else {
+              kbps = selKbps;
+              sr = parseInt($('srSelect').value, 10);
+              ch = $('chSelect').value === 'mono' ? 1 : Math.min(2, buf.numberOfChannels);
+            }
+            const { start, end } = totalFiles === 1 ? getTrimSeconds(buf.duration) : { start: 0, end: buf.duration };
+            const blob = await encodeAudioFromBuffer(buf, start, end, kbps, sr, ch, {
+              norm: $('normToggle').checked,
+              trimSilence: $('trimSilenceToggle').checked,
+              fadeIn: $('fadeInToggle').checked,
+              fadeOut: $('fadeOutToggle').checked
+            });
+            item.status = 'Done';
+            renderBatchQueue();
+            if (i === totalFiles - 1) {
+              file = f;
+              decodedAudio = buf;
+              mediaDuration = buf.duration;
+              buildPeaks(buf);
+              showAudioResult(blob, t0, `${kbps} kbps • ${(sr / 1000).toFixed(1)} kHz • ${ch === 1 ? 'Mono' : 'Stereo'}`, `${customBase}.mp3`);
+            } else {
+              const tmpUrl = URL.createObjectURL(blob);
+              triggerInstantDownload(tmpUrl, `${customBase}.mp3`);
+              setTimeout(() => URL.revokeObjectURL(tmpUrl), 3000);
+            }
+          } else if (videoAction === 'extract') {
+            setProg(15, `Extracting (${i + 1}/${totalFiles})...`);
+            const vAudioBuf = await getActx().decodeAudioData(await f.arrayBuffer());
+            const { start, end } = totalFiles === 1 ? getTrimSeconds(vAudioBuf.duration) : { start: 0, end: vAudioBuf.duration };
+            const kbps = parseInt($('extractBitrate').value, 10);
+            const ch = $('extractChannels').value === 'mono' ? 1 : Math.min(2, vAudioBuf.numberOfChannels);
+            const sr = kbps <= 64 ? 32000 : 44100;
+            const blob = await encodeAudioFromBuffer(vAudioBuf, start, end, kbps, sr, ch, {
+              norm: $('normToggle').checked,
+              trimSilence: $('trimSilenceToggle').checked,
+              fadeIn: $('fadeInToggle').checked,
+              fadeOut: $('fadeOutToggle').checked
+            });
+            item.status = 'Done';
+            renderBatchQueue();
+            const outName = totalFiles === 1 ? `${customBase}.mp3` : `${f.name.replace(/\.[^/.]+$/, '')}-audio.mp3`;
+            if (i === totalFiles - 1) {
+              file = f;
+              mediaDuration = vAudioBuf.duration;
+              buildPeaks(vAudioBuf);
+              showAudioResult(blob, t0, `${kbps} kbps • ${ch === 1 ? 'Mono' : 'Stereo'}`, outName);
+            } else {
+              const tmpUrl = URL.createObjectURL(blob);
+              triggerInstantDownload(tmpUrl, outName);
+              setTimeout(() => URL.revokeObjectURL(tmpUrl), 3000);
+            }
           } else {
-            kbps = selKbps;
-            sr = parseInt($('srSelect').value, 10);
-            ch = $('chSelect').value === 'mono' ? 1 : Math.min(2, decodedAudio ? decodedAudio.numberOfChannels : 2);
+            const vidCfg = videoAction === 'vtarget' ? calcVideoTargetSpec() : selVideo;
+            await runVideoShrink(t0, f, vidCfg, customBase, i === totalFiles - 1, totalFiles === 1);
+            item.status = 'Done';
+            renderBatchQueue();
           }
-          const { start, end } = getTrimSeconds();
-          const sourceBuf = decodedAudio || await getActx().decodeAudioData(await file.arrayBuffer());
-          const blob = await encodeAudioFromBuffer(sourceBuf, start, end, kbps, sr, ch, $('normToggle').checked);
-          showAudioResult(blob, t0, `${kbps} kbps • ${(sr / 1000).toFixed(1)} kHz • ${ch === 1 ? 'Mono' : 'Stereo'}`, '-compressed.mp3');
-        } else if (videoAction === 'extract') {
-          setProg(15, 'Extracting audio...');
-          const ab = await file.arrayBuffer();
-          const vAudioBuf = await getActx().decodeAudioData(ab);
-          const { start, end } = getTrimSeconds();
-          const kbps = parseInt($('extractBitrate').value, 10);
-          const ch = $('extractChannels').value === 'mono' ? 1 : Math.min(2, vAudioBuf.numberOfChannels);
-          const sr = kbps <= 64 ? 32000 : 44100;
-          const blob = await encodeAudioFromBuffer(vAudioBuf, start, end, kbps, sr, ch, $('normToggle').checked);
-          buildPeaks(vAudioBuf);
-          showAudioResult(blob, t0, `${kbps} kbps • ${ch === 1 ? 'Mono' : 'Stereo'}`, '-audio.mp3');
-        } else {
-          await runVideoShrink(t0);
         }
       } catch (err) {
         alert('Error: ' + err.message);
@@ -1451,13 +1670,22 @@
       }
     });
 
-    async function encodeAudioFromBuffer(sourceBuf, startSec, endSec, kbps, sr, ch, norm) {
-      setProg(22, 'Processing...');
-      const s0 = Math.max(0, Math.min(sourceBuf.duration, startSec));
-      const s1 = Math.max(s0 + 0.1, Math.min(sourceBuf.duration, endSec));
-      const span = s1 - s0;
-      const frameCount = Math.max(1, Math.round(span * sourceBuf.sampleRate));
-      const startFrame = Math.min(sourceBuf.length - 1, Math.floor(s0 * sourceBuf.sampleRate));
+    async function encodeAudioFromBuffer(sourceBuf, startSec, endSec, kbps, sr, ch, opts) {
+      setProg(22, 'Processing audio...');
+      let s0 = Math.max(0, Math.min(sourceBuf.duration, startSec));
+      let s1 = Math.max(s0 + 0.1, Math.min(sourceBuf.duration, endSec));
+      let startFrame = Math.min(sourceBuf.length - 1, Math.floor(s0 * sourceBuf.sampleRate));
+      let endFrame = Math.min(sourceBuf.length, Math.floor(s1 * sourceBuf.sampleRate));
+
+      if (opts.trimSilence) {
+        const thresh = 0.012;
+        const ch0 = sourceBuf.getChannelData(0);
+        while (startFrame < endFrame - 1024 && Math.abs(ch0[startFrame]) < thresh) startFrame++;
+        while (endFrame > startFrame + 1024 && Math.abs(ch0[endFrame - 1]) < thresh) endFrame--;
+      }
+
+      const frameCount = Math.max(1, endFrame - startFrame);
+      const span = frameCount / sourceBuf.sampleRate;
 
       const sliceBuf = getActx().createBuffer(sourceBuf.numberOfChannels, frameCount, sourceBuf.sampleRate);
       for (let c = 0; c < sourceBuf.numberOfChannels; c++) {
@@ -1475,13 +1703,27 @@
       }
 
       let gain = 1;
-      if (norm) {
+      if (opts.norm) {
         let peak = 0;
         for (let c = 0; c < workBuf.numberOfChannels; c++) {
           const d = workBuf.getChannelData(c);
           for (let i = 0; i < d.length; i += 8) { const a = Math.abs(d[i]); if (a > peak) peak = a; }
         }
         if (peak > 0 && peak < 0.98) gain = 0.96 / peak;
+      }
+
+      const fadeSamples = Math.min(Math.floor(workBuf.length * 0.35), Math.floor(1.5 * workBuf.sampleRate));
+      for (let c = 0; c < workBuf.numberOfChannels; c++) {
+        const d = workBuf.getChannelData(c);
+        if (opts.fadeIn && fadeSamples > 0) {
+          for (let i = 0; i < fadeSamples; i++) d[i] *= (i / fadeSamples);
+        }
+        if (opts.fadeOut && fadeSamples > 0) {
+          for (let i = 0; i < fadeSamples; i++) {
+            const idx = d.length - 1 - i;
+            if (idx >= 0) d[idx] *= (i / fadeSamples);
+          }
+        }
       }
 
       setProg(45, 'Encoding MP3...');
@@ -1495,11 +1737,12 @@
       return mp3Blob;
     }
 
-    async function runVideoShrink(t0) {
+    async function runVideoShrink(t0, targetFile, vidCfg, customBase, isLastItem, useCustomTrim) {
       if (typeof MediaRecorder === 'undefined') throw new Error('MediaRecorder not supported.');
       setProg(12, 'Loading video...');
+      const itemUrl = URL.createObjectURL(targetFile);
       const v = document.createElement('video');
-      v.src = origUrl;
+      v.src = itemUrl;
       v.playsInline = true;
       v.muted = false;
 
@@ -1508,11 +1751,11 @@
         v.onerror = () => rej(new Error('Failed to load video.'));
       });
 
-      const { start, end } = getTrimSeconds();
+      const { start, end } = useCustomTrim ? getTrimSeconds(v.duration) : { start: 0, end: v.duration };
       if (start > 0) v.currentTime = start;
 
       const srcW = v.videoWidth || 1280, srcH = v.videoHeight || 720;
-      const scale = Math.min(1, selVideo.h / srcH);
+      const scale = Math.min(1, vidCfg.h / srcH);
       const w = Math.max(2, Math.round((srcW * scale) / 2) * 2);
       const h = Math.max(2, Math.round((srcH * scale) / 2) * 2);
 
@@ -1520,7 +1763,7 @@
       canvas.width = w; canvas.height = h;
       const ctx = canvas.getContext('2d');
 
-      const tracks = [...canvas.captureStream(selVideo.fps).getVideoTracks()];
+      const tracks = [...canvas.captureStream(vidCfg.fps).getVideoTracks()];
       if (v.captureStream) tracks.push(...v.captureStream().getAudioTracks());
 
       const mimeCandidates = [
@@ -1533,7 +1776,7 @@
       const mime = mimeCandidates.find(m => MediaRecorder.isTypeSupported(m)) || 'video/webm';
       const outExt = mime.startsWith('video/mp4') ? 'mp4' : 'webm';
 
-      const rec = new MediaRecorder(new MediaStream(tracks), { mimeType: mime, videoBitsPerSecond: selVideo.bps });
+      const rec = new MediaRecorder(new MediaStream(tracks), { mimeType: mime, videoBitsPerSecond: vidCfg.bps });
       const chunks = [];
       rec.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
       const stopped = new Promise(res => { rec.onstop = res; });
@@ -1559,33 +1802,39 @@
       });
 
       await stopped;
+      URL.revokeObjectURL(itemUrl);
       setProg(100, 'Done');
       const blob = new Blob(chunks, { type: mime });
       const sec = ((performance.now() - t0) / 1000).toFixed(2);
-      if (outUrl) URL.revokeObjectURL(outUrl);
-      outUrl = URL.createObjectURL(blob);
+      const dlName = `${customBase}.${outExt}`;
 
-      const saved = Math.max(0, ((file.size - blob.size) / file.size) * 100);
-      $('kpiOrig').textContent = fmtBytes(file.size);
-      $('kpiOut').textContent = fmtBytes(blob.size);
-      $('kpiSave').textContent = blob.size < file.size ? `-${saved.toFixed(1)}%` : '0%';
-      $('vidSpecText').textContent = `${w}×${h} • ${(selVideo.bps / 1e6).toFixed(1)} Mbps • ${outExt.toUpperCase()}`;
-      $('speedNote').textContent = `Downloaded in ${sec}s`;
+      if (isLastItem) {
+        if (outUrl) URL.revokeObjectURL(outUrl);
+        outUrl = URL.createObjectURL(blob);
+        const saved = Math.max(0, ((targetFile.size - blob.size) / targetFile.size) * 100);
+        $('kpiOrig').textContent = fmtBytes(targetFile.size);
+        $('kpiOut').textContent = fmtBytes(blob.size);
+        $('kpiSave').textContent = blob.size < targetFile.size ? `-${saved.toFixed(1)}%` : '0%';
+        $('vidSpecText').textContent = `${w}×${h} • ${(vidCfg.bps / 1e6).toFixed(2)} Mbps • ${outExt.toUpperCase()}`;
+        $('speedNote').textContent = `Downloaded in ${sec}s`;
 
-      const base = file.name.replace(/\.[^/.]+$/, '');
-      const dlName = `${base}-shrunk.${outExt}`;
-      $('dlAnchor').href = outUrl;
-      $('dlAnchor').download = dlName;
-      $('dlLabel').textContent = `Download ${outExt.toUpperCase()} (${fmtBytes(blob.size)})`;
+        $('dlAnchor').href = outUrl;
+        $('dlAnchor').download = dlName;
+        $('dlLabel').textContent = `Download ${outExt.toUpperCase()} (${fmtBytes(blob.size)})`;
 
-      $('audioPreviewBox').classList.add('hidden');
-      $('videoPreviewBox').classList.remove('hidden');
-      $('vidOut').src = outUrl;
-      $('resultBox').classList.remove('hidden');
-      triggerInstantDownload(outUrl, dlName);
+        $('audioPreviewBox').classList.add('hidden');
+        $('videoPreviewBox').classList.remove('hidden');
+        $('vidOut').src = outUrl;
+        $('resultBox').classList.remove('hidden');
+        triggerInstantDownload(outUrl, dlName);
+      } else {
+        const tmpUrl = URL.createObjectURL(blob);
+        triggerInstantDownload(tmpUrl, dlName);
+        setTimeout(() => URL.revokeObjectURL(tmpUrl), 3000);
+      }
     }
 
-    function showAudioResult(blob, t0, specText, suffix) {
+    function showAudioResult(blob, t0, specText, dlName) {
       const sec = ((performance.now() - t0) / 1000).toFixed(2);
       if (outUrl) URL.revokeObjectURL(outUrl);
       outUrl = URL.createObjectURL(blob);
@@ -1597,8 +1846,6 @@
       $('outSpecText').textContent = specText;
       $('speedNote').textContent = `Downloaded in ${sec}s`;
 
-      const base = file.name.replace(/\.[^/.]+$/, '');
-      const dlName = `${base}${suffix}`;
       $('dlAnchor').href = outUrl;
       $('dlAnchor').download = dlName;
       $('dlLabel').textContent = `Download MP3 (${fmtBytes(blob.size)})`;
