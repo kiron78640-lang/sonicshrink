@@ -19,7 +19,7 @@
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
-    gtag('config', 'G-NN2MBJT90F');
+    gtag('config', 'G-NN2MBJT90F', { send_page_view: true, debug_mode: true });
   </script>
   <title>SonicShrink Pro — Studio</title>
   <style>
@@ -986,14 +986,23 @@
 
         if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
           const swCode = `
-            const CACHE = 'sonicshrink-pro-v1';
+            const CACHE = 'sonicshrink-pro-v2';
             self.addEventListener('install', (e) => {
               self.skipWaiting();
               e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./', 'https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.1/lame.min.js']).catch(() => {})));
             });
-            self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+            self.addEventListener('activate', (e) => {
+              e.waitUntil(
+                caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+                  .then(() => self.clients.claim())
+              );
+            });
             self.addEventListener('fetch', (e) => {
               if (e.request.method !== 'GET') return;
+              const url = e.request.url;
+              if (url.includes('googletagmanager.com') || url.includes('google-analytics.com') || url.includes('analytics.google.com')) {
+                return;
+              }
               e.respondWith(
                 fetch(e.request).then((res) => {
                   const copy = res.clone();
