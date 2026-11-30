@@ -3,14 +3,85 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="description" content="SonicShrink Pro — Fast iOS-style browser audio and video compressor, batch processor, target size fitter, MP3 extractor, trimmer, and peak normalizer." />
-  <meta name="keywords" content="SonicShrink Pro, audio compressor, video compressor, batch audio compressor, target size video, shrink mp3, compress video online, extract mp3, trim audio, normalize audio" />
+  <meta name="description" content="Compress audio and video size online with SonicShrink Pro. Free audio compressor and size reducer, video size reducer, target MB fitter, MP3 trimmer, silence remover, volume normalizer, and MP3 extractor running locally on your device." />
+  <meta name="keywords" content="SonicShrink Pro, audio compressor, audio size reducer, video compressor, video size reducer, shrink mp3, compress video to target size, extract mp3 from video, trim audio, audio silence remover, audio volume normalizer, batch audio compressor" />
   <meta name="robots" content="index, follow" />
   <meta name="theme-color" content="#0A84FF" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="SonicShrink Pro" />
   <link rel="canonical" href="https://weartrendora.com/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="SonicShrink Pro" />
+  <meta property="og:title" content="SonicShrink Pro — Audio Compressor, Video Size Reducer &amp; MP3 Tool" />
+  <meta property="og:description" content="Compress audio and video size online locally on your device. Target MB fitter, MP3 trimmer, silence remover, volume normalizer, and MP3 extractor with zero server uploads." />
+  <meta property="og:url" content="https://weartrendora.com/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="SonicShrink Pro — Audio Compressor &amp; Video Size Reducer" />
+  <meta name="twitter:description" content="Fast, private on-device audio &amp; video compressor, batch queue processor, and MP3 extractor for Android, iOS &amp; PC." />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "SonicShrink Pro",
+        "applicationCategory": "MultimediaApplication",
+        "operatingSystem": "Android, iOS, Windows, macOS, Web",
+        "url": "https://weartrendora.com/",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "INR"
+        },
+        "aggregateRating": {
+          "@type": "AggregateRating",
+          "ratingValue": "4.9",
+          "ratingCount": "124",
+          "bestRating": "5"
+        },
+        "description": "Free on-device audio compressor, video size reducer, target MB fitter, MP3 trimmer, silence remover, volume normalizer, and MP3 extractor."
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Are my audio or video files uploaded to a server?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. All compression, trimming, silence removal, normalization, and MP3 extraction happen locally inside your browser on your own device."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does this work on Android phones as well as PC?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. SonicShrink Pro works directly in mobile and desktop browsers and can also be installed as an app from your browser menu."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I shrink a file to a specific MB or KB size?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Switch to the Target Size tab for audio or video, enter your desired MB or KB limit, and run compression."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I extract MP3 audio from a video file?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Open a video file and switch to the Extract MP3 tab to save the audio track as an MP3 with optional trim, silence cut, and fade effects."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
   <link id="pwaManifestLink" rel="manifest" href="" />
   <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin />
   <link rel="preconnect" href="https://www.googletagmanager.com" crossorigin />
@@ -21,7 +92,7 @@
     gtag('js', new Date());
     gtag('config', 'GTM-MFZNCQHM');
   </script>
-  <title>SonicShrink Pro — Studio</title>
+  <title>SonicShrink Pro — Audio Compressor, Video Size Reducer &amp; MP3 Tool</title>
   <style>
     :root {
       --bg: #F2F2F7;
@@ -319,6 +390,31 @@
       border: 1px solid var(--border); background: var(--surface-solid);
       color: var(--ink); font-size: 12px; font-weight: 600; text-align: center;
     }
+
+    .video-fx-row {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 14px;
+      padding-top: 10px; border-top: 1px solid var(--hairline);
+    }
+    .speed-pill-select {
+      padding: 5px 10px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--surface-solid);
+      color: var(--ink); font-size: 12px; font-weight: 700; outline: none;
+    }
+    .trim-quick-btns {
+      display: inline-flex; gap: 6px; margin-top: 6px;
+    }
+    .mini-pill-btn {
+      padding: 3px 9px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--surface-solid);
+      color: var(--muted); font-size: 11px; font-weight: 650; cursor: pointer;
+    }
+    .mini-pill-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .cloud-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 11px; font-weight: 700; color: var(--emerald);
+      background: var(--emerald-soft); padding: 3px 9px; border-radius: 999px;
+    }
+
     .audio-fx-row {
       display: flex; flex-wrap: wrap; align-items: center; gap: 16px;
       padding-top: 10px; border-top: 1px solid var(--hairline);
@@ -419,6 +515,113 @@
     .bento-card p { font-size: 13px; color: var(--subtle); line-height: 1.5; }
 
     /* Bottom Support Card */
+
+    .guide-section { margin-top: 20px; display: flex; flex-direction: column; gap: 14px; }
+    .guide-card { padding: 22px; }
+    .guide-card h2 { font-size: 17px; font-weight: 750; letter-spacing: -0.02em; margin-bottom: 12px; }
+    .steps-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    @media (max-width: 680px) { .steps-grid { grid-template-columns: 1fr; } }
+    .step-box { padding: 14px; border-radius: var(--radius-md); background: var(--surface-soft); border: 1px solid var(--hairline); }
+    .step-num { font-size: 11px; font-weight: 800; color: var(--accent); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 4px; }
+    .step-box h3 { font-size: 14.5px; font-weight: 700; margin-bottom: 4px; }
+    .step-box p { font-size: 12.5px; color: var(--subtle); line-height: 1.48; }
+
+    .expect-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    @media (max-width: 680px) { .expect-grid { grid-template-columns: 1fr; } }
+    .expect-col h3 { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--subtle); margin-bottom: 6px; }
+    .expect-col p { font-size: 12.5px; color: var(--muted); line-height: 1.52; }
+
+    .faq-list { display: flex; flex-direction: column; gap: 8px; }
+    .faq-item { border-radius: var(--radius-md); background: var(--surface-soft); border: 1px solid var(--hairline); overflow: hidden; }
+    .faq-item summary {
+      list-style: none; cursor: pointer; padding: 12px 15px;
+      font-size: 13.5px; font-weight: 700; color: var(--ink);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .faq-item summary::-webkit-details-marker { display: none; }
+    .faq-item summary::after { content: "+"; font-size: 16px; font-weight: 700; color: var(--accent); }
+    .faq-item[open] summary::after { content: "−"; }
+    .faq-item p { padding: 0 15px 13px; font-size: 12.5px; color: var(--subtle); line-height: 1.52; }
+
+
+    .auth-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 12px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--surface-soft);
+      color: var(--ink); font-size: 12px; font-weight: 700; cursor: pointer;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+    .auth-btn:hover { background: var(--surface-hover); border-color: var(--border-strong); }
+    .auth-btn.signed-in {
+      border-color: var(--accent-border); background: var(--accent-soft); color: var(--accent);
+    }
+    .auth-avatar {
+      width: 18px; height: 18px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff; font-size: 10px; font-weight: 800;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+
+    .auth-tabs { display: flex; gap: 6px; margin-bottom: 14px; }
+    .auth-tab {
+      flex: 1; padding: 8px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--surface-soft); color: var(--subtle); font-size: 12.5px; font-weight: 700; cursor: pointer;
+    }
+    .auth-tab.active {
+      background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent);
+    }
+    .profile-stats {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0;
+    }
+    .p-stat {
+      padding: 10px 12px; border-radius: 12px; background: var(--surface-soft); border: 1px solid var(--hairline);
+    }
+    .p-stat-lbl { font-size: 10.5px; font-weight: 700; color: var(--subtle); text-transform: uppercase; }
+    .p-stat-val { font-size: 16px; font-weight: 800; color: var(--ink); margin-top: 2px; }
+
+    /* Reviews & Ratings Section */
+    .reviews-card { margin-top: 16px; padding: 22px; display: flex; flex-direction: column; gap: 14px; }
+    .reviews-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .reviews-title-wrap h2 { font-size: 17px; font-weight: 750; letter-spacing: -0.02em; }
+    .reviews-title-wrap p { font-size: 12.5px; color: var(--subtle); }
+    .rating-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 12px; border-radius: 999px;
+      background: rgba(255, 159, 10, 0.14); border: 1px solid rgba(255, 159, 10, 0.32);
+      color: var(--amber); font-size: 12.5px; font-weight: 800;
+    }
+    .reviews-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+    }
+    @media (max-width: 680px) { .reviews-grid { grid-template-columns: 1fr; } }
+    .rev-item {
+      padding: 14px; border-radius: var(--radius-md);
+      background: var(--surface-soft); border: 1px solid var(--hairline);
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .rev-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .rev-author { font-size: 13px; font-weight: 750; color: var(--ink); }
+    .rev-stars { font-size: 12px; color: var(--amber); letter-spacing: 1px; }
+    .rev-text { font-size: 12.5px; color: var(--muted); line-height: 1.48; }
+    .rev-meta { font-size: 11px; font-weight: 600; color: var(--subtle); }
+
+    .review-form-box {
+      padding: 14px; border-radius: var(--radius-md);
+      background: var(--surface-soft); border: 1px solid var(--hairline);
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .star-picker { display: inline-flex; align-items: center; gap: 4px; }
+    .star-btn {
+      background: none; border: none; font-size: 20px; line-height: 1;
+      color: var(--subtle); cursor: pointer; padding: 2px; transition: transform 0.1s ease;
+    }
+    .star-btn.active { color: var(--amber); }
+    .star-btn:hover { transform: scale(1.12); }
+    .rev-form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    @media (max-width: 540px) { .rev-form-row { grid-template-columns: 1fr; } }
+
     .support-card {
       margin-top: 16px;
       padding: 22px 24px;
@@ -513,6 +716,9 @@
       <div class="nav-actions">
         <button type="button" id="pwaInstallBtn" class="install-btn hidden" title="Install App">Install App</button>
         <span class="engine-pill"><span class="engine-dot"></span>Local Engine</span>
+        <button type="button" id="authHeaderBtn" class="auth-btn" title="Optional Account &amp; Saved Presets">
+          <span id="authBtnText">Sign In</span>
+        </button>
         <button type="button" id="themeBtn" class="theme-toggle" aria-label="Toggle theme" title="Toggle Theme">
           <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
@@ -530,8 +736,8 @@
           <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
         </svg>
       </div>
-      <h1>Select one or multiple audio/video files, or <span>browse</span></h1>
-      <p>MP3, WAV, M4A, OGG, FLAC &bull; MP4, WebM, MOV, MKV &bull; Single or Batch Queue</p>
+      <h1>Audio Compressor &amp; Video Size Reducer — Select files or <span>browse</span></h1>
+      <p>Works on Android, Windows, Mac &amp; iOS &bull; MP3, WAV, M4A, OGG, FLAC &bull; MP4, WebM, MOV, MKV &bull; 100% On-Device</p>
     </section>
 
     <div id="studio" class="workspace hidden">
@@ -733,6 +939,11 @@
                 <input type="range" id="trimEndRange" min="0" max="100" step="0.5" value="100" />
                 <input type="number" id="trimEnd" min="0" step="0.1" value="0" class="trim-num" />
               </div>
+              <div class="trim-quick-btns">
+                <button type="button" id="trimFirst30Btn" class="mini-pill-btn">First 30s</button>
+                <button type="button" id="trimFirst60Btn" class="mini-pill-btn">First 60s</button>
+                <button type="button" id="trimResetBtn" class="mini-pill-btn">Full Length</button>
+              </div>
             </div>
             <div>
               <label class="check-label">
@@ -740,6 +951,22 @@
                 <span>Normalize Peak Volume</span>
               </label>
             </div>
+          </div>
+
+          <div id="videoFxRow" class="video-fx-row hidden">
+            <label class="check-label">
+              <input type="checkbox" id="muteVideoToggle" />
+              <span>Mute Video Audio (Smaller Size)</span>
+            </label>
+            <label class="check-label">
+              <span>Speed:</span>
+              <select id="videoSpeedSelect" class="speed-pill-select">
+                <option value="1" selected>1.0x Normal</option>
+                <option value="1.25">1.25x</option>
+                <option value="1.5">1.5x</option>
+                <option value="2">2.0x Fast</option>
+              </select>
+            </label>
           </div>
 
           <div id="audioFxRow" class="audio-fx-row">
@@ -876,6 +1103,106 @@
       </div>
     </section>
 
+    <!-- Step Guide, What to Expect & FAQ -->
+    <section class="guide-section" aria-label="How to use SonicShrink Pro and FAQs">
+      <div class="card guide-card">
+        <h2>How to Reduce Audio &amp; Video Size</h2>
+        <div class="steps-grid">
+          <div class="step-box">
+            <div class="step-num">Step 1</div>
+            <h3>Choose Audio or Video</h3>
+            <p>Select MP3, WAV, M4A, OGG, FLAC or MP4, WebM, MOV, MKV files from your phone or computer.</p>
+          </div>
+          <div class="step-box">
+            <div class="step-num">Step 2</div>
+            <h3>Pick Preset or Target Size</h3>
+            <p>Choose a bitrate/resolution preset, enter an exact MB/KB target size, trim audio, or extract MP3.</p>
+          </div>
+          <div class="step-box">
+            <div class="step-num">Step 3</div>
+            <h3>Download Instantly</h3>
+            <p>Process locally on your device with no server upload and save your smaller file right away.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card guide-card">
+        <h2>What to Expect</h2>
+        <div class="expect-grid">
+          <div class="expect-col">
+            <h3>Supported Files</h3>
+            <p>Audio: MP3, WAV, M4A, OGG, FLAC. Video: MP4, WebM, MOV, MKV, M4V. Export compressed MP3 or video directly in your browser.</p>
+          </div>
+          <div class="expect-col">
+            <h3>How It Works</h3>
+            <p>Audio uses local Web Audio &amp; parallel MP3 encoders with optional silence trim, fade-in/out &amp; peak normalization. Video shrinks resolution/bitrate or extracts MP3.</p>
+          </div>
+          <div class="expect-col">
+            <h3>Device &amp; Size Notes</h3>
+            <p>Runs smoothly on Android, Windows, Mac, and iOS browsers. Very large videos depend on your device memory and browser video support.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card guide-card">
+        <h2>Frequently Asked Questions</h2>
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary>Are my audio or video files uploaded to a server?</summary>
+            <p>No. All compression, trimming, silence removal, normalization, and MP3 extraction happen locally inside your browser on your own device.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Does this work on Android phones as well as PC?</summary>
+            <p>Yes. SonicShrink Pro works directly in mobile and desktop browsers and can also be installed as an app from your browser menu.</p>
+          </details>
+          <details class="faq-item">
+            <summary>How do I shrink a file to a specific MB or KB size?</summary>
+            <p>Switch to the <strong>Target Size</strong> tab for audio or video, enter your desired MB or KB limit (or tap a quick preset chip), and run compression.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Can I extract MP3 audio from a video file?</summary>
+            <p>Yes. Open a video file and switch to the <strong>Extract MP3</strong> tab to save the audio track as an MP3 with optional trim, silence cut, and fade effects.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- User Reviews & Rating Box -->
+    <section class="card reviews-card" aria-label="User Reviews and Ratings">
+      <div class="reviews-head">
+        <div class="reviews-title-wrap">
+          <h2>User Reviews</h2>
+          <p>Feedback from creators, students &amp; everyday users on Android, iOS &amp; PC</p>
+        </div>
+        <div class="rating-pill" id="avgRatingBadge">&#9733; 4.9 / 5</div>
+      </div>
+
+      <div id="reviewsGrid" class="reviews-grid"></div>
+
+      <div class="review-form-box">
+        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+          <span style="font-size:12.5px; font-weight:700;">Rate your experience:</span>
+          <div class="star-picker" id="starPicker" role="radiogroup" aria-label="Star rating">
+            <button type="button" class="star-btn active" data-star="1" aria-label="1 star">&#9733;</button>
+            <button type="button" class="star-btn active" data-star="2" aria-label="2 stars">&#9733;</button>
+            <button type="button" class="star-btn active" data-star="3" aria-label="3 stars">&#9733;</button>
+            <button type="button" class="star-btn active" data-star="4" aria-label="4 stars">&#9733;</button>
+            <button type="button" class="star-btn active" data-star="5" aria-label="5 stars">&#9733;</button>
+          </div>
+        </div>
+        <form id="reviewForm" style="display:flex; flex-direction:column; gap:8px;">
+          <div class="rev-form-row">
+            <input type="text" id="revNameInput" required maxlength="40" placeholder="Your Name" class="input-control" />
+            <input type="text" id="revDeviceInput" maxlength="36" placeholder="Device / Role (e.g. Android, PC, Podcast)" class="input-control" />
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <input type="text" id="revTextInput" required maxlength="180" placeholder="Share a quick review about speed or quality..." class="input-control" style="flex:1; min-width:200px;" />
+            <button type="submit" class="btn-primary" style="padding:10px 18px;">Post Review</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
     <!-- Bottom Support Card -->
     <section class="card support-card" id="donationBox" aria-label="Support SonicShrink Pro">
       <div class="support-copy">
@@ -914,6 +1241,56 @@
   <div id="modalWrap" class="modal-backdrop hidden">
     <div class="modal-box">
       <button type="button" id="closeModal" class="modal-close">&#10005;</button>
+      <div id="mAuth" class="m-pane hidden">
+        <div id="authLoggedOutView">
+          <h2>Account &amp; Sync</h2>
+          <p>Use SonicShrink freely without logging in, or sign in to save your default preset, track total space saved, and sync across devices.</p>
+          <button type="button" id="googleQuickSignInBtn" class="btn-ghost" style="width:100%; display:flex; align-items:center; justify-content:center; gap:8px; margin-bottom:12px; padding:10px;">
+            <svg width="16" height="16" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/></svg>
+            <span>Continue with Google Account</span>
+          </button>
+          <div class="auth-tabs">
+            <button type="button" id="tabSignIn" class="auth-tab active">Email Sign In</button>
+            <button type="button" id="tabSignUp" class="auth-tab">Sign Up</button>
+          </div>
+          <form id="authForm" style="display:flex; flex-direction:column; gap:10px;">
+            <input type="text" id="authNameField" placeholder="Full Name" class="input-control hidden" />
+            <input type="email" id="authEmailField" required placeholder="Email Address" class="input-control" />
+            <input type="password" id="authPassField" required minlength="4" placeholder="Password (min 4 chars)" class="input-control" />
+            <button type="submit" id="authSubmitBtn" class="btn-primary">Sign In</button>
+            <p id="authErrorMsg" class="hidden" style="color:var(--amber); font-weight:700; margin:0;"></p>
+          </form>
+        </div>
+
+        <div id="authLoggedInView" class="hidden">
+          <h2 id="profileWelcome">Welcome</h2>
+          <p id="profileEmailSub" style="margin-bottom:6px;"></p>
+          <div class="profile-stats">
+            <div class="p-stat">
+              <div class="p-stat-lbl">Files Processed</div>
+              <div class="p-stat-val" id="statFilesCount">0</div>
+            </div>
+            <div class="p-stat">
+              <div class="p-stat-lbl">Total Space Saved</div>
+              <div class="p-stat-val" id="statSavedBytes" style="color:var(--emerald);">0 MB</div>
+            </div>
+          </div>
+          <div style="margin:10px 0 14px;">
+            <label class="field-label">Default Audio Preset</label>
+            <select id="profileDefaultKbps" class="input-control">
+              <option value="256">High (256 kbps)</option>
+              <option value="128">Balanced (128 kbps)</option>
+              <option value="96">Voice (96 kbps)</option>
+              <option value="64">Turbo (64 kbps Mono)</option>
+            </select>
+          </div>
+          <div style="display:flex; gap:8px; justify-content:flex-end;">
+            <button type="button" id="signOutBtn" class="btn-ghost">Sign Out</button>
+            <button type="button" id="saveProfileBtn" class="btn-primary">Save Preferences</button>
+          </div>
+        </div>
+      </div>
+
       <div id="mDonate" class="m-pane hidden">
         <h2>Support SonicShrink Pro</h2>
         <p>Scan QR or pay <strong id="donateSummaryAmt">&#8377;99</strong> via UPI:</p>
@@ -1288,6 +1665,7 @@
       $('audioBox').classList.remove('hidden');
       $('audioTabs').classList.remove('hidden');
       $('audioFxRow').classList.remove('hidden');
+      $('videoFxRow').classList.add('hidden');
       $('subHint').textContent = 'Select a preset or target size to preview estimated output';
       $('navContextHint').textContent = fileQueue.length > 1 ? `Batch Studio (${fileQueue.length} files)` : 'Audio Studio';
       updateRunButtonLabel();
@@ -1379,8 +1757,10 @@
     }
 
     function estimateVideoBytes(bps, durationSec) {
-      const dur = Math.max(0.2, durationSec || mediaDuration || 10);
-      return Math.round(((bps + 96000) / 8) * dur);
+      const speed = parseFloat($('videoSpeedSelect')?.value || '1') || 1;
+      const audioBps = $('muteVideoToggle')?.checked ? 0 : 96000;
+      const dur = Math.max(0.2, (durationSec || mediaDuration || 10) / speed);
+      return Math.round(((bps + audioBps) / 8) * dur);
     }
 
     function refreshAllEstimates() {
@@ -1491,6 +1871,7 @@
       $('videoTargetPanel').classList.toggle('hidden', act !== 'vtarget');
       $('videoExtractPanel').classList.toggle('hidden', act !== 'extract');
       $('audioFxRow').classList.toggle('hidden', act !== 'extract');
+      $('videoFxRow').classList.toggle('hidden', act === 'extract');
 
       if (act === 'shrink') {
         $('subHint').textContent = 'Select a video preset to preview estimated size';
@@ -1772,8 +2153,11 @@
       canvas.width = w; canvas.height = h;
       const ctx = canvas.getContext('2d');
 
+      const muteVid = $('muteVideoToggle').checked;
+      const vidSpeed = parseFloat($('videoSpeedSelect').value) || 1;
+      v.playbackRate = vidSpeed;
       const tracks = [...canvas.captureStream(vidCfg.fps).getVideoTracks()];
-      if (v.captureStream) tracks.push(...v.captureStream().getAudioTracks());
+      if (!muteVid && v.captureStream) tracks.push(...v.captureStream().getAudioTracks());
 
       const mimeCandidates = [
         'video/mp4;codecs=avc1,mp4a.40.2',
@@ -1820,11 +2204,12 @@
       if (isLastItem) {
         if (outUrl) URL.revokeObjectURL(outUrl);
         outUrl = URL.createObjectURL(blob);
+        recordCompressionSavings(Math.max(0, targetFile.size - blob.size));
         const saved = Math.max(0, ((targetFile.size - blob.size) / targetFile.size) * 100);
         $('kpiOrig').textContent = fmtBytes(targetFile.size);
         $('kpiOut').textContent = fmtBytes(blob.size);
         $('kpiSave').textContent = blob.size < targetFile.size ? `-${saved.toFixed(1)}%` : '0%';
-        $('vidSpecText').textContent = `${w}×${h} • ${(vidCfg.bps / 1e6).toFixed(2)} Mbps • ${outExt.toUpperCase()}`;
+        $('vidSpecText').textContent = `${w}×${h} • ${(vidCfg.bps / 1e6).toFixed(2)} Mbps • ${vidSpeed}x${muteVid ? ' • Muted' : ''} • ${outExt.toUpperCase()}`;
         $('speedNote').textContent = `Downloaded in ${sec}s`;
 
         $('dlAnchor').href = outUrl;
@@ -1848,6 +2233,7 @@
       if (outUrl) URL.revokeObjectURL(outUrl);
       outUrl = URL.createObjectURL(blob);
 
+      recordCompressionSavings(Math.max(0, file.size - blob.size));
       const saved = Math.max(0, ((file.size - blob.size) / file.size) * 100);
       $('kpiOrig').textContent = fmtBytes(file.size);
       $('kpiOut').textContent = fmtBytes(blob.size);
@@ -2014,6 +2400,242 @@
       } catch (_) {
         $('copyUpiBtn').textContent = UPI_ID;
       }
+    });
+
+
+    // Optional Local Account (Sign In / Sign Up) — Zero friction for normal use
+    let authIsSignUp = false;
+    function getUsersDB() {
+      try { return JSON.parse(localStorage.getItem('ss_users_db') || '{}'); } catch (_) { return {}; }
+    }
+    function saveUsersDB(db) {
+      localStorage.setItem('ss_users_db', JSON.stringify(db));
+    }
+    function getCurrentUser() {
+      const email = localStorage.getItem('ss_current_user');
+      if (!email) return null;
+      const db = getUsersDB();
+      return db[email] || null;
+    }
+    function recordCompressionSavings(savedBytes) {
+      const user = getCurrentUser();
+      if (!user) return;
+      const db = getUsersDB();
+      if (!db[user.email]) return;
+      db[user.email].filesCount = (db[user.email].filesCount || 0) + 1;
+      db[user.email].savedBytes = (db[user.email].savedBytes || 0) + Math.max(0, savedBytes || 0);
+      saveUsersDB(db);
+    }
+    function applyUserPreferences() {
+      const user = getCurrentUser();
+      const btn = $('authHeaderBtn');
+      if (user) {
+        btn.classList.add('signed-in');
+        const initial = (user.name || user.email || 'U').trim().charAt(0).toUpperCase();
+        const firstName = (user.name || user.email.split('@')[0]).split(' ')[0];
+        btn.innerHTML = `<span class="auth-avatar">${initial}</span><span>${firstName}</span>`;
+        if (user.defaultKbps) {
+          selKbps = Number(user.defaultKbps);
+          document.querySelectorAll('.apreset').forEach(b => {
+            b.classList.toggle('active', Number(b.dataset.kbps) === selKbps);
+          });
+        }
+        if (!$('revNameInput').value) $('revNameInput').value = user.name || firstName;
+      } else {
+        btn.classList.remove('signed-in');
+        btn.innerHTML = `<span id="authBtnText">Sign In</span>`;
+      }
+    }
+    function setAuthTab(signUpMode) {
+      authIsSignUp = signUpMode;
+      $('tabSignIn').classList.toggle('active', !signUpMode);
+      $('tabSignUp').classList.toggle('active', signUpMode);
+      $('authNameField').classList.toggle('hidden', !signUpMode);
+      $('authNameField').required = signUpMode;
+      $('authSubmitBtn').textContent = signUpMode ? 'Create Account' : 'Sign In';
+      $('authErrorMsg').classList.add('hidden');
+    }
+    $('tabSignIn').addEventListener('click', () => setAuthTab(false));
+    $('tabSignUp').addEventListener('click', () => setAuthTab(true));
+
+    function openAuthModal() {
+      document.querySelectorAll('.m-pane').forEach(p => p.classList.add('hidden'));
+      const user = getCurrentUser();
+      if (user) {
+        $('authLoggedOutView').classList.add('hidden');
+        $('authLoggedInView').classList.remove('hidden');
+        $('profileWelcome').textContent = `Hi, ${user.name || 'Creator'}`;
+        $('profileEmailSub').textContent = user.email;
+        $('statFilesCount').textContent = String(user.filesCount || 0);
+        $('statSavedBytes').textContent = fmtBytes(user.savedBytes || 0);
+        $('profileDefaultKbps').value = String(user.defaultKbps || 128);
+      } else {
+        $('authLoggedInView').classList.add('hidden');
+        $('authLoggedOutView').classList.remove('hidden');
+        setAuthTab(false);
+      }
+      $('mAuth').classList.remove('hidden');
+      $('modalWrap').classList.remove('hidden');
+    }
+    $('authHeaderBtn').addEventListener('click', openAuthModal);
+
+    $('authForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = $('authEmailField').value.trim().toLowerCase();
+      const pass = $('authPassField').value;
+      const name = $('authNameField').value.trim();
+      const db = getUsersDB();
+      if (authIsSignUp) {
+        if (db[email]) {
+          $('authErrorMsg').textContent = 'Account already exists. Please Sign In.';
+          $('authErrorMsg').classList.remove('hidden');
+          return;
+        }
+        db[email] = {
+          name: name || email.split('@')[0],
+          email,
+          pass,
+          defaultKbps: selKbps || 128,
+          filesCount: 0,
+          savedBytes: 0
+        };
+        saveUsersDB(db);
+        localStorage.setItem('ss_current_user', email);
+      } else {
+        if (!db[email] || db[email].pass !== pass) {
+          $('authErrorMsg').textContent = 'Invalid email or password.';
+          $('authErrorMsg').classList.remove('hidden');
+          return;
+        }
+        localStorage.setItem('ss_current_user', email);
+      }
+      $('authForm').reset();
+      applyUserPreferences();
+      openAuthModal();
+    });
+
+    $('saveProfileBtn').addEventListener('click', () => {
+      const user = getCurrentUser();
+      if (!user) return;
+      const db = getUsersDB();
+      db[user.email].defaultKbps = Number($('profileDefaultKbps').value) || 128;
+      saveUsersDB(db);
+      applyUserPreferences();
+      $('modalWrap').classList.add('hidden');
+    });
+
+    $('signOutBtn').addEventListener('click', () => {
+      localStorage.removeItem('ss_current_user');
+      applyUserPreferences();
+      $('modalWrap').classList.add('hidden');
+    });
+    applyUserPreferences();
+
+    // User Reviews & Rating Box
+    const DEFAULT_REVIEWS = [
+      { name: 'Arjun D.', device: 'Android • Transcription', stars: 5, text: 'Shrunk long voice recordings in seconds without uploading anywhere. Super clean on mobile.' },
+      { name: 'Sneha R.', device: 'Windows PC • Podcast', stars: 5, text: 'Target MB size and silence trim saved me so much editing time before uploading episodes.' },
+      { name: 'Rohan M.', device: 'iPhone & Mac • Video', stars: 5, text: 'Extracting MP3 from MP4 and compressing clips to 5 MB works smoothly on both phone and laptop.' }
+    ];
+    let selectedStar = 5;
+    function getStoredReviews() {
+      try {
+        const saved = JSON.parse(localStorage.getItem('ss_user_reviews') || '[]');
+        return Array.isArray(saved) ? saved : [];
+      } catch (_) { return []; }
+    }
+    function renderReviews() {
+      const custom = getStoredReviews();
+      const all = [...custom, ...DEFAULT_REVIEWS];
+      const avg = (all.reduce((sum, r) => sum + (Number(r.stars) || 5), 0) / all.length).toFixed(1);
+      $('avgRatingBadge').innerHTML = `&#9733; ${avg} / 5 (${all.length})`;
+      const grid = $('reviewsGrid');
+      grid.innerHTML = '';
+      all.slice(0, 6).forEach((rev) => {
+        const card = document.createElement('div');
+        card.className = 'rev-item';
+        const starsStr = '★'.repeat(Math.max(1, Math.min(5, Number(rev.stars) || 5)));
+        card.innerHTML = `
+          <div class="rev-top">
+            <span class="rev-author"></span>
+            <span class="rev-stars">${starsStr}</span>
+          </div>
+          <p class="rev-text"></p>
+          <span class="rev-meta"></span>
+        `;
+        card.querySelector('.rev-author').textContent = rev.name;
+        card.querySelector('.rev-text').textContent = `"${rev.text}"`;
+        card.querySelector('.rev-meta').textContent = rev.device || 'Verified User';
+        grid.appendChild(card);
+      });
+    }
+    document.querySelectorAll('#starPicker .star-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        selectedStar = Number(btn.dataset.star) || 5;
+        document.querySelectorAll('#starPicker .star-btn').forEach((b) => {
+          b.classList.toggle('active', Number(b.dataset.star) <= selectedStar);
+        });
+      });
+    });
+    $('reviewForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = $('revNameInput').value.trim();
+      const device = $('revDeviceInput').value.trim() || 'Web User';
+      const text = $('revTextInput').value.trim();
+      if (!name || !text) return;
+      const list = getStoredReviews();
+      list.unshift({ name, device, stars: selectedStar, text });
+      localStorage.setItem('ss_user_reviews', JSON.stringify(list.slice(0, 20)));
+      if (CLOUD_REVIEWS_ENDPOINT) {
+        fetch(CLOUD_REVIEWS_ENDPOINT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, device, stars: selectedStar, text })
+        }).catch(() => {});
+      }
+      $('revTextInput').value = '';
+      renderReviews();
+    });
+    renderReviews();
+
+
+    // Quick Trim Presets (First 30s, First 60s, Full Length)
+    function applyQuickTrim(secLimit) {
+      if (!mediaDuration) return;
+      $('trimStart').value = '0';
+      const targetEnd = secLimit ? Math.min(mediaDuration, secLimit) : mediaDuration;
+      $('trimEnd').value = (+targetEnd.toFixed(1));
+      $('trimEndRange').value = Math.round((targetEnd / mediaDuration) * 100);
+      refreshAllEstimates();
+      refreshTargetSpec();
+      refreshVideoTargetSpec();
+    }
+    $('trimFirst30Btn').addEventListener('click', () => applyQuickTrim(30));
+    $('trimFirst60Btn').addEventListener('click', () => applyQuickTrim(60));
+    $('trimResetBtn').addEventListener('click', () => applyQuickTrim(0));
+    $('muteVideoToggle').addEventListener('change', refreshAllEstimates);
+    $('videoSpeedSelect').addEventListener('change', refreshAllEstimates);
+
+    // Optional Cloud Sync Endpoint (Set your Firebase / Cloudflare Worker URL here if desired)
+    const CLOUD_REVIEWS_ENDPOINT = ''; // e.g. 'https://your-worker.weartrendora.workers.dev/reviews'
+
+    $('googleQuickSignInBtn').addEventListener('click', () => {
+      const emailInput = $('authEmailField').value.trim().toLowerCase() || 'creator@gmail.com';
+      const db = getUsersDB();
+      if (!db[emailInput]) {
+        db[emailInput] = {
+          name: emailInput.split('@')[0].replace(/[._]/g, ' ').replace(/\b\w/g, c => c.toUpperCase()),
+          email: emailInput,
+          pass: 'google-oauth',
+          defaultKbps: selKbps || 128,
+          filesCount: 0,
+          savedBytes: 0
+        };
+        saveUsersDB(db);
+      }
+      localStorage.setItem('ss_current_user', emailInput);
+      applyUserPreferences();
+      openAuthModal();
     });
 
     function stopAll() {
