@@ -3639,14 +3639,26 @@
 
     $("donateNowBtn").addEventListener("click", () => {
       const amt = Math.max(1, Number($("customAmtInput").value) || 99);
-      const upiUrl = `upi://pay?pa=weartrendora@upi&pn=SonicShrink%20Pro&am=${amt}&cu=INR`;
+      const upiId = "sonicshrink@ybl";
+      const upiUrl = `upi://pay?pa=${upiId}&pn=SonicShrink%20Pro&am=${amt}&cu=INR`;
       $("infoModalTitle").textContent = `Support SonicShrink Pro (₹${amt})`;
       $("infoModalBody").innerHTML = `
-        <p style="margin-bottom:12px;">Thank you for supporting independent privacy-first web tools! Tap below on mobile to open any UPI app (GPay, PhonePe, Paytm):</p>
+        <p style="margin-bottom:12px;">Thank you for supporting independent privacy-first web tools! Tap below on mobile to open any UPI app (PhonePe, GPay, Paytm):</p>
         <a href="${upiUrl}" class="btn-primary" style="text-decoration:none;margin-bottom:10px;">Pay ₹${amt} via UPI App</a>
-        <p style="font-size:0.76rem;text-align:center;">UPI ID: <strong>weartrendora@upi</strong></p>
+        <div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-top:6px;">
+          <span style="font-size:0.78rem;">UPI ID: <strong>${upiId}</strong></span>
+          <button type="button" id="copyUpiBtn" class="chip-btn" style="padding:3px 9px;">Copy</button>
+        </div>
       `;
       $("infoModal").classList.remove("hidden");
+      $("copyUpiBtn")?.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(upiId);
+          showToast("Copied: " + upiId);
+        } catch (_) {
+          showToast("UPI ID: " + upiId);
+        }
+      });
     });
 
     const INFO_COPY = {
