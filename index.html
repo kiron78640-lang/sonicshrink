@@ -993,96 +993,6 @@
       padding: 3px 8px;
       border-radius: 999px;
     }
-    body {
-      background-image:
-        radial-gradient(circle at 8% 6%, rgba(59, 110, 246, 0.14) 0px, transparent 42%),
-        radial-gradient(circle at 92% 10%, rgba(139, 92, 246, 0.13) 0px, transparent 44%),
-        radial-gradient(circle at 50% 95%, rgba(16, 185, 129, 0.12) 0px, transparent 48%),
-        linear-gradient(175deg, #f3f6ff 0%, #f7f4ff 52%, #effaf6 100%);
-    }
-    html[data-theme="dark"] body {
-      background-image:
-        radial-gradient(at 0% 0%, rgba(37, 99, 235, 0.09) 0px, transparent 50%),
-        radial-gradient(at 100% 0%, rgba(124, 58, 237, 0.08) 0px, transparent 50%);
-    }
-
-    /* Colorful Modern Upload Icon & Animated Audio Waveform */
-    .colorful-upload-badge {
-      width: 52px;
-      height: 52px;
-      margin: 0 auto 12px;
-      border-radius: 16px;
-      background: linear-gradient(135deg, #3b6ef6, #8b5cf6 52%, #06b6d4 100%);
-      color: #ffffff;
-      display: grid;
-      place-items: center;
-      box-shadow: 0 10px 22px -6px rgba(99, 102, 241, 0.45);
-      transition: transform 0.22s ease, box-shadow 0.22s ease;
-    }
-    .dropzone-card:hover .colorful-upload-badge,
-    .dropzone-card.dragover .colorful-upload-badge {
-      transform: translateY(-2px) scale(1.05);
-      box-shadow: 0 14px 26px -6px rgba(139, 92, 246, 0.52);
-    }
-
-    .audio-waveform-box {
-      margin-bottom: 14px;
-      padding: 12px;
-      border-radius: 14px;
-      background: linear-gradient(135deg, rgba(59, 110, 246, 0.08), rgba(139, 92, 246, 0.08), rgba(16, 185, 129, 0.08));
-      border: 1px solid rgba(99, 102, 241, 0.18);
-    }
-    .audio-waveform-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.74rem;
-      font-weight: 700;
-      color: var(--text-muted);
-      margin-bottom: 8px;
-    }
-    .audio-waveform-tag {
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 0.68rem;
-      font-weight: 700;
-      color: #ffffff;
-      background: linear-gradient(90deg, #3b6ef6, #8b5cf6, #10b981);
-    }
-    .ss-wave-bars {
-      height: 52px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 3px;
-      padding: 6px 8px;
-      border-radius: 10px;
-      background: rgba(255, 255, 255, 0.65);
-    }
-    html[data-theme="dark"] .ss-wave-bars {
-      background: rgba(15, 23, 42, 0.65);
-    }
-    .ss-wave-bar {
-      flex: 1;
-      height: 22%;
-      border-radius: 999px;
-      background: linear-gradient(180deg, #06b6d4, #3b6ef6, #8b5cf6);
-      animation: ssWaveDance 1.05s ease-in-out infinite;
-      animation-delay: calc(var(--w, 0) * 0.055s);
-    }
-    .ss-wave-bar:nth-child(3n) {
-      background: linear-gradient(180deg, #10b981, #06b6d4, #3b6ef6);
-    }
-    .ss-wave-bar:nth-child(4n) {
-      background: linear-gradient(180deg, #ec4899, #8b5cf6, #3b6ef6);
-    }
-    @keyframes ssWaveDance {
-      0%, 100% { height: 20%; opacity: 0.65; }
-      50% { height: 94%; opacity: 1; }
-    }
-    .ss-wave-bars.pulse-burst .ss-wave-bar {
-      animation-duration: 0.52s;
-    }
   </style>
 </head>
 <body>
@@ -1123,11 +1033,11 @@
 
     <!-- Dropzone -->
     <section id="dropZone" class="dropzone-card" tabindex="0" role="button" aria-label="Select audio or video files to compress">
-      <div class="colorful-upload-badge" aria-hidden="true">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 16V4" stroke="#ffffff"/>
-          <polyline points="7.5 8.5 12 4 16.5 8.5" stroke="#fde68a"/>
-          <path d="M4 16.5V18a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1.5" stroke="#a5f3fc"/>
+      <div class="drop-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="17 8 12 3 7 8"/>
+          <line x1="12" y1="3" x2="12" y2="15"/>
         </svg>
       </div>
       <h1 class="dropzone-title">Audio Compressor &amp; Video Size Reducer — Select files or <span>browse</span></h1>
@@ -1196,13 +1106,6 @@
 
         <!-- AUDIO CONTROLS -->
         <div id="audioControlsPanel">
-          <div class="audio-waveform-box" id="audioWaveformBox">
-            <div class="audio-waveform-header">
-              <span>Audio Compressor Waveform</span>
-              <span class="audio-waveform-tag" id="waveStatusTag">Live Motion</span>
-            </div>
-            <div class="ss-wave-bars" id="ssWaveBars" aria-hidden="true"></div>
-          </div>
           <div class="seg-tabs" role="tablist">
             <button type="button" class="seg-tab active" data-audio-mode="preset">Bitrate Preset</button>
             <button type="button" class="seg-tab" data-audio-mode="target">Target Size</button>
@@ -1658,12 +1561,12 @@
        1. FIREBASE CONFIGURATION
        ========================================================================= */
     const FIREBASE_CONFIG = {
-      apiKey: "AIzaSyAyo2yE10x31FaJnRuFEj6W9JEDEC70dw",
+      apiKey: "AIzaSyAyo2yE1Qw3IFaJAhpf6j8YMJrEDECfOdw",
       authDomain: "sonicshrink-pro.firebaseapp.com",
       projectId: "sonicshrink-pro",
       storageBucket: "sonicshrink-pro.firebasestorage.app",
       messagingSenderId: "855399508068",
-      appId: "1:855399508068:web:228b3b098040560911f061"
+      appId: "1:855399508068:web:1fb07ca894df5b6f165771"
     };
 
     const isFirebaseConfigured = Boolean(
@@ -2012,35 +1915,7 @@
       if (e.target.files?.length) handleSelectedFiles(e.target.files);
       e.target.value = "";
     });
-    (function initAudioWaveformBars() {
-      const wrap = $("ssWaveBars");
-      if (!wrap) return;
-      for (let i = 0; i < 26; i++) {
-        const b = document.createElement("span");
-        b.className = "ss-wave-bar";
-        b.style.setProperty("--w", i);
-        wrap.appendChild(b);
-      }
-    })();
-
-    function triggerWaveformBurst() {
-      const bars = $("ssWaveBars");
-      const tag = $("waveStatusTag");
-      if (!bars) return;
-      bars.classList.remove("pulse-burst");
-      void bars.offsetWidth;
-      bars.classList.add("pulse-burst");
-      if (tag) tag.textContent = "Active Wave";
-      setTimeout(() => {
-        bars.classList.remove("pulse-burst");
-        if (tag) tag.textContent = "Live Motion";
-      }, 2400);
-    }
-
-    $("openAudioStudioBtn").addEventListener("click", () => {
-      triggerWaveformBurst();
-      $("audioOnlyInput").click();
-    });
+    $("openAudioStudioBtn").addEventListener("click", () => $("audioOnlyInput").click());
     $("openVideoStudioBtn").addEventListener("click", () => $("videoOnlyInput").click());
     $("audioOnlyInput").addEventListener("change", (e) => {
       if (e.target.files?.length) handleSelectedFiles(e.target.files, "audio");
@@ -2584,7 +2459,6 @@
     }
 
     $("processBtn").addEventListener("click", async () => {
-      triggerWaveformBurst();
       if (!state.files.length) return;
       const btn = $("processBtn");
       btn.disabled = true;
