@@ -1118,34 +1118,34 @@
     }
     @media (max-width: 560px) {
       .topbar-inner {
-        padding: 8px 8px;
-        gap: 4px;
+        padding: 8px 10px;
+        gap: 6px;
       }
       .brand {
         gap: 5px;
         min-width: 0;
-        flex-shrink: 1;
+        flex-shrink: 0;
       }
       .brand-logo {
-        width: 26px;
-        height: 26px;
-        border-radius: 8px;
+        width: 25px;
+        height: 25px;
+        border-radius: 7px;
       }
       .brand-logo svg {
-        width: 15px;
-        height: 15px;
+        width: 14px;
+        height: 14px;
       }
       .brand-title {
-        font-size: 0.84rem;
-        gap: 4px;
+        font-size: 0.82rem;
+        gap: 3px;
         white-space: nowrap;
       }
       .pro-badge {
-        font-size: 0.52rem;
-        padding: 1.5px 4px;
+        font-size: 0.5rem;
+        padding: 1px 4px;
       }
       .nav-actions {
-        gap: 4px;
+        gap: 5px;
         flex-shrink: 0;
       }
       .status-pill {
@@ -1366,10 +1366,7 @@
 
       <div class="nav-actions">
         <button id="installAppBtn" class="pill-btn install" type="button" title="Install SonicShrink Pro App">Install App</button>
-        <div class="status-pill" title="All audio and video compression runs locally inside your browser">
-          <span class="status-dot"></span>
-          <span>Local Engine</span>
-        </div>
+
         <button id="accountBtn" class="pill-btn" type="button">Sign In</button>
         <button id="themeToggleBtn" class="icon-btn" type="button" aria-label="Toggle color theme" title="Toggle Dark/Light Theme">
           <span id="themeIcon">🌙</span>
@@ -2924,6 +2921,10 @@
       btn.disabled = true;
       $("resultBox").classList.add("hidden");
       $("progressWrap").classList.remove("hidden");
+      requestAnimationFrame(() => {
+        const targetEl = $("outputWaveformBox") || $("progressWrap");
+        targetEl.scrollIntoView({ behavior: "smooth", block: "center" });
+      });
       $("progressFill").style.width = "2%";
       $("progressPct").textContent = "2%";
       $("outWaveTag").textContent = "Encoding…";
@@ -2989,6 +2990,7 @@
           $("downloadSingleBtn").textContent = state.batchOutputs.length > 1 ? "Download First MP3" : "Download MP3";
           $("downloadAllBatchBtn").classList.toggle("hidden", state.batchOutputs.length <= 1);
           $("resultBox").classList.remove("hidden");
+          requestAnimationFrame(() => $("resultBox").scrollIntoView({ behavior: "smooth", block: "nearest" }));
           triggerAutoDownload(url, first.filename);
           if (state.batchOutputs.length > 1) {
             state.batchOutputs.slice(1).forEach((item, idx) => {
@@ -3033,6 +3035,7 @@
           $("downloadSingleBtn").download = out.filename;
           $("downloadAllBatchBtn").classList.add("hidden");
           $("resultBox").classList.remove("hidden");
+          requestAnimationFrame(() => $("resultBox").scrollIntoView({ behavior: "smooth", block: "nearest" }));
           triggerAutoDownload(url, out.filename);
           showToast(`Compressed in ${totalSec}s!`);
         }
