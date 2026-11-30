@@ -1400,6 +1400,99 @@
       }
     }
 
+
+    /* Minimal Modern Studio Mode: hide landing sections while editing files */
+    .container.workspace-active .home-only-section {
+      display: none !important;
+    }
+
+    /* Studio Quick Presets & Live Savings Strip */
+    .quick-presets-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+      align-items: center;
+    }
+    .quick-presets-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-soft);
+      margin-right: 2px;
+    }
+    .smart-chip {
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .smart-chip:hover, .smart-chip.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .studio-metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .metric-tile {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 10px;
+    }
+    .metric-tile-label {
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-soft);
+      margin-bottom: 2px;
+    }
+    .metric-tile-val {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .metric-tile.highlight {
+      background: var(--success-soft);
+      border-color: rgba(5, 150, 105, 0.28);
+    }
+    .metric-tile.highlight .metric-tile-val {
+      color: var(--success);
+    }
+
+    .studio-note-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 11px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      font-size: 0.73rem;
+      color: var(--text-muted);
+      margin-top: 12px;
+    }
+    .studio-note-pill strong {
+      color: var(--text-main);
+      font-weight: 600;
+    }
   </style>
 </head>
 <body>
@@ -1514,6 +1607,13 @@
 
         <!-- AUDIO CONTROLS -->
         <div id="audioControlsPanel">
+          <div class="quick-presets-strip" id="audioSmartPresets">
+            <span class="quick-presets-label">Quick:</span>
+            <button type="button" class="smart-chip" data-asmart="wa_voice">WhatsApp Voice</button>
+            <button type="button" class="smart-chip" data-asmart="transcript">Transcription Clear</button>
+            <button type="button" class="smart-chip" data-asmart="podcast">Podcast 2MB</button>
+            <button type="button" class="smart-chip" data-asmart="music">Music Stereo</button>
+          </div>
           <div class="seg-tabs" role="tablist">
             <button type="button" class="seg-tab active" data-audio-mode="preset">Bitrate Preset</button>
             <button type="button" class="seg-tab" data-audio-mode="target">Target Size</button>
@@ -1633,6 +1733,13 @@
 
         <!-- VIDEO CONTROLS -->
         <div id="videoControlsPanel" class="hidden">
+          <div class="quick-presets-strip" id="videoSmartPresets">
+            <span class="quick-presets-label">Quick:</span>
+            <button type="button" class="smart-chip" data-vsmart="wa_5mb">WhatsApp 5MB</button>
+            <button type="button" class="smart-chip" data-vsmart="discord_8mb">Discord 8MB</button>
+            <button type="button" class="smart-chip" data-vsmart="email_10mb">Email 10MB</button>
+            <button type="button" class="smart-chip" data-vsmart="mp3_128">Clean MP3</button>
+          </div>
           <div class="seg-tabs" role="tablist">
             <button type="button" class="seg-tab active" data-video-mode="shrink">Video Preset</button>
             <button type="button" class="seg-tab" data-video-mode="vtarget">Target Size</button>
@@ -1721,6 +1828,21 @@
           <span id="estBadge" class="pro-badge">Est. Ready</span>
         </div>
 
+        <div class="studio-metrics-grid" id="studioMetricsGrid">
+          <div class="metric-tile">
+            <div class="metric-tile-label">Original</div>
+            <div class="metric-tile-val" id="metricOrigVal">—</div>
+          </div>
+          <div class="metric-tile">
+            <div class="metric-tile-label">Est. Output</div>
+            <div class="metric-tile-val" id="metricEstVal">—</div>
+          </div>
+          <div class="metric-tile highlight">
+            <div class="metric-tile-label">Est. Saved</div>
+            <div class="metric-tile-val" id="metricSaveVal">—</div>
+          </div>
+        </div>
+
         <div id="fileQueueList"></div>
 
         <!-- Original Preview -->
@@ -1774,11 +1896,16 @@
             </button>
           </div>
         </div>
+
+        <div class="studio-note-pill" id="studioEngineNote">
+          <span>🔒 <strong>On-Device Engine</strong> • Zero server upload</span>
+          <span id="studioOutFormatTag">MP3 Output</span>
+        </div>
       </div>
     </section>
 
     <!-- How It Works -->
-    <section class="card info-section">
+    <section class="card info-section home-only-section">
       <h2 class="card-title">How to Reduce Audio &amp; Video Size</h2>
       <div class="steps-grid">
         <div class="step-box">
@@ -1800,7 +1927,7 @@
     </section>
 
     <!-- What to Expect -->
-    <section class="card info-section">
+    <section class="card info-section home-only-section">
       <h2 class="card-title">What to Expect</h2>
       <div class="steps-grid">
         <div class="step-box">
@@ -1819,7 +1946,7 @@
     </section>
 
     <!-- FAQ -->
-    <section class="card info-section" id="faqSection">
+    <section class="card info-section home-only-section" id="faqSection">
       <h2 class="card-title">Frequently Asked Questions</h2>
       <div class="faq-item">
         <button type="button" class="faq-q">Are my audio or video files uploaded to a server? <span>+</span></button>
@@ -1840,7 +1967,7 @@
     </section>
 
     <!-- Live Community User Reviews -->
-    <section class="card info-section">
+    <section class="card info-section home-only-section">
       <div class="card-header" style="margin-bottom:4px;">
         <div>
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -1877,7 +2004,7 @@
     </section>
 
     <!-- Support Banner -->
-    <section class="support-card">
+    <section class="support-card home-only-section">
       <div>
         <div class="card-kicker" style="color:var(--success);">SUPPORT SONICSHRINK PRO</div>
         <h3 style="font-size:1rem;margin-bottom:2px;">Enjoying the tool? Buy a coffee</h3>
@@ -2108,8 +2235,10 @@
         $("accountModal").classList.add("hidden");
         showToast(`Signed in as ${result.user.displayName || result.user.email}`);
       } catch (err) {
-        if (err.code === "auth/popup-blocked") {
+        if (err.code === "auth/popup-blocked" || err.code === "auth/cancelled-popup-request") {
           await auth.signInWithRedirect(new firebase.auth.GoogleAuthProvider());
+        } else if (err.code === "auth/popup-closed-by-user") {
+          showToast("Sign-in popup closed. Tap Continue with Google again to sign in.");
         } else {
           showToast(err.message || "Google sign-in failed.");
         }
@@ -2644,30 +2773,107 @@
       return Math.min(320, Math.max(24, rawKbps));
     }
 
+    function updateStudioMetrics(origBytes, estBytes, formatLabel) {
+      if ($("metricOrigVal")) $("metricOrigVal").textContent = origBytes ? formatBytes(origBytes) : "—";
+      if ($("metricEstVal")) $("metricEstVal").textContent = estBytes ? `~${formatBytes(estBytes)}` : "—";
+      if ($("metricSaveVal")) {
+        if (origBytes > 0 && estBytes > 0) {
+          const pct = Math.round((1 - estBytes / origBytes) * 100);
+          $("metricSaveVal").textContent = pct > 0 ? `-${pct}% (${formatBytes(Math.max(0, origBytes - estBytes))})` : "Optimized";
+        } else {
+          $("metricSaveVal").textContent = "—";
+        }
+      }
+      if ($("studioOutFormatTag") && formatLabel) {
+        $("studioOutFormatTag").textContent = formatLabel;
+      }
+    }
+
     function updateEstimateBadge() {
+      const totalOrig = state.files.reduce((sum, f) => sum + (f.size || 0), 0);
+      const activeFile = state.files[state.activeIndex];
+      const activeOrig = activeFile ? activeFile.size : 0;
       const dur = Math.max(1, (state.trimEnd - state.trimStart) || state.activeDuration || 10);
+
       if (state.mediaType === "audio") {
         const kbps = getEffectiveAudioKbps(dur);
         const estBytes = (kbps * 1000 / 8) * dur;
         $("estBadge").textContent = `Est. ~${formatBytes(estBytes)} (${kbps} kbps)`;
+        updateStudioMetrics(totalOrig || activeOrig, estBytes * Math.max(1, state.files.length), `MP3 • ${kbps} kbps`);
       } else if (state.videoMode === "extract") {
         const kbps = Number($("extractKbpsSelect").value) || 128;
         const estBytes = (kbps * 1000 / 8) * (state.activeDuration || 10);
         $("estBadge").textContent = `Est. MP3 ~${formatBytes(estBytes)}`;
+        updateStudioMetrics(activeOrig, estBytes, `MP3 Extract • ${kbps} kbps`);
       } else {
         const speed = Number($("videoSpeedSelect").value) || 1;
         const outDur = (state.activeDuration || 10) / speed;
         const muted = $("muteVideoToggle").checked;
         let vKbps = state.videoPreset === "lite" ? 650 : state.videoPreset === "hd" ? 2600 : 1300;
+        let resTag = state.videoPreset === "lite" ? "480p WebM" : state.videoPreset === "hd" ? "1080p WebM" : "720p WebM";
         if (state.videoMode === "vtarget") {
           const val = Math.max(0.2, Number($("videoTargetVal").value) || 8);
           const tBytes = $("videoTargetUnit").value === "MB" ? val * 1024 * 1024 : val * 1024;
           vKbps = Math.max(180, Math.floor((tBytes * 8) / (outDur * 1000)) - (muted ? 0 : 96));
+          resTag = `Target ${val}${$("videoTargetUnit").value}`;
         }
         const totalKbps = vKbps + (muted ? 0 : 96);
-        $("estBadge").textContent = `Est. ~${formatBytes((totalKbps * 1000 / 8) * outDur)}`;
+        const estBytes = (totalKbps * 1000 / 8) * outDur;
+        $("estBadge").textContent = `Est. ~${formatBytes(estBytes)}`;
+        updateStudioMetrics(activeOrig, estBytes, resTag);
       }
     }
+
+    document.querySelectorAll("[data-asmart]").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll("[data-asmart]").forEach((c) => c.classList.remove("active"));
+        chip.classList.add("active");
+        const mode = chip.dataset.asmart;
+        if (mode === "wa_voice") {
+          document.querySelector('[data-audio-mode="preset"]').click();
+          document.querySelector('[data-kbps="48"]').click();
+          $("monoToggle").checked = true;
+          $("normalizeToggle").checked = true;
+          $("trimSilenceToggle").checked = true;
+        } else if (mode === "transcript") {
+          document.querySelector('[data-audio-mode="preset"]').click();
+          document.querySelector('[data-kbps="64"]').click();
+          $("monoToggle").checked = true;
+          $("normalizeToggle").checked = true;
+          $("trimSilenceToggle").checked = true;
+        } else if (mode === "podcast") {
+          document.querySelector('[data-audio-mode="target"]').click();
+          $("audioTargetVal").value = 2;
+          $("audioTargetUnit").value = "MB";
+          $("monoToggle").checked = true;
+          $("normalizeToggle").checked = true;
+        } else if (mode === "music") {
+          document.querySelector('[data-audio-mode="preset"]').click();
+          document.querySelector('[data-kbps="128"]').click();
+          $("monoToggle").checked = false;
+          $("trimSilenceToggle").checked = false;
+        }
+        updateEstimateBadge();
+      });
+    });
+
+    document.querySelectorAll("[data-vsmart]").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll("[data-vsmart]").forEach((c) => c.classList.remove("active"));
+        chip.classList.add("active");
+        const mode = chip.dataset.vsmart;
+        if (mode === "wa_5mb" || mode === "discord_8mb" || mode === "email_10mb") {
+          const mb = mode === "wa_5mb" ? 5 : mode === "discord_8mb" ? 8 : 10;
+          document.querySelector('[data-video-mode="vtarget"]').click();
+          $("videoTargetVal").value = mb;
+          $("videoTargetUnit").value = "MB";
+        } else if (mode === "mp3_128") {
+          document.querySelector('[data-video-mode="extract"]').click();
+          $("extractKbpsSelect").value = "128";
+        }
+        updateEstimateBadge();
+      });
+    });
 
     let cachedLameScriptText = null;
     async function getLameScriptText() {
