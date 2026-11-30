@@ -342,11 +342,34 @@
       grid-template-columns: 1fr;
       gap: 18px;
       margin-top: 18px;
+      scroll-margin-top: 68px;
     }
     @media (min-width: 900px) {
       .studio-grid {
         grid-template-columns: 1.15fr 0.85fr;
         align-items: start;
+      }
+      .container.workspace-active .dropzone-card {
+        padding: 12px 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        text-align: left;
+      }
+      .container.workspace-active .dropzone-card .colorful-upload-badge {
+        margin: 0;
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        flex-shrink: 0;
+      }
+      .container.workspace-active .dropzone-card .dropzone-title {
+        font-size: 0.96rem;
+        margin-bottom: 0;
+      }
+      .container.workspace-active .dropzone-card .dropzone-sub {
+        display: none;
       }
     }
 
@@ -1303,13 +1326,6 @@
 
         <!-- AUDIO CONTROLS -->
         <div id="audioControlsPanel">
-          <div class="audio-waveform-box" id="audioWaveformBox">
-            <div class="audio-waveform-header">
-              <span>Audio Compressor Waveform</span>
-              <span class="audio-waveform-tag" id="waveStatusTag">Live Motion</span>
-            </div>
-            <div class="ss-wave-bars" id="ssWaveBars" aria-hidden="true"></div>
-          </div>
           <div class="seg-tabs" role="tablist">
             <button type="button" class="seg-tab active" data-audio-mode="preset">Bitrate Preset</button>
             <button type="button" class="seg-tab" data-audio-mode="target">Target Size</button>
@@ -1776,10 +1792,10 @@
        1. FIREBASE CONFIGURATION
        ========================================================================= */
     const FIREBASE_CONFIG = {
-      apiKey: "AIzaSyAyo2yE1QWS3IFaJAhpf6j8YN6c06V99r1s",
+      apiKey: "AIzaSyCLqaGsucnvy3MrMTlhnm77hhWrNG9TjYM",
       authDomain: "sonicshrink-pro.firebaseapp.com",
       projectId: "sonicshrink-pro",
-      storageBucket: "sonicshrink-pro.firebasestorage.app",
+      storageBucket: "sonicshrink-pro.appspot.com",
       messagingSenderId: "855399508068",
       appId: "1:855399508068:web:1fb07ca894d15b6f165771"
     };
@@ -2131,34 +2147,19 @@
       e.target.value = "";
     });
     (function initAudioWaveformBars() {
-      ["ssWaveBars", "ssOutWaveBars"].forEach((id) => {
-        const wrap = $(id);
-        if (!wrap) return;
-        for (let i = 0; i < 26; i++) {
-          const b = document.createElement("span");
-          b.className = "ss-wave-bar";
-          b.style.setProperty("--w", i);
-          wrap.appendChild(b);
-        }
-      });
+      const wrap = $("ssOutWaveBars");
+      if (!wrap) return;
+      for (let i = 0; i < 26; i++) {
+        const b = document.createElement("span");
+        b.className = "ss-wave-bar";
+        b.style.setProperty("--w", i);
+        wrap.appendChild(b);
+      }
     })();
 
-    function triggerWaveformBurst() {
-      const bars = $("ssWaveBars");
-      const tag = $("waveStatusTag");
-      if (!bars) return;
-      bars.classList.remove("pulse-burst");
-      void bars.offsetWidth;
-      bars.classList.add("pulse-burst");
-      if (tag) tag.textContent = "Active Wave";
-      setTimeout(() => {
-        bars.classList.remove("pulse-burst");
-        if (tag) tag.textContent = "Live Motion";
-      }, 2400);
-    }
+    function triggerWaveformBurst() {}
 
     $("openAudioStudioBtn").addEventListener("click", () => {
-      triggerWaveformBurst();
       $("audioOnlyInput").click();
     });
     $("openVideoStudioBtn").addEventListener("click", () => $("videoOnlyInput").click());
@@ -2186,6 +2187,7 @@
       state.files = [];
       state.batchOutputs = [];
       state.mediaType = null;
+      document.querySelector(".container")?.classList.remove("workspace-active");
       $("workspaceGrid").classList.add("hidden");
       $("idleOverview").classList.remove("hidden");
       $("resultBox").classList.add("hidden");
@@ -2214,6 +2216,7 @@
       }
       state.activeIndex = 0;
 
+      document.querySelector(".container")?.classList.add("workspace-active");
       $("idleOverview").classList.add("hidden");
       $("workspaceGrid").classList.remove("hidden");
       $("resultBox").classList.add("hidden");
@@ -2236,6 +2239,9 @@
 
       renderQueue();
       loadActivePreview(0);
+      requestAnimationFrame(() => {
+        $("workspaceGrid").scrollIntoView({ behavior: "smooth", block: "start" });
+      });
     }
 
     function renderQueue() {
