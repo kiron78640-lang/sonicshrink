@@ -1090,43 +1090,55 @@
     }
     @media (max-width: 560px) {
       .topbar-inner {
-        padding: 10px 10px;
-        gap: 6px;
+        padding: 8px 8px;
+        gap: 4px;
       }
       .brand {
-        gap: 7px;
+        gap: 5px;
         min-width: 0;
+        flex-shrink: 1;
       }
       .brand-logo {
-        width: 30px;
-        height: 30px;
-        border-radius: 9px;
+        width: 26px;
+        height: 26px;
+        border-radius: 8px;
+      }
+      .brand-logo svg {
+        width: 15px;
+        height: 15px;
       }
       .brand-title {
-        font-size: 0.94rem;
+        font-size: 0.84rem;
+        gap: 4px;
+        white-space: nowrap;
       }
       .pro-badge {
-        font-size: 0.58rem;
-        padding: 2px 5px;
+        font-size: 0.52rem;
+        padding: 1.5px 4px;
       }
       .nav-actions {
-        gap: 5px;
+        gap: 4px;
         flex-shrink: 0;
       }
       .status-pill {
-        padding: 4px 7px;
-        font-size: 0.66rem;
+        padding: 3px 6px;
+        font-size: 0.6rem;
+        gap: 4px;
+      }
+      .status-dot {
+        width: 5px;
+        height: 5px;
       }
       .pill-btn {
-        height: 32px;
-        padding: 5px 9px;
-        font-size: 0.74rem;
-        border-radius: 8px;
+        height: 28px;
+        padding: 4px 7px;
+        font-size: 0.68rem;
+        border-radius: 7px;
       }
       .icon-btn {
-        width: 32px;
-        height: 32px;
-        border-radius: 8px;
+        width: 28px;
+        height: 28px;
+        border-radius: 7px;
       }
       .container {
         padding: 12px 10px 36px;
@@ -1516,9 +1528,16 @@
 
         <!-- Progress -->
         <div id="progressWrap" class="progress-wrap hidden">
+          <div class="audio-waveform-box" id="outputWaveformBox" style="margin-bottom:10px;">
+            <div class="audio-waveform-header">
+              <span>Live Compression Engine</span>
+              <span class="audio-waveform-tag" id="outWaveTag">Encoding…</span>
+            </div>
+            <div class="ss-wave-bars pulse-burst" id="ssOutWaveBars" aria-hidden="true"></div>
+          </div>
           <div id="liveCompressBanner" class="live-compress-banner">
             <span id="liveCompressStage">Compressing file locally…</span>
-            <span class="live-badge" id="liveCompressState">IN PROGRESS</span>
+            <span class="live-badge" id="liveCompressState">0.0s</span>
           </div>
           <div class="progress-top">
             <span id="progressLabel">Processing locally…</span>
@@ -2112,14 +2131,16 @@
       e.target.value = "";
     });
     (function initAudioWaveformBars() {
-      const wrap = $("ssWaveBars");
-      if (!wrap) return;
-      for (let i = 0; i < 26; i++) {
-        const b = document.createElement("span");
-        b.className = "ss-wave-bar";
-        b.style.setProperty("--w", i);
-        wrap.appendChild(b);
-      }
+      ["ssWaveBars", "ssOutWaveBars"].forEach((id) => {
+        const wrap = $(id);
+        if (!wrap) return;
+        for (let i = 0; i < 26; i++) {
+          const b = document.createElement("span");
+          b.className = "ss-wave-bar";
+          b.style.setProperty("--w", i);
+          wrap.appendChild(b);
+        }
+      });
     })();
 
     function triggerWaveformBurst() {
@@ -2415,36 +2436,59 @@
       }
     }
 
+    let cachedLameScriptText = null;
+    async function getLameScriptText() {
+      if (cachedLameScriptText) return cachedLameScriptText;
+      try {
+        const res = await fetch("https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js");
+        if (res.ok) {
+          cachedLameScriptText = await res.text();
+          return cachedLameScriptText;
+        }
+      } catch (_) {}
+      return "importScripts('https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js');";
+    }
+    getLameScriptText();
+
     function encodeMp3WithWorkers(channelBuffers, sampleRate, numChannels, kbps, onProgress) {
-      return new Promise((resolve, reject) => {
+      return new Promise(async (resolve, reject) => {
         if (typeof lamejs === "undefined") {
           return reject(new Error("MP3 encoder library did not load. Check internet connection."));
         }
+        const lameSrc = await getLameScriptText();
         const totalSamples = channelBuffers[0].length;
-        const workerCount = Math.min(4, Math.max(1, navigator.hardwareConcurrency || 2));
+        const workerCount = Math.min(6, Math.max(2, navigator.hardwareConcurrency || 4));
         const chunkSize = Math.ceil(totalSamples / workerCount);
 
         const workerCode = `
-          importScripts('https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js');
+          ${lameSrc}
           self.onmessage = function(e) {
             const { index, left, right, sampleRate, channels, kbps } = e.data;
             const encoder = new lamejs.Mp3Encoder(channels, sampleRate, kbps);
             const blockSize = 1152;
             const mp3Data = [];
-            for (let i = 0; i < left.length; i += blockSize) {
+            const total = left.length;
+            let lastReported = 0;
+            for (let i = 0; i < total; i += blockSize) {
               const lChunk = left.subarray(i, i + blockSize);
               const rChunk = channels === 2 ? right.subarray(i, i + blockSize) : undefined;
               const buf = channels === 2 ? encoder.encodeBuffer(lChunk, rChunk) : encoder.encodeBuffer(lChunk);
               if (buf.length > 0) mp3Data.push(buf);
+              const pct = Math.floor((i / total) * 100);
+              if (pct - lastReported >= 5) {
+                lastReported = pct;
+                self.postMessage({ type: "progress", index, pct });
+              }
             }
             const end = encoder.flush();
             if (end.length > 0) mp3Data.push(end);
-            self.postMessage({ index, mp3Data });
+            self.postMessage({ type: "done", index, mp3Data });
           };
         `;
 
         const blobUrl = URL.createObjectURL(new Blob([workerCode], { type: "application/javascript" }));
         const results = new Array(workerCount);
+        const workerProgress = new Array(workerCount).fill(0);
         let completed = 0;
         let activeWorkers = 0;
 
@@ -2459,10 +2503,18 @@
 
           const worker = new Worker(blobUrl);
           worker.onmessage = (ev) => {
+            if (ev.data.type === "progress") {
+              workerProgress[ev.data.index] = ev.data.pct;
+              const sum = workerProgress.reduce((a, b) => a + b, 0);
+              if (onProgress) onProgress(Math.min(99, Math.round(sum / activeWorkers)));
+              return;
+            }
+            workerProgress[ev.data.index] = 100;
             results[ev.data.index] = ev.data.mp3Data;
             worker.terminate();
             completed++;
-            if (onProgress) onProgress(Math.round((completed / activeWorkers) * 100));
+            const sum = workerProgress.reduce((a, b) => a + b, 0);
+            if (onProgress) onProgress(Math.round(sum / activeWorkers));
             if (completed === activeWorkers) {
               URL.revokeObjectURL(blobUrl);
               const merged = [];
@@ -2477,7 +2529,8 @@
             URL.revokeObjectURL(blobUrl);
             reject(err);
           };
-          worker.postMessage({ index: w, left, right, sampleRate, channels: numChannels, kbps });
+          const transferList = right ? [left.buffer, right.buffer] : [left.buffer];
+          worker.postMessage({ index: w, left, right, sampleRate, channels: numChannels, kbps }, transferList);
         }
       });
     }
@@ -2689,21 +2742,47 @@
       btn.disabled = true;
       $("resultBox").classList.add("hidden");
       $("progressWrap").classList.remove("hidden");
-      $("progressFill").style.width = "0%";
-      $("progressPct").textContent = "0%";
+      $("progressFill").style.width = "2%";
+      $("progressPct").textContent = "2%";
+      $("outWaveTag").textContent = "Encoding…";
+      $("ssOutWaveBars").classList.add("pulse-burst");
       state.batchOutputs = [];
+
+      const tStart = performance.now();
+      const timerId = setInterval(() => {
+        const elapsed = ((performance.now() - tStart) / 1000).toFixed(1);
+        $("liveCompressState").textContent = `${elapsed}s`;
+      }, 100);
 
       try {
         if (state.mediaType === "audio") {
           for (let i = 0; i < state.files.length; i++) {
-            $("progressLabel").textContent = `Compressing (${i + 1}/${state.files.length}): ${state.files[i].name}`;
-            const out = await processSingleAudioFile(state.files[i], i === state.activeIndex, (pct) => {
-              const overall = Math.round(((i + pct / 100) / state.files.length) * 100);
+            $("progressLabel").textContent = `Decoding & compressing (${i + 1}/${state.files.length}): ${state.files[i].name}`;
+            $("liveCompressStage").textContent = `Decoding audio (${i + 1}/${state.files.length})…`;
+            let fakePct = 4;
+            const ramp = setInterval(() => {
+              if (fakePct < 24) {
+                fakePct += 2;
+                const overall = Math.round(((i + fakePct / 100) / state.files.length) * 100);
+                $("progressFill").style.width = `${overall}%`;
+                $("progressPct").textContent = `${overall}%`;
+              }
+            }, 80);
+
+            const out = await processSingleAudioFile(state.files[i], i === state.activeIndex, (encPct) => {
+              clearInterval(ramp);
+              const mapped = 25 + Math.round(encPct * 0.75);
+              const overall = Math.round(((i + mapped / 100) / state.files.length) * 100);
               $("progressFill").style.width = `${overall}%`;
               $("progressPct").textContent = `${overall}%`;
+              $("liveCompressStage").textContent = `Encoding MP3 (${overall}%)…`;
             });
+            clearInterval(ramp);
             state.batchOutputs.push(out);
           }
+
+          const totalSec = ((performance.now() - tStart) / 1000).toFixed(2);
+          clearInterval(timerId);
 
           const first = state.batchOutputs[0];
           const url = URL.createObjectURL(first.blob);
@@ -2711,7 +2790,14 @@
           const totalNew = state.batchOutputs.reduce((s, o) => s + o.blob.size, 0);
           const savedPct = Math.max(0, Math.round((1 - totalNew / totalOrig) * 100));
 
-          $("resultSizeSummary").textContent = `${formatBytes(totalOrig)} → ${formatBytes(totalNew)}`;
+          $("progressFill").style.width = "100%";
+          $("progressPct").textContent = "100%";
+          $("outWaveTag").textContent = `Done in ${totalSec}s`;
+          $("ssOutWaveBars").classList.remove("pulse-burst");
+          $("liveCompressStage").textContent = `Done in ${totalSec}s — Auto downloading…`;
+          $("liveCompressState").textContent = `${totalSec}s`;
+
+          $("resultSizeSummary").textContent = `${formatBytes(totalOrig)} → ${formatBytes(totalNew)} (${totalSec}s)`;
           $("resultSavingBadge").textContent = `-${savedPct}% smaller`;
           $("outVideoPlayer").classList.add("hidden");
           $("outAudioPlayer").src = url;
@@ -2721,14 +2807,13 @@
           $("downloadSingleBtn").textContent = state.batchOutputs.length > 1 ? "Download First MP3" : "Download MP3";
           $("downloadAllBatchBtn").classList.toggle("hidden", state.batchOutputs.length <= 1);
           $("resultBox").classList.remove("hidden");
-          $("liveCompressStage").textContent = "Compression complete — Auto downloading…";
-          $("liveCompressState").textContent = "DONE";
           triggerAutoDownload(url, first.filename);
           if (state.batchOutputs.length > 1) {
             state.batchOutputs.slice(1).forEach((item, idx) => {
               setTimeout(() => triggerAutoDownload(URL.createObjectURL(item.blob), item.filename), (idx + 1) * 350);
             });
           }
+          showToast(`Compressed in ${totalSec}s!`);
         } else {
           $("progressLabel").textContent = state.videoMode === "extract" ? "Extracting MP3 locally…" : "Compressing video locally…";
           $("liveCompressStage").textContent = state.videoMode === "extract" ? "Extracting MP3 audio track…" : "Compressing video frames & bitrate…";
@@ -2737,10 +2822,18 @@
             $("progressPct").textContent = `${pct}%`;
             $("liveCompressStage").textContent = `Compressing locally (${pct}%)…`;
           });
+          const totalSec = ((performance.now() - tStart) / 1000).toFixed(2);
+          clearInterval(timerId);
+
           const url = URL.createObjectURL(out.blob);
           const savedPct = Math.max(0, Math.round((1 - out.blob.size / out.originalSize) * 100));
 
-          $("resultSizeSummary").textContent = `${formatBytes(out.originalSize)} → ${formatBytes(out.blob.size)}`;
+          $("outWaveTag").textContent = `Done in ${totalSec}s`;
+          $("ssOutWaveBars").classList.remove("pulse-burst");
+          $("liveCompressStage").textContent = `Done in ${totalSec}s — Auto downloading…`;
+          $("liveCompressState").textContent = `${totalSec}s`;
+
+          $("resultSizeSummary").textContent = `${formatBytes(out.originalSize)} → ${formatBytes(out.blob.size)} (${totalSec}s)`;
           $("resultSavingBadge").textContent = `-${savedPct}% smaller`;
 
           if (out.isAudio) {
@@ -2758,12 +2851,13 @@
           $("downloadSingleBtn").download = out.filename;
           $("downloadAllBatchBtn").classList.add("hidden");
           $("resultBox").classList.remove("hidden");
-          $("liveCompressStage").textContent = "Compression complete — Auto downloading…";
-          $("liveCompressState").textContent = "DONE";
           triggerAutoDownload(url, out.filename);
+          showToast(`Compressed in ${totalSec}s!`);
         }
-        showToast("Compression complete! Downloading file…");
       } catch (err) {
+        clearInterval(timerId);
+        $("ssOutWaveBars").classList.remove("pulse-burst");
+        $("outWaveTag").textContent = "Error";
         showToast(err.message || "Processing failed.");
       } finally {
         btn.disabled = false;
