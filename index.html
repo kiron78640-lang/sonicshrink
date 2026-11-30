@@ -4,21 +4,26 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#2563eb" />
-  <title>SonicShrink Pro — Fast Audio Compressor, Video Size Reducer &amp; MP3 Extractor</title>
-  <meta name="description" content="Compress MP3, WAV, M4A, OGG &amp; FLAC audio, reduce MP4/WebM video file size to an exact MB target, trim silence, fade, and extract MP3s 100% locally in your browser." />
-  <meta name="keywords" content="audio compressor, mp3 compressor online, video size reducer, compress video to exact mb, extract mp3 from video, trim audio silence, local audio compressor" />
-  <meta name="robots" content="index, follow" />
+  <title>SonicShrink Pro — Audio Compressor, Video Size Reducer &amp; MP3 Extractor (Android, PC, Mac &amp; iOS)</title>
+  <meta name="description" content="SonicShrink Pro — Free on-device audio compressor, video size reducer &amp; MP3 extractor for Android, Windows PC, Mac, Tablet &amp; iOS. Shrink MP3, WAV, M4A, MP4 &amp; WebM to exact MB/KB size with zero server uploads." />
+  <meta name="keywords" content="SonicShrink Pro, audio compressor, mp3 compressor online, video size reducer, compress audio on android, compress video to exact mb, extract mp3 from video, trim silence, local browser compressor" />
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />
+  <meta name="application-name" content="SonicShrink Pro" />
+  <meta name="apple-mobile-web-app-title" content="SonicShrink Pro" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <link rel="canonical" href="https://weartrendora.com/" />
+  <link rel="manifest" id="dynamicManifest" href="data:application/manifest+json,%7B%22name%22%3A%22SonicShrink%20Pro%22%2C%22short_name%22%3A%22SonicShrink%22%2C%22start_url%22%3A%22%2F%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23f4f6fb%22%2C%22theme_color%22%3A%22%232563eb%22%7D" />
 
   <!-- Open Graph & Social Sharing -->
-  <meta property="og:title" content="SonicShrink Pro — Free On-Device Audio &amp; Video Size Reducer" />
-  <meta property="og:description" content="Shrink audio and video files to an exact MB or KB target without uploading anything to a server. Works on Android, Windows, Mac &amp; iOS." />
+  <meta property="og:title" content="SonicShrink Pro — Audio Compressor &amp; Video Size Reducer for Android, PC, Tablet &amp; iOS" />
+  <meta property="og:description" content="Shrink MP3, WAV, M4A audio and MP4/WebM videos to an exact MB or KB target 100% locally in your browser. Fast parallel engine for Android, Windows PC, Mac, Tablet &amp; iOS." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://weartrendora.com/" />
   <meta property="og:site_name" content="SonicShrink Pro" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="SonicShrink Pro — On-Device Audio &amp; Video Compressor" />
-  <meta name="twitter:description" content="Batch compress MP3s, trim silence, and shrink MP4 videos to exact MB targets directly in your browser." />
+  <meta name="twitter:title" content="SonicShrink Pro — Fast On-Device Audio &amp; Video Compressor" />
+  <meta name="twitter:description" content="Batch compress MP3s, trim silence, and shrink MP4 videos to exact MB targets directly on Android, PC, Mac, Tablet &amp; iOS." />
 
   <!-- Structured Data (SoftwareApplication & FAQPage) -->
   <script type="application/ld+json">
@@ -1213,6 +1218,134 @@
       color: #fff;
     }
 
+
+    /* Small Animated Waveform inside Home Dropzone */
+    .mini-drop-wave {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      height: 20px;
+      margin: 8px auto 8px;
+      max-width: 210px;
+    }
+    .mini-drop-bar {
+      width: 3px;
+      height: 26%;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #06b6d4, #3b6ef6, #8b5cf6);
+      animation: miniWavePulse 1.1s ease-in-out infinite;
+      animation-delay: calc(var(--mw, 0) * 0.06s);
+    }
+    .mini-drop-bar:nth-child(3n) {
+      background: linear-gradient(180deg, #10b981, #06b6d4, #3b6ef6);
+    }
+    .mini-drop-bar:nth-child(4n) {
+      background: linear-gradient(180deg, #ec4899, #8b5cf6, #3b6ef6);
+    }
+    @keyframes miniWavePulse {
+      0%, 100% { height: 24%; opacity: 0.6; }
+      50% { height: 96%; opacity: 1; }
+    }
+    .container.workspace-active .mini-drop-wave {
+      display: none;
+    }
+
+    /* Desktop Viewport Fit: Compress Button Visible Above the Fold Without Scrolling */
+    @media (min-width: 900px) {
+      .container.workspace-active {
+        padding-top: 8px;
+        padding-bottom: 24px;
+      }
+      .container.workspace-active .dropzone-card {
+        padding: 7px 14px;
+        border-radius: 12px;
+      }
+      .container.workspace-active .studio-grid {
+        margin-top: 8px;
+        gap: 14px;
+      }
+      .container.workspace-active .card {
+        padding: 12px 16px;
+        border-radius: 16px;
+      }
+      .container.workspace-active .card-header {
+        margin-bottom: 8px;
+      }
+      .container.workspace-active .card-kicker {
+        display: none;
+      }
+      .container.workspace-active .seg-tabs {
+        margin-bottom: 8px;
+        padding: 3px;
+      }
+      .container.workspace-active .seg-tab {
+        padding: 5px 6px;
+      }
+      .container.workspace-active .preset-grid {
+        margin-bottom: 8px;
+        gap: 6px;
+      }
+      .container.workspace-active .preset-btn {
+        padding: 6px 6px;
+      }
+      .container.workspace-active .trim-box {
+        padding: 7px 10px;
+        margin-bottom: 8px;
+      }
+      .container.workspace-active .trim-head {
+        margin-bottom: 3px;
+      }
+      .container.workspace-active .quick-trim-row {
+        margin-top: 4px;
+      }
+      .container.workspace-active .toggle-list {
+        margin: 8px 0;
+        padding: 7px 10px;
+        gap: 6px;
+      }
+      .container.workspace-active .toggle-item {
+        font-size: 0.79rem;
+      }
+      .container.workspace-active .toggle-item small {
+        font-size: 0.68rem;
+      }
+      .container.workspace-active #processBtn {
+        height: 40px;
+      }
+    }
+
+    /* Mobile & Tablet Sticky Compress Button so it's never cut off at bottom */
+    @media (max-width: 899px) {
+      .container.workspace-active {
+        padding-bottom: 84px;
+      }
+      .container.workspace-active #processBtn {
+        position: fixed;
+        bottom: 12px;
+        left: 12px;
+        right: 12px;
+        width: calc(100% - 24px);
+        z-index: 45;
+        height: 46px;
+        box-shadow: 0 10px 26px rgba(37, 99, 235, 0.45);
+      }
+      .container.workspace-active .dropzone-card {
+        padding: 9px 12px;
+        border-radius: 14px;
+      }
+      .container.workspace-active .dropzone-card .colorful-upload-badge {
+        display: none;
+      }
+      .container.workspace-active .dropzone-card .dropzone-title {
+        font-size: 0.86rem;
+        margin-bottom: 0;
+      }
+      .container.workspace-active .dropzone-card .dropzone-sub {
+        display: none;
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -1232,7 +1365,7 @@
       </a>
 
       <div class="nav-actions">
-        <button id="installAppBtn" class="pill-btn install hidden" type="button">Install App</button>
+        <button id="installAppBtn" class="pill-btn install" type="button" title="Install SonicShrink Pro App">Install App</button>
         <div class="status-pill" title="All audio and video compression runs locally inside your browser">
           <span class="status-dot"></span>
           <span>Local Engine</span>
@@ -1261,6 +1394,7 @@
         </svg>
       </div>
       <h1 class="dropzone-title">Audio Compressor &amp; Video Size Reducer — Select files or <span>browse</span></h1>
+      <div class="mini-drop-wave" id="miniDropWave" aria-hidden="true"></div>
       <p class="dropzone-sub">Works on Android, Windows, Mac &amp; iOS • MP3, WAV, M4A, OGG, FLAC • MP4, WebM, MOV, MKV • 100% On-Device</p>
     </section>
 
@@ -1314,11 +1448,14 @@
       <!-- Left: Controls -->
       <div class="card">
         <div class="card-header">
-          <div>
-            <div class="card-kicker" id="studioKicker">AUDIO STUDIO</div>
-            <h2 class="card-title" id="studioHeading">Compression &amp; Mastering</h2>
+          <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+            <button type="button" class="btn-secondary" id="backHomeBtn" style="padding:6px 10px;flex-shrink:0;" aria-label="Back to Home">← Back</button>
+            <div style="min-width:0;">
+              <div class="card-kicker" id="studioKicker">AUDIO STUDIO</div>
+              <h2 class="card-title" id="studioHeading">Compression &amp; Mastering</h2>
+            </div>
           </div>
-          <div style="display:flex;gap:6px;">
+          <div style="display:flex;gap:6px;flex-shrink:0;">
             <button type="button" class="btn-secondary" id="addMoreFilesBtn">+ Add Files</button>
             <button type="button" class="btn-secondary" id="clearWorkspaceBtn">Clear</button>
           </div>
@@ -1846,12 +1983,27 @@
       deferredPrompt = e;
       $("installAppBtn").classList.remove("hidden");
     });
-    $("installAppBtn").addEventListener("click", async () => {
-      if (!deferredPrompt) return;
-      deferredPrompt.prompt();
-      await deferredPrompt.userChoice;
+    window.addEventListener("appinstalled", () => {
       deferredPrompt = null;
-      $("installAppBtn").classList.add("hidden");
+      $("installAppBtn").textContent = "Installed ✓";
+      showToast("SonicShrink Pro installed on your device!");
+    });
+    $("installAppBtn").addEventListener("click", async () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        const choice = await deferredPrompt.userChoice;
+        if (choice && choice.outcome === "accepted") {
+          deferredPrompt = null;
+          $("installAppBtn").textContent = "Installed ✓";
+        }
+        return;
+      }
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+      $("infoModalTitle").textContent = "Install SonicShrink Pro App";
+      $("infoModalBody").innerHTML = isIOS
+        ? `<p style="margin-bottom:8px;">Install SonicShrink Pro on your iPhone/iPad in 2 taps:</p><p>1. Tap the <strong>Share</strong> icon in Safari.<br>2. Tap <strong>Add to Home Screen</strong>.</p>`
+        : `<p style="margin-bottom:8px;">Install SonicShrink Pro as a standalone app for offline speed:</p><p>• <strong>Android Chrome:</strong> Tap the <strong>⋮ menu</strong> → <strong>Install app</strong>.<br>• <strong>Windows / Mac PC:</strong> Click the <strong>Install icon (⊕)</strong> in the browser address bar.</p>`;
+      $("infoModal").classList.remove("hidden");
     });
 
     /* =========================================================================
@@ -2148,12 +2300,22 @@
     });
     (function initAudioWaveformBars() {
       const wrap = $("ssOutWaveBars");
-      if (!wrap) return;
-      for (let i = 0; i < 26; i++) {
-        const b = document.createElement("span");
-        b.className = "ss-wave-bar";
-        b.style.setProperty("--w", i);
-        wrap.appendChild(b);
+      if (wrap) {
+        for (let i = 0; i < 26; i++) {
+          const b = document.createElement("span");
+          b.className = "ss-wave-bar";
+          b.style.setProperty("--w", i);
+          wrap.appendChild(b);
+        }
+      }
+      const mini = $("miniDropWave");
+      if (mini) {
+        for (let i = 0; i < 24; i++) {
+          const b = document.createElement("span");
+          b.className = "mini-drop-bar";
+          b.style.setProperty("--mw", i);
+          mini.appendChild(b);
+        }
       }
     })();
 
@@ -2177,13 +2339,20 @@
       else $("audioOnlyInput").click();
     });
 
-    $("clearWorkspaceBtn").addEventListener("click", resetWorkspace);
+    $("clearWorkspaceBtn").addEventListener("click", () => resetWorkspace(true));
+    $("backHomeBtn").addEventListener("click", () => resetWorkspace(true));
     $("resetHomeBtn").addEventListener("click", (e) => {
       e.preventDefault();
-      resetWorkspace();
+      resetWorkspace(true);
     });
 
-    function resetWorkspace() {
+    window.addEventListener("popstate", () => {
+      if (state.mediaType) {
+        resetWorkspace(false);
+      }
+    });
+
+    function resetWorkspace(updateHistory = false) {
       state.files = [];
       state.batchOutputs = [];
       state.mediaType = null;
@@ -2192,6 +2361,10 @@
       $("idleOverview").classList.remove("hidden");
       $("resultBox").classList.add("hidden");
       $("progressWrap").classList.add("hidden");
+      if (updateHistory && location.hash === "#studio") {
+        history.back();
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     function detectMediaType(file) {
@@ -2216,6 +2389,9 @@
       }
       state.activeIndex = 0;
 
+      if (location.hash !== "#studio") {
+        history.pushState({ view: "studio" }, "", "#studio");
+      }
       document.querySelector(".container")?.classList.add("workspace-active");
       $("idleOverview").classList.add("hidden");
       $("workspaceGrid").classList.remove("hidden");
@@ -2803,7 +2979,7 @@
           $("liveCompressStage").textContent = `Done in ${totalSec}s — Auto downloading…`;
           $("liveCompressState").textContent = `${totalSec}s`;
 
-          $("resultSizeSummary").textContent = `${formatBytes(totalOrig)} → ${formatBytes(totalNew)} (${totalSec}s)`;
+          $("resultSizeSummary").textContent = `${formatBytes(totalOrig)} → ${formatBytes(totalNew)} • Completed in ${totalSec}s`;
           $("resultSavingBadge").textContent = `-${savedPct}% smaller`;
           $("outVideoPlayer").classList.add("hidden");
           $("outAudioPlayer").src = url;
@@ -2839,7 +3015,7 @@
           $("liveCompressStage").textContent = `Done in ${totalSec}s — Auto downloading…`;
           $("liveCompressState").textContent = `${totalSec}s`;
 
-          $("resultSizeSummary").textContent = `${formatBytes(out.originalSize)} → ${formatBytes(out.blob.size)} (${totalSec}s)`;
+          $("resultSizeSummary").textContent = `${formatBytes(out.originalSize)} → ${formatBytes(out.blob.size)} • Completed in ${totalSec}s`;
           $("resultSavingBadge").textContent = `-${savedPct}% smaller`;
 
           if (out.isAudio) {
