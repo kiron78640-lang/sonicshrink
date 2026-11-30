@@ -1493,6 +1493,271 @@
       color: var(--text-main);
       font-weight: 600;
     }
+
+    /* Strict Mobile Viewport Lock (Fixes Horizontal Side-Scroll) */
+    html, body {
+      width: 100%;
+      max-width: 100vw;
+      overflow-x: hidden;
+      position: relative;
+    }
+    *, *::before, *::after {
+      min-width: 0;
+    }
+
+    /* Hide sticky processBtn completely unless workspace-active is explicitly active */
+    #processBtn {
+      position: static;
+    }
+    .container:not(.workspace-active) #workspaceGrid {
+      display: none !important;
+    }
+
+    /* Modern Compact Hero Header */
+    .hero-pill-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 12px;
+    }
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.71rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+    html[data-theme="dark"] .hero-tag {
+      background: rgba(30, 41, 59, 0.75);
+    }
+
+    /* Modern 2-Column Bento Quick-Launch Grid */
+    .bento-launch-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .bento-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.16s ease, border-color 0.16s ease;
+    }
+    .bento-card:hover {
+      border-color: var(--primary);
+      transform: translateY(-1px);
+    }
+    .bento-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-size: 1rem;
+      margin-bottom: 8px;
+    }
+    .bento-card h3 {
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-bottom: 3px;
+      line-height: 1.25;
+    }
+    .bento-card p {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      line-height: 1.38;
+    }
+    .bento-cta {
+      margin-top: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-soft);
+      border: none;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      width: fit-content;
+    }
+
+    /* Modern Tabbed Guide Drawer (Replaces stacked long cards on Home) */
+    .modern-tabs-card {
+      margin-top: 14px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+    .home-seg-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      background: var(--bg-subtle);
+      padding: 4px;
+      border-radius: 11px;
+      margin-bottom: 12px;
+    }
+    .home-seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 7px 4px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .home-seg-btn.active {
+      background: var(--bg-card);
+      color: var(--text-main);
+      box-shadow: var(--shadow-sm);
+    }
+    .compact-step-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+    @media (min-width: 720px) {
+      .compact-step-list {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+    .compact-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--bg-subtle);
+    }
+    .step-badge-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .compact-step h4 {
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+    .compact-step p {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    /* Horizontal Snap Carousel for Reviews on Mobile (Eliminates vertical clutter) */
+    .reviews-snap-row {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      padding-bottom: 6px;
+      margin: 10px 0 12px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .reviews-snap-row::-webkit-scrollbar {
+      display: none;
+    }
+    .reviews-snap-row .review-card {
+      flex: 0 0 84%;
+      max-width: 310px;
+      scroll-snap-align: start;
+      padding: 12px 14px;
+      border-radius: 14px;
+    }
+    @media (min-width: 720px) {
+      .reviews-snap-row {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        overflow-x: visible;
+      }
+      .reviews-snap-row .review-card {
+        flex: unset;
+        max-width: none;
+      }
+    }
+
+    /* Responsive Review Form (No cramped 2-col input clipping on mobile) */
+    .review-form-box {
+      background: var(--bg-subtle);
+      padding: 12px;
+      border-radius: 14px;
+    }
+    .review-inputs-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    @media (min-width: 560px) {
+      .review-inputs-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+    .review-submit-row {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    @media (min-width: 560px) {
+      .review-submit-row {
+        flex-direction: row;
+      }
+    }
+
+    /* Compact Support Strip */
+    .support-strip {
+      margin-top: 14px;
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.07), rgba(16, 185, 129, 0.09));
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    @media (min-width: 760px) {
+      .support-strip {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+    .donate-row-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
   </style>
 </head>
 <body>
@@ -1537,53 +1802,34 @@
           <path d="M4 16.5V18a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1.5" stroke="#a5f3fc"/>
         </svg>
       </div>
-      <h1 class="dropzone-title">Audio Compressor &amp; Video Size Reducer — Select files or <span>browse</span></h1>
+      <h1 class="dropzone-title">Compress Audio &amp; Video — Drop files or <span>browse</span></h1>
       <div class="mini-drop-wave" id="miniDropWave" aria-hidden="true"></div>
-      <p class="dropzone-sub">Works on Android, Windows, Mac &amp; iOS • MP3, WAV, M4A, OGG, FLAC • MP4, WebM, MOV, MKV • 100% On-Device</p>
+      <p class="dropzone-sub">MP3, WAV, M4A, OGG, FLAC • MP4, WebM, MOV, MKV</p>
+      <div class="hero-pill-bar home-only-section">
+        <span class="hero-tag">🔒 100% On-Device</span>
+        <span class="hero-tag">⚡ Parallel Workers</span>
+        <span class="hero-tag">🎯 Exact MB Target</span>
+      </div>
     </section>
 
-    <!-- Idle Quick Launch Cards -->
-    <section id="idleOverview" class="overview-grid">
-      <div class="mini-card">
-        <div class="mini-card-head">
-          <div>
-            <div class="card-kicker">01 / AUDIO STUDIO</div>
-            <h3>Batch Audio, Trim &amp; Fade</h3>
-          </div>
-          <button type="button" class="link-action" id="openAudioStudioBtn">Open Audio →</button>
+    <!-- Modern 2-Column Bento Quick Launch (Idle Home Only) -->
+    <section id="idleOverview" class="bento-launch-grid home-only-section">
+      <div class="bento-card" style="cursor:pointer;" id="bentoAudioCard">
+        <div>
+          <div class="bento-icon" style="background:rgba(37,99,235,0.12);color:#2563eb;">🎵</div>
+          <h3>Audio Studio</h3>
+          <p>Batch MP3 shrink, silence trim, fade &amp; peak boost.</p>
         </div>
-        <p>Compress single or multiple files, trim silence, apply fade-in/out &amp; normalize peaks.</p>
+        <button type="button" class="bento-cta" id="openAudioStudioBtn">Select Audio →</button>
       </div>
 
-      <div class="mini-card">
-        <div class="mini-card-head">
-          <div>
-            <div class="card-kicker">02 / VIDEO STUDIO</div>
-            <h3>Video Target Size &amp; MP3 Extract</h3>
-          </div>
-          <button type="button" class="link-action" id="openVideoStudioBtn">Open Video Options →</button>
+      <div class="bento-card" style="cursor:pointer;" id="bentoVideoCard">
+        <div>
+          <div class="bento-icon" style="background:rgba(124,58,237,0.12);color:#7c3aed;">🎬</div>
+          <h3>Video &amp; MP3 Extract</h3>
+          <p>Compress video to exact MB or extract clean MP3.</p>
         </div>
-        <p>Shrink video by preset or exact MB target size, or extract clean MP3 audio tracks.</p>
-      </div>
-
-      <div class="mini-card">
-        <div class="mini-card-head">
-          <div>
-            <div class="card-kicker">03 / PERFORMANCE</div>
-            <h3>Lean Architecture &amp; PWA</h3>
-          </div>
-        </div>
-        <p>Parallel worker pools with offline app install support for instant loading.</p>
-      </div>
-
-      <div class="mini-card">
-        <div class="mini-card-head">
-          <div>
-            <div class="card-kicker">04 / PRIVACY</div>
-            <h3>100% On-Device</h3>
-          </div>
-        </div>
-        <p>Nothing leaves your device—complete confidentiality by design.</p>
+        <button type="button" class="bento-cta" id="openVideoStudioBtn" style="color:#7c3aed;background:rgba(124,58,237,0.1);">Select Video →</button>
       </div>
     </section>
 
@@ -1904,86 +2150,93 @@
       </div>
     </section>
 
-    <!-- How It Works -->
-    <section class="card info-section home-only-section">
-      <h2 class="card-title">How to Reduce Audio &amp; Video Size</h2>
-      <div class="steps-grid">
-        <div class="step-box">
-          <div class="step-num">STEP 1</div>
-          <h4>Choose Audio or Video</h4>
-          <p>Select MP3, WAV, M4A, OGG, FLAC or MP4, WebM, MOV, MKV from your phone or computer.</p>
-        </div>
-        <div class="step-box">
-          <div class="step-num">STEP 2</div>
-          <h4>Pick Preset or Target Size</h4>
-          <p>Choose a bitrate/resolution preset, enter an exact MB/KB target size, trim audio, or extract MP3.</p>
-        </div>
-        <div class="step-box">
-          <div class="step-num">STEP 3</div>
-          <h4>Download Instantly</h4>
-          <p>Process locally on your device with no server upload and save your smaller file right away.</p>
-        </div>
+    <!-- Compact Tabbed Guide & FAQ (Replaces bulky stacked blocks) -->
+    <section class="modern-tabs-card home-only-section" id="faqSection">
+      <div class="home-seg-tabs" role="tablist">
+        <button type="button" class="home-seg-btn active" data-htab="how">How It Works</button>
+        <button type="button" class="home-seg-btn" data-htab="specs">Formats &amp; Engine</button>
+        <button type="button" class="home-seg-btn" data-htab="faq">Quick FAQ</button>
       </div>
-    </section>
 
-    <!-- What to Expect -->
-    <section class="card info-section home-only-section">
-      <h2 class="card-title">What to Expect</h2>
-      <div class="steps-grid">
-        <div class="step-box">
-          <div class="step-num">SUPPORTED FILES</div>
-          <p>Audio: MP3, WAV, M4A, OGG, FLAC. Video: MP4, WebM, MOV, MKV. Export compressed MP3 or video directly in your browser.</p>
-        </div>
-        <div class="step-box">
-          <div class="step-num">HOW IT WORKS</div>
-          <p>Audio uses local Web Audio &amp; parallel MP3 encoders with optional silence trim, fade-in/out &amp; peak normalization. Video shrinks resolution/bitrate or extracts MP3.</p>
-        </div>
-        <div class="step-box">
-          <div class="step-num">DEVICE &amp; SIZE NOTES</div>
-          <p>Runs smoothly on Android, Windows, Mac, and iOS browsers. Very large videos depend on your device memory and browser video support.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- FAQ -->
-    <section class="card info-section home-only-section" id="faqSection">
-      <h2 class="card-title">Frequently Asked Questions</h2>
-      <div class="faq-item">
-        <button type="button" class="faq-q">Are my audio or video files uploaded to a server? <span>+</span></button>
-        <div class="faq-a">No. Everything runs 100% locally in your browser using Web Audio API, Web Workers, and MediaRecorder. Your recordings and videos never leave your device.</div>
-      </div>
-      <div class="faq-item">
-        <button type="button" class="faq-q">Does this work on Android phones as well as PC? <span>+</span></button>
-        <div class="faq-a">Yes. SonicShrink Pro is built as a lightweight Progressive Web App (PWA) optimized for Chrome on Android, Safari on iOS, and desktop browsers on Windows and Mac.</div>
-      </div>
-      <div class="faq-item">
-        <button type="button" class="faq-q">How do I shrink a file to a specific MB or KB size? <span>+</span></button>
-        <div class="faq-a">After selecting your file, switch to the <strong>Target Size</strong> tab, enter your required MB or KB number, and SonicShrink Pro calculates the exact bitrate needed to stay under that limit.</div>
-      </div>
-      <div class="faq-item">
-        <button type="button" class="faq-q">Can I extract MP3 audio from a video file? <span>+</span></button>
-        <div class="faq-a">Yes. Drop any MP4, MOV, WebM, or MKV video, select the <strong>Extract MP3</strong> tab in Video Studio, pick your kbps quality, and download a clean MP3 file.</div>
-      </div>
-    </section>
-
-    <!-- Live Community User Reviews -->
-    <section class="card info-section home-only-section">
-      <div class="card-header" style="margin-bottom:4px;">
-        <div>
-          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-            <h2 class="card-title">User Reviews</h2>
-            <span id="reviewSyncBadge" class="cloud-badge">Live Community</span>
+      <div id="htab-how" class="compact-step-list">
+        <div class="compact-step">
+          <span class="step-badge-num">1</span>
+          <div>
+            <h4>Pick Audio or Video</h4>
+            <p>Select one or multiple files directly from phone or PC.</p>
           </div>
-          <p style="font-size:0.8rem;color:var(--text-muted);">Real feedback from creators, students &amp; everyday users on Android, iOS &amp; PC</p>
         </div>
-        <span id="avgRatingBadge" style="background:#fef3c7;color:#b45309;font-weight:700;font-size:0.8rem;padding:4px 10px;border-radius:999px;">★ 5.0 / 5 (3)</span>
+        <div class="compact-step">
+          <span class="step-badge-num">2</span>
+          <div>
+            <h4>Choose Preset or MB</h4>
+            <p>Use one-tap presets or set an exact MB/KB target size.</p>
+          </div>
+        </div>
+        <div class="compact-step">
+          <span class="step-badge-num">3</span>
+          <div>
+            <h4>Instant Local Save</h4>
+            <p>Zero server upload—encoded on-device and auto-saved.</p>
+          </div>
+        </div>
       </div>
 
-      <div id="reviewsGrid" class="reviews-grid"></div>
+      <div id="htab-specs" class="compact-step-list hidden">
+        <div class="compact-step">
+          <span class="step-badge-num">A</span>
+          <div>
+            <h4>Audio Formats</h4>
+            <p>Input: MP3, WAV, M4A, OGG, FLAC. Output: Clean MP3 (48–320 kbps).</p>
+          </div>
+        </div>
+        <div class="compact-step">
+          <span class="step-badge-num">V</span>
+          <div>
+            <h4>Video &amp; MP3 Extract</h4>
+            <p>Input: MP4, WebM, MOV, MKV. Shrink to 480p–1080p or extract MP3.</p>
+          </div>
+        </div>
+        <div class="compact-step">
+          <span class="step-badge-num">P</span>
+          <div>
+            <h4>100% Private PWA</h4>
+            <p>Runs offline in your browser with multi-worker parallel speed.</p>
+          </div>
+        </div>
+      </div>
 
-      <form id="reviewForm" style="background:var(--bg-subtle);padding:14px;border-radius:14px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
-          <span style="font-size:0.82rem;font-weight:700;">Rate your experience:</span>
+      <div id="htab-faq" class="hidden">
+        <div class="faq-item" style="margin-top:0;">
+          <button type="button" class="faq-q">Are my files uploaded to any server? <span>+</span></button>
+          <div class="faq-a">No. Everything runs 100% locally in your browser using Web Audio API and parallel Web Workers.</div>
+        </div>
+        <div class="faq-item">
+          <button type="button" class="faq-q">How do I shrink a file to an exact MB size? <span>+</span></button>
+          <div class="faq-a">Select your file, tap the <strong>Target Size</strong> tab, type your desired MB/KB limit, and SonicShrink auto-tunes the bitrate.</div>
+        </div>
+        <div class="faq-item">
+          <button type="button" class="faq-q">Can I extract MP3 audio from a video? <span>+</span></button>
+          <div class="faq-a">Yes—open Video Studio, tap <strong>Extract MP3</strong>, select 64/128/192 kbps, and download your MP3 track.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Community User Reviews (Horizontal Swipe Carousel on Mobile) -->
+    <section class="modern-tabs-card home-only-section">
+      <div class="card-header" style="margin-bottom:4px;">
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <h2 class="card-title" style="font-size:0.98rem;">User Reviews</h2>
+          <span id="reviewSyncBadge" class="cloud-badge">Live</span>
+        </div>
+        <span id="avgRatingBadge" style="background:#fef3c7;color:#b45309;font-weight:700;font-size:0.74rem;padding:3px 9px;border-radius:999px;">★ 5.0 / 5</span>
+      </div>
+
+      <div id="reviewsGrid" class="reviews-snap-row"></div>
+
+      <form id="reviewForm" class="review-form-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:6px;">
+          <span style="font-size:0.78rem;font-weight:700;">Rate your experience:</span>
           <div id="starPicker" class="star-picker" aria-label="Select rating from 1 to 5 stars">
             <span data-star="1" class="active">★</span>
             <span data-star="2" class="active">★</span>
@@ -1992,31 +2245,30 @@
             <span data-star="5" class="active">★</span>
           </div>
         </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+        <div class="review-inputs-grid">
           <input id="revName" type="text" class="input-box" placeholder="Your Name" required maxlength="40" />
-          <input id="revRole" type="text" class="input-box" placeholder="Device / Role (e.g. Android, PC, Podcast)" maxlength="45" />
+          <input id="revRole" type="text" class="input-box" placeholder="Device / Role (e.g. Android, PC)" maxlength="45" />
         </div>
-        <div class="input-row">
-          <input id="revComment" type="text" class="input-box" placeholder="Share a quick review about speed or quality..." required maxlength="240" />
-          <button id="submitReviewBtn" type="submit" class="btn-primary" style="width:auto;padding:0 18px;height:40px;white-space:nowrap;">Post Review</button>
+        <div class="review-submit-row">
+          <input id="revComment" type="text" class="input-box" placeholder="Write a quick review..." required maxlength="240" />
+          <button id="submitReviewBtn" type="submit" class="btn-primary" style="height:40px;padding:0 16px;flex-shrink:0;">Post Review</button>
         </div>
       </form>
     </section>
 
-    <!-- Support Banner -->
-    <section class="support-card home-only-section">
+    <!-- Compact Support Strip -->
+    <section class="support-strip home-only-section">
       <div>
-        <div class="card-kicker" style="color:var(--success);">SUPPORT SONICSHRINK PRO</div>
-        <h3 style="font-size:1rem;margin-bottom:2px;">Enjoying the tool? Buy a coffee</h3>
-        <p style="font-size:0.8rem;color:var(--text-muted);">SonicShrink runs free and privately on your device. If it saved you time or data, you can support its upkeep.</p>
+        <div class="card-kicker" style="color:var(--success);">SUPPORT FREE DEVELOPMENT</div>
+        <h3 style="font-size:0.94rem;margin-bottom:2px;">Enjoying SonicShrink Pro? Buy a coffee</h3>
+        <p style="font-size:0.75rem;color:var(--text-muted);">100% free &amp; private on-device tool. Support upkeep via UPI.</p>
       </div>
-      <div class="donate-chips">
+      <div class="donate-row-wrap">
         <button type="button" class="amt-chip" data-amt="49">₹49</button>
         <button type="button" class="amt-chip active" data-amt="99">₹99</button>
         <button type="button" class="amt-chip" data-amt="199">₹199</button>
-        <button type="button" class="amt-chip" data-amt="499">₹499</button>
-        <input id="customAmtInput" type="number" class="input-box" value="99" min="1" style="width:74px;height:36px;" aria-label="Donation amount in INR" />
-        <button id="donateNowBtn" type="button" class="btn-donate">Donate ₹99</button>
+        <input id="customAmtInput" type="number" class="input-box" value="99" min="1" style="width:64px;height:34px;padding:0 8px;font-size:0.82rem;" aria-label="Donation amount in INR" />
+        <button id="donateNowBtn" type="button" class="btn-donate" style="height:34px;padding:0 14px;font-size:0.8rem;">Donate ₹99</button>
       </div>
     </section>
   </main>
@@ -3344,7 +3596,30 @@
       });
     });
 
+
+    // Home Tabbed Guide Switcher
+    document.querySelectorAll("[data-htab]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-htab]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const target = btn.dataset.htab;
+        ["how", "specs", "faq"].forEach((id) => {
+          const pane = document.getElementById("htab-" + id);
+          if (pane) pane.classList.toggle("hidden", id !== target);
+        });
+      });
+    });
+
+    // Make entire Bento cards clickable
+    $("bentoAudioCard")?.addEventListener("click", (e) => {
+      if (e.target.id !== "openAudioStudioBtn") $("audioOnlyInput").click();
+    });
+    $("bentoVideoCard")?.addEventListener("click", (e) => {
+      if (e.target.id !== "openVideoStudioBtn") $("videoOnlyInput").click();
+    });
+
     $("footerFaqBtn").addEventListener("click", () => {
+      document.querySelector('[data-htab="faq"]')?.click();
       $("faqSection").scrollIntoView({ behavior: "smooth" });
     });
 
