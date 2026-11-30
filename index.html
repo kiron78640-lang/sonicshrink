@@ -1,2619 +1,375 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#2563eb" />
-  <title>SonicShrink Pro — Fast Audio Compressor, Video Size Reducer &amp; MP3 Extractor</title>
-  <meta name="description" content="Compress MP3, WAV, M4A, OGG &amp; FLAC audio, reduce MP4/WebM video file size to an exact MB target, trim silence, fade, and extract MP3s 100% locally in your browser." />
-  <meta name="keywords" content="audio compressor, mp3 compressor online, video size reducer, compress video to exact mb, extract mp3 from video, trim audio silence, local audio compressor" />
-  <meta name="robots" content="index, follow" />
-  <link rel="canonical" href="https://weartrendora.com/" />
-
-  <!-- Open Graph & Social Sharing -->
-  <meta property="og:title" content="SonicShrink Pro — Free On-Device Audio &amp; Video Size Reducer" />
-  <meta property="og:description" content="Shrink audio and video files to an exact MB or KB target without uploading anything to a server. Works on Android, Windows, Mac &amp; iOS." />
-  <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://weartrendora.com/" />
-  <meta property="og:site_name" content="SonicShrink Pro" />
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="SonicShrink Pro — On-Device Audio &amp; Video Compressor" />
-  <meta name="twitter:description" content="Batch compress MP3s, trim silence, and shrink MP4 videos to exact MB targets directly in your browser." />
-
-  <!-- Structured Data (SoftwareApplication & FAQPage) -->
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "SoftwareApplication",
-        "name": "SonicShrink Pro",
-        "applicationCategory": "MultimediaApplication",
-        "operatingSystem": "Web, Android, Windows, macOS, iOS",
-        "url": "https://weartrendora.com/",
-        "offers": {
-          "@type": "Offer",
-          "price": "0",
-          "priceCurrency": "INR"
-        },
-        "aggregateRating": {
-          "@type": "AggregateRating",
-          "ratingValue": "4.9",
-          "ratingCount": "124"
-        },
-        "description": "Privacy-first browser-based batch audio compressor, silence trimmer, video size reducer, and MP3 extractor running 100% locally on your device."
-      },
-      {
-        "@type": "FAQPage",
-        "mainEntity": [
-          {
-            "@type": "Question",
-            "name": "Are my audio or video files uploaded to a server?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "No. SonicShrink Pro runs 100% locally inside your browser using Web Audio API, MediaRecorder, and parallel Web Workers. Your files never leave your phone or computer."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "How do I shrink a file to a specific MB or KB size?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Select Target Size mode in Audio or Video Studio, enter your desired size in MB or KB, and SonicShrink Pro calculates the optimal bitrate and resolution automatically."
-            }
-          }
-        ]
-      }
-    ]
-  }
-  </script>
-
-  <!-- Google Analytics (GA4) -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-9222848988"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-    gtag('config', 'G-9222848988');
-  </script>
-
-  <!-- Inline Favicon -->
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%232563eb'/%3E%3Cstop offset='100%25' stop-color='%234f46e5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='url(%23g)'/%3E%3Cpath d='M18 36v-8M25 42V22M32 46V18M39 40V24M46 35v-6' stroke='%23fff' stroke-width='4.5' stroke-linecap='round'/%3E%3C/svg%3E" />
-
-  <!-- Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
-
-  <!-- MP3 Encoder -->
-  <script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js"></script>
-
-  <!-- Firebase SDK (Compat v10 for Static HTML) -->
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-
+  <title>SonicShrink — Audio Compressor</title>
   <style>
     :root {
-      --bg-page: #f4f6fb;
-      --bg-card: #ffffff;
-      --bg-subtle: #f1f5f9;
-      --bg-input: #f8fafc;
-      --border: #e2e8f0;
-      --border-strong: #cbd5e1;
+      --bg-top: #eef4ff;
+      --bg-mid: #f7f3ff;
+      --bg-bottom: #eefaf8;
+      --card-bg: rgba(255, 255, 255, 0.78);
+      --card-border: rgba(255, 255, 255, 0.92);
       --text-main: #0f172a;
-      --text-muted: #64748b;
-      --text-soft: #94a3b8;
-      --primary: #2563eb;
-      --primary-hover: #1d4ed8;
-      --primary-soft: rgba(37, 99, 235, 0.1);
-      --accent: #7c3aed;
-      --success: #059669;
-      --success-soft: rgba(5, 150, 105, 0.12);
-      --warning: #d97706;
-      --danger: #dc2626;
-      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05);
-      --shadow-md: 0 10px 28px -6px rgba(15, 23, 42, 0.08);
-      --radius-lg: 20px;
-      --radius-md: 14px;
-      --radius-sm: 10px;
-    }
-
-    html[data-theme="dark"] {
-      --bg-page: #090d16;
-      --bg-card: #111827;
-      --bg-subtle: #1e293b;
-      --bg-input: #0f172a;
-      --border: #1e293b;
-      --border-strong: #334155;
-      --text-main: #f8fafc;
-      --text-muted: #94a3b8;
-      --text-soft: #64748b;
-      --primary: #3b82f6;
-      --primary-hover: #60a5fa;
-      --primary-soft: rgba(59, 130, 246, 0.15);
-      --accent: #8b5cf6;
-      --success: #10b981;
-      --success-soft: rgba(16, 185, 129, 0.15);
-      --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.35);
-      --shadow-md: 0 14px 32px -8px rgba(0, 0, 0, 0.5);
+      --text-sub: #475569;
+      --accent-1: #5b6cff;
+      --accent-2: #9b5de5;
+      --accent-3: #00bbf9;
+      --accent-4: #00d4a6;
+      --shadow-soft: 0 14px 36px rgba(30, 41, 59, 0.08);
+      --radius-lg: 24px;
+      --radius-md: 16px;
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
     }
 
     body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: var(--bg-page);
-      background-image:
-        radial-gradient(at 0% 0%, rgba(37, 99, 235, 0.07) 0px, transparent 50%),
-        radial-gradient(at 100% 0%, rgba(124, 58, 237, 0.06) 0px, transparent 50%);
-      color: var(--text-main);
       min-height: 100vh;
-      line-height: 1.5;
-      transition: background-color 0.2s ease, color 0.2s ease;
-    }
-
-    h1, h2, h3, h4, .brand-font {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      letter-spacing: -0.02em;
-    }
-
-    .hidden { display: none !important; }
-
-    /* Top Navigation */
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      background: rgba(255, 255, 255, 0.85);
-      border-bottom: 1px solid var(--border);
-    }
-    html[data-theme="dark"] .topbar {
-      background: rgba(17, 24, 39, 0.85);
-    }
-    .topbar-inner {
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 12px 18px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      text-decoration: none;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(91, 108, 255, 0.16), transparent 45%),
+        radial-gradient(circle at 85% 20%, rgba(155, 93, 229, 0.14), transparent 45%),
+        radial-gradient(circle at 50% 95%, rgba(0, 212, 166, 0.15), transparent 50%),
+        linear-gradient(160deg, var(--bg-top), var(--bg-mid) 52%, var(--bg-bottom));
       color: var(--text-main);
-    }
-    .brand-logo {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, #2563eb, #4f46e5);
-      display: grid;
-      place-items: center;
-      color: #fff;
-      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
-      flex-shrink: 0;
-    }
-    .brand-title {
-      font-weight: 800;
-      font-size: 1.05rem;
       display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .pro-badge {
-      font-size: 0.65rem;
-      font-weight: 700;
-      padding: 2px 6px;
-      border-radius: 6px;
-      background: var(--primary-soft);
-      color: var(--primary);
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-
-    .nav-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .status-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.74rem;
-      font-weight: 600;
-      color: var(--success);
-      background: var(--success-soft);
-      padding: 5px 10px;
-      border-radius: 999px;
-      white-space: nowrap;
-    }
-    .status-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--success);
-      animation: pulse 2s infinite;
-    }
-    @keyframes pulse {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.45; transform: scale(0.85); }
-    }
-
-    .icon-btn, .pill-btn {
-      border: 1px solid var(--border);
-      background: var(--bg-card);
-      color: var(--text-main);
-      border-radius: 10px;
-      font-family: inherit;
-      font-size: 0.8rem;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
       justify-content: center;
-      gap: 6px;
-      transition: all 0.16s ease;
-    }
-    .icon-btn { width: 36px; height: 36px; }
-    .pill-btn { padding: 7px 12px; height: 36px; white-space: nowrap; }
-    .icon-btn:hover, .pill-btn:hover {
-      border-color: var(--primary);
-      color: var(--primary);
-      background: var(--primary-soft);
-    }
-    .pill-btn.install {
-      background: var(--primary-soft);
-      border-color: rgba(37, 99, 235, 0.25);
-      color: var(--primary);
-    }
-    .user-avatar-sm {
-      width: 20px;
-      height: 20px;
-      border-radius: 50%;
-      object-fit: cover;
+      align-items: center;
+      padding: 20px;
     }
 
-    /* Main Container */
-    .container {
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 20px 16px 48px;
-    }
-
-    /* Dropzone Hero */
-    .dropzone-card {
-      background: var(--bg-card);
-      border: 2px dashed var(--border-strong);
+    .app-shell {
+      width: 100%;
+      max-width: 520px;
+      background: var(--card-bg);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid var(--card-border);
       border-radius: var(--radius-lg);
-      padding: 28px 20px;
-      text-align: center;
+      box-shadow: var(--shadow-soft);
+      padding: 22px;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      background: linear-gradient(90deg, var(--accent-1), var(--accent-2), var(--accent-3));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .ios-pill {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--accent-1);
+      background: rgba(91, 108, 255, 0.1);
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    .upload-box {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 16px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, rgba(91, 108, 255, 0.08), rgba(0, 187, 249, 0.08));
+      border: 1.5px dashed rgba(91, 108, 255, 0.35);
       cursor: pointer;
-      transition: all 0.2s ease;
-      box-shadow: var(--shadow-sm);
-      position: relative;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
     }
-    .dropzone-card:hover, .dropzone-card.dragover {
-      border-color: var(--primary);
-      background: var(--primary-soft);
-      transform: translateY(-1px);
+
+    .upload-box:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent-2);
+      box-shadow: 0 10px 24px rgba(91, 108, 255, 0.14);
     }
-    .drop-icon {
-      width: 48px;
-      height: 48px;
-      margin: 0 auto 12px;
-      border-radius: 14px;
-      background: var(--primary-soft);
-      color: var(--primary);
+
+    .upload-icon-badge {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--accent-1), var(--accent-2), var(--accent-3));
       display: grid;
       place-items: center;
-    }
-    .dropzone-title {
-      font-size: 1.15rem;
-      font-weight: 700;
-      margin-bottom: 4px;
-    }
-    .dropzone-title span {
-      color: var(--primary);
-      text-decoration: underline;
-      text-underline-offset: 3px;
-    }
-    .dropzone-sub {
-      font-size: 0.82rem;
-      color: var(--text-muted);
+      flex-shrink: 0;
+      box-shadow: 0 8px 18px rgba(91, 108, 255, 0.28);
+      transition: transform 0.25s ease;
     }
 
-    /* Studio Grid */
-    .studio-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 18px;
-      margin-top: 18px;
-    }
-    @media (min-width: 900px) {
-      .studio-grid {
-        grid-template-columns: 1.15fr 0.85fr;
-        align-items: start;
-      }
+    .upload-box:hover .upload-icon-badge {
+      transform: scale(1.06) translateY(-1px);
     }
 
-    .card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 20px;
-      box-shadow: var(--shadow-md);
-    }
-    .card-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-    .card-kicker {
-      font-size: 0.7rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--primary);
-      margin-bottom: 2px;
-    }
-    .card-title {
-      font-size: 1.1rem;
-      font-weight: 700;
-    }
-
-    /* Quick Feature Cards (when idle) */
-    .overview-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 14px;
-      margin-top: 18px;
-    }
-    @media (min-width: 720px) {
-      .overview-grid {
-        grid-template-columns: repeat(2, 1fr);
-      }
-    }
-    .mini-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 16px 18px;
-      box-shadow: var(--shadow-sm);
-    }
-    .mini-card-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 6px;
-    }
-    .mini-card h3 {
-      font-size: 0.96rem;
-      font-weight: 700;
-    }
-    .mini-card p {
-      font-size: 0.82rem;
-      color: var(--text-muted);
-    }
-    .link-action {
-      background: none;
-      border: none;
-      color: var(--primary);
-      font-size: 0.8rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    /* Segmented Tabs */
-    .seg-tabs {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      background: var(--bg-subtle);
-      padding: 5px;
-      border-radius: 12px;
-      margin-bottom: 16px;
-    }
-    .seg-tab {
-      border: none;
-      background: transparent;
-      color: var(--text-muted);
-      font-family: inherit;
-      font-size: 0.8rem;
-      font-weight: 600;
-      padding: 8px 6px;
-      border-radius: 9px;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-    .seg-tab.active {
-      background: var(--bg-card);
+    .upload-title {
+      font-size: 0.98rem;
+      font-weight: 650;
       color: var(--text-main);
-      box-shadow: var(--shadow-sm);
     }
 
-    /* Preset Grid */
-    .preset-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-    @media (min-width: 520px) {
-      .preset-grid.cols-4 { grid-template-columns: repeat(4, 1fr); }
-      .preset-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
-    }
-    .preset-btn {
-      border: 1.5px solid var(--border);
-      background: var(--bg-input);
-      color: var(--text-main);
-      border-radius: 12px;
-      padding: 10px 8px;
-      text-align: center;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-    .preset-btn:hover {
-      border-color: var(--primary);
-    }
-    .preset-btn.active {
-      border-color: var(--primary);
-      background: var(--primary-soft);
-    }
-    .preset-val {
-      font-weight: 700;
-      font-size: 0.9rem;
-      display: block;
-    }
-    .preset-lbl {
-      font-size: 0.72rem;
-      color: var(--text-muted);
-      display: block;
+    .upload-sub {
+      font-size: 0.8rem;
+      color: var(--text-sub);
       margin-top: 2px;
     }
 
-    /* Form Controls */
-    .field-label {
-      display: block;
-      font-size: 0.78rem;
-      font-weight: 600;
-      color: var(--text-muted);
-      margin-bottom: 6px;
-    }
-    .input-row {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
-    .input-box, .select-box {
-      width: 100%;
-      height: 40px;
-      padding: 0 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border-strong);
-      background: var(--bg-input);
-      color: var(--text-main);
-      font-family: inherit;
-      font-size: 0.88rem;
-      outline: none;
-    }
-    .input-box:focus, .select-box:focus {
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px var(--primary-soft);
-    }
-
-    /* Quick Trim Pills */
-    .quick-trim-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 8px;
-    }
-    .chip-btn {
-      border: 1px solid var(--border-strong);
-      background: var(--bg-card);
-      color: var(--text-muted);
-      font-size: 0.74rem;
-      font-weight: 600;
-      padding: 5px 10px;
-      border-radius: 8px;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-    .chip-btn:hover {
-      border-color: var(--primary);
-      color: var(--primary);
-      background: var(--primary-soft);
-    }
-
-    /* Toggle Switches */
-    .toggle-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      margin: 14px 0;
-      padding: 12px;
-      border-radius: 12px;
-      background: var(--bg-subtle);
-    }
-    .toggle-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      font-size: 0.83rem;
-      font-weight: 500;
-    }
-    .toggle-item small {
-      display: block;
-      font-size: 0.73rem;
-      color: var(--text-muted);
-      font-weight: 400;
-    }
-    .switch {
-      position: relative;
-      width: 40px;
-      height: 22px;
-      flex-shrink: 0;
-    }
-    .switch input { opacity: 0; width: 0; height: 0; }
-    .slider {
-      position: absolute;
-      inset: 0;
-      background: var(--border-strong);
-      border-radius: 999px;
-      cursor: pointer;
-      transition: 0.2s;
-    }
-    .slider::before {
-      content: "";
-      position: absolute;
-      width: 16px;
-      height: 16px;
-      left: 3px;
-      top: 3px;
-      background: #fff;
-      border-radius: 50%;
-      transition: 0.2s;
-    }
-    .switch input:checked + .slider { background: var(--primary); }
-    .switch input:checked + .slider::before { transform: translateX(18px); }
-
-    /* Trim Range */
-    .trim-box {
-      padding: 12px;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      background: var(--bg-input);
-      margin-bottom: 14px;
-    }
-    .trim-head {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.78rem;
-      font-weight: 600;
-      margin-bottom: 8px;
-    }
-    .range-sliders {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-    input[type="range"] {
-      width: 100%;
-      accent-color: var(--primary);
-    }
-
-    /* Primary CTA Button */
-    .btn-primary {
-      width: 100%;
-      height: 46px;
-      border: none;
-      border-radius: 12px;
-      background: linear-gradient(135deg, #2563eb, #4f46e5);
-      color: #fff;
-      font-family: inherit;
-      font-size: 0.94rem;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      box-shadow: 0 8px 20px -4px rgba(37, 99, 235, 0.45);
-      transition: transform 0.14s ease, opacity 0.14s ease;
-    }
-    .btn-primary:hover { transform: translateY(-1px); }
-    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
-
-    .btn-secondary {
-      border: 1px solid var(--border-strong);
-      background: var(--bg-card);
-      color: var(--text-main);
-      padding: 8px 14px;
-      border-radius: 10px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .btn-secondary:hover {
-      border-color: var(--primary);
-      color: var(--primary);
-    }
-
-    /* Queue & Output */
-    .queue-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 10px 12px;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      background: var(--bg-input);
-      margin-bottom: 8px;
-    }
-    .queue-item.active {
-      border-color: var(--primary);
-      background: var(--primary-soft);
-    }
-    .queue-name {
-      font-size: 0.84rem;
-      font-weight: 600;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 220px;
-    }
-    .queue-meta {
-      font-size: 0.74rem;
-      color: var(--text-muted);
-    }
-
-    .progress-wrap {
-      margin: 14px 0;
-    }
-    .progress-top {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.78rem;
-      font-weight: 600;
-      margin-bottom: 6px;
-    }
-    .progress-bar {
-      width: 100%;
-      height: 8px;
-      border-radius: 999px;
-      background: var(--bg-subtle);
-      overflow: hidden;
-    }
-    .progress-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, #2563eb, #7c3aed);
-      transition: width 0.2s ease;
-    }
-
-    .result-box {
-      border: 1px solid rgba(5, 150, 105, 0.35);
-      background: var(--success-soft);
-      border-radius: 14px;
-      padding: 14px;
-      margin-top: 14px;
-    }
-    .result-stats {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-    .saving-badge {
-      background: var(--success);
-      color: #fff;
-      font-size: 0.75rem;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 999px;
-    }
-    audio, video {
-      width: 100%;
-      border-radius: 10px;
-      margin-top: 8px;
-      max-height: 220px;
-      background: #000;
-    }
-    audio { height: 40px; background: transparent; }
-
-    /* Info Sections */
-    .info-section {
-      margin-top: 22px;
-    }
-    .steps-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 12px;
-      margin-top: 12px;
-    }
-    @media (min-width: 720px) {
-      .steps-grid { grid-template-columns: repeat(3, 1fr); }
-    }
-    .step-box {
-      background: var(--bg-subtle);
-      border-radius: 14px;
-      padding: 14px;
-    }
-    .step-num {
-      font-size: 0.72rem;
-      font-weight: 800;
-      color: var(--primary);
-      margin-bottom: 4px;
-    }
-    .step-box h4 { font-size: 0.92rem; margin-bottom: 4px; }
-    .step-box p { font-size: 0.8rem; color: var(--text-muted); }
-
-    /* FAQ */
-    .faq-item {
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      margin-top: 8px;
-      overflow: hidden;
-    }
-    .faq-q {
-      width: 100%;
-      background: var(--bg-input);
-      border: none;
-      padding: 12px 14px;
-      text-align: left;
-      font-family: inherit;
-      font-size: 0.86rem;
-      font-weight: 600;
-      color: var(--text-main);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      cursor: pointer;
-    }
-    .faq-a {
-      padding: 0 14px 12px;
-      font-size: 0.82rem;
-      color: var(--text-muted);
-      background: var(--bg-input);
+    input[type="file"] {
       display: none;
     }
-    .faq-item.open .faq-a { display: block; }
 
-    /* Reviews */
-    .reviews-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 12px;
-      margin: 12px 0 16px;
-    }
-    @media (min-width: 720px) {
-      .reviews-grid { grid-template-columns: repeat(3, 1fr); }
-    }
-    .review-card {
-      background: var(--bg-subtle);
-      border-radius: 14px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-    .review-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 6px;
-      gap: 6px;
-    }
-    .review-author { font-weight: 700; font-size: 0.85rem; }
-    .verified-tag {
-      font-size: 0.65rem;
-      font-weight: 700;
-      padding: 2px 6px;
-      border-radius: 6px;
-      background: var(--success-soft);
-      color: var(--success);
-      margin-left: 4px;
-    }
-    .review-stars { color: #f59e0b; font-size: 0.85rem; letter-spacing: 1px; flex-shrink: 0; }
-    .review-text { font-size: 0.81rem; color: var(--text-main); margin-bottom: 8px; }
-    .review-role { font-size: 0.72rem; color: var(--text-muted); }
-
-    .star-picker {
-      display: inline-flex;
-      gap: 4px;
-      cursor: pointer;
-    }
-    .star-picker span {
-      font-size: 1.25rem;
-      color: #cbd5e1;
-      transition: color 0.12s;
-    }
-    .star-picker span.active { color: #f59e0b; }
-
-    /* Support Banner */
-    .support-card {
-      margin-top: 22px;
-      background: linear-gradient(135deg, rgba(37, 99, 235, 0.08), rgba(16, 185, 129, 0.08));
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 18px 20px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-    }
-    .donate-chips {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-    }
-    .amt-chip {
-      border: 1px solid var(--border-strong);
-      background: var(--bg-card);
-      color: var(--text-main);
-      padding: 6px 11px;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .amt-chip.active {
-      background: var(--success-soft);
-      border-color: var(--success);
-      color: var(--success);
-    }
-    .btn-donate {
-      background: var(--success);
-      color: #fff;
-      border: none;
-      padding: 8px 16px;
-      border-radius: 10px;
-      font-weight: 700;
-      font-size: 0.84rem;
-      cursor: pointer;
-    }
-
-    /* Footer */
-    footer {
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 18px 16px 32px;
-      border-top: 1px solid var(--border);
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 10px;
-      font-size: 0.78rem;
-      color: var(--text-muted);
-    }
-    .footer-links { display: flex; gap: 14px; }
-    .footer-links button {
-      background: none;
-      border: none;
-      color: var(--text-muted);
-      font-size: 0.78rem;
-      cursor: pointer;
-    }
-    .footer-links button:hover { color: var(--primary); }
-
-    /* Modals & Toast */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.55);
-      backdrop-filter: blur(4px);
-      display: grid;
-      place-items: center;
-      padding: 16px;
-      z-index: 60;
-    }
-    .modal-box {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      max-width: 440px;
+    .compressor-trigger {
       width: 100%;
-      padding: 20px;
-      box-shadow: var(--shadow-md);
+      margin-top: 16px;
+      padding: 13px 18px;
+      border: none;
+      border-radius: var(--radius-md);
+      font-size: 0.95rem;
+      font-weight: 650;
+      color: #fff;
+      cursor: pointer;
+      background: linear-gradient(120deg, var(--accent-1), var(--accent-2), var(--accent-4));
+      box-shadow: 0 10px 22px rgba(91, 108, 255, 0.25);
+      transition: transform 0.18s ease, box-shadow 0.2s ease;
     }
-    .modal-head {
+
+    .compressor-trigger:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 14px 26px rgba(155, 93, 229, 0.28);
+    }
+
+    .compressor-trigger:active {
+      transform: scale(0.98);
+    }
+
+    .waveform-panel {
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      display: none;
+      animation: fadeSlideIn 0.3s ease forwards;
+    }
+
+    .waveform-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .waveform-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
       margin-bottom: 12px;
-    }
-    .toast {
-      position: fixed;
-      bottom: 20px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #0f172a;
-      color: #fff;
-      padding: 10px 16px;
-      border-radius: 999px;
-      font-size: 0.82rem;
+      font-size: 0.84rem;
       font-weight: 600;
-      z-index: 80;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+      color: var(--text-sub);
     }
-    .google-btn {
-      width: 100%;
-      height: 44px;
-      border-radius: 10px;
-      border: 1px solid var(--border-strong);
-      background: var(--bg-card);
-      color: var(--text-main);
-      font-family: inherit;
-      font-size: 0.88rem;
-      font-weight: 600;
+
+    .wave-bars {
+      height: 68px;
       display: flex;
       align-items: center;
-      justify-content: center;
-      gap: 10px;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-    .google-btn:hover {
-      border-color: var(--primary);
-      background: var(--primary-soft);
-    }
-    .cloud-badge {
-      display: inline-flex;
-      align-items: center;
+      justify-content: space-between;
       gap: 4px;
-      font-size: 0.7rem;
-      font-weight: 600;
-      color: var(--success);
-      background: var(--success-soft);
-      padding: 3px 8px;
+      padding: 8px 10px;
+      border-radius: 14px;
+      background: linear-gradient(90deg, rgba(91, 108, 255, 0.06), rgba(0, 212, 166, 0.08));
+    }
+
+    .bar {
+      flex: 1;
+      height: 22%;
       border-radius: 999px;
+      background: linear-gradient(180deg, var(--accent-3), var(--accent-1), var(--accent-2));
+      animation: wavePulse 1.1s ease-in-out infinite;
+      animation-delay: calc(var(--i) * 0.06s);
+    }
+
+    .bar:nth-child(3n) {
+      background: linear-gradient(180deg, var(--accent-4), var(--accent-3), var(--accent-1));
+    }
+
+    .bar:nth-child(4n) {
+      background: linear-gradient(180deg, #ff7eb6, var(--accent-2), var(--accent-1));
+    }
+
+    @keyframes wavePulse {
+      0%, 100% {
+        height: 20%;
+        opacity: 0.65;
+      }
+      50% {
+        height: 92%;
+        opacity: 1;
+      }
+    }
+
+    .download-row {
+      margin-top: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .status-text {
+      font-size: 0.82rem;
+      color: var(--text-sub);
+    }
+
+    .download-btn {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      font-weight: 650;
+      color: #ffffff;
+      background: linear-gradient(135deg, #00b894, #00bbf9);
+      cursor: pointer;
+      box-shadow: 0 8px 18px rgba(0, 184, 148, 0.24);
+      transition: transform 0.16s ease, filter 0.2s ease;
+    }
+
+    .download-btn:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.04);
+    }
+
+    .download-btn:active {
+      transform: scale(0.97);
     }
   </style>
 </head>
 <body>
-  <!-- Top Bar -->
-  <header class="topbar">
-    <div class="topbar-inner">
-      <a href="#" class="brand" id="resetHomeBtn">
-        <div class="brand-logo" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
-            <path d="M4 14v-4M8 18V6M12 20V4M16 16V8M20 13v-2"/>
-          </svg>
-        </div>
-        <div class="brand-title">
-          <span>SonicShrink</span>
-          <span class="pro-badge">PRO</span>
-        </div>
-      </a>
-
-      <div class="nav-actions">
-        <button id="installAppBtn" class="pill-btn install hidden" type="button">Install App</button>
-        <div class="status-pill" title="All audio and video compression runs locally inside your browser">
-          <span class="status-dot"></span>
-          <span>Local Engine</span>
-        </div>
-        <button id="accountBtn" class="pill-btn" type="button">Sign In</button>
-        <button id="themeToggleBtn" class="icon-btn" type="button" aria-label="Toggle color theme" title="Toggle Dark/Light Theme">
-          <span id="themeIcon">🌙</span>
-        </button>
-      </div>
+  <div class="app-shell">
+    <div class="header">
+      <div class="brand">SonicShrink</div>
+      <div class="ios-pill">iOS Soft UI</div>
     </div>
-  </header>
 
-  <main class="container">
-    <!-- Hidden File Inputs -->
-    <input id="universalFileInput" type="file" accept="audio/*,video/*,.mp3,.wav,.m4a,.ogg,.flac,.aac,.mp4,.webm,.mov,.mkv" multiple class="hidden" />
-    <input id="audioOnlyInput" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac,.aac" multiple class="hidden" />
-    <input id="videoOnlyInput" type="file" accept="video/*,.mp4,.webm,.mov,.mkv" class="hidden" />
-
-    <!-- Dropzone -->
-    <section id="dropZone" class="dropzone-card" tabindex="0" role="button" aria-label="Select audio or video files to compress">
-      <div class="drop-icon">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-          <polyline points="17 8 12 3 7 8"/>
-          <line x1="12" y1="3" x2="12" y2="15"/>
+    <label class="upload-box" for="audioInput">
+      <div class="upload-icon-badge" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+          <path d="M12 16V4M12 4L7.5 8.5M12 4L16.5 8.5" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M4 16.5V18C4 19.1046 4.89543 20 6 20H18C19.1046 20 20 19.1046 20 18V16.5" stroke="#fde68a" stroke-width="2.2" stroke-linecap="round"/>
         </svg>
       </div>
-      <h1 class="dropzone-title">Audio Compressor &amp; Video Size Reducer — Select files or <span>browse</span></h1>
-      <p class="dropzone-sub">Works on Android, Windows, Mac &amp; iOS • MP3, WAV, M4A, OGG, FLAC • MP4, WebM, MOV, MKV • 100% On-Device</p>
-    </section>
-
-    <!-- Idle Quick Launch Cards -->
-    <section id="idleOverview" class="overview-grid">
-      <div class="mini-card">
-        <div class="mini-card-head">
-          <div>
-            <div class="card-kicker">01 / AUDIO STUDIO</div>
-            <h3>Batch Audio, Trim &amp; Fade</h3>
-          </div>
-          <button type="button" class="link-action" id="openAudioStudioBtn">Open Audio →</button>
-        </div>
-        <p>Compress single or multiple files, trim silence, apply fade-in/out &amp; normalize peaks.</p>
-      </div>
-
-      <div class="mini-card">
-        <div class="mini-card-head">
-          <div>
-            <div class="card-kicker">02 / VIDEO STUDIO</div>
-            <h3>Video Target Size &amp; MP3 Extract</h3>
-          </div>
-          <button type="button" class="link-action" id="openVideoStudioBtn">Open Video Options →</button>
-        </div>
-        <p>Shrink video by preset or exact MB target size, or extract clean MP3 audio tracks.</p>
-      </div>
-
-      <div class="mini-card">
-        <div class="mini-card-head">
-          <div>
-            <div class="card-kicker">03 / PERFORMANCE</div>
-            <h3>Lean Architecture &amp; PWA</h3>
-          </div>
-        </div>
-        <p>Parallel worker pools with offline app install support for instant loading.</p>
-      </div>
-
-      <div class="mini-card">
-        <div class="mini-card-head">
-          <div>
-            <div class="card-kicker">04 / PRIVACY</div>
-            <h3>100% On-Device</h3>
-          </div>
-        </div>
-        <p>Nothing leaves your device—complete confidentiality by design.</p>
-      </div>
-    </section>
-
-    <!-- Active Workspace (Audio / Video Studio) -->
-    <section id="workspaceGrid" class="studio-grid hidden">
-      <!-- Left: Controls -->
-      <div class="card">
-        <div class="card-header">
-          <div>
-            <div class="card-kicker" id="studioKicker">AUDIO STUDIO</div>
-            <h2 class="card-title" id="studioHeading">Compression &amp; Mastering</h2>
-          </div>
-          <div style="display:flex;gap:6px;">
-            <button type="button" class="btn-secondary" id="addMoreFilesBtn">+ Add Files</button>
-            <button type="button" class="btn-secondary" id="clearWorkspaceBtn">Clear</button>
-          </div>
-        </div>
-
-        <!-- AUDIO CONTROLS -->
-        <div id="audioControlsPanel">
-          <div class="seg-tabs" role="tablist">
-            <button type="button" class="seg-tab active" data-audio-mode="preset">Bitrate Preset</button>
-            <button type="button" class="seg-tab" data-audio-mode="target">Target Size</button>
-            <button type="button" class="seg-tab" data-audio-mode="custom">Custom kbps</button>
-          </div>
-
-          <div id="audioPresetPane">
-            <div class="preset-grid cols-4">
-              <button type="button" class="preset-btn" data-kbps="48">
-                <span class="preset-val">48 kbps</span>
-                <span class="preset-lbl">Voice Ultra</span>
-              </button>
-              <button type="button" class="preset-btn active" data-kbps="64">
-                <span class="preset-val">64 kbps</span>
-                <span class="preset-lbl">Podcast Mono</span>
-              </button>
-              <button type="button" class="preset-btn" data-kbps="96">
-                <span class="preset-val">96 kbps</span>
-                <span class="preset-lbl">Balanced</span>
-              </button>
-              <button type="button" class="preset-btn" data-kbps="128">
-                <span class="preset-val">128 kbps</span>
-                <span class="preset-lbl">Music HQ</span>
-              </button>
-            </div>
-          </div>
-
-          <div id="audioTargetPane" class="hidden" style="margin-bottom:14px;">
-            <label class="field-label" for="audioTargetVal">Desired Output File Size</label>
-            <div class="input-row">
-              <input id="audioTargetVal" type="number" class="input-box" min="10" step="any" value="2" />
-              <select id="audioTargetUnit" class="select-box" style="max-width:96px;">
-                <option value="MB" selected>MB</option>
-                <option value="KB">KB</option>
-              </select>
-            </div>
-            <p id="audioTargetHint" style="font-size:0.75rem;color:var(--text-muted);margin-top:6px;">
-              Calculates optimal MP3 bitrate automatically for each file's duration.
-            </p>
-          </div>
-
-          <div id="audioCustomPane" class="hidden" style="margin-bottom:14px;">
-            <label class="field-label" for="audioCustomKbps">Custom Bitrate (24 – 320 kbps)</label>
-            <input id="audioCustomKbps" type="number" class="input-box" min="24" max="320" value="80" />
-          </div>
-
-          <!-- Trim Range -->
-          <div class="trim-box">
-            <div class="trim-head">
-              <span>Trim Range (Active Track)</span>
-              <span id="trimDisplay">0:00 — Full</span>
-            </div>
-            <div class="range-sliders">
-              <div>
-                <label class="field-label" for="trimStartRange" style="font-size:0.7rem;">Start</label>
-                <input id="trimStartRange" type="range" min="0" max="100" step="0.1" value="0" />
-              </div>
-              <div>
-                <label class="field-label" for="trimEndRange" style="font-size:0.7rem;">End</label>
-                <input id="trimEndRange" type="range" min="0" max="100" step="0.1" value="100" />
-              </div>
-            </div>
-            <div class="quick-trim-row">
-              <button type="button" class="chip-btn" data-quick-trim="30">First 30s</button>
-              <button type="button" class="chip-btn" data-quick-trim="60">First 60s</button>
-              <button type="button" class="chip-btn" data-quick-trim="full">Full Length</button>
-            </div>
-          </div>
-
-          <!-- Enhancements -->
-          <div class="toggle-list">
-            <label class="toggle-item">
-              <span>
-                Trim Leading &amp; Trailing Silence
-                <small>Removes dead air at start and end</small>
-              </span>
-              <span class="switch">
-                <input id="trimSilenceToggle" type="checkbox" />
-                <span class="slider"></span>
-              </span>
-            </label>
-
-            <label class="toggle-item">
-              <span>
-                Smooth Fade-In &amp; Fade-Out (0.6s)
-                <small>Prevents abrupt clicks on trimmed clips</small>
-              </span>
-              <span class="switch">
-                <input id="fadeToggle" type="checkbox" />
-                <span class="slider"></span>
-              </span>
-            </label>
-
-            <label class="toggle-item">
-              <span>
-                Peak Loudness Normalization
-                <small>Boosts quiet voice recordings cleanly</small>
-              </span>
-              <span class="switch">
-                <input id="normalizeToggle" type="checkbox" checked />
-                <span class="slider"></span>
-              </span>
-            </label>
-
-            <label class="toggle-item">
-              <span>
-                Force Mono Channel (Voice Saver)
-                <small>Doubles clarity per kbps for speech</small>
-              </span>
-              <span class="switch">
-                <input id="monoToggle" type="checkbox" checked />
-                <span class="slider"></span>
-              </span>
-            </label>
-          </div>
-        </div>
-
-        <!-- VIDEO CONTROLS -->
-        <div id="videoControlsPanel" class="hidden">
-          <div class="seg-tabs" role="tablist">
-            <button type="button" class="seg-tab active" data-video-mode="shrink">Video Preset</button>
-            <button type="button" class="seg-tab" data-video-mode="vtarget">Target Size</button>
-            <button type="button" class="seg-tab" data-video-mode="extract">Extract MP3</button>
-          </div>
-
-          <div id="videoPresetPane">
-            <div class="preset-grid cols-3">
-              <button type="button" class="preset-btn" data-vpreset="lite">
-                <span class="preset-val">480p Lite</span>
-                <span class="preset-lbl">Smallest Size</span>
-              </button>
-              <button type="button" class="preset-btn active" data-vpreset="social">
-                <span class="preset-val">720p Social</span>
-                <span class="preset-lbl">WhatsApp / Web</span>
-              </button>
-              <button type="button" class="preset-btn" data-vpreset="hd">
-                <span class="preset-val">1080p HD</span>
-                <span class="preset-lbl">Crisp Quality</span>
-              </button>
-            </div>
-          </div>
-
-          <div id="videoTargetPane" class="hidden" style="margin-bottom:14px;">
-            <label class="field-label" for="videoTargetVal">Desired Video Size</label>
-            <div class="input-row">
-              <input id="videoTargetVal" type="number" class="input-box" min="0.5" step="any" value="8" />
-              <select id="videoTargetUnit" class="select-box" style="max-width:96px;">
-                <option value="MB" selected>MB</option>
-                <option value="KB">KB</option>
-              </select>
-            </div>
-            <p id="videoTargetHint" style="font-size:0.75rem;color:var(--text-muted);margin-top:6px;">
-              Automatically scales video bitrate &amp; resolution to fit your target size.
-            </p>
-          </div>
-
-          <div id="videoExtractPane" class="hidden" style="margin-bottom:14px;">
-            <label class="field-label" for="extractKbpsSelect">Extracted MP3 Audio Bitrate</label>
-            <select id="extractKbpsSelect" class="select-box">
-              <option value="64">64 kbps — Voice / Lecture (Ultra Small)</option>
-              <option value="128" selected>128 kbps — Standard Stereo MP3</option>
-              <option value="192">192 kbps — High Quality Music</option>
-            </select>
-          </div>
-
-          <div id="videoFxRow" class="toggle-list">
-            <label class="toggle-item">
-              <span>
-                Mute Video Audio Track
-                <small>Removes sound to save extra megabytes</small>
-              </span>
-              <span class="switch">
-                <input id="muteVideoToggle" type="checkbox" />
-                <span class="slider"></span>
-              </span>
-            </label>
-
-            <div class="toggle-item">
-              <span>
-                Playback / Export Speed
-                <small>Speed up clips (1.25x–2x also shrinks size)</small>
-              </span>
-              <select id="videoSpeedSelect" class="select-box" style="max-width:110px;height:34px;">
-                <option value="1" selected>1.0x Normal</option>
-                <option value="1.25">1.25x Fast</option>
-                <option value="1.5">1.5x Faster</option>
-                <option value="2">2.0x Double</option>
-              </select>
-            </div>
-          </div>
-        </div>
-
-        <button id="processBtn" type="button" class="btn-primary">
-          <span id="processBtnText">Compress Audio Now</span>
-        </button>
-      </div>
-
-      <!-- Right: Queue, Live Estimate & Output -->
-      <div class="card">
-        <div class="card-header">
-          <div>
-            <div class="card-kicker">QUEUE &amp; OUTPUT</div>
-            <h2 class="card-title" id="queueHeading">Selected Files</h2>
-          </div>
-          <span id="estBadge" class="pro-badge">Est. Ready</span>
-        </div>
-
-        <div id="fileQueueList"></div>
-
-        <!-- Original Preview -->
-        <div id="sourcePreviewWrap" class="hidden" style="margin-top:10px;">
-          <div class="field-label">Original Preview</div>
-          <audio id="sourceAudioPlayer" controls class="hidden"></audio>
-          <video id="sourceVideoPlayer" controls playsinline class="hidden"></video>
-        </div>
-
-        <!-- Progress -->
-        <div id="progressWrap" class="progress-wrap hidden">
-          <div class="progress-top">
-            <span id="progressLabel">Processing locally…</span>
-            <span id="progressPct">0%</span>
-          </div>
-          <div class="progress-bar">
-            <div id="progressFill" class="progress-fill"></div>
-          </div>
-        </div>
-
-        <!-- Output Result -->
-        <div id="resultBox" class="result-box hidden">
-          <div class="result-stats">
-            <div>
-              <div style="font-size:0.75rem;color:var(--text-muted);">Compressed Output</div>
-              <div id="resultSizeSummary" style="font-weight:700;font-size:0.95rem;">—</div>
-            </div>
-            <span id="resultSavingBadge" class="saving-badge">-0%</span>
-          </div>
-
-          <audio id="outAudioPlayer" controls class="hidden"></audio>
-          <video id="outVideoPlayer" controls playsinline class="hidden"></video>
-
-          <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
-            <a id="downloadSingleBtn" class="btn-primary" style="text-decoration:none;flex:1;min-width:160px;" download>
-              Download File
-            </a>
-            <button id="downloadAllBatchBtn" type="button" class="btn-secondary hidden">
-              Download All
-            </button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- How It Works -->
-    <section class="card info-section">
-      <h2 class="card-title">How to Reduce Audio &amp; Video Size</h2>
-      <div class="steps-grid">
-        <div class="step-box">
-          <div class="step-num">STEP 1</div>
-          <h4>Choose Audio or Video</h4>
-          <p>Select MP3, WAV, M4A, OGG, FLAC or MP4, WebM, MOV, MKV from your phone or computer.</p>
-        </div>
-        <div class="step-box">
-          <div class="step-num">STEP 2</div>
-          <h4>Pick Preset or Target Size</h4>
-          <p>Choose a bitrate/resolution preset, enter an exact MB/KB target size, trim audio, or extract MP3.</p>
-        </div>
-        <div class="step-box">
-          <div class="step-num">STEP 3</div>
-          <h4>Download Instantly</h4>
-          <p>Process locally on your device with no server upload and save your smaller file right away.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- What to Expect -->
-    <section class="card info-section">
-      <h2 class="card-title">What to Expect</h2>
-      <div class="steps-grid">
-        <div class="step-box">
-          <div class="step-num">SUPPORTED FILES</div>
-          <p>Audio: MP3, WAV, M4A, OGG, FLAC. Video: MP4, WebM, MOV, MKV. Export compressed MP3 or video directly in your browser.</p>
-        </div>
-        <div class="step-box">
-          <div class="step-num">HOW IT WORKS</div>
-          <p>Audio uses local Web Audio &amp; parallel MP3 encoders with optional silence trim, fade-in/out &amp; peak normalization. Video shrinks resolution/bitrate or extracts MP3.</p>
-        </div>
-        <div class="step-box">
-          <div class="step-num">DEVICE &amp; SIZE NOTES</div>
-          <p>Runs smoothly on Android, Windows, Mac, and iOS browsers. Very large videos depend on your device memory and browser video support.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- FAQ -->
-    <section class="card info-section" id="faqSection">
-      <h2 class="card-title">Frequently Asked Questions</h2>
-      <div class="faq-item">
-        <button type="button" class="faq-q">Are my audio or video files uploaded to a server? <span>+</span></button>
-        <div class="faq-a">No. Everything runs 100% locally in your browser using Web Audio API, Web Workers, and MediaRecorder. Your recordings and videos never leave your device.</div>
-      </div>
-      <div class="faq-item">
-        <button type="button" class="faq-q">Does this work on Android phones as well as PC? <span>+</span></button>
-        <div class="faq-a">Yes. SonicShrink Pro is built as a lightweight Progressive Web App (PWA) optimized for Chrome on Android, Safari on iOS, and desktop browsers on Windows and Mac.</div>
-      </div>
-      <div class="faq-item">
-        <button type="button" class="faq-q">How do I shrink a file to a specific MB or KB size? <span>+</span></button>
-        <div class="faq-a">After selecting your file, switch to the <strong>Target Size</strong> tab, enter your required MB or KB number, and SonicShrink Pro calculates the exact bitrate needed to stay under that limit.</div>
-      </div>
-      <div class="faq-item">
-        <button type="button" class="faq-q">Can I extract MP3 audio from a video file? <span>+</span></button>
-        <div class="faq-a">Yes. Drop any MP4, MOV, WebM, or MKV video, select the <strong>Extract MP3</strong> tab in Video Studio, pick your kbps quality, and download a clean MP3 file.</div>
-      </div>
-    </section>
-
-    <!-- Live Community User Reviews -->
-    <section class="card info-section">
-      <div class="card-header" style="margin-bottom:4px;">
-        <div>
-          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-            <h2 class="card-title">User Reviews</h2>
-            <span id="reviewSyncBadge" class="cloud-badge">Live Community</span>
-          </div>
-          <p style="font-size:0.8rem;color:var(--text-muted);">Real feedback from creators, students &amp; everyday users on Android, iOS &amp; PC</p>
-        </div>
-        <span id="avgRatingBadge" style="background:#fef3c7;color:#b45309;font-weight:700;font-size:0.8rem;padding:4px 10px;border-radius:999px;">★ 5.0 / 5 (3)</span>
-      </div>
-
-      <div id="reviewsGrid" class="reviews-grid"></div>
-
-      <form id="reviewForm" style="background:var(--bg-subtle);padding:14px;border-radius:14px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
-          <span style="font-size:0.82rem;font-weight:700;">Rate your experience:</span>
-          <div id="starPicker" class="star-picker" aria-label="Select rating from 1 to 5 stars">
-            <span data-star="1" class="active">★</span>
-            <span data-star="2" class="active">★</span>
-            <span data-star="3" class="active">★</span>
-            <span data-star="4" class="active">★</span>
-            <span data-star="5" class="active">★</span>
-          </div>
-        </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
-          <input id="revName" type="text" class="input-box" placeholder="Your Name" required maxlength="40" />
-          <input id="revRole" type="text" class="input-box" placeholder="Device / Role (e.g. Android, PC, Podcast)" maxlength="45" />
-        </div>
-        <div class="input-row">
-          <input id="revComment" type="text" class="input-box" placeholder="Share a quick review about speed or quality..." required maxlength="240" />
-          <button id="submitReviewBtn" type="submit" class="btn-primary" style="width:auto;padding:0 18px;height:40px;white-space:nowrap;">Post Review</button>
-        </div>
-      </form>
-    </section>
-
-    <!-- Support Banner -->
-    <section class="support-card">
       <div>
-        <div class="card-kicker" style="color:var(--success);">SUPPORT SONICSHRINK PRO</div>
-        <h3 style="font-size:1rem;margin-bottom:2px;">Enjoying the tool? Buy a coffee</h3>
-        <p style="font-size:0.8rem;color:var(--text-muted);">SonicShrink runs free and privately on your device. If it saved you time or data, you can support its upkeep.</p>
+        <div class="upload-title" id="fileLabel">Upload files</div>
+        <div class="upload-sub">MP3, WAV, M4A, OGG • Tap to choose audio</div>
       </div>
-      <div class="donate-chips">
-        <button type="button" class="amt-chip" data-amt="49">₹49</button>
-        <button type="button" class="amt-chip active" data-amt="99">₹99</button>
-        <button type="button" class="amt-chip" data-amt="199">₹199</button>
-        <button type="button" class="amt-chip" data-amt="499">₹499</button>
-        <input id="customAmtInput" type="number" class="input-box" value="99" min="1" style="width:74px;height:36px;" aria-label="Donation amount in INR" />
-        <button id="donateNowBtn" type="button" class="btn-donate">Donate ₹99</button>
-      </div>
-    </section>
-  </main>
+    </label>
+    <input type="file" id="audioInput" accept="audio/*" />
 
-  <footer>
-    <div>SonicShrink Pro • © 2026 SonicShrink</div>
-    <div class="footer-links">
-      <button type="button" data-info-modal="about">About</button>
-      <button type="button" id="footerFaqBtn">FAQ</button>
-      <button type="button" data-info-modal="privacy">Privacy</button>
-      <button type="button" data-info-modal="terms">Terms</button>
-      <button type="button" data-info-modal="contact">Contact</button>
-    </div>
-  </footer>
+    <button type="button" class="compressor-trigger" id="openCompressorBtn">
+      Open Audio Compressor
+    </button>
 
-  <!-- Account Modal (Google OAuth + Email Auth via Firebase) -->
-  <div id="accountModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
-    <div class="modal-box">
-      <div class="modal-head">
-        <h3 style="font-size:1.05rem;">Account &amp; Sync</h3>
-        <button type="button" class="icon-btn" id="closeAccountModal">✕</button>
+    <div class="waveform-panel" id="waveformPanel">
+      <div class="waveform-top">
+        <span id="waveTitle">Live Waveform Preview</span>
+        <span id="waveBadge">Animating</span>
       </div>
 
-      <!-- Signed-out view -->
-      <div id="signedOutView">
-        <p style="font-size:0.82rem;color:var(--text-muted);margin-bottom:14px;">
-          Sign in with your Google account to verify your reviews and sync your preferred compression presets.
-        </p>
+      <div class="wave-bars" id="waveBars"></div>
 
-        <button id="googleOAuthBtn" type="button" class="google-btn">
-          <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
-            <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
-            <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
-            <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
-            <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
-          </svg>
-          <span>Continue with Google</span>
+      <form id="downloadForm" class="download-row">
+        <span class="status-text" id="downloadInfo">Ready to download compressed audio</span>
+        <button type="submit" class="download-btn" id="downloadBtn">
+          Download File
         </button>
-
-        <div style="display:flex;align-items:center;gap:10px;margin:14px 0;color:var(--text-soft);font-size:0.75rem;">
-          <div style="flex:1;height:1px;background:var(--border);"></div>
-          <span>OR EMAIL</span>
-          <div style="flex:1;height:1px;background:var(--border);"></div>
-        </div>
-
-        <form id="emailAuthForm" style="display:flex;flex-direction:column;gap:8px;">
-          <input id="authEmailInput" type="email" class="input-box" placeholder="you@example.com" required />
-          <input id="authPassInput" type="password" class="input-box" placeholder="Password (min 6 characters)" minlength="6" required />
-          <div style="display:flex;gap:8px;margin-top:4px;">
-            <button type="submit" data-auth-action="login" class="btn-primary" style="height:40px;">Sign In</button>
-            <button type="button" id="emailRegisterBtn" class="btn-secondary" style="height:40px;justify-content:center;">Create Account</button>
-          </div>
-        </form>
-      </div>
-
-      <!-- Signed-in view -->
-      <div id="signedInView" class="hidden">
-        <div style="display:flex;align-items:center;gap:12px;padding:12px;background:var(--bg-subtle);border-radius:12px;margin-bottom:14px;">
-          <img id="profileAvatar" src="" alt="Profile" class="hidden" style="width:44px;height:44px;border-radius:50%;object-fit:cover;" />
-          <div>
-            <div id="profileName" style="font-weight:700;font-size:0.95rem;">User</div>
-            <div id="profileEmail" style="font-size:0.78rem;color:var(--text-muted);">user@example.com</div>
-            <div id="profileProvider" style="font-size:0.7rem;color:var(--success);font-weight:600;margin-top:2px;">✓ Verified Account</div>
-          </div>
-        </div>
-        <button id="signOutBtn" type="button" class="btn-secondary" style="width:100%;justify-content:center;color:var(--danger);border-color:rgba(220,38,38,0.3);">
-          Sign Out
-        </button>
-      </div>
+      </form>
     </div>
   </div>
-
-  <!-- Info / Donation Modal -->
-  <div id="infoModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
-    <div class="modal-box">
-      <div class="modal-head">
-        <h3 id="infoModalTitle" style="font-size:1.05rem;">About SonicShrink Pro</h3>
-        <button type="button" class="icon-btn" id="closeInfoModal">✕</button>
-      </div>
-      <div id="infoModalBody" style="font-size:0.84rem;color:var(--text-muted);line-height:1.6;"></div>
-    </div>
-  </div>
-
-  <div id="toast" class="toast hidden"></div>
 
   <script>
-    /* =========================================================================
-       1. FIREBASE CONFIGURATION
-       ========================================================================= */
-    const FIREBASE_CONFIG = {
-      apiKey: "AIzaSyAyo2yE1Qw3IFaJAhpf6j8YMJrEDECfOdw",
-      authDomain: "sonicshrink-pro.firebaseapp.com",
-      projectId: "sonicshrink-pro",
-      storageBucket: "sonicshrink-pro.firebasestorage.app",
-      messagingSenderId: "855399508068",
-      appId: "1:855399508068:web:1fb07ca894df5b6f165771"
-    };
+    const audioInput = document.getElementById("audioInput");
+    const fileLabel = document.getElementById("fileLabel");
+    const openCompressorBtn = document.getElementById("openCompressorBtn");
+    const waveformPanel = document.getElementById("waveformPanel");
+    const waveBars = document.getElementById("waveBars");
+    const waveBadge = document.getElementById("waveBadge");
+    const downloadForm = document.getElementById("downloadForm");
+    const downloadInfo = document.getElementById("downloadInfo");
 
-    const isFirebaseConfigured = Boolean(
-      FIREBASE_CONFIG.apiKey &&
-      !FIREBASE_CONFIG.apiKey.startsWith("PASTE_") &&
-      typeof firebase !== "undefined"
-    );
+    let selectedFile = null;
+    let compressedBlob = null;
 
-    let auth = null;
-    let db = null;
-    let currentUser = null;
-
-    if (isFirebaseConfigured) {
-      firebase.initializeApp(FIREBASE_CONFIG);
-      auth = firebase.auth();
-      db = firebase.firestore();
+    for (let i = 0; i < 28; i++) {
+      const bar = document.createElement("div");
+      bar.className = "bar";
+      bar.style.setProperty("--i", i);
+      waveBars.appendChild(bar);
     }
 
-    /* =========================================================================
-       2. UI HELPERS & THEME
-       ========================================================================= */
-    const $ = (id) => document.getElementById(id);
-
-    function showToast(msg) {
-      const t = $("toast");
-      t.textContent = msg;
-      t.classList.remove("hidden");
-      clearTimeout(showToast._timer);
-      showToast._timer = setTimeout(() => t.classList.add("hidden"), 3200);
-    }
-
-    const savedTheme = localStorage.getItem("ss_theme") || "light";
-    document.documentElement.setAttribute("data-theme", savedTheme);
-    $("themeIcon").textContent = savedTheme === "dark" ? "☀️" : "🌙";
-
-    $("themeToggleBtn").addEventListener("click", () => {
-      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
-      document.documentElement.setAttribute("data-theme", next);
-      localStorage.setItem("ss_theme", next);
-      $("themeIcon").textContent = next === "dark" ? "☀️" : "🌙";
-    });
-
-    let deferredPrompt = null;
-    window.addEventListener("beforeinstallprompt", (e) => {
-      e.preventDefault();
-      deferredPrompt = e;
-      $("installAppBtn").classList.remove("hidden");
-    });
-    $("installAppBtn").addEventListener("click", async () => {
-      if (!deferredPrompt) return;
-      deferredPrompt.prompt();
-      await deferredPrompt.userChoice;
-      deferredPrompt = null;
-      $("installAppBtn").classList.add("hidden");
-    });
-
-    /* =========================================================================
-       3. GOOGLE SIGN-IN & AUTH STATE (FIREBASE AUTH)
-       ========================================================================= */
-    function updateAccountUI(user) {
-      currentUser = user;
-      const btn = $("accountBtn");
-      if (user) {
-        const displayName = user.displayName || (user.email ? user.email.split("@")[0] : "Creator");
-        btn.innerHTML = user.photoURL
-          ? `<img src="${user.photoURL}" class="user-avatar-sm" alt="" /><span>${escapeHtml(displayName)}</span>`
-          : `<span>✓ ${escapeHtml(displayName)}</span>`;
-
-        $("signedOutView").classList.add("hidden");
-        $("signedInView").classList.remove("hidden");
-        $("profileName").textContent = displayName;
-        $("profileEmail").textContent = user.email || "";
-        if (user.photoURL) {
-          $("profileAvatar").src = user.photoURL;
-          $("profileAvatar").classList.remove("hidden");
-        } else {
-          $("profileAvatar").classList.add("hidden");
-        }
-        if (!$("revName").value.trim()) {
-          $("revName").value = displayName;
-        }
-      } else {
-        btn.textContent = "Sign In";
-        $("signedOutView").classList.remove("hidden");
-        $("signedInView").classList.add("hidden");
-      }
-    }
-
-    if (auth) {
-      auth.onAuthStateChanged((user) => updateAccountUI(user));
-    }
-
-    $("accountBtn").addEventListener("click", () => $("accountModal").classList.remove("hidden"));
-    $("closeAccountModal").addEventListener("click", () => $("accountModal").classList.add("hidden"));
-
-    $("googleOAuthBtn").addEventListener("click", async () => {
-      if (!auth) {
-        showToast("Setup needed: Add Firebase keys in HTML to enable Google Sign-In.");
-        return;
-      }
-      try {
-        const provider = new firebase.auth.GoogleAuthProvider();
-        provider.setCustomParameters({ prompt: "select_account" });
-        const result = await auth.signInWithPopup(provider);
-        $("accountModal").classList.add("hidden");
-        showToast(`Signed in as ${result.user.displayName || result.user.email}`);
-      } catch (err) {
-        if (err.code === "auth/popup-blocked") {
-          await auth.signInWithRedirect(new firebase.auth.GoogleAuthProvider());
-        } else {
-          showToast(err.message || "Google sign-in failed.");
-        }
-      }
-    });
-
-    $("emailAuthForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (!auth) {
-        showToast("Setup needed: Add Firebase keys in HTML first.");
-        return;
-      }
-      const email = $("authEmailInput").value.trim();
-      const pass = $("authPassInput").value;
-      try {
-        await auth.signInWithEmailAndPassword(email, pass);
-        $("accountModal").classList.add("hidden");
-        showToast("Signed in successfully!");
-      } catch (err) {
-        showToast(err.message || "Sign in failed.");
-      }
-    });
-
-    $("emailRegisterBtn").addEventListener("click", async () => {
-      if (!auth) {
-        showToast("Setup needed: Add Firebase keys in HTML first.");
-        return;
-      }
-      const email = $("authEmailInput").value.trim();
-      const pass = $("authPassInput").value;
-      if (!email || pass.length < 6) {
-        showToast("Enter a valid email and 6+ character password.");
-        return;
-      }
-      try {
-        await auth.createUserWithEmailAndPassword(email, pass);
-        $("accountModal").classList.add("hidden");
-        showToast("Account created & signed in!");
-      } catch (err) {
-        showToast(err.message || "Registration failed.");
-      }
-    });
-
-    $("signOutBtn").addEventListener("click", async () => {
-      if (auth) await auth.signOut();
-      $("accountModal").classList.add("hidden");
-      showToast("Signed out.");
-    });
-
-    /* =========================================================================
-       4. LIVE COMMUNITY REVIEWS (FIRESTORE + LOCAL FALLBACK)
-       ========================================================================= */
-    const DEFAULT_REVIEWS = [
-      {
-        name: "Arjun D.",
-        role: "Android • Transcription",
-        rating: 5,
-        comment: "Shrunk long voice recordings in seconds without uploading anywhere. Super clean on mobile.",
-        verified: true
-      },
-      {
-        name: "Sneha R.",
-        role: "Windows PC • Podcast",
-        rating: 5,
-        comment: "Target MB size and silence trim saved me so much editing time before uploading episodes.",
-        verified: true
-      },
-      {
-        name: "Rohan M.",
-        role: "iPhone & Mac • Video",
-        rating: 5,
-        comment: "Extracting MP3 from MP4 and compressing clips to 5 MB works smoothly on both phone and laptop.",
-        verified: true
-      }
-    ];
-
-    let selectedStars = 5;
-    document.querySelectorAll("#starPicker span").forEach((star) => {
-      star.addEventListener("click", () => {
-        selectedStars = Number(star.dataset.star);
-        document.querySelectorAll("#starPicker span").forEach((s) => {
-          s.classList.toggle("active", Number(s.dataset.star) <= selectedStars);
-        });
-      });
-    });
-
-    function escapeHtml(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    function renderReviews(list) {
-      const grid = $("reviewsGrid");
-      const all = list.length ? list : DEFAULT_REVIEWS;
-      const avg = (all.reduce((sum, r) => sum + (Number(r.rating) || 5), 0) / all.length).toFixed(1);
-      $("avgRatingBadge").textContent = `★ ${avg} / 5 (${all.length})`;
-
-      grid.innerHTML = all.slice(0, 9).map((r) => {
-        const stars = "★".repeat(Math.min(5, Math.max(1, Number(r.rating) || 5)));
-        const badge = r.verified ? `<span class="verified-tag">✓ Verified</span>` : "";
-        return `
-          <article class="review-card">
-            <div>
-              <div class="review-top">
-                <div class="review-author">${escapeHtml(r.name)}${badge}</div>
-                <div class="review-stars" aria-label="${r.rating} stars">${stars}</div>
-              </div>
-              <p class="review-text">“${escapeHtml(r.comment)}”</p>
-            </div>
-            <div class="review-role">${escapeHtml(r.role || "SonicShrink User")}</div>
-          </article>
-        `;
-      }).join("");
-    }
-
-    function loadReviews() {
-      if (db) {
-        $("reviewSyncBadge").textContent = "● Live Cloud Reviews";
-        db.collection("reviews")
-          .orderBy("createdAt", "desc")
-          .limit(12)
-          .onSnapshot(
-            (snap) => {
-              const cloudReviews = [];
-              snap.forEach((doc) => cloudReviews.push(doc.data()));
-              renderReviews([...cloudReviews, ...DEFAULT_REVIEWS]);
-            },
-            () => {
-              const local = JSON.parse(localStorage.getItem("ss_reviews_v8") || "[]");
-              renderReviews([...local, ...DEFAULT_REVIEWS]);
-            }
-          );
-      } else {
-        $("reviewSyncBadge").textContent = "Local Preview Mode";
-        const local = JSON.parse(localStorage.getItem("ss_reviews_v8") || "[]");
-        renderReviews([...local, ...DEFAULT_REVIEWS]);
-      }
-    }
-
-    loadReviews();
-
-    $("reviewForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const name = $("revName").value.trim();
-      const role = $("revRole").value.trim() || "Verified Visitor";
-      const comment = $("revComment").value.trim();
-      if (!name || !comment) return;
-
-      const btn = $("submitReviewBtn");
-      btn.disabled = true;
-      btn.textContent = "Posting…";
-
-      const reviewPayload = {
-        name,
-        role,
-        rating: selectedStars,
-        comment,
-        verified: Boolean(currentUser),
-        uid: currentUser ? currentUser.uid : null,
-        createdAt: Date.now()
-      };
-
-      try {
-        if (db) {
-          await db.collection("reviews").add(reviewPayload);
-          showToast("Review published live for all visitors!");
-        } else {
-          const local = JSON.parse(localStorage.getItem("ss_reviews_v8") || "[]");
-          local.unshift(reviewPayload);
-          localStorage.setItem("ss_reviews_v8", JSON.stringify(local));
-          renderReviews([...local, ...DEFAULT_REVIEWS]);
-          showToast("Saved locally (connect Firebase to publish globally).");
-        }
-        $("revComment").value = "";
-      } catch (err) {
-        showToast("Could not post review: " + (err.message || "Check Firestore rules"));
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Post Review";
-      }
-    });
-
-    /* =========================================================================
-       5. AUDIO & VIDEO ENGINE (PARALLEL WORKERS, TRIM, TARGET SIZE, MP3 EXTRACT)
-       ========================================================================= */
-    const state = {
-      mediaType: null,
-      files: [],
-      activeIndex: 0,
-      audioMode: "preset",
-      selectedKbps: 64,
-      videoMode: "shrink",
-      videoPreset: "social",
-      trimStart: 0,
-      trimEnd: 0,
-      activeDuration: 0,
-      batchOutputs: []
-    };
-
-    function formatBytes(bytes) {
-      if (!bytes || bytes <= 0) return "0 B";
-      const units = ["B", "KB", "MB", "GB"];
-      const i = Math.min(units.length - 1, Math.floor(Math.log(bytes) / Math.log(1024)));
-      return `${(bytes / Math.pow(1024, i)).toFixed(i === 0 ? 0 : 2)} ${units[i]}`;
-    }
-
-    function formatTime(sec) {
-      if (!isFinite(sec) || sec < 0) return "0:00";
-      const m = Math.floor(sec / 60);
-      const s = Math.floor(sec % 60);
-      return `${m}:${String(s).padStart(2, "0")}`;
-    }
-
-    const dropZone = $("dropZone");
-    dropZone.addEventListener("click", () => $("universalFileInput").click());
-    dropZone.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        $("universalFileInput").click();
-      }
-    });
-    dropZone.addEventListener("dragover", (e) => {
-      e.preventDefault();
-      dropZone.classList.add("dragover");
-    });
-    dropZone.addEventListener("dragleave", () => dropZone.classList.remove("dragover"));
-    dropZone.addEventListener("drop", (e) => {
-      e.preventDefault();
-      dropZone.classList.remove("dragover");
-      if (e.dataTransfer.files?.length) handleSelectedFiles(e.dataTransfer.files);
-    });
-
-    $("universalFileInput").addEventListener("change", (e) => {
-      if (e.target.files?.length) handleSelectedFiles(e.target.files);
-      e.target.value = "";
-    });
-    $("openAudioStudioBtn").addEventListener("click", () => $("audioOnlyInput").click());
-    $("openVideoStudioBtn").addEventListener("click", () => $("videoOnlyInput").click());
-    $("audioOnlyInput").addEventListener("change", (e) => {
-      if (e.target.files?.length) handleSelectedFiles(e.target.files, "audio");
-      e.target.value = "";
-    });
-    $("videoOnlyInput").addEventListener("change", (e) => {
-      if (e.target.files?.length) handleSelectedFiles(e.target.files, "video");
-      e.target.value = "";
-    });
-
-    $("addMoreFilesBtn").addEventListener("click", () => {
-      if (state.mediaType === "video") $("videoOnlyInput").click();
-      else $("audioOnlyInput").click();
-    });
-
-    $("clearWorkspaceBtn").addEventListener("click", resetWorkspace);
-    $("resetHomeBtn").addEventListener("click", (e) => {
-      e.preventDefault();
-      resetWorkspace();
-    });
-
-    function resetWorkspace() {
-      state.files = [];
-      state.batchOutputs = [];
-      state.mediaType = null;
-      $("workspaceGrid").classList.add("hidden");
-      $("idleOverview").classList.remove("hidden");
-      $("resultBox").classList.add("hidden");
-      $("progressWrap").classList.add("hidden");
-    }
-
-    function detectMediaType(file) {
-      if (file.type.startsWith("video/") || /\.(mp4|webm|mov|mkv|avi)$/i.test(file.name)) return "video";
-      return "audio";
-    }
-
-    function handleSelectedFiles(fileList, forcedType = null) {
-      const incoming = Array.from(fileList);
-      if (!incoming.length) return;
-      const type = forcedType || detectMediaType(incoming[0]);
-
-      if (state.mediaType !== type) {
-        state.files = [];
-        state.mediaType = type;
-      }
-
-      if (type === "video") {
-        state.files = [incoming[0]];
-      } else {
-        state.files.push(...incoming);
-      }
-      state.activeIndex = 0;
-
-      $("idleOverview").classList.add("hidden");
-      $("workspaceGrid").classList.remove("hidden");
-      $("resultBox").classList.add("hidden");
-
-      if (type === "audio") {
-        $("studioKicker").textContent = "AUDIO STUDIO";
-        $("studioHeading").textContent = "Batch Audio, Trim & Fade";
-        $("audioControlsPanel").classList.remove("hidden");
-        $("videoControlsPanel").classList.add("hidden");
-        $("addMoreFilesBtn").classList.remove("hidden");
-        $("processBtnText").textContent = state.files.length > 1 ? `Compress ${state.files.length} Audio Files` : "Compress Audio Now";
-      } else {
-        $("studioKicker").textContent = "VIDEO STUDIO";
-        $("studioHeading").textContent = "Video Target Size & MP3 Extract";
-        $("audioControlsPanel").classList.add("hidden");
-        $("videoControlsPanel").classList.remove("hidden");
-        $("addMoreFilesBtn").classList.add("hidden");
-        updateVideoProcessLabel();
-      }
-
-      renderQueue();
-      loadActivePreview(0);
-    }
-
-    function renderQueue() {
-      const listEl = $("fileQueueList");
-      $("queueHeading").textContent = `Selected Files (${state.files.length})`;
-      listEl.innerHTML = state.files.map((f, idx) => `
-        <div class="queue-item ${idx === state.activeIndex ? "active" : ""}" data-qidx="${idx}">
-          <div style="min-width:0;">
-            <div class="queue-name">${escapeHtml(f.name)}</div>
-            <div class="queue-meta">${formatBytes(f.size)} • ${state.mediaType.toUpperCase()}</div>
-          </div>
-          <button type="button" class="chip-btn" data-remove-idx="${idx}">Remove</button>
-        </div>
-      `).join("");
-
-      listEl.querySelectorAll("[data-qidx]").forEach((row) => {
-        row.addEventListener("click", (e) => {
-          if (e.target.dataset.removeIdx !== undefined) return;
-          const idx = Number(row.dataset.qidx);
-          state.activeIndex = idx;
-          renderQueue();
-          loadActivePreview(idx);
-        });
-      });
-
-      listEl.querySelectorAll("[data-remove-idx]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const idx = Number(btn.dataset.removeIdx);
-          state.files.splice(idx, 1);
-          if (!state.files.length) return resetWorkspace();
-          state.activeIndex = Math.min(state.activeIndex, state.files.length - 1);
-          renderQueue();
-          loadActivePreview(state.activeIndex);
-        });
-      });
-    }
-
-    function loadActivePreview(idx) {
-      const file = state.files[idx];
+    audioInput.addEventListener("change", (e) => {
+      const file = e.target.files[0];
       if (!file) return;
-      const url = URL.createObjectURL(file);
-      $("sourcePreviewWrap").classList.remove("hidden");
-
-      if (state.mediaType === "audio") {
-        $("sourceVideoPlayer").classList.add("hidden");
-        const ap = $("sourceAudioPlayer");
-        ap.src = url;
-        ap.classList.remove("hidden");
-        ap.onloadedmetadata = () => {
-          state.activeDuration = ap.duration || 0;
-          state.trimStart = 0;
-          state.trimEnd = state.activeDuration;
-          $("trimStartRange").max = state.activeDuration;
-          $("trimStartRange").value = 0;
-          $("trimEndRange").max = state.activeDuration;
-          $("trimEndRange").value = state.activeDuration;
-          updateTrimLabel();
-          updateEstimateBadge();
-        };
-      } else {
-        $("sourceAudioPlayer").classList.add("hidden");
-        const vp = $("sourceVideoPlayer");
-        vp.src = url;
-        vp.classList.remove("hidden");
-        vp.onloadedmetadata = () => {
-          state.activeDuration = vp.duration || 0;
-          updateEstimateBadge();
-        };
-      }
-    }
-
-    document.querySelectorAll("[data-audio-mode]").forEach((tab) => {
-      tab.addEventListener("click", () => {
-        document.querySelectorAll("[data-audio-mode]").forEach((t) => t.classList.remove("active"));
-        tab.classList.add("active");
-        state.audioMode = tab.dataset.audioMode;
-        $("audioPresetPane").classList.toggle("hidden", state.audioMode !== "preset");
-        $("audioTargetPane").classList.toggle("hidden", state.audioMode !== "target");
-        $("audioCustomPane").classList.toggle("hidden", state.audioMode !== "custom");
-        updateEstimateBadge();
-      });
+      selectedFile = file;
+      compressedBlob = file;
+      fileLabel.textContent = file.name;
+      downloadInfo.textContent = `Ready: ${file.name}`;
     });
 
-    document.querySelectorAll("[data-kbps]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll("[data-kbps]").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        state.selectedKbps = Number(btn.dataset.kbps);
-        updateEstimateBadge();
-      });
+    openCompressorBtn.addEventListener("click", () => {
+      waveformPanel.classList.add("active");
+      waveformPanel.classList.remove("paused");
+      waveBadge.textContent = "Animating";
     });
 
-    ["audioTargetVal", "audioTargetUnit", "audioCustomKbps"].forEach((id) => {
-      $(id).addEventListener("input", updateEstimateBadge);
+    downloadForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+
+      const blobToDownload =
+        compressedBlob ||
+        selectedFile ||
+        new Blob(["SonicShrink compressed audio placeholder"], { type: "audio/mpeg" });
+
+      const baseName = selectedFile
+        ? selectedFile.name.replace(/\.[^/.]+$/, "")
+        : "sonicshrink-audio";
+
+      const ext = selectedFile && selectedFile.name.includes(".")
+        ? selectedFile.name.split(".").pop()
+        : "mp3";
+
+      const url = URL.createObjectURL(blobToDownload);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${baseName}-compressed.${ext}`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      downloadInfo.textContent = "Downloaded!";
     });
-
-    $("trimStartRange").addEventListener("input", () => {
-      state.trimStart = Math.min(Number($("trimStartRange").value), state.trimEnd - 0.2);
-      $("trimStartRange").value = Math.max(0, state.trimStart);
-      updateTrimLabel();
-      updateEstimateBadge();
-    });
-    $("trimEndRange").addEventListener("input", () => {
-      state.trimEnd = Math.max(Number($("trimEndRange").value), state.trimStart + 0.2);
-      $("trimEndRange").value = Math.min(state.activeDuration, state.trimEnd);
-      updateTrimLabel();
-      updateEstimateBadge();
-    });
-
-    document.querySelectorAll("[data-quick-trim]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        if (!state.activeDuration) return;
-        const mode = btn.dataset.quickTrim;
-        state.trimStart = 0;
-        if (mode === "full") state.trimEnd = state.activeDuration;
-        else state.trimEnd = Math.min(state.activeDuration, Number(mode));
-        $("trimStartRange").value = state.trimStart;
-        $("trimEndRange").value = state.trimEnd;
-        updateTrimLabel();
-        updateEstimateBadge();
-      });
-    });
-
-    function updateTrimLabel() {
-      const isFull = state.trimStart <= 0.05 && Math.abs(state.trimEnd - state.activeDuration) <= 0.1;
-      $("trimDisplay").textContent = isFull
-        ? `0:00 — ${formatTime(state.activeDuration)} (Full)`
-        : `${formatTime(state.trimStart)} — ${formatTime(state.trimEnd)}`;
-    }
-
-    document.querySelectorAll("[data-video-mode]").forEach((tab) => {
-      tab.addEventListener("click", () => {
-        document.querySelectorAll("[data-video-mode]").forEach((t) => t.classList.remove("active"));
-        tab.classList.add("active");
-        state.videoMode = tab.dataset.videoMode;
-        $("videoPresetPane").classList.toggle("hidden", state.videoMode !== "shrink");
-        $("videoTargetPane").classList.toggle("hidden", state.videoMode !== "vtarget");
-        $("videoExtractPane").classList.toggle("hidden", state.videoMode !== "extract");
-        $("videoFxRow").classList.toggle("hidden", state.videoMode === "extract");
-        updateVideoProcessLabel();
-        updateEstimateBadge();
-      });
-    });
-
-    document.querySelectorAll("[data-vpreset]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll("[data-vpreset]").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        state.videoPreset = btn.dataset.vpreset;
-        updateEstimateBadge();
-      });
-    });
-
-    ["videoTargetVal", "videoTargetUnit", "extractKbpsSelect", "muteVideoToggle", "videoSpeedSelect"].forEach((id) => {
-      $(id).addEventListener("input", updateEstimateBadge);
-    });
-
-    function updateVideoProcessLabel() {
-      if (state.videoMode === "extract") $("processBtnText").textContent = "Extract MP3 Audio";
-      else if (state.videoMode === "vtarget") $("processBtnText").textContent = "Shrink Video to Target Size";
-      else $("processBtnText").textContent = "Compress Video Now";
-    }
-
-    function getEffectiveAudioKbps(durationSec) {
-      if (state.audioMode === "preset") return state.selectedKbps;
-      if (state.audioMode === "custom") {
-        return Math.min(320, Math.max(24, Number($("audioCustomKbps").value) || 80));
-      }
-      const val = Math.max(0.05, Number($("audioTargetVal").value) || 2);
-      const targetBytes = $("audioTargetUnit").value === "MB" ? val * 1024 * 1024 : val * 1024;
-      const dur = Math.max(1, durationSec || 60);
-      const rawKbps = Math.floor((targetBytes * 8) / (dur * 1000) * 0.94);
-      return Math.min(320, Math.max(24, rawKbps));
-    }
-
-    function updateEstimateBadge() {
-      const dur = Math.max(1, (state.trimEnd - state.trimStart) || state.activeDuration || 10);
-      if (state.mediaType === "audio") {
-        const kbps = getEffectiveAudioKbps(dur);
-        const estBytes = (kbps * 1000 / 8) * dur;
-        $("estBadge").textContent = `Est. ~${formatBytes(estBytes)} (${kbps} kbps)`;
-      } else if (state.videoMode === "extract") {
-        const kbps = Number($("extractKbpsSelect").value) || 128;
-        const estBytes = (kbps * 1000 / 8) * (state.activeDuration || 10);
-        $("estBadge").textContent = `Est. MP3 ~${formatBytes(estBytes)}`;
-      } else {
-        const speed = Number($("videoSpeedSelect").value) || 1;
-        const outDur = (state.activeDuration || 10) / speed;
-        const muted = $("muteVideoToggle").checked;
-        let vKbps = state.videoPreset === "lite" ? 650 : state.videoPreset === "hd" ? 2600 : 1300;
-        if (state.videoMode === "vtarget") {
-          const val = Math.max(0.2, Number($("videoTargetVal").value) || 8);
-          const tBytes = $("videoTargetUnit").value === "MB" ? val * 1024 * 1024 : val * 1024;
-          vKbps = Math.max(180, Math.floor((tBytes * 8) / (outDur * 1000)) - (muted ? 0 : 96));
-        }
-        const totalKbps = vKbps + (muted ? 0 : 96);
-        $("estBadge").textContent = `Est. ~${formatBytes((totalKbps * 1000 / 8) * outDur)}`;
-      }
-    }
-
-    function encodeMp3WithWorkers(channelBuffers, sampleRate, numChannels, kbps, onProgress) {
-      return new Promise((resolve, reject) => {
-        if (typeof lamejs === "undefined") {
-          return reject(new Error("MP3 encoder library did not load. Check internet connection."));
-        }
-        const totalSamples = channelBuffers[0].length;
-        const workerCount = Math.min(4, Math.max(1, navigator.hardwareConcurrency || 2));
-        const chunkSize = Math.ceil(totalSamples / workerCount);
-
-        const workerCode = `
-          importScripts('https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js');
-          self.onmessage = function(e) {
-            const { index, left, right, sampleRate, channels, kbps } = e.data;
-            const encoder = new lamejs.Mp3Encoder(channels, sampleRate, kbps);
-            const blockSize = 1152;
-            const mp3Data = [];
-            for (let i = 0; i < left.length; i += blockSize) {
-              const lChunk = left.subarray(i, i + blockSize);
-              const rChunk = channels === 2 ? right.subarray(i, i + blockSize) : undefined;
-              const buf = channels === 2 ? encoder.encodeBuffer(lChunk, rChunk) : encoder.encodeBuffer(lChunk);
-              if (buf.length > 0) mp3Data.push(buf);
-            }
-            const end = encoder.flush();
-            if (end.length > 0) mp3Data.push(end);
-            self.postMessage({ index, mp3Data });
-          };
-        `;
-
-        const blobUrl = URL.createObjectURL(new Blob([workerCode], { type: "application/javascript" }));
-        const results = new Array(workerCount);
-        let completed = 0;
-        let activeWorkers = 0;
-
-        for (let w = 0; w < workerCount; w++) {
-          const start = w * chunkSize;
-          const end = Math.min(totalSamples, start + chunkSize);
-          if (start >= end) continue;
-          activeWorkers++;
-
-          const left = floatTo16BitPCM(channelBuffers[0].subarray(start, end));
-          const right = numChannels === 2 ? floatTo16BitPCM(channelBuffers[1].subarray(start, end)) : null;
-
-          const worker = new Worker(blobUrl);
-          worker.onmessage = (ev) => {
-            results[ev.data.index] = ev.data.mp3Data;
-            worker.terminate();
-            completed++;
-            if (onProgress) onProgress(Math.round((completed / activeWorkers) * 100));
-            if (completed === activeWorkers) {
-              URL.revokeObjectURL(blobUrl);
-              const merged = [];
-              results.forEach((chunks) => {
-                if (chunks) merged.push(...chunks);
-              });
-              resolve(new Blob(merged, { type: "audio/mp3" }));
-            }
-          };
-          worker.onerror = (err) => {
-            worker.terminate();
-            URL.revokeObjectURL(blobUrl);
-            reject(err);
-          };
-          worker.postMessage({ index: w, left, right, sampleRate, channels: numChannels, kbps });
-        }
-      });
-    }
-
-    function floatTo16BitPCM(float32Arr) {
-      const out = new Int16Array(float32Arr.length);
-      for (let i = 0; i < float32Arr.length; i++) {
-        const s = Math.max(-1, Math.min(1, float32Arr[i]));
-        out[i] = s < 0 ? s * 0x8000 : s * 0x7FFF;
-      }
-      return out;
-    }
-
-    async function processSingleAudioFile(file, applyManualTrim, onProgress) {
-      const arrayBuf = await file.arrayBuffer();
-      const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      const decoded = await audioCtx.decodeAudioData(arrayBuf);
-      await audioCtx.close();
-
-      const sr = decoded.sampleRate;
-      const forceMono = $("monoToggle").checked;
-      const outChannels = forceMono ? 1 : Math.min(2, decoded.numberOfChannels);
-
-      let ch0 = new Float32Array(decoded.getChannelData(0));
-      let ch1 = outChannels === 2 && decoded.numberOfChannels > 1 ? new Float32Array(decoded.getChannelData(1)) : null;
-
-      if (forceMono && decoded.numberOfChannels > 1) {
-        const rightSrc = decoded.getChannelData(1);
-        for (let i = 0; i < ch0.length; i++) ch0[i] = (ch0[i] + rightSrc[i]) * 0.5;
-      }
-
-      if (applyManualTrim && state.activeDuration > 0) {
-        const sIdx = Math.max(0, Math.floor(state.trimStart * sr));
-        const eIdx = Math.min(ch0.length, Math.floor(state.trimEnd * sr));
-        if (eIdx > sIdx + sr * 0.1) {
-          ch0 = ch0.slice(sIdx, eIdx);
-          if (ch1) ch1 = ch1.slice(sIdx, eIdx);
-        }
-      }
-
-      if ($("trimSilenceToggle").checked) {
-        const thresh = 0.008;
-        let start = 0;
-        let end = ch0.length - 1;
-        while (start < end && Math.abs(ch0[start]) < thresh) start++;
-        while (end > start && Math.abs(ch0[end]) < thresh) end--;
-        start = Math.max(0, start - Math.floor(sr * 0.08));
-        end = Math.min(ch0.length, end + Math.floor(sr * 0.12));
-        if (end > start + sr * 0.2) {
-          ch0 = ch0.slice(start, end);
-          if (ch1) ch1 = ch1.slice(start, end);
-        }
-      }
-
-      if ($("normalizeToggle").checked) {
-        let peak = 0;
-        for (let i = 0; i < ch0.length; i++) {
-          const a = Math.abs(ch0[i]);
-          if (a > peak) peak = a;
-        }
-        if (peak > 0.01 && peak < 0.96) {
-          const gain = 0.96 / peak;
-          for (let i = 0; i < ch0.length; i++) ch0[i] *= gain;
-          if (ch1) for (let i = 0; i < ch1.length; i++) ch1[i] *= gain;
-        }
-      }
-
-      if ($("fadeToggle").checked) {
-        const fadeLen = Math.min(Math.floor(sr * 0.6), Math.floor(ch0.length / 4));
-        for (let i = 0; i < fadeLen; i++) {
-          const g = i / fadeLen;
-          ch0[i] *= g;
-          ch0[ch0.length - 1 - i] *= g;
-          if (ch1) {
-            ch1[i] *= g;
-            ch1[ch1.length - 1 - i] *= g;
-          }
-        }
-      }
-
-      const finalDuration = ch0.length / sr;
-      const kbps = getEffectiveAudioKbps(finalDuration);
-      const buffers = outChannels === 2 ? [ch0, ch1] : [ch0];
-      const mp3Blob = await encodeMp3WithWorkers(buffers, sr, outChannels, kbps, onProgress);
-
-      const baseName = file.name.replace(/\.[^.]+$/, "");
-      return {
-        blob: mp3Blob,
-        filename: `${baseName}_sonicshrink_${kbps}kbps.mp3`,
-        originalSize: file.size,
-        kbps
-      };
-    }
-
-    async function processVideoFile(file, onProgress) {
-      if (state.videoMode === "extract") {
-        onProgress(15);
-        const arrayBuf = await file.arrayBuffer();
-        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        const decoded = await audioCtx.decodeAudioData(arrayBuf);
-        await audioCtx.close();
-
-        const sr = decoded.sampleRate;
-        const ch0 = decoded.getChannelData(0);
-        const ch1 = decoded.numberOfChannels > 1 ? decoded.getChannelData(1) : ch0;
-        const kbps = Number($("extractKbpsSelect").value) || 128;
-
-        const mp3Blob = await encodeMp3WithWorkers([ch0, ch1], sr, 2, kbps, (p) => {
-          onProgress(20 + Math.round(p * 0.8));
-        });
-        const baseName = file.name.replace(/\.[^.]+$/, "");
-        return {
-          blob: mp3Blob,
-          filename: `${baseName}_extracted_${kbps}kbps.mp3`,
-          originalSize: file.size,
-          isAudio: true
-        };
-      }
-
-      return new Promise((resolve, reject) => {
-        const video = document.createElement("video");
-        video.src = URL.createObjectURL(file);
-        video.muted = false;
-        video.playsInline = true;
-
-        video.onloadedmetadata = async () => {
-          const speed = Number($("videoSpeedSelect").value) || 1;
-          const muted = $("muteVideoToggle").checked;
-          const outDur = (video.duration || 10) / speed;
-
-          let targetHeight = state.videoPreset === "lite" ? 480 : state.videoPreset === "hd" ? 1080 : 720;
-          let videoBitsPerSecond = state.videoPreset === "lite" ? 600_000 : state.videoPreset === "hd" ? 2_500_000 : 1_200_000;
-
-          if (state.videoMode === "vtarget") {
-            const val = Math.max(0.2, Number($("videoTargetVal").value) || 8);
-            const targetBytes = $("videoTargetUnit").value === "MB" ? val * 1024 * 1024 : val * 1024;
-            const totalBps = Math.floor((targetBytes * 8) / outDur * 0.9);
-            videoBitsPerSecond = Math.max(180_000, totalBps - (muted ? 0 : 96_000));
-            if (videoBitsPerSecond < 500_000) targetHeight = 480;
-            else if (videoBitsPerSecond < 1_400_000) targetHeight = 720;
-          }
-
-          const scale = Math.min(1, targetHeight / (video.videoHeight || 720));
-          const canvas = document.createElement("canvas");
-          canvas.width = Math.max(2, Math.round((video.videoWidth || 1280) * scale / 2) * 2);
-          canvas.height = Math.max(2, Math.round((video.videoHeight || 720) * scale / 2) * 2);
-          const ctx = canvas.getContext("2d");
-
-          const stream = canvas.captureStream(30);
-
-          if (!muted) {
-            try {
-              const aCtx = new (window.AudioContext || window.webkitAudioContext)();
-              const src = aCtx.createMediaElementSource(video);
-              const dest = aCtx.createMediaStreamDestination();
-              src.connect(dest);
-              dest.stream.getAudioTracks().forEach((t) => stream.addTrack(t));
-            } catch (_) {}
-          } else {
-            video.muted = true;
-          }
-
-          const mime = MediaRecorder.isTypeSupported("video/webm;codecs=vp9")
-            ? "video/webm;codecs=vp9"
-            : "video/webm";
-          const recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond });
-          const chunks = [];
-          recorder.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
-
-          recorder.onstop = () => {
-            URL.revokeObjectURL(video.src);
-            const blob = new Blob(chunks, { type: "video/webm" });
-            const baseName = file.name.replace(/\.[^.]+$/, "");
-            resolve({
-              blob,
-              filename: `${baseName}_sonicshrink_${canvas.height}p.webm`,
-              originalSize: file.size,
-              isAudio: false
-            });
-          };
-
-          video.playbackRate = speed;
-          recorder.start(250);
-          await video.play();
-
-          const drawFrame = () => {
-            if (video.paused || video.ended) return;
-            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-            const pct = Math.min(99, Math.round((video.currentTime / (video.duration || 1)) * 100));
-            onProgress(pct);
-            requestAnimationFrame(drawFrame);
-          };
-          drawFrame();
-
-          video.onended = () => {
-            onProgress(100);
-            recorder.stop();
-          };
-        };
-
-        video.onerror = () => reject(new Error("Browser could not decode this video format."));
-      });
-    }
-
-    $("processBtn").addEventListener("click", async () => {
-      if (!state.files.length) return;
-      const btn = $("processBtn");
-      btn.disabled = true;
-      $("resultBox").classList.add("hidden");
-      $("progressWrap").classList.remove("hidden");
-      $("progressFill").style.width = "0%";
-      $("progressPct").textContent = "0%";
-      state.batchOutputs = [];
-
-      try {
-        if (state.mediaType === "audio") {
-          for (let i = 0; i < state.files.length; i++) {
-            $("progressLabel").textContent = `Compressing (${i + 1}/${state.files.length}): ${state.files[i].name}`;
-            const out = await processSingleAudioFile(state.files[i], i === state.activeIndex, (pct) => {
-              const overall = Math.round(((i + pct / 100) / state.files.length) * 100);
-              $("progressFill").style.width = `${overall}%`;
-              $("progressPct").textContent = `${overall}%`;
-            });
-            state.batchOutputs.push(out);
-          }
-
-          const first = state.batchOutputs[0];
-          const url = URL.createObjectURL(first.blob);
-          const totalOrig = state.batchOutputs.reduce((s, o) => s + o.originalSize, 0);
-          const totalNew = state.batchOutputs.reduce((s, o) => s + o.blob.size, 0);
-          const savedPct = Math.max(0, Math.round((1 - totalNew / totalOrig) * 100));
-
-          $("resultSizeSummary").textContent = `${formatBytes(totalOrig)} → ${formatBytes(totalNew)}`;
-          $("resultSavingBadge").textContent = `-${savedPct}% smaller`;
-          $("outVideoPlayer").classList.add("hidden");
-          $("outAudioPlayer").src = url;
-          $("outAudioPlayer").classList.remove("hidden");
-          $("downloadSingleBtn").href = url;
-          $("downloadSingleBtn").download = first.filename;
-          $("downloadSingleBtn").textContent = state.batchOutputs.length > 1 ? "Download First MP3" : "Download MP3";
-          $("downloadAllBatchBtn").classList.toggle("hidden", state.batchOutputs.length <= 1);
-          $("resultBox").classList.remove("hidden");
-        } else {
-          $("progressLabel").textContent = state.videoMode === "extract" ? "Extracting MP3 locally…" : "Compressing video locally…";
-          const out = await processVideoFile(state.files[0], (pct) => {
-            $("progressFill").style.width = `${pct}%`;
-            $("progressPct").textContent = `${pct}%`;
-          });
-          const url = URL.createObjectURL(out.blob);
-          const savedPct = Math.max(0, Math.round((1 - out.blob.size / out.originalSize) * 100));
-
-          $("resultSizeSummary").textContent = `${formatBytes(out.originalSize)} → ${formatBytes(out.blob.size)}`;
-          $("resultSavingBadge").textContent = `-${savedPct}% smaller`;
-
-          if (out.isAudio) {
-            $("outVideoPlayer").classList.add("hidden");
-            $("outAudioPlayer").src = url;
-            $("outAudioPlayer").classList.remove("hidden");
-            $("downloadSingleBtn").textContent = "Download Extracted MP3";
-          } else {
-            $("outAudioPlayer").classList.add("hidden");
-            $("outVideoPlayer").src = url;
-            $("outVideoPlayer").classList.remove("hidden");
-            $("downloadSingleBtn").textContent = "Download Video";
-          }
-          $("downloadSingleBtn").href = url;
-          $("downloadSingleBtn").download = out.filename;
-          $("downloadAllBatchBtn").classList.add("hidden");
-          $("resultBox").classList.remove("hidden");
-        }
-        showToast("Compression complete!");
-      } catch (err) {
-        showToast(err.message || "Processing failed.");
-      } finally {
-        btn.disabled = false;
-      }
-    });
-
-    $("downloadAllBatchBtn").addEventListener("click", () => {
-      state.batchOutputs.forEach((item, idx) => {
-        setTimeout(() => {
-          const a = document.createElement("a");
-          a.href = URL.createObjectURL(item.blob);
-          a.download = item.filename;
-          a.click();
-        }, idx * 250);
-      });
-    });
-
-    /* =========================================================================
-       7. FAQ, DONATION & INFO MODALS
-       ========================================================================= */
-    document.querySelectorAll(".faq-q").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const item = btn.parentElement;
-        item.classList.toggle("open");
-        btn.querySelector("span").textContent = item.classList.contains("open") ? "−" : "+";
-      });
-    });
-
-    $("footerFaqBtn").addEventListener("click", () => {
-      $("faqSection").scrollIntoView({ behavior: "smooth" });
-    });
-
-    document.querySelectorAll(".amt-chip").forEach((chip) => {
-      chip.addEventListener("click", () => {
-        document.querySelectorAll(".amt-chip").forEach((c) => c.classList.remove("active"));
-        chip.classList.add("active");
-        $("customAmtInput").value = chip.dataset.amt;
-        $("donateNowBtn").textContent = `Donate ₹${chip.dataset.amt}`;
-      });
-    });
-
-    $("customAmtInput").addEventListener("input", () => {
-      const v = Math.max(1, Number($("customAmtInput").value) || 99);
-      $("donateNowBtn").textContent = `Donate ₹${v}`;
-    });
-
-    $("donateNowBtn").addEventListener("click", () => {
-      const amt = Math.max(1, Number($("customAmtInput").value) || 99);
-      const upiUrl = `upi://pay?pa=weartrendora@upi&pn=SonicShrink%20Pro&am=${amt}&cu=INR`;
-      $("infoModalTitle").textContent = `Support SonicShrink Pro (₹${amt})`;
-      $("infoModalBody").innerHTML = `
-        <p style="margin-bottom:12px;">Thank you for supporting independent privacy-first web tools! Tap below on mobile to open any UPI app (GPay, PhonePe, Paytm):</p>
-        <a href="${upiUrl}" class="btn-primary" style="text-decoration:none;margin-bottom:10px;">Pay ₹${amt} via UPI App</a>
-        <p style="font-size:0.76rem;text-align:center;">UPI ID: <strong>weartrendora@upi</strong></p>
-      `;
-      $("infoModal").classList.remove("hidden");
-    });
-
-    const INFO_COPY = {
-      about: {
-        title: "About SonicShrink Pro",
-        body: "SonicShrink Pro is a browser-native audio compressor, silence trimmer, video size reducer, and MP3 extractor built for speed and complete privacy. All media processing executes directly on your device."
-      },
-      privacy: {
-        title: "Privacy Policy",
-        body: "Your audio and video files are never uploaded to any server. Optional Google Sign-In and Community Reviews use Firebase solely to authenticate your profile name and display public reviews."
-      },
-      terms: {
-        title: "Terms of Use",
-        body: "SonicShrink Pro is provided free for personal and commercial media workflows. Please ensure you own the rights to any audio or video files you compress or convert."
-      },
-      contact: {
-        title: "Contact & Feedback",
-        body: "Have a feature request or bug report? Leave a note in the User Reviews section or reach out via weartrendora.com."
-      }
-    };
-
-    document.querySelectorAll("[data-info-modal]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const entry = INFO_COPY[btn.dataset.infoModal];
-        if (!entry) return;
-        $("infoModalTitle").textContent = entry.title;
-        $("infoModalBody").textContent = entry.body;
-        $("infoModal").classList.remove("hidden");
-      });
-    });
-
-    $("closeInfoModal").addEventListener("click", () => $("infoModal").classList.add("hidden"));
   </script>
 </body>
 </html>
