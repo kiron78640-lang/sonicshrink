@@ -1486,7 +1486,7 @@
     </div>
   </footer>
 
-  <!-- Account Modal (Real Google OAuth + Email Auth via Firebase) -->
+  <!-- Account Modal (Google OAuth + Email Auth via Firebase) -->
   <div id="accountModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
     <div class="modal-box">
       <div class="modal-head">
@@ -1558,15 +1558,15 @@
 
   <script>
     /* =========================================================================
-       1. FIREBASE CONFIGURATION (PASTE YOUR FIREBASE WEB APP KEYS BELOW)
+       1. FIREBASE CONFIGURATION
        ========================================================================= */
     const FIREBASE_CONFIG = {
-      apiKey: "PASTE_YOUR_API_KEY",
-      authDomain: "PASTE_YOUR_PROJECT_ID.firebaseapp.com",
-      projectId: "PASTE_YOUR_PROJECT_ID",
-      storageBucket: "PASTE_YOUR_PROJECT_ID.appspot.com",
-      messagingSenderId: "PASTE_YOUR_SENDER_ID",
-      appId: "PASTE_YOUR_APP_ID"
+      apiKey: "AIzaSyAyo2yE1Qw3IFaJAhpf6j8YMJrEDECfOdw",
+      authDomain: "sonicshrink-pro.firebaseapp.com",
+      projectId: "sonicshrink-pro",
+      storageBucket: "sonicshrink-pro.firebasestorage.app",
+      messagingSenderId: "855399508068",
+      appId: "1:855399508068:web:1fb07ca894df5b6f165771"
     };
 
     const isFirebaseConfigured = Boolean(
@@ -1598,7 +1598,6 @@
       showToast._timer = setTimeout(() => t.classList.add("hidden"), 3200);
     }
 
-    // Theme persistence
     const savedTheme = localStorage.getItem("ss_theme") || "light";
     document.documentElement.setAttribute("data-theme", savedTheme);
     $("themeIcon").textContent = savedTheme === "dark" ? "☀️" : "🌙";
@@ -1610,7 +1609,6 @@
       $("themeIcon").textContent = next === "dark" ? "☀️" : "🌙";
     });
 
-    // PWA Install prompt
     let deferredPrompt = null;
     window.addEventListener("beforeinstallprompt", (e) => {
       e.preventDefault();
@@ -1626,7 +1624,7 @@
     });
 
     /* =========================================================================
-       3. REAL GOOGLE SIGN-IN & AUTH STATE (FIREBASE AUTH)
+       3. GOOGLE SIGN-IN & AUTH STATE (FIREBASE AUTH)
        ========================================================================= */
     function updateAccountUI(user) {
       currentUser = user;
@@ -1647,7 +1645,6 @@
         } else {
           $("profileAvatar").classList.add("hidden");
         }
-        // Auto-fill review name if empty
         if (!$("revName").value.trim()) {
           $("revName").value = displayName;
         }
@@ -1665,7 +1662,6 @@
     $("accountBtn").addEventListener("click", () => $("accountModal").classList.remove("hidden"));
     $("closeAccountModal").addEventListener("click", () => $("accountModal").classList.add("hidden"));
 
-    // Original Google OAuth Popup
     $("googleOAuthBtn").addEventListener("click", async () => {
       if (!auth) {
         showToast("Setup needed: Add Firebase keys in HTML to enable Google Sign-In.");
@@ -1686,7 +1682,6 @@
       }
     });
 
-    // Email Sign In
     $("emailAuthForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       if (!auth) {
@@ -1704,7 +1699,6 @@
       }
     });
 
-    // Email Register
     $("emailRegisterBtn").addEventListener("click", async () => {
       if (!auth) {
         showToast("Setup needed: Add Firebase keys in HTML first.");
@@ -1725,7 +1719,6 @@
       }
     });
 
-    // Sign Out
     $("signOutBtn").addEventListener("click", async () => {
       if (auth) await auth.signOut();
       $("accountModal").classList.add("hidden");
@@ -1733,7 +1726,7 @@
     });
 
     /* =========================================================================
-       4. REAL LIVE COMMUNITY REVIEWS (FIRESTORE + LOCAL FALLBACK)
+       4. LIVE COMMUNITY REVIEWS (FIRESTORE + LOCAL FALLBACK)
        ========================================================================= */
     const DEFAULT_REVIEWS = [
       {
@@ -1814,7 +1807,6 @@
               renderReviews([...cloudReviews, ...DEFAULT_REVIEWS]);
             },
             () => {
-              // Fallback if Firestore rules haven't been published yet
               const local = JSON.parse(localStorage.getItem("ss_reviews_v8") || "[]");
               renderReviews([...local, ...DEFAULT_REVIEWS]);
             }
@@ -1873,12 +1865,12 @@
        5. AUDIO & VIDEO ENGINE (PARALLEL WORKERS, TRIM, TARGET SIZE, MP3 EXTRACT)
        ========================================================================= */
     const state = {
-      mediaType: null, // 'audio' | 'video'
+      mediaType: null,
       files: [],
       activeIndex: 0,
-      audioMode: "preset", // 'preset' | 'target' | 'custom'
+      audioMode: "preset",
       selectedKbps: 64,
-      videoMode: "shrink", // 'shrink' | 'vtarget' | 'extract'
+      videoMode: "shrink",
       videoPreset: "social",
       trimStart: 0,
       trimEnd: 0,
@@ -1900,7 +1892,6 @@
       return `${m}:${String(s).padStart(2, "0")}`;
     }
 
-    // Dropzone & File Pickers
     const dropZone = $("dropZone");
     dropZone.addEventListener("click", () => $("universalFileInput").click());
     dropZone.addEventListener("keydown", (e) => {
@@ -2071,7 +2062,6 @@
       }
     }
 
-    // Audio Mode Tabs & Presets
     document.querySelectorAll("[data-audio-mode]").forEach((tab) => {
       tab.addEventListener("click", () => {
         document.querySelectorAll("[data-audio-mode]").forEach((t) => t.classList.remove("active"));
@@ -2097,7 +2087,6 @@
       $(id).addEventListener("input", updateEstimateBadge);
     });
 
-    // Trim Sliders & Quick Trim
     $("trimStartRange").addEventListener("input", () => {
       state.trimStart = Math.min(Number($("trimStartRange").value), state.trimEnd - 0.2);
       $("trimStartRange").value = Math.max(0, state.trimStart);
@@ -2132,7 +2121,6 @@
         : `${formatTime(state.trimStart)} — ${formatTime(state.trimEnd)}`;
     }
 
-    // Video Mode Tabs & Presets
     document.querySelectorAll("[data-video-mode]").forEach((tab) => {
       tab.addEventListener("click", () => {
         document.querySelectorAll("[data-video-mode]").forEach((t) => t.classList.remove("active"));
@@ -2203,9 +2191,6 @@
       }
     }
 
-    /* =========================================================================
-       6. PARALLEL MP3 WORKER POOL & AUDIO DSP
-       ========================================================================= */
     function encodeMp3WithWorkers(channelBuffers, sampleRate, numChannels, kbps, onProgress) {
       return new Promise((resolve, reject) => {
         if (typeof lamejs === "undefined") {
@@ -2292,7 +2277,6 @@
       const forceMono = $("monoToggle").checked;
       const outChannels = forceMono ? 1 : Math.min(2, decoded.numberOfChannels);
 
-      // Extract & mix channels
       let ch0 = new Float32Array(decoded.getChannelData(0));
       let ch1 = outChannels === 2 && decoded.numberOfChannels > 1 ? new Float32Array(decoded.getChannelData(1)) : null;
 
@@ -2301,7 +2285,6 @@
         for (let i = 0; i < ch0.length; i++) ch0[i] = (ch0[i] + rightSrc[i]) * 0.5;
       }
 
-      // Manual Range Trim (on active file)
       if (applyManualTrim && state.activeDuration > 0) {
         const sIdx = Math.max(0, Math.floor(state.trimStart * sr));
         const eIdx = Math.min(ch0.length, Math.floor(state.trimEnd * sr));
@@ -2311,7 +2294,6 @@
         }
       }
 
-      // Trim Leading & Trailing Silence
       if ($("trimSilenceToggle").checked) {
         const thresh = 0.008;
         let start = 0;
@@ -2326,7 +2308,6 @@
         }
       }
 
-      // Peak Normalization
       if ($("normalizeToggle").checked) {
         let peak = 0;
         for (let i = 0; i < ch0.length; i++) {
@@ -2340,7 +2321,6 @@
         }
       }
 
-      // Smooth Fade In/Out (0.6s)
       if ($("fadeToggle").checked) {
         const fadeLen = Math.min(Math.floor(sr * 0.6), Math.floor(ch0.length / 4));
         for (let i = 0; i < fadeLen; i++) {
@@ -2368,7 +2348,6 @@
       };
     }
 
-    // Video Shrink / Extract
     async function processVideoFile(file, onProgress) {
       if (state.videoMode === "extract") {
         onProgress(15);
@@ -2394,7 +2373,6 @@
         };
       }
 
-      // Real-time Canvas + MediaRecorder video compression
       return new Promise((resolve, reject) => {
         const video = document.createElement("video");
         video.src = URL.createObjectURL(file);
@@ -2480,7 +2458,6 @@
       });
     }
 
-    // Main Process Button Handler
     $("processBtn").addEventListener("click", async () => {
       if (!state.files.length) return;
       const btn = $("processBtn");
