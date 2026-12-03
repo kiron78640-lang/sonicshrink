@@ -3321,18 +3321,24 @@
       };
     }
 
+    let photoRenderRaf = null;
     function renderPhotoPreview() {
       if (!state.photoSourceImg) return;
-      const canvas = $("photoLiveCanvas");
-      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-      const previewMax = isMobile ? 640 : 960;
-      const split = state.photoShowBefore ? 0 : state.photoSplitPct;
-      applyPixelPhotoPipeline(canvas, state.photoSourceImg, getCurrentPhotoOptions(), previewMax, split);
-      $("photoCompareTag").textContent = state.photoShowBefore
-        ? "Original (Before)"
-        : split > 0
-          ? `Split ${split}% Before / After`
-          : `Style: ${state.photoStyle.toUpperCase()}`;
+      if (photoRenderRaf) cancelAnimationFrame(photoRenderRaf);
+      photoRenderRaf = requestAnimationFrame(() => {
+        photoRenderRaf = null;
+        if (!state.photoSourceImg) return;
+        const canvas = $("photoLiveCanvas");
+        const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+        const previewMax = isMobile ? 560 : 960;
+        const split = state.photoShowBefore ? 0 : state.photoSplitPct;
+        applyPixelPhotoPipeline(canvas, state.photoSourceImg, getCurrentPhotoOptions(), previewMax, split);
+        $("photoCompareTag").textContent = state.photoShowBefore
+          ? "Original (Before)"
+          : split > 0
+            ? `Split ${split}% Before / After`
+            : `Style: ${state.photoStyle.toUpperCase()}`;
+      });
     }
 
     document.querySelectorAll("[data-pstyle]").forEach((card) => {
@@ -3772,6 +3778,7 @@
           $("downloadSingleBtn").href = url; $("downloadSingleBtn").download = out.filename; $("downloadSingleBtn").textContent = "Download AI Photo";
           $("downloadAllBatchBtn").classList.add("hidden");
           $("resultBox").classList.remove("hidden");
+          triggerAutoDownload(url, out.filename);
           showToast(`AI Photo generated in ${totalSec}s!`);
         }
       } catch (err) {
@@ -3872,6 +3879,19 @@
     });
 
     $("closeInfoModal").addEventListener("click", () => $("infoModal").classList.add("hidden"));
+
+    // Close modals on backdrop click or Escape key
+    ["accountModal", "infoModal"].forEach((id) => {
+      $(id)?.addEventListener("click", (e) => {
+        if (e.target === $(id)) $(id).classList.add("hidden");
+      });
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        $("accountModal")?.classList.add("hidden");
+        $("infoModal")?.classList.add("hidden");
+      }
+    });
   </script>
 </body>
 </html>
