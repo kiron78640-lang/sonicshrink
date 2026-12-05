@@ -548,8 +548,8 @@
       width: 3px;
       height: 28%;
       border-radius: 999px;
-      background: linear-gradient(180deg, #3b82f6, #7c3aed);
-      opacity: 0.55;
+      background: linear-gradient(180deg, #ec4899, #a855f7);
+      opacity: 0.62;
       animation: miniWavePulse 1.2s ease-in-out infinite;
       animation-delay: calc(var(--mw, 0) * 0.06s);
     }
@@ -883,7 +883,7 @@
       grid-template-columns: 1fr;
       gap: 14px;
       margin-top: 12px;
-      scroll-margin-top: 68px;
+      scroll-margin-top: 68px; scroll-padding-bottom: 18px;
       animation: iosSpringUp 0.34s var(--ease-spring) both;
     }
     @media (min-width: 900px) {
@@ -900,7 +900,7 @@
       .container.workspace-active .dropzone-card .dropzone-sub { display: none; }
     }
     @media (max-width: 899px) {
-      .container.workspace-active { padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
+      .container.workspace-active { padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
       .container.workspace-active .dropzone-card { padding: 10px 14px; border-radius: 14px; }
       .container.workspace-active .dropzone-card .colorful-upload-badge { display: none; }
       .container.workspace-active .dropzone-card .dropzone-title { font-size: 0.86rem; margin-bottom: 0; }
@@ -1104,13 +1104,13 @@
     .mobile-sticky-cta-wrap { margin-top: 10px; }
     @media (max-width: 899px) {
       .container.workspace-active .mobile-sticky-cta-wrap {
-        position: fixed; left: 0; right: 0; bottom: 0; z-index: 42; margin-top: 0;
-        padding: 10px 14px calc(12px + env(safe-area-inset-bottom, 0px));
+        position: sticky; bottom: 8px; z-index: 8; margin: 12px -4px 2px;
+        padding: 8px; border-radius: 16px;
         background: var(--glass-bg-strong);
-        backdrop-filter: saturate(190%) blur(22px);
-        -webkit-backdrop-filter: saturate(190%) blur(22px);
-        border-top: 1px solid var(--glass-edge);
-        box-shadow: 0 -10px 30px -10px rgba(15, 23, 42, 0.16);
+        backdrop-filter: saturate(160%) blur(14px);
+        -webkit-backdrop-filter: saturate(160%) blur(14px);
+        border: 1px solid var(--glass-edge);
+        box-shadow: 0 8px 24px -14px rgba(15, 23, 42, 0.22);
       }
     }
 
@@ -1158,7 +1158,7 @@
     .audio-waveform-header { display: flex; justify-content: space-between; align-items: center; font-size: 0.73rem; font-weight: 700; color: var(--text-muted); margin-bottom: 7px; }
     .audio-waveform-tag { padding: 2px 8px; border-radius: 999px; font-size: 0.67rem; font-weight: 700; color: #fff; background: var(--primary); }
     .ss-wave-bars { height: 32px; display: flex; align-items: center; justify-content: space-between; gap: 3px; padding: 5px 8px; border-radius: 10px; background: var(--bg-card); }
-    .ss-wave-bar { flex: 1; height: 22%; border-radius: 999px; background: linear-gradient(180deg, #3b82f6, #6366f1); animation: ssWaveDance 1.05s ease-in-out infinite; animation-delay: calc(var(--w, 0) * 0.055s); }
+    .ss-wave-bar { flex: 1; height: 22%; border-radius: 999px; background: linear-gradient(180deg, #ec4899, #a855f7); animation: ssWaveDance 1.05s ease-in-out infinite; animation-delay: calc(var(--w, 0) * 0.055s); }
     .ss-wave-bars.pulse-burst .ss-wave-bar { animation-duration: 0.45s; }
 
     .live-compress-banner {
@@ -1604,6 +1604,14 @@
       .studio-grid { grid-template-columns: 1.16fr 0.84fr; gap: 18px; }
     }
 
+  
+    .ai-studio-heading{display:flex;align-items:center;gap:8px}
+    .ai-title-icon{width:27px;height:27px;display:inline-grid;place-items:center;border-radius:9px;color:#fff;font-size:17px;background:linear-gradient(135deg,#2563eb,#6d4be8);box-shadow:0 5px 12px rgba(79,70,229,.2)}
+    .dropzone-card .mini-drop-bar{background:linear-gradient(180deg,#ec4899,#a855f7)}
+    .mobile-sticky-cta-wrap .btn-primary{min-height:46px}
+    @media(max-width:520px){.studio-grid{gap:12px}.card{padding:15px}.mobile-sticky-cta-wrap{margin-left:-2px;margin-right:-2px}}
+    @media(prefers-reduced-motion:reduce){.mini-drop-bar,.ss-wave-bar{animation:none!important}}
+
   </style>
 </head>
 <body>
@@ -1655,7 +1663,6 @@
       <div class="mini-drop-wave" id="miniDropWave" aria-hidden="true"></div>
       <p class="dropzone-sub">🎙️ MP3, WAV, M4A, FLAC • 🎬 MP4, WebM, MOV → GIF • 🖼️ JPG, PNG, WebP</p>
       <div class="hero-pill-bar home-only-section">
-        <span class="hero-tag">✂️ MP3 &amp; Music Cutter</span>
         <span class="hero-tag">🎞️ Video to GIF</span>
         <span class="hero-tag">🎯 Exact MB/KB Reducer</span>
         <span class="hero-tag">🔒 100% On-Device</span>
@@ -1672,10 +1679,10 @@
             </div>
             <span class="bento-pill">✂️ MP3 Cutter</span>
           </div>
-          <h3>MP3 Cutter &amp; Audio</h3>
-          <p>Trim music waveform, cut ringtones, shrink MB &amp; studio FX.</p>
+          <h3>MP3 Music Cutter</h3>
+          <p>Trim songs on the waveform, make ringtones and export your selected clip.</p>
         </div>
-        <button type="button" class="bento-cta" id="openAudioStudioBtn">Cut or Shrink Audio →</button>
+        <button type="button" class="bento-cta" id="openAudioStudioBtn">Open MP3 Cutter →</button>
       </div>
 
       <div class="bento-card" id="bentoVideoCard">
@@ -1717,8 +1724,7 @@
           <div style="display:flex;align-items:center;gap:8px;">
             <button type="button" class="btn-secondary" id="aiPhotoBackBtn" style="padding:6px 11px;">← Back</button>
             <div>
-              <div class="card-kicker">LUXURY IMAGE SUITE</div>
-              <h2 class="card-title">AI Photo Studio</h2>
+              <h2 class="card-title ai-studio-heading"><span class="ai-title-icon" aria-hidden="true">✦</span> AI Photo Studio</h2>
             </div>
           </div>
           <div class="ai-header-actions">
