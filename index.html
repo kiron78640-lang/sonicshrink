@@ -1604,67 +1604,6 @@
       .studio-grid { grid-template-columns: 1.16fr 0.84fr; gap: 18px; }
     }
 
-  
-    /* Pinkish waveform & download/progress highlights */
-    #realWaveWrap {
-      background: rgba(244, 114, 182, 0.12) !important;
-      border-color: rgba(236, 72, 153, 0.34) !important;
-    }
-    html[data-theme="dark"] #realWaveWrap {
-      background: rgba(236, 72, 153, 0.14) !important;
-      border-color: rgba(244, 114, 182, 0.35) !important;
-    }
-    .ss-wave-bar {
-      background: linear-gradient(180deg, #f472b6, #ec4899, #db2777) !important;
-    }
-    .audio-waveform-tag,
-    .live-badge {
-      background: linear-gradient(135deg, #ec4899, #db2777) !important;
-      color: #ffffff !important;
-    }
-    .live-compress-banner {
-      background: rgba(236, 72, 153, 0.11) !important;
-      border-color: rgba(236, 72, 153, 0.30) !important;
-      color: #be185d !important;
-    }
-    html[data-theme="dark"] .live-compress-banner {
-      color: #f472b6 !important;
-    }
-    .progress-fill {
-      background: linear-gradient(90deg, #f472b6, #ec4899, #db2777) !important;
-    }
-    #downloadSingleBtn,
-    #aiPhotoDownloadBtn {
-      background: linear-gradient(135deg, #ec4899, #db2777, #be185d) !important;
-      color: #ffffff !important;
-      box-shadow: 0 10px 24px -8px rgba(219, 39, 119, 0.52) !important;
-    }
-    #downloadSingleBtn:hover,
-    #aiPhotoDownloadBtn:hover {
-      background: linear-gradient(135deg, #db2777, #be185d) !important;
-    }
-
-    /* Clean video studio accordion & zero overlap above CTA */
-    #videoFxRow {
-      margin-top: 6px;
-      margin-bottom: 12px;
-      position: relative;
-      z-index: 1;
-    }
-    #videoFxRow .studio-acc-head {
-      padding: 10px 12px;
-      font-size: 0.78rem;
-    }
-    #videoFxRow .studio-acc-meta {
-      font-size: 0.68rem;
-      white-space: nowrap;
-    }
-    @media (max-width: 899px) {
-      .container.workspace-active .mobile-sticky-cta-wrap {
-        padding: 8px 12px calc(10px + env(safe-area-inset-bottom, 0px));
-      }
-    }
-
   </style>
 </head>
 <body>
@@ -1701,7 +1640,7 @@
     <input id="aiPhotoInput" type="file" accept="image/jpeg,image/png,image/webp" class="hidden" />
 
     <!-- Dropzone -->
-    <section id="dropZone" class="dropzone-card" tabindex="0" role="button" aria-label="Upload audio, video, or photo files">
+    <section id="dropZone" class="dropzone-card" tabindex="0" role="button" aria-label="Upload audio, voice 🎙️, video, or photo files">
       <div class="upload-badge-cluster" aria-hidden="true">
         <div class="colorful-upload-badge">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
@@ -1710,7 +1649,7 @@
             <path d="M4 16.5V18a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1.5"/>
           </svg>
         </div>
-        
+        <span class="mic-corner-badge" title="Audio &amp; Voice Ready">🎙️</span>
       </div>
       <h1 class="dropzone-title">MP3 Cutter, Size Reducer &amp; Video to GIF — Drop or <span>browse</span></h1>
       <div class="mini-drop-wave" id="miniDropWave" aria-hidden="true"></div>
@@ -1734,9 +1673,9 @@
             <span class="bento-pill">✂️ MP3 Cutter</span>
           </div>
           <h3>MP3 Cutter &amp; Audio</h3>
-          <p>Dedicated MP3 waveform cutter, ringtone maker &amp; turbo audio size reducer.</p>
+          <p>Trim music waveform, cut ringtones, shrink MB &amp; studio FX.</p>
         </div>
-        
+        <button type="button" class="bento-cta" id="openAudioStudioBtn">Cut or Shrink Audio →</button>
       </div>
 
       <div class="bento-card" id="bentoVideoCard">
@@ -2022,33 +1961,33 @@
             <input id="audioCustomKbps" type="number" class="input-box" min="24" max="320" value="80" />
           </div>
 
-          <!-- Dedicated MP3 Cutter Section (Separated from Compressor & AI Photo Studio) -->
-          <div class="studio-accordion open" id="mp3CutterSection">
-            <button type="button" class="studio-acc-head" data-acc-toggle="mp3CutterSection">
-              <span>✂️ Dedicated MP3 Cutter &amp; Waveform</span>
+          <!-- Collapsible Touch-Drag Waveform & Trim -->
+          <div class="studio-accordion open" id="audioTrimAccordion">
+            <button type="button" class="studio-acc-head" data-acc-toggle="audioTrimAccordion">
+              <span>✂️ Waveform &amp; Trim</span>
               <span class="studio-acc-meta" id="trimDisplay">0:00 — Full</span>
               <span class="studio-acc-chevron">▼</span>
             </button>
             <div class="studio-acc-body">
-              <div class="real-wave-wrap" id="realWaveWrap" title="Drag on waveform to cut MP3 range">
-                <canvas id="realAudioWaveform" aria-label="Interactive MP3 cutter waveform"></canvas>
-                <span class="wave-drag-hint">↔ Drag Wave to Cut</span>
+              <div class="real-wave-wrap" id="realWaveWrap" title="Drag on waveform to set trim range">
+                <canvas id="realAudioWaveform" aria-label="Interactive audio waveform visualization"></canvas>
+                <span class="wave-drag-hint">↔ Touch / Drag Wave</span>
               </div>
               <div class="range-sliders">
                 <div>
-                  <label class="field-label" for="trimStartRange" style="font-size:0.69rem;">Cut Start</label>
+                  <label class="field-label" for="trimStartRange" style="font-size:0.69rem;">Start</label>
                   <input id="trimStartRange" type="range" min="0" max="100" step="0.1" value="0" />
                 </div>
                 <div>
-                  <label class="field-label" for="trimEndRange" style="font-size:0.69rem;">Cut End</label>
+                  <label class="field-label" for="trimEndRange" style="font-size:0.69rem;">End</label>
                   <input id="trimEndRange" type="range" min="0" max="100" step="0.1" value="100" />
                 </div>
               </div>
               <div class="quick-trim-row">
-                <button type="button" class="chip-btn" id="previewTrimBtn">▶ Preview Cut</button>
+                <button type="button" class="chip-btn" id="previewTrimBtn">▶ Preview Clip</button>
                 <button type="button" class="chip-btn" data-quick-trim="30">First 30s</button>
                 <button type="button" class="chip-btn" data-quick-trim="60">First 60s</button>
-                <button type="button" class="chip-btn" data-quick-trim="full">Full Track</button>
+                <button type="button" class="chip-btn" data-quick-trim="full">Full</button>
               </div>
             </div>
           </div>
@@ -3121,8 +3060,8 @@
       const sx = startFrac * w;
       const ex = endFrac * w;
 
-      // Pinkish selected trim range highlight
-      ctx.fillStyle = isDark ? "rgba(244, 114, 182, 0.18)" : "rgba(236, 72, 153, 0.12)";
+      // Selected trim range highlight
+      ctx.fillStyle = isDark ? "rgba(59, 130, 246, 0.16)" : "rgba(37, 99, 235, 0.10)";
       ctx.fillRect(sx, 0, Math.max(2, ex - sx), h);
 
       const bars = peaks ? peaks.length : 64;
@@ -3136,18 +3075,18 @@
         const barH = Math.max(4, amp * (h - 12));
         const x = i * (barW + gap), y = (h - barH) / 2;
         ctx.fillStyle = inRange
-          ? (isDark ? "#f472b6" : "#ec4899")
-          : (isDark ? "rgba(148, 163, 184, 0.24)" : "rgba(100, 116, 139, 0.22)");
+          ? (isDark ? "#60a5fa" : "#2563eb")
+          : (isDark ? "rgba(148, 163, 184, 0.25)" : "rgba(100, 116, 139, 0.24)");
         ctx.beginPath();
         if (ctx.roundRect) ctx.roundRect(x, y, barW, barH, 2);
         else ctx.rect(x, y, barW, barH);
         ctx.fill();
       }
 
-      // Pinkish Left & Right Interactive Drag Handle Markers
+      // Left & Right Interactive Drag Handle Markers
       [sx, ex].forEach((hx, idx) => {
         const clampedX = Math.max(2, Math.min(w - 2, hx));
-        ctx.fillStyle = isDark ? "#f9a8d4" : "#db2777";
+        ctx.fillStyle = isDark ? "#93c5fd" : "#1d4ed8";
         ctx.fillRect(clampedX - 1.5, 2, 3, h - 4);
         ctx.beginPath();
         ctx.arc(clampedX, idx === 0 ? 8 : h - 8, 4.5, 0, Math.PI * 2);
@@ -3951,7 +3890,7 @@
         if (state.jobCancelled) return reject(new Error("CANCELLED"));
         const totalSamples = channelBuffers[0].length;
         const hw = navigator.hardwareConcurrency || 4;
-        const workerCount = Math.min(6, Math.max(2, hw), Math.max(1, Math.ceil(totalSamples / (1152 * 128))));
+        const workerCount = Math.min(4, Math.max(1, hw - 1), Math.max(1, Math.ceil(totalSamples / (1152 * 160))));
         const rawChunk = Math.ceil(totalSamples / workerCount);
         const chunkSize = Math.max(1152, Math.ceil(rawChunk / 1152) * 1152);
 
@@ -4221,19 +4160,15 @@
             if (recorder.state !== "inactive") recorder.stop();
           };
 
-          const frameIntervalMs = Math.max(16, Math.round(1000 / Math.min(30, fps)));
-          let lastDraw = 0;
-          const drawFrame = (now = performance.now()) => {
+          const drawFrame = () => {
             if (state.jobCancelled || video.paused || video.ended) return;
-            if (now - lastDraw >= frameIntervalMs - 2) {
-              lastDraw = now;
-              if (state.videoFx !== "none") ctx.filter = getVideoFxFilter(state.videoFx);
-              ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-              const pct = Math.min(99, Math.max(0, Math.round(((video.currentTime - startT) / clipDur) * 100)));
-              onProgress(pct);
-            }
-            if (video.currentTime >= endT - 0.04) { finishClip(); return; }
-            requestAnimationFrame(drawFrame);
+            ctx.filter = getVideoFxFilter(state.videoFx);
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+            const pct = Math.min(99, Math.max(0, Math.round(((video.currentTime - startT) / clipDur) * 100)));
+            onProgress(pct);
+            if (video.currentTime >= endT - 0.05) { finishClip(); return; }
+            if (typeof video.requestVideoFrameCallback === "function") video.requestVideoFrameCallback(drawFrame);
+            else setTimeout(() => requestAnimationFrame(drawFrame), Math.max(0, Math.round(1000 / fps)));
           };
           drawFrame();
           video.onended = finishClip;
