@@ -1786,6 +1786,52 @@
     .ai-style-btn:disabled{opacity:.55;cursor:not-allowed}
     .ai-note{font-size:.76rem;color:var(--text-muted);line-height:1.55}
     .ai-photo-preview .empty-state{text-align:center;color:var(--text-muted);font-size:.84rem}
+    /* AI Photo Studio UI polish: responsive, isolated styles */
+    #aiPhotoStudio, #aiPhotoStudio *{box-sizing:border-box}
+    #aiPhotoStudio .card{min-width:0}
+    #aiPhotoStudio .card-header{gap:10px;flex-wrap:wrap}
+    #aiPhotoStudio .ai-photo-layout{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);align-items:start}
+    #aiPhotoStudio .ai-photo-preview{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;min-width:0;padding:10px}
+    #aiPhotoStudio .ai-photo-preview-pane{min-width:0;width:100%;min-height:220px;padding:10px 8px;border:1px solid var(--border);border-radius:12px;background:var(--bg-card, var(--bg-subtle));justify-content:flex-start;overflow:hidden}
+    #aiPhotoStudio .ai-photo-preview-pane strong{align-self:flex-start;letter-spacing:.08em;font-size:.7rem}
+    #aiPhotoStudio .ai-photo-preview-pane img{width:100%;max-width:100%;max-height:360px;object-fit:contain}
+    #aiPhotoStudio .ai-photo-preview-pane.is-upload-trigger{cursor:pointer;outline:none;transition:border-color .18s,background .18s,transform .18s}
+    #aiPhotoStudio .ai-photo-preview-pane.is-upload-trigger:hover,
+    #aiPhotoStudio .ai-photo-preview-pane.is-upload-trigger:focus-visible{border-color:var(--primary);background:var(--primary-soft);transform:translateY(-1px)}
+    #aiPhotoStudio .ai-empty-content{width:100%;min-height:165px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:12px 6px}
+    #aiPhotoStudio .ai-empty-icon{width:54px;height:54px;display:grid;place-items:center;border-radius:17px;background:var(--primary-soft);color:var(--primary);font-size:1.55rem;box-shadow:inset 0 0 0 1px var(--border)}
+    #aiPhotoStudio .ai-empty-title{font-size:.84rem;font-weight:750;color:var(--text-main)}
+    #aiPhotoStudio .ai-empty-copy{max-width:220px;font-size:.72rem;line-height:1.45;color:var(--text-muted)}
+    #aiPhotoStudio .ai-format-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin-top:3px}
+    #aiPhotoStudio .ai-format-chips span{padding:3px 7px;border:1px solid var(--border);border-radius:999px;background:var(--bg-input);font-size:.63rem;font-weight:700;color:var(--text-muted)}
+    #aiPhotoStudio .ai-style-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+    #aiPhotoStudio .ai-style-btn{min-width:0;min-height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:9px 6px;white-space:normal;text-align:center;line-height:1.2}
+    #aiPhotoStudio .ai-effect-icon{width:34px;height:34px;display:grid;place-items:center;border-radius:11px;background:var(--primary-soft);font-size:1.15rem;line-height:1}
+    #aiPhotoStudio .ai-style-btn.active .ai-effect-icon{background:rgba(255,255,255,.7)}
+    #aiPhotoStudio .ai-photo-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+    #aiPhotoStudio .ai-photo-actions button{min-width:0;padding-left:9px;padding-right:9px;white-space:normal}
+    #aiPhotoStudio .ai-request-actions button{flex:1 1 auto}
+    @media(max-width:759px){
+      #aiPhotoStudio .ai-photo-layout{grid-template-columns:minmax(0,1fr)}
+      #aiPhotoStudio .ai-photo-preview{min-height:0}
+      #aiPhotoStudio .ai-photo-preview-pane{min-height:190px}
+    }
+    @media(max-width:460px){
+      #aiPhotoStudio .card{padding:12px}
+      #aiPhotoStudio .ai-photo-preview{grid-template-columns:minmax(0,1fr);gap:9px;padding:8px}
+      #aiPhotoStudio .ai-photo-preview-pane{min-height:170px}
+      #aiPhotoStudio .ai-photo-preview-pane img{max-height:300px}
+      #aiPhotoStudio .ai-empty-content{min-height:125px}
+      #aiPhotoStudio .ai-style-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+      #aiPhotoStudio .ai-style-btn{min-height:72px;font-size:.75rem}
+      #aiPhotoStudio .ai-effect-icon{width:31px;height:31px}
+      #aiPhotoStudio .card-header>div{min-width:0;flex:1 1 auto}
+      #aiPhotoStudio .card-header .card-title{font-size:1rem}
+    }
+    @media(max-width:350px){
+      #aiPhotoStudio .ai-photo-actions{grid-template-columns:1fr}
+      #aiPhotoStudio .ai-style-grid{gap:6px}
+    }
 
   </style>
 </head>
@@ -1884,9 +1930,25 @@
         <p class="ai-note" style="margin-bottom:12px;">Quick effects run locally. Generative AI editing sends your selected photo to Cloudflare Workers AI for processing. See the setup guide before enabling it.</p>
         <div class="ai-photo-layout">
           <div>
-            <div class="ai-photo-preview" id="aiPhotoPreview">
-              <div class="ai-photo-preview-pane"><strong>BEFORE</strong><div class="empty-state">Upload a photo to get started</div></div>
-              <div class="ai-photo-preview-pane"><strong>AFTER</strong><div class="empty-state">Your edited result appears here</div></div>
+            <div class="ai-photo-preview" id="aiPhotoPreview" aria-label="Photo before and after preview">
+              <div class="ai-photo-preview-pane is-upload-trigger" data-photo-upload role="button" tabindex="0" aria-label="Choose a photo to upload">
+                <strong>BEFORE</strong>
+                <div class="ai-empty-content">
+                  <span class="ai-empty-icon" aria-hidden="true">📤</span>
+                  <span class="ai-empty-title">Upload your photo</span>
+                  <span class="ai-empty-copy">Tap here or use Upload Photo to choose an image</span>
+                  <span class="ai-format-chips" aria-label="Supported formats"><span>JPG</span><span>PNG</span><span>WebP</span></span>
+                </div>
+              </div>
+              <div class="ai-photo-preview-pane">
+                <strong>AFTER</strong>
+                <div class="ai-empty-content">
+                  <span class="ai-empty-icon" aria-hidden="true">✨</span>
+                  <span class="ai-empty-title">Your result appears here</span>
+                  <span class="ai-empty-copy">Choose a quick effect or transform your photo with AI</span>
+                  <span class="ai-format-chips" aria-label="Output formats"><span>JPG</span><span>PNG</span><span>WebP</span></span>
+                </div>
+              </div>
             </div>
             <div class="ai-photo-actions" style="margin-top:10px;">
               <button type="button" class="btn-primary" id="aiPhotoUploadBtn">＋ Upload Photo</button>
@@ -1897,12 +1959,24 @@
             <h3 style="font-size:.95rem;margin-bottom:8px;">Quick Photo Effects</h3>
             <p class="ai-note" style="margin-bottom:10px;">These are browser-based visual effects, not generative AI transformations.</p>
             <div class="ai-style-grid" id="aiQuickEffects">
-              <button class="ai-style-btn active" type="button" data-filter="none">Original</button>
-              <button class="ai-style-btn" type="button" data-filter="vivid">Vivid</button>
-              <button class="ai-style-btn" type="button" data-filter="cinematic">Cinematic</button>
-              <button class="ai-style-btn" type="button" data-filter="vintage">Vintage</button>
-              <button class="ai-style-btn" type="button" data-filter="mono">Black &amp; White</button>
-              <button class="ai-style-btn" type="button" data-filter="warm">Warm</button>
+              <button class="ai-style-btn active" type="button" data-filter="none" aria-label="Original effect">
+                <span class="ai-effect-icon" aria-hidden="true">◉</span><span>Original</span>
+              </button>
+              <button class="ai-style-btn" type="button" data-filter="vivid" aria-label="Vivid effect">
+                <span class="ai-effect-icon" aria-hidden="true">🌈</span><span>Vivid</span>
+              </button>
+              <button class="ai-style-btn" type="button" data-filter="cinematic" aria-label="Cinematic effect">
+                <span class="ai-effect-icon" aria-hidden="true">🎞️</span><span>Cinematic</span>
+              </button>
+              <button class="ai-style-btn" type="button" data-filter="vintage" aria-label="Vintage effect">
+                <span class="ai-effect-icon" aria-hidden="true">📷</span><span>Vintage</span>
+              </button>
+              <button class="ai-style-btn" type="button" data-filter="mono" aria-label="Black and white effect">
+                <span class="ai-effect-icon" aria-hidden="true">◐</span><span>Black &amp; White</span>
+              </button>
+              <button class="ai-style-btn" type="button" data-filter="warm" aria-label="Warm effect">
+                <span class="ai-effect-icon" aria-hidden="true">☀️</span><span>Warm</span>
+              </button>
             </div>
             <div style="margin-top:16px;">
               <label class="field-label" for="aiPhotoWidth">Output width (px)</label>
@@ -3898,7 +3972,11 @@
         sourceImage = null;
         revokePhotoUrls();
         activeFilter = "none";
-        byId("aiPhotoPreview").innerHTML = '<div class="ai-photo-preview-pane"><strong>BEFORE</strong><div class="empty-state">Upload a photo to get started</div></div><div class="ai-photo-preview-pane"><strong>AFTER</strong><div class="empty-state">Your edited result appears here</div></div>';
+        byId("aiPhotoPreview").innerHTML = `
+          <div class="ai-photo-preview-pane is-upload-trigger" data-photo-upload role="button" tabindex="0" aria-label="Choose a photo to upload">
+            <strong>BEFORE</strong><div class="ai-empty-content"><span class="ai-empty-icon" aria-hidden="true">📤</span><span class="ai-empty-title">Upload your photo</span><span class="ai-empty-copy">Tap here or use Upload Photo to choose an image</span><span class="ai-format-chips"><span>JPG</span><span>PNG</span><span>WebP</span></span></div>
+          </div>
+          <div class="ai-photo-preview-pane"><strong>AFTER</strong><div class="ai-empty-content"><span class="ai-empty-icon" aria-hidden="true">✨</span><span class="ai-empty-title">Your result appears here</span><span class="ai-empty-copy">Choose a quick effect or transform your photo with AI</span><span class="ai-format-chips"><span>JPG</span><span>PNG</span><span>WebP</span></span></div></div>`;
         byId("aiPhotoDownloadBtn").disabled = true;
         byId("aiPhotoWidth").value = "";
         byId("aiEditPrompt").value = "";
@@ -3909,6 +3987,13 @@
       function appendPreviewPane(container, title, image, url, filter, emptyText) {
         const pane = document.createElement("div");
         pane.className = "ai-photo-preview-pane";
+        if (title === "BEFORE") {
+          pane.classList.add("is-upload-trigger");
+          pane.dataset.photoUpload = "";
+          pane.setAttribute("role", "button");
+          pane.setAttribute("tabindex", "0");
+          pane.setAttribute("aria-label", "Choose or replace the original photo");
+        }
         const heading = document.createElement("strong");
         heading.textContent = title;
         pane.appendChild(heading);
@@ -3918,10 +4003,34 @@
           img.alt = title === "BEFORE" ? "Original uploaded photo" : "Edited photo preview";
           img.style.filter = filter || "none";
           pane.appendChild(img);
+          if (title === "BEFORE") {
+            const hint = document.createElement("span");
+            hint.className = "ai-note";
+            hint.textContent = "Tap to replace photo";
+            pane.appendChild(hint);
+          }
         } else {
           const empty = document.createElement("div");
-          empty.className = "empty-state";
-          empty.textContent = emptyText;
+          empty.className = "ai-empty-content";
+          const icon = document.createElement("span");
+          icon.className = "ai-empty-icon";
+          icon.setAttribute("aria-hidden", "true");
+          icon.textContent = title === "BEFORE" ? "📤" : "✨";
+          const label = document.createElement("span");
+          label.className = "ai-empty-title";
+          label.textContent = title === "BEFORE" ? "Upload your photo" : "Your result appears here";
+          const copy = document.createElement("span");
+          copy.className = "ai-empty-copy";
+          copy.textContent = title === "BEFORE" ? "Tap here or use Upload Photo to choose an image" : "Choose a quick effect or transform your photo with AI";
+          empty.append(icon, label, copy);
+          const chips = document.createElement("span");
+          chips.className = "ai-format-chips";
+          ["JPG", "PNG", "WebP"].forEach(format => {
+            const chip = document.createElement("span");
+            chip.textContent = format;
+            chips.appendChild(chip);
+          });
+          empty.appendChild(chips);
           pane.appendChild(empty);
         }
         container.appendChild(pane);
@@ -3953,6 +4062,16 @@
       byId("openAIPhotoBtn")?.addEventListener("click", (e) => { e.stopPropagation(); showStudio(); });
       byId("aiPhotoBackBtn")?.addEventListener("click", returnHome);
       byId("aiPhotoUploadBtn")?.addEventListener("click", () => input.click());
+      byId("aiPhotoPreview")?.addEventListener("click", (event) => {
+        if (event.target.closest("[data-photo-upload]")) input.click();
+      });
+      byId("aiPhotoPreview")?.addEventListener("keydown", (event) => {
+        const pane = event.target.closest("[data-photo-upload]");
+        if (pane && (event.key === "Enter" || event.key === " ")) {
+          event.preventDefault();
+          input.click();
+        }
+      });
       byId("aiPhotoClearBtn")?.addEventListener("click", clearPhoto);
       byId("aiEditCancelBtn")?.addEventListener("click", () => cancelRequest("AI request cancelled. Your current preview has been kept."));
       byId("aiEditResetBtn")?.addEventListener("click", resetToOriginal);
