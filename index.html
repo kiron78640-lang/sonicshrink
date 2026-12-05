@@ -29,6 +29,7 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
   <!-- Open Graph & Social Sharing -->
   <meta property="og:locale" content="en_US" />
   <meta property="og:title" content="SonicShrink Pro — Compress, Trim &amp; Convert Audio, Video &amp; Photos" />
@@ -74,11 +75,11 @@
         "aggregateRating": { "@type": "AggregateRating", "ratingValue": "4.9", "ratingCount": "124" },
         "featureList": [
           "Turbo parallel multi-core MP3 compression with instant ZIP download",
-          "Real-time visual waveform trimmer & silence removal",
-          "Voice clarity filter, smooth fade-in/out & peak normalization",
-          "Target MB/KB size calculator for Audio & Video",
-          "Smart MP4/WebM video compression, trimming & MP3 extraction",
-          "AI Photo Studio with local color grades, compression & Workers AI restyling"
+          "Interactive touch-drag waveform trimmer, selection preview & ringtone maker",
+          "Audio playback speed/tempo control, voice clarity filter & peak normalization",
+          "Target MB/KB size calculator & custom filename editor for Audio & Video",
+          "Batch video queue, smart MP4/WebM compression, trimming & MP3 extraction",
+          "AI Photo Studio with Before/After swipe slider, color grades & Workers AI restyling"
         ],
         "description": "Compress, trim, and convert audio, video, and photos free in your browser. Zero watermark."
       },
@@ -106,7 +107,7 @@
             "name": "Does it work on iPhone, Android, Tablet, and PC?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Yes. It works natively across iOS Safari, Android Chrome, iPads, Windows, and macOS with automatic MP4/WebM codec selection, Share Sheet support, and PWA installation."
+              "text": "Yes. It works natively across iOS Safari, Android Chrome, iPads, Windows, and macOS with automatic MP4/WebM codec selection, Share Sheet support, and offline-capable PWA installation."
             }
           },
           {
@@ -141,7 +142,6 @@
   <!-- Preconnect & Fonts -->
   <link rel="preconnect" href="https://sonicshrink-ai-photo-worker.kiron78640.workers.dev" crossorigin />
   <link rel="dns-prefetch" href="https://sonicshrink-ai-photo-worker.kiron78640.workers.dev" />
-  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
@@ -157,21 +157,20 @@
 
   <style>
     /* =========================================================================
-       SONICSHRINK PRO v4 — iOS 26 LIQUID GLASS & SPATIAL AURORA THEME
+       SONICSHRINK PRO v5 — iOS 26 LIQUID GLASS & PRO STUDIO SUITE
        ========================================================================= */
     :root {
       --bg-page: #eef3fb;
       --bg-card: #ffffff;
       --bg-subtle: rgba(238, 243, 252, 0.80);
-      --bg-input: rgba(255, 255, 255, 0.86);
+      --bg-input: rgba(255, 255, 255, 0.88);
 
-      /* Multi-layer iOS Frost Glass */
-      --glass-bg: rgba(255, 255, 255, 0.64);
-      --glass-bg-strong: rgba(255, 255, 255, 0.86);
+      --glass-bg: rgba(255, 255, 255, 0.70);
+      --glass-bg-strong: rgba(255, 255, 255, 0.88);
       --glass-border: rgba(255, 255, 255, 0.92);
-      --glass-edge: rgba(15, 23, 42, 0.08);
-      --border: rgba(15, 23, 42, 0.08);
-      --border-strong: rgba(15, 23, 42, 0.14);
+      --glass-edge: rgba(37, 99, 235, 0.10);
+      --border: rgba(100, 116, 139, 0.15);
+      --border-strong: rgba(71, 85, 105, 0.22);
 
       --text-main: #091124;
       --text-muted: #475569;
@@ -192,14 +191,13 @@
 
       --shadow-xs: 0 1px 3px rgba(15, 23, 42, 0.05);
       --glass-shadow:
-        0 20px 46px -16px rgba(30, 58, 138, 0.12),
-        0 4px 12px -2px rgba(15, 23, 42, 0.04),
-        inset 0 1.5px 0 rgba(255, 255, 255, 0.98),
-        inset 0 0 0 1px rgba(255, 255, 255, 0.45);
+        0 16px 42px -20px rgba(30, 58, 138, 0.20),
+        0 3px 12px rgba(15, 23, 42, 0.045),
+        inset 0 1px 0 rgba(255, 255, 255, 0.96);
       --glass-shadow-hover:
-        0 28px 58px -14px rgba(37, 99, 235, 0.22),
-        0 6px 16px -2px rgba(15, 23, 42, 0.06),
-        inset 0 1.5px 0 rgba(255, 255, 255, 1);
+        0 22px 48px -20px rgba(37, 99, 235, 0.24),
+        0 5px 16px rgba(15, 23, 42, 0.06),
+        inset 0 1px 0 rgba(255, 255, 255, 1);
 
       --radius-xl: 28px;
       --radius-lg: 22px;
@@ -214,12 +212,12 @@
       --bg-subtle: rgba(19, 29, 49, 0.72);
       --bg-input: rgba(10, 16, 30, 0.85);
 
-      --glass-bg: rgba(14, 21, 40, 0.60);
-      --glass-bg-strong: rgba(18, 27, 49, 0.82);
+      --glass-bg: rgba(14, 21, 40, 0.72);
+      --glass-bg-strong: rgba(18, 27, 49, 0.90);
       --glass-border: rgba(255, 255, 255, 0.13);
-      --glass-edge: rgba(255, 255, 255, 0.08);
-      --border: rgba(255, 255, 255, 0.09);
-      --border-strong: rgba(255, 255, 255, 0.16);
+      --glass-edge: rgba(148, 163, 184, 0.15);
+      --border: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(148, 163, 184, 0.22);
 
       --text-main: #f8fafc;
       --text-muted: #94a3b8;
@@ -296,7 +294,12 @@
 
     .hidden { display: none !important; }
 
-    /* Animations */
+    button, .btn-primary, .btn-secondary, .pill-btn, .smart-chip, .chip-btn { touch-action: manipulation; }
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {
+      outline: 3px solid rgba(37, 99, 235, 0.42);
+      outline-offset: 3px;
+    }
+
     @keyframes iosSpringUp {
       0% { opacity: 0; transform: translateY(14px) scale(0.988); }
       100% { opacity: 1; transform: translateY(0) scale(1); }
@@ -332,7 +335,7 @@
     }
 
     /* =========================================================================
-       TOP NAVIGATION — GUARANTEED VISIBLE THEME TOGGLE ON ALL MOBILE SCREENS
+       TOP NAVIGATION
        ========================================================================= */
     .topbar {
       position: sticky;
@@ -343,7 +346,7 @@
       backdrop-filter: saturate(200%) blur(28px);
       -webkit-backdrop-filter: saturate(200%) blur(28px);
       border-bottom: 1px solid var(--glass-edge);
-      box-shadow: 0 4px 24px -10px rgba(15, 23, 42, 0.08);
+      box-shadow: 0 8px 26px -18px rgba(15, 23, 42, 0.28);
     }
     .topbar-inner {
       max-width: 1060px;
@@ -427,11 +430,7 @@
       box-shadow: var(--shadow-xs);
       transition: transform 0.18s var(--ease-spring), border-color 0.18s ease, color 0.18s ease, background-color 0.18s ease;
     }
-    .icon-btn {
-      width: 35px;
-      height: 35px;
-      flex-shrink: 0;
-    }
+    .icon-btn { width: 35px; height: 35px; flex-shrink: 0; }
     .pill-btn {
       padding: 6px 11px;
       height: 35px;
@@ -440,11 +439,7 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .pill-btn span {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
+    .pill-btn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .icon-btn:hover, .pill-btn:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-soft); }
     .icon-btn:active, .pill-btn:active { transform: scale(0.94); }
     .pill-btn.install {
@@ -472,7 +467,7 @@
     }
 
     /* =========================================================================
-       CONTAINER & iOS FROSTED LIQUID GLASS SURFACES
+       CONTAINER & GLASS SURFACES
        ========================================================================= */
     .container {
       max-width: 1060px;
@@ -489,7 +484,7 @@
       background: var(--glass-bg);
       backdrop-filter: saturate(190%) blur(26px);
       -webkit-backdrop-filter: saturate(190%) blur(26px);
-      border: 1px solid var(--glass-border);
+      border: 1px solid var(--glass-edge);
       box-shadow: var(--glass-shadow);
     }
 
@@ -582,7 +577,7 @@
     }
 
     /* =========================================================================
-       COMPACT, PROPORTIONAL 3-COLUMN BENTO STUDIO CARDS (FIXED HEIGHT!)
+       COMPACT 3-COLUMN BENTO LAUNCHER
        ========================================================================= */
     .bento-launch-grid {
       display: grid;
@@ -618,7 +613,7 @@
       cursor: pointer;
       position: relative;
       overflow: hidden;
-      transition: transform 0.28s var(--ease-spring), border-color 0.24s ease, box-shadow 0.24s ease;
+      transition: transform 0.22s var(--ease-spring), border-color 0.22s ease, box-shadow 0.22s ease;
     }
     @media (min-width: 780px) {
       .bento-card { padding: 19px; border-radius: var(--radius-lg); }
@@ -632,12 +627,14 @@
       opacity: 0;
       transition: opacity 0.22s ease;
     }
-    .bento-card:hover {
-      transform: translateY(-3px) scale(1.008);
-      border-color: rgba(37, 99, 235, 0.36);
-      box-shadow: var(--glass-shadow-hover);
+    @media (hover:hover) and (pointer:fine) {
+      .bento-card:hover, .card:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--glass-shadow-hover);
+      }
+      .bento-card:hover { border-color: rgba(37, 99, 235, 0.36); }
+      .bento-card:hover::after { opacity: 1; }
     }
-    .bento-card:hover::after { opacity: 1; }
     .bento-card:active { transform: scale(0.985); }
 
     .bento-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 10px; }
@@ -952,13 +949,21 @@
       width: 100%; height: 40px; padding: 0 12px; border-radius: 11px;
       border: 1px solid var(--border-strong); background: var(--bg-input);
       color: var(--text-main); font-family: inherit; font-size: 0.86rem; outline: none;
+      transition: border-color .18s ease, background-color .18s ease, box-shadow .18s ease;
     }
-    .input-box:focus, .select-box:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
+    .input-box:focus, .select-box:focus, textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 4px var(--primary-soft); }
 
     .target-warn-banner {
       margin-top: 7px; padding: 7px 10px; border-radius: 9px;
       background: var(--warning-soft); border: 1px solid rgba(217, 119, 6, 0.30);
       color: var(--warning); font-size: 0.74rem; font-weight: 600;
+    }
+
+    .smart-tip-banner {
+      margin-bottom: 10px; padding: 8px 11px; border-radius: 11px;
+      background: var(--primary-soft); border: 1px solid rgba(37, 99, 235, 0.22);
+      color: var(--primary); font-size: 0.74rem; font-weight: 600;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
 
     /* Collapsible Studio Accordions */
@@ -1004,16 +1009,27 @@
     }
     .studio-accordion.open .studio-acc-body { display: block; padding-top: 10px; }
 
-    /* Real Audio Waveform */
+    /* Interactive Touch-Drag Audio Waveform */
     .real-wave-wrap {
-      width: 100%; height: 52px; border-radius: 10px;
+      position: relative;
+      width: 100%; height: 60px; border-radius: 10px;
       background: var(--bg-subtle); border: 1px solid var(--border);
       overflow: hidden; margin-bottom: 8px;
+      cursor: ew-resize;
+      touch-action: none;
+      user-select: none;
     }
     #realAudioWaveform { width: 100%; height: 100%; display: block; }
+    .wave-drag-hint {
+      position: absolute; right: 7px; bottom: 4px;
+      font-size: 0.61rem; font-weight: 700;
+      padding: 1px 6px; border-radius: 999px;
+      background: var(--glass-bg-strong); color: var(--text-muted);
+      pointer-events: none; opacity: 0.85;
+    }
     .range-sliders { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     input[type="range"] { width: 100%; accent-color: var(--primary); cursor: pointer; }
-    .quick-trim-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
+    .quick-trim-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
 
     .chip-btn {
       border: 1px solid var(--border-strong); background: var(--glass-bg-strong);
@@ -1022,6 +1038,11 @@
     }
     .chip-btn:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-soft); }
     .chip-btn:active { transform: scale(0.96); }
+    .chip-btn.preview-active {
+      border-color: var(--primary);
+      background: var(--primary);
+      color: #fff;
+    }
 
     .toggle-list {
       display: flex; flex-direction: column; gap: 9px;
@@ -1052,13 +1073,13 @@
       background-size: 200% 200%; color: #fff; font-family: inherit;
       font-size: 0.92rem; font-weight: 700; cursor: pointer;
       display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      box-shadow: 0 10px 24px -4px rgba(37, 99, 235, 0.44);
+      box-shadow: 0 8px 22px -12px rgba(37, 99, 235, 0.72);
       transition: transform 0.16s var(--ease-spring), box-shadow 0.18s ease, background-position 0.3s ease;
       position: relative; overflow: hidden;
     }
     .btn-primary:hover:not(:disabled) {
       background-position: 100% 50%; transform: translateY(-1px);
-      box-shadow: 0 14px 28px -4px rgba(37, 99, 235, 0.52);
+      box-shadow: 0 12px 26px -12px rgba(37, 99, 235, 0.78);
     }
     .btn-primary:active:not(:disabled) { transform: scale(0.98); }
     .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
@@ -1131,7 +1152,7 @@
     .progress-wrap { margin: 12px 0; }
     .progress-top { display: flex; justify-content: space-between; font-size: 0.77rem; font-weight: 600; margin-bottom: 6px; }
     .progress-bar { width: 100%; height: 8px; border-radius: 999px; background: var(--bg-subtle); overflow: hidden; }
-    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #2563eb, #6366f1); transition: width 0.2s ease; }
+    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #2563eb, #6366f1); background-size: 180% 100%; animation: gradientShift 3.2s ease infinite; transition: width 0.2s ease; }
 
     .audio-waveform-box { margin-bottom: 10px; padding: 10px; border-radius: 14px; background: var(--bg-subtle); border: 1px solid var(--border); }
     .audio-waveform-header { display: flex; justify-content: space-between; align-items: center; font-size: 0.73rem; font-weight: 700; color: var(--text-muted); margin-bottom: 7px; }
@@ -1152,7 +1173,6 @@
       border: 1px solid rgba(5, 150, 105, 0.35); background: var(--success-soft);
       border-radius: 16px; padding: 14px; margin-top: 12px;
       animation: iosSpringUp 0.36s var(--ease-spring) both;
-      box-shadow: 0 14px 30px -10px rgba(5, 150, 105, 0.22);
     }
     .result-stats { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
     .saving-badge { background: var(--success); color: #fff; font-size: 0.75rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; }
@@ -1168,6 +1188,18 @@
     }
     .ab-btn.active { background: var(--primary); color: #fff; }
 
+    .rename-output-row {
+      display: flex; align-items: center; gap: 6px; margin-top: 10px;
+    }
+    .rename-output-row input {
+      height: 36px; font-size: 0.81rem; padding: 0 10px;
+    }
+    .rename-ext-tag {
+      font-size: 0.75rem; font-weight: 700; color: var(--text-muted);
+      background: var(--bg-card); border: 1px solid var(--border);
+      padding: 7px 10px; border-radius: 9px; flex-shrink: 0;
+    }
+
     audio, video { width: 100%; border-radius: 10px; margin-top: 6px; max-height: 190px; background: #000; }
     audio { height: 40px; background: transparent; }
 
@@ -1179,7 +1211,7 @@
     .studio-note-pill strong { color: var(--text-main); font-weight: 600; }
 
     /* =========================================================================
-       AI PHOTO STUDIO — TOP UPLOAD ICON, PROMINENT AI TRANSFORM & POST-RESULT DOWNLOAD
+       AI PHOTO STUDIO + INTERACTIVE BEFORE/AFTER WIPE SLIDER
        ========================================================================= */
     #aiPhotoStudio { animation: iosSpringUp 0.32s var(--ease-spring) both; }
     #aiPhotoStudio .ai-photo-layout { display: grid; grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr); gap: 16px; align-items: start; }
@@ -1204,12 +1236,23 @@
     }
     .ai-top-upload-pill:active { transform: scale(0.95); }
 
+    .ai-view-toggle-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px;
+    }
+    .ai-view-pills {
+      display: inline-flex; gap: 4px; background: var(--bg-subtle);
+      border: 1px solid var(--border); padding: 3px; border-radius: 10px;
+    }
+    .ai-view-btn {
+      border: none; background: transparent; color: var(--text-muted);
+      font-family: inherit; font-size: 0.71rem; font-weight: 700;
+      padding: 4px 10px; border-radius: 7px; cursor: pointer;
+    }
+    .ai-view-btn.active { background: var(--bg-card); color: var(--primary); box-shadow: var(--shadow-xs); }
+
     #aiPhotoStudio .ai-photo-preview {
       border: 1px dashed var(--border-strong); border-radius: 16px; background: var(--bg-subtle);
       display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; padding: 9px;
-    }
-    @media (max-width: 480px) {
-      #aiPhotoStudio .ai-photo-preview { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 8px; }
     }
     #aiPhotoStudio .ai-photo-preview-pane {
       min-height: 168px; padding: 9px 7px; border: 1px solid var(--border); border-radius: 13px;
@@ -1230,7 +1273,64 @@
     #aiPhotoStudio .ai-format-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin-top: 2px; }
     #aiPhotoStudio .ai-format-chips span { padding: 2px 6px; border: 1px solid var(--border); border-radius: 999px; background: var(--bg-input); font-size: 0.58rem; font-weight: 700; color: var(--text-muted); }
 
-    /* Post-Result Export & Download Card (Appears cleanly once photo is loaded/edited) */
+    /* Interactive Before/After Swipe Compare Stage */
+    .ai-compare-stage {
+      position: relative;
+      width: 100%;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border-strong);
+      background: #0b1120;
+      touch-action: none;
+      user-select: none;
+      cursor: ew-resize;
+    }
+    .ai-compare-stage img {
+      display: block;
+      width: 100%;
+      max-height: 360px;
+      object-fit: contain;
+      pointer-events: none;
+    }
+    .ai-compare-before-layer {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      clip-path: inset(0 50% 0 0);
+    }
+    .ai-compare-divider {
+      position: absolute;
+      top: 0; bottom: 0; left: 50%;
+      width: 2px;
+      background: #ffffff;
+      box-shadow: 0 0 12px rgba(0, 0, 0, 0.55);
+      pointer-events: none;
+      transform: translateX(-50%);
+    }
+    .ai-compare-knob {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 0.78rem;
+      font-weight: 800;
+      display: grid; place-items: center;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+    }
+    .ai-compare-badge {
+      position: absolute; top: 10px;
+      padding: 3px 9px; border-radius: 999px;
+      font-size: 0.64rem; font-weight: 800; letter-spacing: 0.06em;
+      background: rgba(15, 23, 42, 0.72); color: #fff;
+      backdrop-filter: blur(8px); pointer-events: none;
+    }
+    .ai-compare-badge.left { left: 10px; }
+    .ai-compare-badge.right { right: 10px; background: rgba(37, 99, 235, 0.86); }
+
+    /* Post-Result Export & Download Card */
     .ai-export-dock {
       margin-top: 10px;
       padding: 12px;
@@ -1294,6 +1394,7 @@
       transform: translateX(-50%); background: #0f172a; color: #fff;
       padding: 10px 18px; border-radius: 999px; font-size: 0.82rem; font-weight: 600;
       z-index: 80; box-shadow: 0 14px 32px rgba(0, 0, 0, 0.30);
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
       white-space: nowrap; max-width: 92vw; overflow: hidden; text-overflow: ellipsis;
     }
     .google-btn {
@@ -1312,63 +1413,19 @@
       .container { padding: 14px 12px 44px; }
       .dropzone-card { padding: 22px 15px 18px; }
       .dropzone-title { font-size: 1.06rem; }
-      .card, .modern-tabs-card, .reviews-section { padding: 14px; }
+      .card, .modern-tabs-card, .reviews-section { padding: 14px; border-radius: 20px; }
       .card-header { flex-wrap: wrap; }
       .seg-tab { font-size: 0.72rem; padding: 7px 4px; }
       .home-seg-btn { font-size: 0.72rem; padding: 7px 6px; }
-    }
-
-
-    /* SonicShrink Pro polish: restrained iOS-style glass, clear focus and light motion */
-    :root {
-      --glass-bg: rgba(255,255,255,.70);
-      --glass-bg-strong: rgba(255,255,255,.88);
-      --glass-edge: rgba(37,99,235,.10);
-      --border: rgba(100,116,139,.15);
-      --border-strong: rgba(71,85,105,.22);
-      --glass-shadow: 0 16px 42px -20px rgba(30,58,138,.20), 0 3px 12px rgba(15,23,42,.045), inset 0 1px 0 rgba(255,255,255,.96);
-      --glass-shadow-hover: 0 22px 48px -20px rgba(37,99,235,.24), 0 5px 16px rgba(15,23,42,.06), inset 0 1px 0 rgba(255,255,255,1);
-    }
-    html[data-theme="dark"] {
-      --glass-bg: rgba(14,21,40,.72);
-      --glass-bg-strong: rgba(18,27,49,.90);
-      --glass-edge: rgba(148,163,184,.15);
-      --border: rgba(148,163,184,.14);
-      --border-strong: rgba(148,163,184,.22);
-    }
-    .topbar { box-shadow: 0 8px 26px -18px rgba(15,23,42,.28); }
-    .bento-card, .card, .result-box, .modal-box {
-      border-color: var(--glass-edge);
-      box-shadow: var(--glass-shadow);
-      transition: transform .22s var(--ease-spring), box-shadow .22s ease, border-color .22s ease;
-    }
-    @media (hover:hover) and (pointer:fine) {
-      .bento-card:hover, .card:hover { transform: translateY(-2px); box-shadow: var(--glass-shadow-hover); }
-    }
-    button, .btn-primary, .btn-secondary, .pill-btn, .smart-chip, .chip-btn { touch-action: manipulation; }
-    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {
-      outline: 3px solid rgba(37,99,235,.42); outline-offset: 3px;
-    }
-    .btn-primary { box-shadow: 0 8px 22px -12px rgba(37,99,235,.72); }
-    .btn-primary:hover:not(:disabled) { box-shadow: 0 12px 26px -12px rgba(37,99,235,.78); }
-    .btn-secondary, .input-box, .select-box { transition: border-color .18s ease, background-color .18s ease, box-shadow .18s ease, transform .18s var(--ease-spring); }
-    .input-box:focus, .select-box:focus, textarea:focus { box-shadow: 0 0 0 4px var(--primary-soft); }
-    .progress-fill { background-size: 180% 100%; animation: gradientShift 3.2s ease infinite; }
-    .toast { backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
-    #aiPhotoStudio .ai-photo-preview-pane, #aiPhotoStudio .ai-export-dock { box-shadow: 0 8px 24px -18px rgba(15,23,42,.28); }
-    @media (max-width: 520px) {
-      .topbar-inner { padding-left: 12px; padding-right: 12px; }
-      .bento-card, .card { border-radius: 20px; }
       .btn-primary, .btn-secondary { min-height: 42px; }
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
     }
-
   </style>
 </head>
 <body>
-  <!-- Top Bar (Theme Toggle Always Visible on Mobile, Tablet & PC) -->
+  <!-- Top Bar -->
   <header class="topbar">
     <div class="topbar-inner">
       <a href="#" class="brand" id="resetHomeBtn">
@@ -1397,7 +1454,7 @@
     <!-- Hidden File Inputs -->
     <input id="universalFileInput" type="file" accept="audio/*,video/*,image/jpeg,image/png,image/webp,.mp3,.wav,.m4a,.ogg,.flac,.aac,.mp4,.webm,.mov,.mkv" multiple class="hidden" />
     <input id="audioOnlyInput" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac,.aac" multiple class="hidden" />
-    <input id="videoOnlyInput" type="file" accept="video/*,.mp4,.webm,.mov,.mkv" class="hidden" />
+    <input id="videoOnlyInput" type="file" accept="video/*,.mp4,.webm,.mov,.mkv" multiple class="hidden" />
     <input id="aiPhotoInput" type="file" accept="image/jpeg,image/png,image/webp" class="hidden" />
 
     <!-- Dropzone -->
@@ -1431,7 +1488,7 @@
             <span class="bento-pill">2x Turbo</span>
           </div>
           <h3>Audio Studio</h3>
-          <p>Waveform trim, clarity boost &amp; batch ZIP MP3 export.</p>
+          <p>Touch waveform trim, ringtone maker, speed &amp; batch ZIP.</p>
         </div>
         <button type="button" class="bento-cta" id="openAudioStudioBtn">Select Audio →</button>
       </div>
@@ -1445,7 +1502,7 @@
             <span class="bento-pill">Exact MB</span>
           </div>
           <h3>Video Studio</h3>
-          <p>Shrink MP4/WebM to exact MB or extract stereo MP3.</p>
+          <p>Batch shrink MP4/WebM to exact MB or extract stereo MP3.</p>
         </div>
         <button type="button" class="bento-cta" id="openVideoStudioBtn">Select Video →</button>
       </div>
@@ -1463,13 +1520,13 @@
             <span class="bento-pill">Studio AI</span>
           </div>
           <h3>AI Photo Studio</h3>
-          <p>Pro color grades, resize &amp; AI restyling in your browser.</p>
+          <p>Pro color grades, Before/After wipe slider &amp; AI restyling.</p>
         </div>
         <button type="button" class="bento-cta" id="openAIPhotoBtn">Open Studio →</button>
       </div>
     </section>
 
-    <!-- AI Photo Studio (Top Upload Icon, Elevated AI Transform, Download Appears After Edit) -->
+    <!-- AI Photo Studio -->
     <section id="aiPhotoStudio" class="hidden" style="margin-top:10px;">
       <div class="card">
         <div class="card-header">
@@ -1490,11 +1547,20 @@
         </div>
 
         <div class="ai-photo-layout">
-          <!-- Left Column: Side-by-Side Before/After Box + Post-Edit Download Dock -->
+          <!-- Left Column: Side-by-Side / Swipe Slider + Post-Edit Download Dock -->
           <div>
-            <div class="ai-photo-preview" id="aiPhotoPreview" aria-label="Photo before and after preview"></div>
+            <div id="aiViewBar" class="ai-view-toggle-bar hidden">
+              <span style="font-size:0.71rem;font-weight:700;color:var(--text-muted);">Compare View</span>
+              <div class="ai-view-pills">
+                <button type="button" class="ai-view-btn active" data-aiview="side">Side by Side</button>
+                <button type="button" class="ai-view-btn" data-aiview="wipe">Swipe Slider</button>
+              </div>
+            </div>
 
-            <!-- Export & Download Dock: Hidden until a photo is uploaded/transformed -->
+            <div class="ai-photo-preview" id="aiPhotoPreview" aria-label="Photo before and after preview"></div>
+            <div id="aiCompareStage" class="ai-compare-stage hidden" aria-label="Drag slider to compare Before and After"></div>
+
+            <!-- Export & Download Dock: Hidden until a photo is uploaded -->
             <div id="aiExportDock" class="ai-export-dock hidden">
               <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
                 <div>
@@ -1616,7 +1682,7 @@
           <div class="quick-presets-strip" id="audioSmartPresets">
             <span class="quick-presets-label">Quick:</span>
             <button type="button" class="smart-chip" data-asmart="wa_voice">WhatsApp Voice</button>
-            <button type="button" class="smart-chip" data-asmart="transcript">Transcription Clear</button>
+            <button type="button" class="smart-chip" data-asmart="ringtone">🔔 Ringtone 30s</button>
             <button type="button" class="smart-chip" data-asmart="podcast">Podcast 2MB</button>
             <button type="button" class="smart-chip" data-asmart="music">Music Stereo</button>
           </div>
@@ -1668,7 +1734,7 @@
             <input id="audioCustomKbps" type="number" class="input-box" min="24" max="320" value="80" />
           </div>
 
-          <!-- Collapsible Waveform & Trim -->
+          <!-- Collapsible Touch-Drag Waveform & Trim -->
           <div class="studio-accordion open" id="audioTrimAccordion">
             <button type="button" class="studio-acc-head" data-acc-toggle="audioTrimAccordion">
               <span>✂️ Waveform &amp; Trim</span>
@@ -1676,8 +1742,9 @@
               <span class="studio-acc-chevron">▼</span>
             </button>
             <div class="studio-acc-body">
-              <div class="real-wave-wrap">
-                <canvas id="realAudioWaveform" aria-label="Audio waveform visualization"></canvas>
+              <div class="real-wave-wrap" id="realWaveWrap" title="Drag on waveform to set trim range">
+                <canvas id="realAudioWaveform" aria-label="Interactive audio waveform visualization"></canvas>
+                <span class="wave-drag-hint">↔ Touch / Drag Wave</span>
               </div>
               <div class="range-sliders">
                 <div>
@@ -1690,22 +1757,36 @@
                 </div>
               </div>
               <div class="quick-trim-row">
+                <button type="button" class="chip-btn" id="previewTrimBtn">▶ Preview Clip</button>
                 <button type="button" class="chip-btn" data-quick-trim="30">First 30s</button>
                 <button type="button" class="chip-btn" data-quick-trim="60">First 60s</button>
-                <button type="button" class="chip-btn" data-quick-trim="full">Full Length</button>
+                <button type="button" class="chip-btn" data-quick-trim="full">Full</button>
               </div>
             </div>
           </div>
 
-          <!-- Collapsible Pro Mastering -->
+          <!-- Collapsible Pro Mastering & Playback Speed -->
           <div class="studio-accordion" id="audioMasterAccordion">
             <button type="button" class="studio-acc-head" data-acc-toggle="audioMasterAccordion">
-              <span>🎛️ Pro Mastering &amp; Speed</span>
-              <span class="studio-acc-meta" id="masterSummaryTag">Normalize • Mono</span>
+              <span>🎛️ Mastering, Speed &amp; Clarity</span>
+              <span class="studio-acc-meta" id="masterSummaryTag">2x Turbo • Normalize • Mono</span>
               <span class="studio-acc-chevron">▼</span>
             </button>
             <div class="studio-acc-body">
               <div class="toggle-list">
+                <div class="toggle-item">
+                  <span>
+                    Audio Playback Speed
+                    <small>Speed up lectures/podcasts (1.25x–2.0x)</small>
+                  </span>
+                  <select id="audioSpeedSelect" class="select-box" style="max-width:116px;height:34px;">
+                    <option value="1" selected>1.0x Normal</option>
+                    <option value="1.25">1.25x Fast</option>
+                    <option value="1.5">1.5x Faster</option>
+                    <option value="2">2.0x Double</option>
+                  </select>
+                </div>
+
                 <label class="toggle-item">
                   <span>
                     2x Turbo Voice Resampling
@@ -1742,7 +1823,7 @@
                 <label class="toggle-item">
                   <span>
                     Smooth Fade-In &amp; Fade-Out (0.6s)
-                    <small>Prevents abrupt clicks on trimmed clips</small>
+                    <small>Prevents abrupt clicks on ringtones &amp; clips</small>
                   </span>
                   <span class="switch">
                     <input id="fadeToggle" type="checkbox" />
@@ -1778,6 +1859,10 @@
 
         <!-- VIDEO CONTROLS -->
         <div id="videoControlsPanel" class="hidden">
+          <div id="largeVideoTip" class="smart-tip-banner hidden">
+            <span>⚡ Large video detected — 480p Lite or trimming exports fastest on mobile.</span>
+          </div>
+
           <div class="quick-presets-strip" id="videoSmartPresets">
             <span class="quick-presets-label">Quick:</span>
             <button type="button" class="smart-chip" data-vsmart="wa_5mb">WhatsApp 5MB</button>
@@ -1975,7 +2060,13 @@
           <audio id="outAudioPlayer" controls class="hidden"></audio>
           <video id="outVideoPlayer" controls playsinline class="hidden"></video>
 
-          <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
+          <!-- Custom Output Filename Editor -->
+          <div class="rename-output-row">
+            <input id="customOutputNameInput" type="text" class="input-box" placeholder="Output file name" aria-label="Custom output filename" />
+            <span class="rename-ext-tag" id="customOutputExtTag">.mp3</span>
+          </div>
+
+          <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
             <a id="downloadSingleBtn" class="btn-primary" style="text-decoration:none;flex:1;min-width:150px;height:42px;" download>
               Download File
             </a>
@@ -2021,15 +2112,15 @@
         <div class="compact-step">
           <span class="step-badge-num">2</span>
           <div>
-            <h4>Pick Preset or Exact MB</h4>
-            <p>Use one-tap presets (WhatsApp, Podcast, Discord), trim on the real waveform, or set an exact MB/KB limit.</p>
+            <h4>Trim, Tune or Set Exact MB</h4>
+            <p>Touch-drag the waveform, pick Ringtone/WhatsApp presets, adjust speed, or set an exact MB/KB limit.</p>
           </div>
         </div>
         <div class="compact-step">
           <span class="step-badge-num">3</span>
           <div>
-            <h4>Instant Save, ZIP or Share</h4>
-            <p>2x Turbo parallel workers encode locally in seconds—compare A/B, auto-save, export batch ZIP, or share.</p>
+            <h4>Rename, ZIP or Share</h4>
+            <p>2x Turbo workers encode locally in seconds—compare A/B, rename output, export batch ZIP, or share.</p>
           </div>
         </div>
       </div>
@@ -2042,7 +2133,7 @@
           </span>
           <div>
             <h4>2x Turbo Audio Engine</h4>
-            <p>Multi-threaded LAME MP3 (24–320 kbps), smart voice resampling, real waveform trim, de-rumble &amp; batch ZIP.</p>
+            <p>Multi-threaded LAME MP3 (24–320 kbps), touch-drag waveform trim, playback speed, de-rumble &amp; batch ZIP.</p>
             <div class="spec-chip-row">
               <span class="spec-chip">MP3</span><span class="spec-chip">WAV</span><span class="spec-chip">M4A</span><span class="spec-chip">OGG</span><span class="spec-chip">FLAC</span>
             </div>
@@ -2053,10 +2144,10 @@
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><rect x="2" y="4" width="20" height="16" rx="3"/><polygon points="10 9 15 12 10 15 10 9" fill="currentColor" stroke="none"/></svg>
           </span>
           <div>
-            <h4>Smart Video &amp; Extractor</h4>
-            <p>Auto-picks native MP4 on iOS/Safari or VP9 WebM, trims start/end, scales 480p–1080p, or extracts clean MP3.</p>
+            <h4>Batch Video &amp; Extractor</h4>
+            <p>Auto-picks native MP4 on iOS/Safari or VP9 WebM, trims start/end, batch-compresses clips, or extracts MP3.</p>
             <div class="spec-chip-row">
-              <span class="spec-chip">MP4</span><span class="spec-chip">WebM</span><span class="spec-chip">MOV</span><span class="spec-chip">MKV</span><span class="spec-chip">MP3 Out</span>
+              <span class="spec-chip">MP4</span><span class="spec-chip">WebM</span><span class="spec-chip">MOV</span><span class="spec-chip">MKV</span><span class="spec-chip">Batch ZIP</span>
             </div>
           </div>
         </div>
@@ -2066,7 +2157,7 @@
           </span>
           <div>
             <h4>Photo &amp; AI Suite</h4>
-            <p>Instant local Canvas color grades, quality compression, PNG/JPG/WebP export &amp; optional Workers AI restyling.</p>
+            <p>Instant local Canvas color grades, Before/After swipe slider, PNG/JPG/WebP export &amp; Workers AI restyling.</p>
             <div class="spec-chip-row">
               <span class="spec-chip">JPG</span><span class="spec-chip">PNG</span><span class="spec-chip">WebP</span><span class="spec-chip">Workers AI</span>
             </div>
@@ -2081,16 +2172,16 @@
           <div class="faq-a">Audio compression, video shrinking, MP3 extraction, and photo color grading run <strong>100% locally</strong> on your device. Only optional generative AI photo restyling sends a small reference frame securely to Cloudflare Workers AI.</div>
         </div>
         <div class="faq-item">
-          <button type="button" class="faq-q">Why is SonicShrink Pro so fast? <span>+</span></button>
-          <div class="faq-a">Zero upload wait time. Audio tracks split across parallel CPU Web Workers with smart voice resampling, and batch ZIP archives pack instantly without re-compression delay.</div>
+          <button type="button" class="faq-q">Can I trim directly on the audio waveform? <span>+</span></button>
+          <div class="faq-a">Yes! Drag your finger or mouse directly across the waveform in Audio Studio to select any clip, tap <strong>Preview Clip</strong> to listen, or use <strong>Ringtone 30s</strong> for instant fade-in/out ringtones.</div>
         </div>
         <div class="faq-item">
           <button type="button" class="faq-q">How do I shrink to an exact MB or KB limit? <span>+</span></button>
           <div class="faq-a">Select your file, switch to the <strong>Target Size</strong> tab, enter your desired MB/KB limit (e.g. 5 MB for WhatsApp), and the engine auto-tunes bitrate &amp; resolution.</div>
         </div>
         <div class="faq-item">
-          <button type="button" class="faq-q">Does it work on iPhone, Android, Tablet &amp; PC? <span>+</span></button>
-          <div class="faq-a">Yes. It adapts cleanly to iOS Safari, Android Chrome, iPads, Windows, and macOS with native Share Sheet support, automatic MP4/WebM codec selection, and one-tap PWA install.</div>
+          <button type="button" class="faq-q">Does it work offline on iPhone, Android &amp; PC? <span>+</span></button>
+          <div class="faq-a">Yes. SonicShrink Pro registers an offline Service Worker cache and adapts cleanly to iOS Safari, Android Chrome, iPads, Windows, and macOS with native Share Sheet support.</div>
         </div>
       </div>
     </section>
@@ -2223,6 +2314,44 @@
   <div id="toast" class="toast hidden"></div>
 
   <script>
+    /* =========================================================================
+       0. OFFLINE PWA SERVICE WORKER (SELF-CONTAINED BLOB REGISTRATION)
+       ========================================================================= */
+    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+      window.addEventListener("load", () => {
+        const swCode = `
+          const CACHE_NAME = "sonicshrink-pro-v5";
+          const CORE_ASSETS = [
+            "https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js",
+            "https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"
+          ];
+          self.addEventListener("install", (e) => {
+            e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(CORE_ASSETS).catch(() => {})));
+            self.skipWaiting();
+          });
+          self.addEventListener("activate", (e) => {
+            e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))));
+            self.clients.claim();
+          });
+          self.addEventListener("fetch", (e) => {
+            if (e.request.method !== "GET") return;
+            const url = e.request.url;
+            if (url.includes("cdn.jsdelivr.net") || url.includes("fonts.googleapis.com") || url.includes("fonts.gstatic.com")) {
+              e.respondWith(caches.match(e.request).then((cached) => cached || fetch(e.request).then((res) => {
+                const copy = res.clone();
+                caches.open(CACHE_NAME).then((c) => c.put(e.request, copy));
+                return res;
+              })));
+            }
+          });
+        `;
+        try {
+          const swUrl = URL.createObjectURL(new Blob([swCode], { type: "application/javascript" }));
+          navigator.serviceWorker.register(swUrl).catch(() => {});
+        } catch (_) {}
+      });
+    }
+
     /* =========================================================================
        1. FIREBASE CONFIGURATION
        ========================================================================= */
@@ -2491,7 +2620,7 @@
     });
 
     /* =========================================================================
-       5. TURBO AUDIO & VIDEO ENGINE
+       5. PRO AUDIO & VIDEO ENGINE (TOUCH WAVEFORM, SPEED, RINGTONE, BATCH VIDEO)
        ========================================================================= */
     const state = {
       mediaType: null,
@@ -2511,7 +2640,8 @@
       jobCancelled: false,
       activeWorkers: [],
       activeRecorder: null,
-      activeVideoEl: null
+      activeVideoEl: null,
+      previewStopTimer: null
     };
 
     function formatBytes(bytes) {
@@ -2548,6 +2678,8 @@
 
     function updateMasterSummary() {
       const tags = [];
+      const spd = Number($("audioSpeedSelect")?.value || 1);
+      if (spd !== 1) tags.push(`${spd}x`);
       if ($("turboSpeedToggle")?.checked) tags.push("2x Turbo");
       if ($("normalizeToggle")?.checked) tags.push("Normalize");
       if ($("monoToggle")?.checked) tags.push("Mono");
@@ -2556,7 +2688,7 @@
       if ($("fadeToggle")?.checked) tags.push("Fade");
       if ($("masterSummaryTag")) $("masterSummaryTag").textContent = tags.slice(0, 3).join(" • ") || "Default";
     }
-    ["turboSpeedToggle", "voiceClarityToggle", "trimSilenceToggle", "fadeToggle", "normalizeToggle", "monoToggle"].forEach((id) => {
+    ["audioSpeedSelect", "turboSpeedToggle", "voiceClarityToggle", "trimSilenceToggle", "fadeToggle", "normalizeToggle", "monoToggle"].forEach((id) => {
       $(id)?.addEventListener("change", () => { updateMasterSummary(); updateEstimateBadge(); });
     });
     updateMasterSummary();
@@ -2568,7 +2700,7 @@
       if ($("videoOptSummary")) $("videoOptSummary").textContent = `${fps}fps • ${spd}x${muted}`;
     }
 
-    /* Real Audio Waveform Visualizer */
+    /* Real Audio Waveform Visualizer + Interactive Touch/Pointer Dragging */
     async function computeAndDrawWaveform(file) {
       const canvas = $("realAudioWaveform");
       if (!canvas) return;
@@ -2613,7 +2745,7 @@
       const dpr = Math.min(2, window.devicePixelRatio || 1);
       const rect = canvas.getBoundingClientRect();
       if (rect.width < 10) return;
-      const w = Math.round(rect.width), h = Math.max(44, Math.round(rect.height));
+      const w = Math.round(rect.width), h = Math.max(48, Math.round(rect.height));
       if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
         canvas.width = w * dpr; canvas.height = h * dpr;
       }
@@ -2626,9 +2758,12 @@
       const dur = state.activeDuration || 1;
       const startFrac = Math.max(0, Math.min(1, state.trimStart / dur));
       const endFrac = Math.max(startFrac, Math.min(1, (state.trimEnd || dur) / dur));
+      const sx = startFrac * w;
+      const ex = endFrac * w;
 
-      ctx.fillStyle = isDark ? "rgba(59, 130, 246, 0.14)" : "rgba(37, 99, 235, 0.09)";
-      ctx.fillRect(startFrac * w, 0, Math.max(2, (endFrac - startFrac) * w), h);
+      // Selected trim range highlight
+      ctx.fillStyle = isDark ? "rgba(59, 130, 246, 0.16)" : "rgba(37, 99, 235, 0.10)";
+      ctx.fillRect(sx, 0, Math.max(2, ex - sx), h);
 
       const bars = peaks ? peaks.length : 64;
       const gap = 2;
@@ -2638,7 +2773,7 @@
         const frac = i / bars;
         const inRange = frac >= startFrac && frac <= endFrac;
         const amp = peaks ? Math.max(0.14, peaks[i]) : (0.25 + 0.35 * Math.abs(Math.sin(i * 0.45)));
-        const barH = Math.max(4, amp * (h - 10));
+        const barH = Math.max(4, amp * (h - 12));
         const x = i * (barW + gap), y = (h - barH) / 2;
         ctx.fillStyle = inRange
           ? (isDark ? "#60a5fa" : "#2563eb")
@@ -2648,7 +2783,92 @@
         else ctx.rect(x, y, barW, barH);
         ctx.fill();
       }
+
+      // Left & Right Interactive Drag Handle Markers
+      [sx, ex].forEach((hx, idx) => {
+        const clampedX = Math.max(2, Math.min(w - 2, hx));
+        ctx.fillStyle = isDark ? "#93c5fd" : "#1d4ed8";
+        ctx.fillRect(clampedX - 1.5, 2, 3, h - 4);
+        ctx.beginPath();
+        ctx.arc(clampedX, idx === 0 ? 8 : h - 8, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+      });
     }
+
+    // Touch & Pointer Dragging directly on Waveform
+    (() => {
+      const wrap = $("realWaveWrap");
+      if (!wrap) return;
+      let draggingHandle = null; // "start" or "end"
+
+      function posToTime(clientX) {
+        const rect = wrap.getBoundingClientRect();
+        const frac = Math.max(0, Math.min(1, (clientX - rect.left) / Math.max(1, rect.width)));
+        return frac * (state.activeDuration || 0);
+      }
+
+      wrap.addEventListener("pointerdown", (e) => {
+        if (!state.activeDuration) return;
+        wrap.setPointerCapture(e.pointerId);
+        const t = posToTime(e.clientX);
+        draggingHandle = Math.abs(t - state.trimStart) <= Math.abs(t - state.trimEnd) ? "start" : "end";
+        applyDragTime(t);
+      });
+
+      wrap.addEventListener("pointermove", (e) => {
+        if (!draggingHandle || !state.activeDuration) return;
+        applyDragTime(posToTime(e.clientX));
+      });
+
+      wrap.addEventListener("pointerup", () => { draggingHandle = null; });
+      wrap.addEventListener("pointercancel", () => { draggingHandle = null; });
+
+      function applyDragTime(t) {
+        if (draggingHandle === "start") {
+          state.trimStart = Math.max(0, Math.min(t, state.trimEnd - 0.3));
+          $("trimStartRange").value = state.trimStart;
+        } else {
+          state.trimEnd = Math.min(state.activeDuration, Math.max(t, state.trimStart + 0.3));
+          $("trimEndRange").value = state.trimEnd;
+        }
+        updateTrimLabel();
+        drawRealWaveform();
+        updateEstimateBadge();
+      }
+    })();
+
+    // Preview Trimmed Audio Selection
+    function stopSelectionPreview() {
+      clearTimeout(state.previewStopTimer);
+      const ap = $("sourceAudioPlayer");
+      const btn = $("previewTrimBtn");
+      if (ap && !ap.paused) ap.pause();
+      if (btn) {
+        btn.classList.remove("preview-active");
+        btn.textContent = "▶ Preview Clip";
+      }
+    }
+
+    $("previewTrimBtn")?.addEventListener("click", () => {
+      const ap = $("sourceAudioPlayer");
+      const btn = $("previewTrimBtn");
+      if (!ap || !state.activeDuration) return;
+      if (btn.classList.contains("preview-active")) {
+        stopSelectionPreview();
+        return;
+      }
+      const start = Math.max(0, state.trimStart || 0);
+      const end = Math.min(state.activeDuration, state.trimEnd || state.activeDuration);
+      const durMs = Math.max(300, (end - start) * 1000);
+      ap.currentTime = start;
+      ap.playbackRate = Number($("audioSpeedSelect")?.value || 1);
+      ap.play().catch(() => {});
+      btn.classList.add("preview-active");
+      btn.textContent = "⏹ Stop Preview";
+      clearTimeout(state.previewStopTimer);
+      state.previewStopTimer = setTimeout(stopSelectionPreview, durMs / ap.playbackRate);
+    });
+    $("sourceAudioPlayer")?.addEventListener("pause", stopSelectionPreview);
 
     const dropZone = $("dropZone");
     dropZone.addEventListener("click", () => $("universalFileInput").click());
@@ -2700,6 +2920,7 @@
     });
 
     function resetWorkspace(updateHistory = false) {
+      stopSelectionPreview();
       cancelActiveJob();
       state.files = []; state.batchOutputs = []; state.mediaType = null; state.waveformPeaks = null;
       setManagedUrl("source", null); setManagedUrl("output", null);
@@ -2729,8 +2950,7 @@
       }
 
       if (state.mediaType !== type) { state.files = []; state.mediaType = type; }
-      if (type === "video") state.files = [incoming[0]];
-      else state.files.push(...incoming);
+      state.files.push(...incoming);
       state.activeIndex = 0;
 
       trackGA("files_selected", { media_type: type, file_count: state.files.length });
@@ -2757,10 +2977,12 @@
         $("processBtnText").textContent = state.files.length > 1 ? `Compress ${state.files.length} Audio Files Now` : "Compress Audio Now";
       } else {
         $("studioKicker").textContent = "VIDEO STUDIO";
-        $("studioHeading").textContent = "Video Target Size & MP3 Extract";
+        $("studioHeading").textContent = "Batch Video & MP3 Extract";
         $("audioControlsPanel").classList.add("hidden");
         $("videoControlsPanel").classList.remove("hidden");
-        $("addMoreFilesBtn").classList.add("hidden");
+        $("addMoreFilesBtn").classList.remove("hidden");
+        const hasBigVideo = state.files.some((f) => f.size > 45 * 1024 * 1024);
+        $("largeVideoTip")?.classList.toggle("hidden", !hasBigVideo);
         updateVideoProcessLabel();
       }
 
@@ -2796,6 +3018,8 @@
           state.activeIndex = Math.min(state.activeIndex, state.files.length - 1);
           if (state.mediaType === "audio") {
             $("processBtnText").textContent = state.files.length > 1 ? `Compress ${state.files.length} Audio Files Now` : "Compress Audio Now";
+          } else {
+            updateVideoProcessLabel();
           }
           renderQueue(); loadActivePreview(state.activeIndex);
         });
@@ -2803,6 +3027,7 @@
     }
 
     function loadActivePreview(idx) {
+      stopSelectionPreview();
       const file = state.files[idx];
       if (!file) return;
       const url = setManagedUrl("source", file);
@@ -2922,9 +3147,10 @@
     });
 
     function updateVideoProcessLabel() {
-      if (state.videoMode === "extract") $("processBtnText").textContent = "Extract MP3 Audio Now";
-      else if (state.videoMode === "vtarget") $("processBtnText").textContent = "Shrink Video to Target Size";
-      else $("processBtnText").textContent = "Compress Video Now";
+      const n = state.files.length;
+      if (state.videoMode === "extract") $("processBtnText").textContent = n > 1 ? `Extract ${n} MP3s Now` : "Extract MP3 Audio Now";
+      else if (state.videoMode === "vtarget") $("processBtnText").textContent = n > 1 ? `Shrink ${n} Videos to Target` : "Shrink Video to Target Size";
+      else $("processBtnText").textContent = n > 1 ? `Compress ${n} Videos Now` : "Compress Video Now";
     }
 
     function getBestVideoMime() {
@@ -2966,7 +3192,9 @@
       const totalOrig = state.files.reduce((sum, f) => sum + (f.size || 0), 0);
       const activeFile = state.files[state.activeIndex];
       const activeOrig = activeFile ? activeFile.size : 0;
-      const dur = Math.max(1, (state.trimEnd - state.trimStart) || state.activeDuration || 10);
+      const rawDur = Math.max(1, (state.trimEnd - state.trimStart) || state.activeDuration || 10);
+      const aSpeed = Number($("audioSpeedSelect")?.value || 1);
+      const dur = rawDur / aSpeed;
       const warnEl = $("audioTargetWarn");
 
       if (state.mediaType === "audio") {
@@ -2987,7 +3215,7 @@
         const kbps = Number($("extractKbpsSelect").value) || 128;
         const estBytes = (kbps * 1000 / 8) * (state.activeDuration || 10);
         $("estBadge").textContent = `Est. MP3 ~${formatBytes(estBytes)}`;
-        updateStudioMetrics(activeOrig, estBytes, `MP3 Extract • ${kbps} kbps`);
+        updateStudioMetrics(totalOrig || activeOrig, estBytes * Math.max(1, state.files.length), `MP3 Extract • ${kbps} kbps`);
       } else {
         const speed = Number($("videoSpeedSelect").value) || 1;
         const fpsFactor = (Number($("videoFpsSelect").value) || 30) === 24 ? 0.86 : 1;
@@ -3005,7 +3233,7 @@
         }
         const estBytes = ((vKbps + (muted ? 0 : 96)) * 1000 / 8) * outDur;
         $("estBadge").textContent = `Est. ~${formatBytes(estBytes)}`;
-        updateStudioMetrics(activeOrig, estBytes, resTag);
+        updateStudioMetrics(totalOrig || activeOrig, estBytes * Math.max(1, state.files.length), resTag);
       }
     }
 
@@ -3018,10 +3246,19 @@
           document.querySelector('[data-audio-mode="preset"]').click();
           document.querySelector('[data-kbps="48"]').click();
           $("monoToggle").checked = true; $("normalizeToggle").checked = true; $("trimSilenceToggle").checked = true; $("voiceClarityToggle").checked = true;
-        } else if (mode === "transcript") {
+          $("audioSpeedSelect").value = "1";
+        } else if (mode === "ringtone") {
           document.querySelector('[data-audio-mode="preset"]').click();
-          document.querySelector('[data-kbps="64"]').click();
-          $("monoToggle").checked = true; $("normalizeToggle").checked = true; $("trimSilenceToggle").checked = true; $("voiceClarityToggle").checked = true;
+          document.querySelector('[data-kbps="128"]').click();
+          $("monoToggle").checked = false; $("normalizeToggle").checked = true; $("fadeToggle").checked = true; $("trimSilenceToggle").checked = true;
+          $("audioSpeedSelect").value = "1";
+          if (state.activeDuration > 0) {
+            state.trimEnd = Math.min(state.activeDuration, state.trimStart + 30);
+            $("trimEndRange").value = state.trimEnd;
+            updateTrimLabel();
+            drawRealWaveform();
+          }
+          $("audioTrimAccordion")?.classList.add("open");
         } else if (mode === "podcast") {
           document.querySelector('[data-audio-mode="target"]').click();
           $("audioTargetVal").value = 2; $("audioTargetUnit").value = "MB";
@@ -3030,6 +3267,7 @@
           document.querySelector('[data-audio-mode="preset"]').click();
           document.querySelector('[data-kbps="128"]').click();
           $("monoToggle").checked = false; $("trimSilenceToggle").checked = false; $("voiceClarityToggle").checked = false;
+          $("audioSpeedSelect").value = "1";
         }
         updateMasterSummary(); updateEstimateBadge();
       });
@@ -3091,13 +3329,12 @@
       }
     }
 
-    function fastDownsample(input, fromRate, toRate) {
-      if (toRate >= fromRate) return input;
-      const ratio = fromRate / toRate;
-      const outLen = Math.floor(input.length / ratio);
+    function fastResampleByFactor(input, factor) {
+      if (!factor || Math.abs(factor - 1) < 0.005) return input;
+      const outLen = Math.max(1, Math.floor(input.length / factor));
       const out = new Float32Array(outLen);
       for (let i = 0; i < outLen; i++) {
-        const pos = i * ratio;
+        const pos = i * factor;
         const idx = pos | 0;
         const frac = pos - idx;
         const s0 = input[idx] || 0;
@@ -3216,6 +3453,12 @@
         }
       }
 
+      const audioSpeed = Number($("audioSpeedSelect")?.value || 1);
+      if (audioSpeed !== 1) {
+        ch0 = fastResampleByFactor(ch0, audioSpeed);
+        if (ch1) ch1 = fastResampleByFactor(ch1, audioSpeed);
+      }
+
       if ($("voiceClarityToggle").checked) {
         applyHighPassFilter(ch0, sr, 85);
         if (ch1) applyHighPassFilter(ch1, sr, 85);
@@ -3257,7 +3500,7 @@
       const kbps = getEffectiveAudioKbps(finalDuration);
 
       if ($("turboSpeedToggle")?.checked && forceMono && kbps <= 64 && sr > 32000) {
-        ch0 = fastDownsample(ch0, sr, 24000);
+        ch0 = fastResampleByFactor(ch0, sr / 24000);
         sr = 24000;
       }
 
@@ -3268,7 +3511,7 @@
       return { blob: mp3Blob, filename: `${baseName}_sonicshrink_${kbps}kbps.mp3`, originalSize: file.size, kbps };
     }
 
-    async function processVideoFile(file, onProgress) {
+    async function processVideoFile(file, applyManualTrim, onProgress) {
       if (state.videoMode === "extract") {
         onProgress(15);
         const arrayBuf = await file.arrayBuffer();
@@ -3299,8 +3542,8 @@
           const speed = Number($("videoSpeedSelect").value) || 1;
           const fps = Number($("videoFpsSelect").value) || 30;
           const muted = $("muteVideoToggle").checked;
-          const startT = Math.max(0, state.vTrimStart || 0);
-          const endT = Math.min(video.duration || 10, state.vTrimEnd || video.duration || 10);
+          const startT = applyManualTrim ? Math.max(0, state.vTrimStart || 0) : 0;
+          const endT = applyManualTrim ? Math.min(video.duration || 10, state.vTrimEnd || video.duration || 10) : (video.duration || 10);
           const clipDur = Math.max(0.5, endT - startT);
           const outDur = clipDur / speed;
           const bestCodec = getBestVideoMime();
@@ -3401,6 +3644,23 @@
       };
     }
 
+    // Custom Output Filename Sync
+    let currentOutExt = ".mp3";
+    function setupCustomFilename(defaultFilename) {
+      const dotIdx = defaultFilename.lastIndexOf(".");
+      const stem = dotIdx > 0 ? defaultFilename.slice(0, dotIdx) : defaultFilename;
+      currentOutExt = dotIdx > 0 ? defaultFilename.slice(dotIdx) : ".mp3";
+      const inp = $("customOutputNameInput");
+      const extTag = $("customOutputExtTag");
+      if (inp) inp.value = stem;
+      if (extTag) extTag.textContent = currentOutExt;
+      $("downloadSingleBtn").download = stem + currentOutExt;
+    }
+    $("customOutputNameInput")?.addEventListener("input", () => {
+      const cleanStem = ($("customOutputNameInput").value || "sonicshrink_output").replace(/[\\/:*?"<>|]/g, "_").trim() || "sonicshrink_output";
+      $("downloadSingleBtn").download = cleanStem + currentOutExt;
+    });
+
     let abCompressedUrl = null, abOriginalUrl = null, abIsVideo = false;
     document.querySelectorAll("[data-ab]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -3422,6 +3682,7 @@
 
     $("processBtn").addEventListener("click", async () => {
       if (!state.files.length) return;
+      stopSelectionPreview();
       state.jobCancelled = false;
       const btn = $("processBtn");
       btn.disabled = true;
@@ -3483,7 +3744,8 @@
           $("resultSavingBadge").textContent = `-${savedPct}% smaller`;
           $("outVideoPlayer").classList.add("hidden");
           $("outAudioPlayer").src = url; $("outAudioPlayer").classList.remove("hidden");
-          $("downloadSingleBtn").href = url; $("downloadSingleBtn").download = first.filename;
+          $("downloadSingleBtn").href = url;
+          setupCustomFilename(first.filename);
           $("downloadSingleBtn").textContent = state.batchOutputs.length > 1 ? "Download First MP3" : "Download MP3";
           $("downloadZipBatchBtn").classList.toggle("hidden", state.batchOutputs.length <= 1);
           setupShareButton(first.blob, first.filename);
@@ -3493,44 +3755,58 @@
           if (state.batchOutputs.length === 1) triggerAutoDownload(url, first.filename);
           showToast(`Compressed ${state.batchOutputs.length} track(s) in ${totalSec}s!`);
         } else {
-          $("progressLabel").textContent = state.videoMode === "extract" ? "Extracting MP3 locally…" : "Compressing video locally…";
-          $("liveCompressStage").textContent = state.videoMode === "extract" ? "Extracting MP3 audio track…" : "Encoding video frames & bitrate…";
-          const out = await processVideoFile(state.files[0], (pct) => {
-            $("progressFill").style.width = `${pct}%`; $("progressPct").textContent = `${pct}%`;
-            $("liveCompressStage").textContent = `Compressing locally (${pct}%)…`;
-          });
+          for (let i = 0; i < state.files.length; i++) {
+            $("progressLabel").textContent = state.videoMode === "extract"
+              ? `Extracting MP3 (${i + 1}/${state.files.length}): ${state.files[i].name}`
+              : `Compressing video (${i + 1}/${state.files.length}): ${state.files[i].name}`;
+            $("liveCompressStage").textContent = `Processing video (${i + 1}/${state.files.length})…`;
+
+            const out = await processVideoFile(state.files[i], i === state.activeIndex, (pct) => {
+              const overall = Math.round(((i + pct / 100) / state.files.length) * 100);
+              $("progressFill").style.width = `${overall}%`; $("progressPct").textContent = `${overall}%`;
+              $("liveCompressStage").textContent = `Encoding locally (${overall}%)…`;
+            });
+            state.batchOutputs.push(out);
+          }
+
           const totalSec = ((performance.now() - tStart) / 1000).toFixed(2);
           clearInterval(timerId);
 
-          const url = setManagedUrl("output", out.blob);
-          const savedPct = Math.max(0, Math.round((1 - out.blob.size / out.originalSize) * 100));
-          trackGA(out.isAudio ? "mp3_extracted" : "video_processed", { saved_percent: savedPct, duration_sec: Number(totalSec) });
+          const first = state.batchOutputs[0];
+          const url = setManagedUrl("output", first.blob);
+          const totalOrig = state.batchOutputs.reduce((s, o) => s + o.originalSize, 0);
+          const totalNew = state.batchOutputs.reduce((s, o) => s + o.blob.size, 0);
+          const savedPct = Math.max(0, Math.round((1 - totalNew / totalOrig) * 100));
 
+          trackGA(first.isAudio ? "mp3_extracted" : "video_processed", { saved_percent: savedPct, duration_sec: Number(totalSec) });
+
+          $("progressFill").style.width = "100%"; $("progressPct").textContent = "100%";
           $("outWaveTag").textContent = `Done in ${totalSec}s`; $("ssOutWaveBars").classList.remove("pulse-burst");
-          $("liveCompressStage").textContent = `Done in ${totalSec}s — Auto downloading…`; $("liveCompressState").textContent = `${totalSec}s`;
-          $("resultSizeSummary").textContent = `${formatBytes(out.originalSize)} → ${formatBytes(out.blob.size)} • ${totalSec}s`;
+          $("liveCompressStage").textContent = `Done in ${totalSec}s — Ready!`; $("liveCompressState").textContent = `${totalSec}s`;
+          $("resultSizeSummary").textContent = `${formatBytes(totalOrig)} → ${formatBytes(totalNew)} • ${totalSec}s`;
           $("resultSavingBadge").textContent = `-${savedPct}% smaller`;
 
-          abCompressedUrl = url; abOriginalUrl = managedUrls.source; abIsVideo = !out.isAudio;
+          abCompressedUrl = url; abOriginalUrl = managedUrls.source; abIsVideo = !first.isAudio;
           document.querySelectorAll("[data-ab]").forEach((b) => b.classList.toggle("active", b.dataset.ab === "compressed"));
-          $("abCompareBar").classList.toggle("hidden", out.isAudio);
+          $("abCompareBar").classList.toggle("hidden", first.isAudio);
 
-          if (out.isAudio) {
+          if (first.isAudio) {
             $("outVideoPlayer").classList.add("hidden");
             $("outAudioPlayer").src = url; $("outAudioPlayer").classList.remove("hidden");
-            $("downloadSingleBtn").textContent = "Download Extracted MP3";
+            $("downloadSingleBtn").textContent = state.batchOutputs.length > 1 ? "Download First MP3" : "Download Extracted MP3";
           } else {
             $("outAudioPlayer").classList.add("hidden");
             $("outVideoPlayer").src = url; $("outVideoPlayer").classList.remove("hidden");
-            $("downloadSingleBtn").textContent = "Download Video";
+            $("downloadSingleBtn").textContent = state.batchOutputs.length > 1 ? "Download First Video" : "Download Video";
           }
-          $("downloadSingleBtn").href = url; $("downloadSingleBtn").download = out.filename;
-          $("downloadZipBatchBtn").classList.add("hidden");
-          setupShareButton(out.blob, out.filename);
+          $("downloadSingleBtn").href = url;
+          setupCustomFilename(first.filename);
+          $("downloadZipBatchBtn").classList.toggle("hidden", state.batchOutputs.length <= 1);
+          setupShareButton(first.blob, first.filename);
           $("resultBox").classList.remove("hidden");
           requestAnimationFrame(() => $("resultBox").scrollIntoView({ behavior: "smooth", block: "nearest" }));
-          triggerAutoDownload(url, out.filename);
-          showToast(`Completed in ${totalSec}s!`);
+          if (state.batchOutputs.length === 1) triggerAutoDownload(url, first.filename);
+          showToast(`Completed ${state.batchOutputs.length} video(s) in ${totalSec}s!`);
         }
       } catch (err) {
         clearInterval(timerId);
@@ -3569,7 +3845,7 @@
         state.batchOutputs.forEach((item) => zip.file(item.filename, item.blob));
         const zipBlob = await zip.generateAsync({ type: "blob", compression: "STORE" });
         const zipUrl = URL.createObjectURL(zipBlob);
-        triggerAutoDownload(zipUrl, `SonicShrink_Batch_${state.batchOutputs.length}_tracks.zip`);
+        triggerAutoDownload(zipUrl, `SonicShrink_Batch_${state.batchOutputs.length}_files.zip`);
         setTimeout(() => URL.revokeObjectURL(zipUrl), 3000);
         showToast("Batch ZIP downloaded!");
       } catch (_) { showToast("Could not create ZIP archive."); }
@@ -3631,7 +3907,7 @@
     });
 
     const INFO_COPY = {
-      about: { title: "About SonicShrink Pro", body: "SonicShrink Pro is a browser-native audio compressor, waveform trimmer, video reducer, MP3 extractor, and AI Photo Studio built for speed and privacy across iOS, Android, Tablet & PC." },
+      about: { title: "About SonicShrink Pro", body: "SonicShrink Pro is a browser-native audio compressor, touch waveform trimmer, video reducer, MP3 extractor, and AI Photo Studio built for speed and privacy across iOS, Android, Tablet & PC." },
       privacy: { title: "Privacy Policy", body: "Audio, video, and local photo edits execute 100% on your device with zero server upload. Optional generative AI photo restyling sends a small reference frame securely to Cloudflare Workers AI." },
       terms: { title: "Terms of Use", body: "SonicShrink Pro is provided free for personal and commercial media workflows. Please ensure you own the rights to any files you process." },
       contact: { title: "Contact & Feedback", body: "Have a feature request or bug report? Leave a note in Creator Reviews or reach out via weartrendora.com." }
@@ -3646,7 +3922,7 @@
     $("closeInfoModal").addEventListener("click", () => $("infoModal").classList.add("hidden"));
 
     /* =========================================================================
-       7. AI PHOTO STUDIO (TOP UPLOAD ICON, TOP AI TRANSFORM, POST-EDIT DOWNLOAD)
+       7. AI PHOTO STUDIO + INTERACTIVE BEFORE/AFTER SWIPE SLIDER
        ========================================================================= */
     (() => {
       const byId = (id) => document.getElementById(id);
@@ -3655,6 +3931,8 @@
 
       let originalImage = null, sourceImage = null, originalUrl = null, sourceUrl = null;
       let activeFilter = "none", activeController = null, requestTimedOut = false;
+      let viewMode = "side"; // "side" or "wipe"
+      let wipePercent = 50;
       const REQUEST_TIMEOUT_MS = 40000;
       const filters = {
         none: "none",
@@ -3701,8 +3979,11 @@
       }
       function clearPhoto() {
         cancelRequest("Cleared.", false); originalImage = null; sourceImage = null; revokePhotoUrls(); activeFilter = "none";
+        viewMode = "side";
+        document.querySelectorAll("[data-aiview]").forEach(b => b.classList.toggle("active", b.dataset.aiview === "side"));
         renderPreview();
         byId("aiExportDock")?.classList.add("hidden");
+        byId("aiViewBar")?.classList.add("hidden");
         byId("aiPhotoWidth").value = ""; byId("aiEditPrompt").value = "";
         if (byId("aiEditPreset")) byId("aiEditPreset").value = "";
         byId("aiEditStatus").textContent = "Tap the upload icon above to choose a photo.";
@@ -3730,13 +4011,71 @@
         }
         container.appendChild(pane);
       }
-      function renderPreview() {
-        const preview = byId("aiPhotoPreview"); preview.replaceChildren();
-        appendPreviewPane(preview, "BEFORE", originalImage, originalUrl, "none");
-        appendPreviewPane(preview, "AFTER", sourceImage, sourceUrl, filters[activeFilter]);
-        // Only reveal Download/Export dock once a photo is loaded or transformed!
-        byId("aiExportDock")?.classList.toggle("hidden", !sourceImage);
+
+      function renderSwipeCompare() {
+        const stage = byId("aiCompareStage");
+        if (!stage || !originalUrl || !sourceUrl) return;
+        stage.innerHTML = `
+          <img src="${sourceUrl}" alt="Edited Result" style="filter:${filters[activeFilter] || 'none'};" />
+          <div class="ai-compare-before-layer" id="aiWipeLayer" style="clip-path:inset(0 ${100 - wipePercent}% 0 0);">
+            <img src="${originalUrl}" alt="Original Photo" />
+          </div>
+          <div class="ai-compare-divider" id="aiWipeDivider" style="left:${wipePercent}%;">
+            <div class="ai-compare-knob">↔</div>
+          </div>
+          <span class="ai-compare-badge left">BEFORE</span>
+          <span class="ai-compare-badge right">AFTER</span>
+        `;
       }
+
+      (() => {
+        const stage = byId("aiCompareStage");
+        if (!stage) return;
+        let dragging = false;
+        function updateWipe(clientX) {
+          const rect = stage.getBoundingClientRect();
+          wipePercent = Math.max(2, Math.min(98, ((clientX - rect.left) / Math.max(1, rect.width)) * 100));
+          const layer = byId("aiWipeLayer");
+          const div = byId("aiWipeDivider");
+          if (layer) layer.style.clipPath = `inset(0 ${100 - wipePercent}% 0 0)`;
+          if (div) div.style.left = `${wipePercent}%`;
+        }
+        stage.addEventListener("pointerdown", (e) => { dragging = true; stage.setPointerCapture(e.pointerId); updateWipe(e.clientX); });
+        stage.addEventListener("pointermove", (e) => { if (dragging) updateWipe(e.clientX); });
+        stage.addEventListener("pointerup", () => { dragging = false; });
+        stage.addEventListener("pointercancel", () => { dragging = false; });
+      })();
+
+      function renderPreview() {
+        const preview = byId("aiPhotoPreview");
+        const stage = byId("aiCompareStage");
+        const viewBar = byId("aiViewBar");
+        const hasPhoto = Boolean(sourceImage);
+
+        viewBar?.classList.toggle("hidden", !hasPhoto);
+        byId("aiExportDock")?.classList.toggle("hidden", !hasPhoto);
+
+        if (hasPhoto && viewMode === "wipe") {
+          preview.classList.add("hidden");
+          stage.classList.remove("hidden");
+          renderSwipeCompare();
+        } else {
+          stage.classList.add("hidden");
+          preview.classList.remove("hidden");
+          preview.replaceChildren();
+          appendPreviewPane(preview, "BEFORE", originalImage, originalUrl, "none");
+          appendPreviewPane(preview, "AFTER", sourceImage, sourceUrl, filters[activeFilter]);
+        }
+      }
+
+      document.querySelectorAll("[data-aiview]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          viewMode = btn.dataset.aiview;
+          document.querySelectorAll("[data-aiview]").forEach((b) => b.classList.toggle("active", b === btn));
+          renderPreview();
+        });
+      });
+
       function resetToOriginal() {
         cancelRequest("Restored.", false);
         if (!originalImage) return;
@@ -3871,8 +4210,11 @@
           if (sourceUrl && sourceUrl !== originalUrl) URL.revokeObjectURL(sourceUrl);
           sourceUrl = newUrl; sourceImage = generated; activeFilter = "none";
           document.querySelectorAll("[data-filter]").forEach(b => b.classList.toggle("active", b.dataset.filter === "none"));
+          // Auto-switch to Swipe Slider after AI transformation so user can wipe Before/After
+          viewMode = "wipe";
+          document.querySelectorAll("[data-aiview]").forEach(b => b.classList.toggle("active", b.dataset.aiview === "wipe"));
           renderPreview();
-          aiStatus.textContent = "AI transformation complete! Download below.";
+          aiStatus.textContent = "AI transformation complete! Drag slider to compare or download.";
           showToast("AI image ready!");
           requestAnimationFrame(() => byId("aiExportDock")?.scrollIntoView({ behavior: "smooth", block: "nearest" }));
         } catch (error) {
