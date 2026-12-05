@@ -147,6 +147,8 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%232563eb'/%3E%3Cstop offset='100%25' stop-color='%234f46e5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='url(%23g)'/%3E%3Cpath d='M18 36v-8M25 42V22M32 46V18M39 40V24M46 35v-6' stroke='%23fff' stroke-width='4.5' stroke-linecap='round'/%3E%3C/svg%3E" />
 
   <!-- Fonts -->
+  <link rel="preconnect" href="https://sonicshrink-ai-photo-worker.kiron78640.workers.dev" crossorigin />
+  <link rel="dns-prefetch" href="https://sonicshrink-ai-photo-worker.kiron78640.workers.dev" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
@@ -1705,6 +1707,231 @@
       #aiPhotoStudio .ai-photo-actions{grid-template-columns:1fr}
       #aiPhotoStudio .ai-style-grid{gap:6px}
     }
+
+    #aiPhotoStudio .ai-pane-top{display:flex;align-items:center;justify-content:space-between;width:100%;gap:6px}
+    #aiPhotoStudio .ai-pane-tag{font-size:.66rem;font-weight:800;letter-spacing:.08em;padding:2px 8px;border-radius:999px;background:var(--bg-subtle);color:var(--text-muted);border:1px solid var(--border)}
+    #aiPhotoStudio .ai-pane-tag.after-tag{background:var(--primary-soft);color:var(--primary);border-color:rgba(37,99,235,.22)}
+    #aiPhotoStudio .ai-photo-preview-pane.is-upload-trigger.dragover{border-color:var(--primary);background:var(--primary-soft);transform:translateY(-1px)}
+    #aiStatusBox{margin-top:9px;padding:8px 10px;border-radius:10px;background:var(--bg-subtle);border:1px solid var(--border);transition:border-color .2s,background .2s}
+    #aiStatusBox.is-busy{border-color:var(--primary);background:var(--primary-soft)}
+
+    /* Luxury Visual Polish, Ambient Color Touches & Smooth Motion */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-3px); }
+    }
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    @keyframes subtlePulseGlow {
+      0%, 100% { box-shadow: 0 8px 22px -6px rgba(37, 99, 235, 0.38); }
+      50% { box-shadow: 0 12px 28px -4px rgba(99, 102, 241, 0.52); }
+    }
+    @keyframes shimmerSweep {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+
+    .brand-logo {
+      background: linear-gradient(135deg, #2563eb, #4f46e5, #7c3aed);
+      background-size: 200% 200%;
+      animation: gradientShift 6s ease infinite;
+    }
+
+    .dropzone-card {
+      background: linear-gradient(180deg, var(--bg-card) 0%, rgba(37, 99, 235, 0.025) 100%);
+      border: 1.5px dashed rgba(37, 99, 235, 0.28);
+      overflow: hidden;
+    }
+    .dropzone-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 0%, rgba(59, 130, 246, 0.09), transparent 68%);
+      pointer-events: none;
+    }
+    .colorful-upload-badge {
+      background: linear-gradient(135deg, #2563eb, #4f46e5, #0ea5e9);
+      background-size: 200% 200%;
+      animation: gradientShift 5s ease infinite, subtlePulseGlow 3.2s ease-in-out infinite;
+    }
+
+    .bento-card {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(180deg, var(--bg-card) 0%, rgba(15, 23, 42, 0.015) 100%);
+      transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+    .bento-card::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #2563eb, #6366f1, #10b981);
+      opacity: 0;
+      transition: opacity 0.22s ease;
+    }
+    .bento-card:hover::after {
+      opacity: 1;
+    }
+    .bento-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      display: grid;
+      place-items: center;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28), 0 6px 14px -4px rgba(15, 23, 42, 0.12);
+      transition: transform 0.22s ease;
+    }
+    .bento-card:hover .bento-icon {
+      transform: scale(1.06) rotate(-2deg);
+    }
+    .bento-icon.icon-audio {
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.14), rgba(14, 165, 233, 0.18));
+      color: #2563eb;
+    }
+    .bento-icon.icon-video {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.14), rgba(168, 85, 247, 0.18));
+      color: #4f46e5;
+    }
+    .bento-icon.icon-photo {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #312e81, #4338ca, #6366f1);
+      color: #ffffff;
+      box-shadow: 0 8px 18px -4px rgba(67, 56, 202, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    }
+    .bento-icon.icon-photo::before {
+      content: "";
+      position: absolute;
+      top: -50%;
+      left: -75%;
+      width: 50%;
+      height: 200%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.42), transparent);
+      transform: rotate(25deg);
+      transition: left 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+      pointer-events: none;
+    }
+    .bento-card:hover .bento-icon.icon-photo::before {
+      left: 135%;
+    }
+    html[data-theme="dark"] .bento-icon.icon-audio { color: #60a5fa; }
+    html[data-theme="dark"] .bento-icon.icon-video { color: #a78bfa; }
+    html[data-theme="dark"] .bento-icon.icon-photo { color: #e0e7ff; }
+
+    /* 3x2 Quick Color Grades Grid & Gradient Swatch Circles */
+    #aiPhotoStudio .ai-style-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+      gap: 9px !important;
+    }
+    @media (max-width: 340px) {
+      #aiPhotoStudio .ai-style-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      }
+    }
+    #aiPhotoStudio .ai-swatch-ring {
+      position: relative;
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      color: #ffffff;
+      box-shadow: 0 6px 14px -4px rgba(15, 23, 42, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease;
+    }
+    #aiPhotoStudio .ai-style-btn:hover .ai-swatch-ring {
+      transform: scale(1.08) translateY(-1px);
+    }
+    #aiPhotoStudio .ai-style-btn.active .ai-swatch-ring {
+      box-shadow: 0 0 0 2.5px var(--bg-card), 0 0 0 4.5px var(--primary), 0 8px 16px -4px rgba(37, 99, 235, 0.45);
+    }
+    .swatch-original { background: linear-gradient(135deg, #475569, #1e293b); }
+    .swatch-vivid { background: linear-gradient(135deg, #ec4899, #f59e0b, #10b981); }
+    .swatch-cinematic { background: linear-gradient(135deg, #0f766e, #1d4ed8, #1e1b4b); }
+    .swatch-vintage { background: linear-gradient(135deg, #d97706, #92400e, #78350f); }
+    .swatch-mono { background: linear-gradient(135deg, #94a3b8, #334155, #090d16); }
+    .swatch-warm { background: linear-gradient(135deg, #f97316, #eab308, #dc2626); }
+
+
+    /* Box-style stacked/grid Creator Reviews (prevents cut-off horizontal edges on mobile) */
+    .reviews-grid-clean {
+      display: grid !important;
+      grid-template-columns: 1fr !important;
+      gap: 12px !important;
+      overflow: visible !important;
+    }
+    @media (min-width: 760px) {
+      .reviews-grid-clean {
+        grid-template-columns: repeat(3, 1fr) !important;
+        gap: 14px !important;
+      }
+    }
+    .review-card-clean {
+      flex: unset !important;
+      max-width: none !important;
+      width: 100% !important;
+      background: var(--bg-subtle) !important;
+      border: 1px solid var(--border) !important;
+      border-radius: 16px !important;
+      padding: 16px !important;
+      box-shadow: var(--shadow-xs);
+    }
+
+    /* AI Photo Studio Luxury Polish */
+    #aiPhotoStudio {
+      animation: fadeSlideDown 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    #aiPhotoStudio .ai-effect-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.1), rgba(99, 102, 241, 0.14));
+      color: var(--primary);
+      display: grid;
+      place-items: center;
+      transition: transform 0.18s ease, background 0.18s ease;
+    }
+    #aiPhotoStudio .ai-style-btn:hover .ai-effect-icon {
+      transform: scale(1.07);
+    }
+    #aiPhotoStudio .ai-style-btn.active {
+      border-color: var(--primary);
+      background: linear-gradient(180deg, var(--primary-soft), rgba(99, 102, 241, 0.12));
+      box-shadow: 0 4px 12px -3px rgba(37, 99, 235, 0.22);
+    }
+    #aiPhotoStudio .ai-style-btn.active .ai-effect-icon {
+      background: var(--primary);
+      color: #ffffff;
+    }
+    #aiStatusBox.is-busy {
+      position: relative;
+      overflow: hidden;
+    }
+    #aiStatusBox.is-busy::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(37, 99, 235, 0.12), transparent);
+      animation: shimmerSweep 1.4s infinite;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #2563eb, #4f46e5, #6366f1);
+      background-size: 200% 200%;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, background-position 0.3s ease;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background-position: 100% 50%;
+      box-shadow: 0 10px 24px -4px rgba(37, 99, 235, 0.48);
+    }
+    .btn-primary:active:not(:disabled) {
+      transform: scale(0.985);
+    }
   </style>
 </head>
 <body>
@@ -1764,7 +1991,9 @@
       <div class="bento-card" id="bentoAudioCard">
         <div>
           <div class="bento-top">
-            <div class="bento-icon" style="background:rgba(37,99,235,0.1);color:#2563eb;">🎵</div>
+            <div class="bento-icon icon-audio" aria-hidden="true">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+            </div>
             <span class="bento-pill">Batch MP3</span>
           </div>
           <h3>Audio Studio</h3>
@@ -1776,7 +2005,9 @@
       <div class="bento-card" id="bentoVideoCard">
         <div>
           <div class="bento-top">
-            <div class="bento-icon" style="background:rgba(99,102,241,0.1);color:#4f46e5;">🎬</div>
+            <div class="bento-icon icon-video" aria-hidden="true">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3.5"/><polygon points="10 9 15 12 10 15 10 9" fill="currentColor" stroke="none"/></svg>
+            </div>
             <span class="bento-pill">Exact MB</span>
           </div>
           <h3>Video &amp; MP3 Extract</h3>
@@ -1788,85 +2019,124 @@
       <div class="bento-card" id="bentoAIPhotoCard">
         <div>
           <div class="bento-top">
-            <div class="bento-icon" style="background:rgba(5,150,105,0.1);color:#059669;">✨</div>
-            <span class="bento-pill">Filters &amp; AI</span>
+            <div class="bento-icon icon-photo" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="8.5"/>
+                <path d="M12 3.5l2.6 5.2M19.4 7.8l-5.8.6M19.4 16.2l-3.2-4.8M12 20.5l-2.6-5.2M4.6 16.2l5.8-.6M4.6 7.8l3.2 4.8" opacity="0.72"/>
+                <path d="M12 8.2l.95 2.35L15.3 11.5l-2.35.95L12 14.8l-.95-2.35L8.7 11.5l2.35-.95L12 8.2z" fill="currentColor" stroke="none"/>
+              </svg>
+            </div>
+            <span class="bento-pill">Studio AI</span>
           </div>
           <h3>AI Photo Studio</h3>
-          <p>Apply instant color filters, resize images locally, or restyle with AI prompts.</p>
+          <p>Apply pro color grades, resize HD images locally, or restyle with AI prompts.</p>
         </div>
         <button type="button" class="bento-cta" id="openAIPhotoBtn">Open Photo Studio →</button>
       </div>
     </section>
 
-    <!-- AI Photo Studio (separate from the existing audio/video workspace) -->
-    <section id="aiPhotoStudio" class="hidden" style="margin-top:18px;">
+    <!-- AI Photo Studio (dedicated full-screen workspace) -->
+    <section id="aiPhotoStudio" class="hidden" style="margin-top:12px;">
       <div class="card">
         <div class="card-header">
-          <div style="display:flex;align-items:center;gap:8px;">
-            <button type="button" class="btn-secondary" id="aiPhotoBackBtn">← Back</button>
-            <div><div class="card-kicker">IMAGE TOOLS</div><h2 class="card-title">AI Photo Studio</h2></div>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <button type="button" class="btn-secondary" id="aiPhotoBackBtn" style="padding:7px 12px;">← Back</button>
+            <div>
+              <div class="card-kicker">LUXURY IMAGE SUITE</div>
+              <h2 class="card-title" style="display:flex;align-items:center;gap:7px;">
+                <span style="display:inline-grid;place-items:center;width:25px;height:25px;border-radius:8px;background:linear-gradient(135deg,#312e81,#4f46e5);color:#fff;box-shadow:0 4px 10px -2px rgba(79,70,229,0.45);">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="8.5"/>
+                    <path d="M12 8.2l.95 2.35L15.3 11.5l-2.35.95L12 14.8l-.95-2.35L8.7 11.5l2.35-.95L12 8.2z" fill="currentColor" stroke="none"/>
+                  </svg>
+                </span>
+                <span>AI Photo Studio</span>
+              </h2>
+            </div>
           </div>
           <button type="button" class="btn-secondary" id="aiPhotoClearBtn">Clear</button>
         </div>
-        <p class="ai-note" style="margin-bottom:12px;">Quick effects run locally. Generative AI editing sends your selected photo to Cloudflare Workers AI for processing. See the setup guide before enabling it.</p>
+        <p class="ai-note" style="margin-bottom:12px;">Color grades and resizing run 100% locally in your browser. Generative AI restyling processes securely via Cloudflare Workers AI.</p>
         <div class="ai-photo-layout">
           <div>
             <div class="ai-photo-preview" id="aiPhotoPreview" aria-label="Photo before and after preview">
               <div class="ai-photo-preview-pane is-upload-trigger" data-photo-upload role="button" tabindex="0" aria-label="Choose a photo to upload">
-                <strong>BEFORE</strong>
+                <div class="ai-pane-top"><span class="ai-pane-tag">BEFORE</span></div>
                 <div class="ai-empty-content">
-                  <span class="ai-empty-icon" aria-hidden="true">📤</span>
-                  <span class="ai-empty-title">Upload your photo</span>
-                  <span class="ai-empty-copy">Tap here or use Upload Photo to choose an image</span>
+                  <span class="ai-empty-icon" aria-hidden="true">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+                  </span>
+                  <span class="ai-empty-title">Upload Photo</span>
+                  <span class="ai-empty-copy">Tap or drop an image here to begin editing</span>
                   <span class="ai-format-chips" aria-label="Supported formats"><span>JPG</span><span>PNG</span><span>WebP</span></span>
                 </div>
               </div>
               <div class="ai-photo-preview-pane">
-                <strong>AFTER</strong>
+                <div class="ai-pane-top"><span class="ai-pane-tag after-tag">AFTER</span></div>
                 <div class="ai-empty-content">
-                  <span class="ai-empty-icon" aria-hidden="true">✨</span>
-                  <span class="ai-empty-title">Your result appears here</span>
-                  <span class="ai-empty-copy">Choose a quick effect or transform your photo with AI</span>
-                  <span class="ai-format-chips" aria-label="Output formats"><span>JPG</span><span>PNG</span><span>WebP</span></span>
+                  <span class="ai-empty-icon" aria-hidden="true">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z"/></svg>
+                  </span>
+                  <span class="ai-empty-title">Studio Result</span>
+                  <span class="ai-empty-copy">Live color grades &amp; AI restyles render here</span>
+                  <span class="ai-format-chips" aria-label="Output formats"><span>HD PNG</span><span>Instant</span></span>
                 </div>
               </div>
             </div>
             <div class="ai-photo-actions" style="margin-top:10px;">
-              <button type="button" class="btn-primary" id="aiPhotoUploadBtn">＋ Upload Photo</button>
-              <button type="button" class="btn-secondary" id="aiPhotoDownloadBtn" disabled style="justify-content:center;">↓ Download Image</button>
+              <button type="button" class="btn-primary" id="aiPhotoUploadBtn">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                <span>Upload Photo</span>
+              </button>
+              <button type="button" class="btn-secondary" id="aiPhotoDownloadBtn" disabled style="justify-content:center;">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12m0 0l-4-4m4 4l4-4M4 20h16"/></svg>
+                <span>Download PNG</span>
+              </button>
             </div>
           </div>
           <div>
-            <h3 style="font-size:.95rem;margin-bottom:8px;">Quick Photo Effects</h3>
-            <p class="ai-note" style="margin-bottom:10px;">These are browser-based visual effects, not generative AI transformations.</p>
+            <h3 style="font-size:.95rem;margin-bottom:6px;">Pro Color Grades</h3>
+            <p class="ai-note" style="margin-bottom:10px;">Instant real-time browser color grading with zero quality loss.</p>
             <div class="ai-style-grid" id="aiQuickEffects">
               <button class="ai-style-btn active" type="button" data-filter="none" aria-label="Original effect">
-                <span class="ai-effect-icon" aria-hidden="true">◉</span><span>Original</span>
+                <span class="ai-swatch-ring swatch-original" aria-hidden="true">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>
+                </span><span>Original</span>
               </button>
               <button class="ai-style-btn" type="button" data-filter="vivid" aria-label="Vivid effect">
-                <span class="ai-effect-icon" aria-hidden="true">🌈</span><span>Vivid</span>
+                <span class="ai-swatch-ring swatch-vivid" aria-hidden="true">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>
+                </span><span>Vivid</span>
               </button>
               <button class="ai-style-btn" type="button" data-filter="cinematic" aria-label="Cinematic effect">
-                <span class="ai-effect-icon" aria-hidden="true">🎞️</span><span>Cinematic</span>
+                <span class="ai-swatch-ring swatch-cinematic" aria-hidden="true">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M17 9h4M3 15h4M17 15h4"/></svg>
+                </span><span>Cinematic</span>
               </button>
               <button class="ai-style-btn" type="button" data-filter="vintage" aria-label="Vintage effect">
-                <span class="ai-effect-icon" aria-hidden="true">📷</span><span>Vintage</span>
+                <span class="ai-swatch-ring swatch-vintage" aria-hidden="true">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"><path d="M4 8h3l2-2h6l2 2h3a1 1 0 0 1 1 1v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.2"/></svg>
+                </span><span>Vintage</span>
               </button>
               <button class="ai-style-btn" type="button" data-filter="mono" aria-label="Black and white effect">
-                <span class="ai-effect-icon" aria-hidden="true">◐</span><span>Black &amp; White</span>
+                <span class="ai-swatch-ring swatch-mono" aria-hidden="true">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16V4z" fill="currentColor"/></svg>
+                </span><span>B&amp;W</span>
               </button>
               <button class="ai-style-btn" type="button" data-filter="warm" aria-label="Warm effect">
-                <span class="ai-effect-icon" aria-hidden="true">☀️</span><span>Warm</span>
+                <span class="ai-swatch-ring swatch-warm" aria-hidden="true">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M17 18a5 5 0 0 0-10 0"/><path d="M12 9V2M4.22 10.22l1.42 1.42M1 18h2M21 18h2M18.36 11.64l1.42-1.42M23 22H1"/></svg>
+                </span><span>Warm</span>
               </button>
             </div>
             <div style="margin-top:16px;">
               <label class="field-label" for="aiPhotoWidth">Output width (px)</label>
               <input class="input-box" id="aiPhotoWidth" type="number" min="100" max="8000" step="1" placeholder="Original size" />
-              <p class="ai-note" style="margin-top:5px;">Leave blank to keep the original dimensions. Export creates a PNG image.</p>
+              <p class="ai-note" style="margin-top:5px;">Leave blank to keep the original dimensions. Export creates a crisp HD PNG image.</p>
             </div>
-            <div style="margin-top:16px;padding:12px;border:1px solid var(--border);border-radius:12px;">
-              <strong style="font-size:.86rem;">AI Image Transformation</strong>
-              <p class="ai-note" style="margin:5px 0 9px;">Describe the change you want. Try anime, hand-painted animation, watercolor, 3D character, cinematic portrait or background changes.</p>
+            <div style="margin-top:16px;padding:14px;border:1px solid var(--border);border-radius:14px;background:var(--bg-subtle);">
+              <strong style="font-size:.88rem;">AI Image Transformation</strong>
+              <p class="ai-note" style="margin:5px 0 9px;">Describe the transformation you want—anime, hand-painted animation, watercolor, 3D character, studio portrait, or custom scenery.</p>
               <label class="field-label" for="aiEditPreset">Quick style</label>
               <select class="input-box" id="aiEditPreset" style="width:100%;margin:5px 0 10px;">
                 <option value="">Choose a style (optional)</option>
@@ -1878,19 +2148,22 @@
                 <option value="Replace the background with a beautiful natural scenic location while keeping the main subject and their appearance as close to the original as possible.">Replace background</option>
               </select>
               <label class="field-label" for="aiEditPrompt">Your instruction</label>
-              <textarea class="input-box" id="aiEditPrompt" rows="3" maxlength="1200" placeholder="Describe how you want the uploaded photo transformed..." style="width:100%;height:auto;min-height:88px;resize:vertical;margin:5px 0 10px;"></textarea>
+              <textarea class="input-box" id="aiEditPrompt" rows="3" maxlength="1200" placeholder="Describe how you want the uploaded photo transformed..." style="width:100%;height:auto;min-height:84px;resize:vertical;margin:5px 0 10px;"></textarea>
               <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
                 <label class="field-label" for="aiEditSize" style="margin:0;">Output</label>
-                <select class="input-box" id="aiEditSize" style="max-width:130px;"><option value="512">512 px</option><option value="768" selected>768 px</option><option value="1024">1024 px</option></select>
+                <select class="input-box" id="aiEditSize" style="max-width:130px;"><option value="512">512 px (Fast)</option><option value="768" selected>768 px (HD)</option><option value="1024">1024 px (Ultra)</option></select>
               </div>
               <div class="ai-request-actions">
-                <button type="button" class="btn-primary" id="aiEditRunBtn">✨ Transform with AI</button>
+                <button type="button" class="btn-primary" id="aiEditRunBtn">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3z"/></svg>
+                  <span>Transform with AI</span>
+                </button>
                 <button type="button" class="btn-secondary" id="aiEditCancelBtn" disabled>Cancel</button>
                 <button type="button" class="btn-secondary" id="aiEditResetBtn">Reset</button>
               </div>
-              <p class="ai-note" style="margin:6px 0 0;">The selected resolution is applied to the longer side; the other side is chosen to best match your reference photo's aspect ratio.</p>
-              <p class="ai-note" id="aiEditStatus" role="status" aria-live="polite" style="margin:9px 0 0;">Backend setup required. Set AI_API_BASE to your deployed Worker URL.</p>
-              <span class="cloud-badge">🔒 Secure server-side API</span>
+              <p class="ai-note" style="margin:6px 0 0;">The selected resolution applies to the longer side while preserving your photo's natural aspect ratio.</p>
+              <div id="aiStatusBox"><p class="ai-note" id="aiEditStatus" role="status" aria-live="polite" style="margin:0;">Ready — upload a photo and choose a preset or prompt.</p></div>
+              <span class="cloud-badge" style="margin-top:8px;">🔒 Secure server-side API</span>
             </div>
           </div>
         </div>
@@ -2882,6 +3155,10 @@
     $("backHomeBtn").addEventListener("click", () => resetWorkspace(true));
     $("resetHomeBtn").addEventListener("click", (e) => {
       e.preventDefault();
+      if (!$("aiPhotoStudio")?.classList.contains("hidden")) {
+        $("aiPhotoBackBtn")?.click();
+        return;
+      }
       resetWorkspace(true);
     });
 
@@ -3846,19 +4123,37 @@
         warm: "sepia(.18) saturate(1.18) brightness(1.03)"
       };
 
+      const UPLOAD_SVG = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>`;
+      const SPARK_SVG = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z"/></svg>`;
+      const RUN_BTN_HTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3z"/></svg><span>Transform with AI</span>`;
+
       function showStudio() {
-        byId("idleOverview")?.classList.add("hidden");
+        document.querySelector(".container")?.classList.add("workspace-active");
+        document.querySelectorAll(".home-only-section").forEach(el => el.classList.add("hidden"));
         byId("dropZone")?.classList.add("hidden");
         byId("workspaceGrid")?.classList.add("hidden");
         studio.classList.remove("hidden");
+        if (location.hash !== "#photo-studio") {
+          history.pushState({ view: "photo-studio" }, "", "#photo-studio");
+        }
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
-      function returnHome() {
+      function returnHome(updateHistory = true) {
         cancelRequest("Request cancelled because you left Photo Studio.", false);
         studio.classList.add("hidden");
-        byId("idleOverview")?.classList.remove("hidden");
+        document.querySelector(".container")?.classList.remove("workspace-active");
+        document.querySelectorAll(".home-only-section").forEach(el => el.classList.remove("hidden"));
         byId("dropZone")?.classList.remove("hidden");
+        if (updateHistory && location.hash === "#photo-studio") {
+          history.back();
+        }
+        window.scrollTo({ top: 0, behavior: "smooth" });
       }
+      window.addEventListener("popstate", () => {
+        if (!studio.classList.contains("hidden")) {
+          returnHome(false);
+        }
+      });
       function revokePhotoUrls() {
         const urls = new Set([originalUrl, sourceUrl].filter(Boolean));
         urls.forEach(url => URL.revokeObjectURL(url));
@@ -3868,8 +4163,13 @@
       function setRequestBusy(busy) {
         const run = byId("aiEditRunBtn");
         const cancel = byId("aiEditCancelBtn");
-        if (run) { run.disabled = busy; run.textContent = busy ? "Processing…" : "✨ Transform with AI"; }
+        const statusBox = byId("aiStatusBox");
+        if (run) {
+          run.disabled = busy;
+          run.innerHTML = busy ? "<span>Processing AI…</span>" : RUN_BTN_HTML;
+        }
         if (cancel) cancel.disabled = !busy;
+        if (statusBox) statusBox.classList.toggle("is-busy", busy);
       }
       function cancelRequest(message, showMessage = true) {
         if (activeController) {
@@ -3885,19 +4185,16 @@
         sourceImage = null;
         revokePhotoUrls();
         activeFilter = "none";
-        byId("aiPhotoPreview").innerHTML = `
-          <div class="ai-photo-preview-pane is-upload-trigger" data-photo-upload role="button" tabindex="0" aria-label="Choose a photo to upload">
-            <strong>BEFORE</strong><div class="ai-empty-content"><span class="ai-empty-icon" aria-hidden="true">📤</span><span class="ai-empty-title">Upload your photo</span><span class="ai-empty-copy">Tap here or use Upload Photo to choose an image</span><span class="ai-format-chips"><span>JPG</span><span>PNG</span><span>WebP</span></span></div>
-          </div>
-          <div class="ai-photo-preview-pane"><strong>AFTER</strong><div class="ai-empty-content"><span class="ai-empty-icon" aria-hidden="true">✨</span><span class="ai-empty-title">Your result appears here</span><span class="ai-empty-copy">Choose a quick effect or transform your photo with AI</span><span class="ai-format-chips"><span>JPG</span><span>PNG</span><span>WebP</span></span></div></div>`;
+        renderPreview();
         byId("aiPhotoDownloadBtn").disabled = true;
         byId("aiPhotoWidth").value = "";
         byId("aiEditPrompt").value = "";
-        byId("aiEditStatus").textContent = "Backend setup required. Set AI_API_BASE to your deployed Worker URL.";
+        if (byId("aiEditPreset")) byId("aiEditPreset").value = "";
+        byId("aiEditStatus").textContent = "Ready — upload a photo and choose a preset or prompt.";
         document.querySelectorAll("[data-filter]").forEach(b => b.classList.toggle("active", b.dataset.filter === "none"));
         input.value = "";
       }
-      function appendPreviewPane(container, title, image, url, filter, emptyText) {
+      function appendPreviewPane(container, title, image, url, filter) {
         const pane = document.createElement("div");
         pane.className = "ai-photo-preview-pane";
         if (title === "BEFORE") {
@@ -3907,9 +4204,21 @@
           pane.setAttribute("tabindex", "0");
           pane.setAttribute("aria-label", "Choose or replace the original photo");
         }
-        const heading = document.createElement("strong");
+        const top = document.createElement("div");
+        top.className = "ai-pane-top";
+        const heading = document.createElement("span");
+        heading.className = title === "AFTER" ? "ai-pane-tag after-tag" : "ai-pane-tag";
         heading.textContent = title;
-        pane.appendChild(heading);
+        top.appendChild(heading);
+        if (image) {
+          const dimTag = document.createElement("span");
+          dimTag.className = "ai-note";
+          dimTag.style.fontSize = "0.66rem";
+          dimTag.textContent = `${image.naturalWidth || image.width}×${image.naturalHeight || image.height}`;
+          top.appendChild(dimTag);
+        }
+        pane.appendChild(top);
+
         if (image && url) {
           const img = document.createElement("img");
           img.src = url;
@@ -3928,17 +4237,17 @@
           const icon = document.createElement("span");
           icon.className = "ai-empty-icon";
           icon.setAttribute("aria-hidden", "true");
-          icon.textContent = title === "BEFORE" ? "📤" : "✨";
+          icon.innerHTML = title === "BEFORE" ? UPLOAD_SVG : SPARK_SVG;
           const label = document.createElement("span");
           label.className = "ai-empty-title";
-          label.textContent = title === "BEFORE" ? "Upload your photo" : "Your result appears here";
+          label.textContent = title === "BEFORE" ? "Upload Photo" : "Studio Result";
           const copy = document.createElement("span");
           copy.className = "ai-empty-copy";
-          copy.textContent = title === "BEFORE" ? "Tap here or use Upload Photo to choose an image" : "Choose a quick effect or transform your photo with AI";
+          copy.textContent = title === "BEFORE" ? "Tap or drop an image here to begin editing" : "Live color grades & AI restyles render here";
           empty.append(icon, label, copy);
           const chips = document.createElement("span");
           chips.className = "ai-format-chips";
-          ["JPG", "PNG", "WebP"].forEach(format => {
+          (title === "BEFORE" ? ["JPG", "PNG", "WebP"] : ["HD PNG", "Instant"]).forEach(format => {
             const chip = document.createElement("span");
             chip.textContent = format;
             chips.appendChild(chip);
@@ -3951,8 +4260,8 @@
       function renderPreview() {
         const preview = byId("aiPhotoPreview");
         preview.replaceChildren();
-        appendPreviewPane(preview, "BEFORE", originalImage, originalUrl, "none", "Upload a photo to get started");
-        appendPreviewPane(preview, "AFTER", sourceImage, sourceUrl, filters[activeFilter], "Your edited result appears here");
+        appendPreviewPane(preview, "BEFORE", originalImage, originalUrl, "none");
+        appendPreviewPane(preview, "AFTER", sourceImage, sourceUrl, filters[activeFilter]);
         byId("aiPhotoDownloadBtn").disabled = !sourceImage;
       }
       function resetToOriginal() {
@@ -3968,33 +4277,22 @@
         byId("aiPhotoWidth").value = "";
         document.querySelectorAll("[data-filter]").forEach(b => b.classList.toggle("active", b.dataset.filter === "none"));
         renderPreview();
-        byId("aiEditStatus").textContent = "Original photo restored. You can try another effect or AI transformation.";
+        byId("aiEditStatus").textContent = "Original photo restored. Try another color grade or AI transformation.";
       }
 
-      byId("bentoAIPhotoCard")?.addEventListener("click", showStudio);
-      byId("openAIPhotoBtn")?.addEventListener("click", (e) => { e.stopPropagation(); showStudio(); });
-      byId("aiPhotoBackBtn")?.addEventListener("click", returnHome);
-      byId("aiPhotoUploadBtn")?.addEventListener("click", () => input.click());
-      byId("aiPhotoPreview")?.addEventListener("click", (event) => {
-        if (event.target.closest("[data-photo-upload]")) input.click();
-      });
-      byId("aiPhotoPreview")?.addEventListener("keydown", (event) => {
-        const pane = event.target.closest("[data-photo-upload]");
-        if (pane && (event.key === "Enter" || event.key === " ")) {
-          event.preventDefault();
-          input.click();
-        }
-      });
-      byId("aiPhotoClearBtn")?.addEventListener("click", clearPhoto);
-      byId("aiEditCancelBtn")?.addEventListener("click", () => cancelRequest("AI request cancelled. Your current preview has been kept."));
-      byId("aiEditResetBtn")?.addEventListener("click", resetToOriginal);
-
-      input.addEventListener("change", () => {
-        const file = input.files && input.files[0];
+      function loadPhotoFile(file) {
         if (!file) return;
         cancelRequest("AI request cancelled because a new photo was selected.", false);
-        if (!/^image\/(jpeg|png|webp)$/.test(file.type)) { showToast("Please choose a JPG, PNG or WebP image."); input.value = ""; return; }
-        if (file.size > 25 * 1024 * 1024) { showToast("Please choose an image smaller than 25 MB."); input.value = ""; return; }
+        if (!/^image\/(jpeg|png|webp)$/.test(file.type)) {
+          showToast("Please choose a JPG, PNG or WebP image.");
+          input.value = "";
+          return;
+        }
+        if (file.size > 25 * 1024 * 1024) {
+          showToast("Please choose an image smaller than 25 MB.");
+          input.value = "";
+          return;
+        }
         revokePhotoUrls();
         originalUrl = URL.createObjectURL(file);
         sourceUrl = originalUrl;
@@ -4005,10 +4303,48 @@
           activeFilter = "none";
           document.querySelectorAll("[data-filter]").forEach(b => b.classList.toggle("active", b.dataset.filter === "none"));
           renderPreview();
-          byId("aiEditStatus").textContent = "Photo loaded. Choose a style and resolution, then transform with AI.";
+          byId("aiEditStatus").textContent = "Photo loaded. Apply an instant color grade or run AI transformation.";
         };
         img.onerror = () => { clearPhoto(); showToast("This image could not be opened."); };
         img.src = originalUrl;
+      }
+
+      byId("bentoAIPhotoCard")?.addEventListener("click", showStudio);
+      byId("openAIPhotoBtn")?.addEventListener("click", (e) => { e.stopPropagation(); showStudio(); });
+      byId("aiPhotoBackBtn")?.addEventListener("click", returnHome);
+      byId("aiPhotoUploadBtn")?.addEventListener("click", () => input.click());
+      const previewEl = byId("aiPhotoPreview");
+      previewEl?.addEventListener("click", (event) => {
+        if (event.target.closest("[data-photo-upload]")) input.click();
+      });
+      previewEl?.addEventListener("keydown", (event) => {
+        const pane = event.target.closest("[data-photo-upload]");
+        if (pane && (event.key === "Enter" || event.key === " ")) {
+          event.preventDefault();
+          input.click();
+        }
+      });
+      previewEl?.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        previewEl.querySelector("[data-photo-upload]")?.classList.add("dragover");
+      });
+      previewEl?.addEventListener("dragleave", () => {
+        previewEl.querySelector("[data-photo-upload]")?.classList.remove("dragover");
+      });
+      previewEl?.addEventListener("drop", (e) => {
+        e.preventDefault();
+        previewEl.querySelector("[data-photo-upload]")?.classList.remove("dragover");
+        const file = e.dataTransfer?.files?.[0];
+        if (file) loadPhotoFile(file);
+      });
+
+      byId("aiPhotoClearBtn")?.addEventListener("click", clearPhoto);
+      byId("aiEditCancelBtn")?.addEventListener("click", () => cancelRequest("AI request cancelled. Your current preview has been kept."));
+      byId("aiEditResetBtn")?.addEventListener("click", resetToOriginal);
+
+      input.addEventListener("change", () => {
+        const file = input.files && input.files[0];
+        if (file) loadPhotoFile(file);
       });
 
       document.querySelectorAll("[data-filter]").forEach(btn => {
@@ -4043,13 +4379,29 @@
         const w = image.naturalWidth || image.width;
         const h = image.naturalHeight || image.height;
         const scale = Math.min(1, 512 / Math.max(w, h));
+        const targetW = Math.max(1, Math.round(w * scale));
+        const targetH = Math.max(1, Math.round(h * scale));
         const canvas = document.createElement("canvas");
-        canvas.width = Math.max(1, Math.round(w * scale));
-        canvas.height = Math.max(1, Math.round(h * scale));
-        const ctx = canvas.getContext("2d");
+        canvas.width = targetW;
+        canvas.height = targetH;
+        const ctx = canvas.getContext("2d", { alpha: false });
         if (!ctx) throw new Error("Your browser could not prepare the reference image.");
-        ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
-        return await new Promise((resolve, reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("Could not prepare image.")), "image/jpeg", .9));
+        if (typeof createImageBitmap === "function") {
+          try {
+            const bmp = await createImageBitmap(image, { resizeWidth: targetW, resizeHeight: targetH, resizeQuality: "high" });
+            ctx.drawImage(bmp, 0, 0);
+            bmp.close();
+          } catch (_) {
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = "high";
+            ctx.drawImage(image, 0, 0, targetW, targetH);
+          }
+        } else {
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = "high";
+          ctx.drawImage(image, 0, 0, targetW, targetH);
+        }
+        return await new Promise((resolve, reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("Could not prepare image.")), "image/jpeg", 0.86));
       }
       function retryWaitSeconds(response, payload) {
         const header = response.headers.get("Retry-After");
@@ -4072,7 +4424,7 @@
         const prompt = (aiPrompt?.value || "").trim();
         if (!prompt) { showToast("Describe the transformation first."); aiPrompt?.focus(); return; }
         if (!AI_API_BASE || AI_API_BASE.includes("YOUR-WORKER-NAME")) {
-          aiStatus.textContent = "Backend is not connected. Deploy the Worker, then replace AI_API_BASE with its exact URL.";
+          aiStatus.textContent = "Backend is not connected. Set AI_API_BASE to your deployed Worker URL.";
           showToast("Complete the backend setup first."); return;
         }
         cancelRequest("Previous request replaced by a new request.", false);
@@ -4084,7 +4436,7 @@
           controller.abort();
         }, REQUEST_TIMEOUT_MS);
         setRequestBusy(true);
-        aiStatus.textContent = "Preparing your photo… AI processing can take up to 40 seconds.";
+        aiStatus.textContent = "Optimizing reference image…";
         try {
           const referenceBlob = await makeSmallReference(sourceImage);
           if (controller.signal.aborted) throw new DOMException("Request cancelled.", "AbortError");
@@ -4095,7 +4447,7 @@
           const dimensions = chooseOutputDimensions(sourceImage, selectedSize);
           form.append("width", String(dimensions.width));
           form.append("height", String(dimensions.height));
-          aiStatus.textContent = `Sending ${dimensions.width} × ${dimensions.height} request to AI…`;
+          aiStatus.textContent = `Rendering ${dimensions.width} × ${dimensions.height} with Workers AI…`;
           const response = await fetch(AI_API_BASE.replace(/\/$/, "") + "/api/edit", {
             method: "POST",
             body: form,
@@ -4105,7 +4457,7 @@
           if (!response.ok) {
             if (isRateLimit(response, payload)) {
               const wait = retryWaitSeconds(response, payload);
-              throw new Error(`AI request limit reached (429 / quota). Please wait ${wait} seconds before trying again. ${payload.error || ""}`.trim());
+              throw new Error(`AI request limit reached. Please wait ${wait} seconds before trying again. ${payload.error || ""}`.trim());
             }
             throw new Error(payload.error || `AI request failed (${response.status}).`);
           }
@@ -4128,13 +4480,13 @@
           activeFilter = "none";
           document.querySelectorAll("[data-filter]").forEach(b => b.classList.toggle("active", b.dataset.filter === "none"));
           renderPreview();
-          aiStatus.textContent = "AI transformation complete. Compare Before / After, then download or reset.";
+          aiStatus.textContent = "AI transformation complete. Compare Before / After or download HD PNG.";
           showToast("AI image ready.");
         } catch (error) {
           if (activeController !== controller) return;
           if (error?.name === "AbortError") {
             aiStatus.textContent = requestTimedOut
-              ? "Request timed out after 40 seconds. Please try a smaller image or retry later."
+              ? "Request timed out after 40 seconds. Try 512 px or retry shortly."
               : "AI request cancelled. Your previous preview has been kept.";
           } else {
             aiStatus.textContent = error.message || "AI editing failed. Please try again.";
@@ -4161,6 +4513,8 @@
         canvas.width = width; canvas.height = height;
         const ctx = canvas.getContext("2d");
         if (!ctx) { showToast("Your browser does not support image export."); return; }
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
         ctx.filter = filters[activeFilter];
         ctx.drawImage(sourceImage, 0, 0, width, height);
         canvas.toBlob(blob => {
