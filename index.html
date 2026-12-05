@@ -270,11 +270,19 @@
     .topbar-inner {
       max-width: 1040px;
       margin: 0 auto;
-      padding: 12px 18px;
+      padding: 11px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
+      min-width: 0;
+    }
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+      min-width: max-content;
     }
     .brand {
       display: inline-flex;
@@ -327,11 +335,7 @@
       white-space: nowrap;
     }
 
-    .nav-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
+    
 
     .icon-btn, .pill-btn {
       border: 1px solid var(--border);
@@ -511,7 +515,13 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 14px;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: nowrap;
+    }
+    .bento-pill {
+      white-space: nowrap;
+      flex-shrink: 0;
     }
     .bento-icon {
       width: 40px;
@@ -1528,16 +1538,15 @@
     }
 
     @media (max-width: 899px) {
-      .container.workspace-active { padding-bottom: 84px; }
+      .container.workspace-active { padding-bottom: 36px; }
       .container.workspace-active #processBtn {
-        position: fixed;
-        bottom: 12px;
-        left: 12px;
-        right: 12px;
-        width: calc(100% - 24px);
-        z-index: 45;
+        position: sticky;
+        bottom: 10px;
+        width: 100%;
+        z-index: 35;
         height: 46px;
-        box-shadow: 0 10px 26px rgba(37, 99, 235, 0.45);
+        margin-top: 10px;
+        box-shadow: 0 10px 24px rgba(37, 99, 235, 0.35);
       }
       .container.workspace-active .dropzone-card { padding: 10px 12px; border-radius: 14px; }
       .container.workspace-active .dropzone-card .colorful-upload-badge { display: none; }
@@ -2230,6 +2239,122 @@
       animation: iosSpringUp 0.76s cubic-bezier(0.22, 1, 0.36, 1) 0.24s both;
     }
 
+  
+    /* Compact Studio Layout & Smooth Scroll Reduction */
+    .container.workspace-active .studio-grid {
+      gap: 12px !important;
+      margin-top: 8px !important;
+    }
+    .container.workspace-active .card {
+      padding: 14px 16px !important;
+      border-radius: 20px !important;
+    }
+    .container.workspace-active .quick-presets-strip {
+      margin-bottom: 8px !important;
+      gap: 5px !important;
+    }
+    .container.workspace-active .audio-waveform-box {
+      padding: 8px 10px !important;
+      margin-bottom: 8px !important;
+    }
+    .container.workspace-active .ss-wave-bars {
+      height: 30px !important;
+    }
+    .container.workspace-active .studio-metrics-grid {
+      margin-bottom: 8px !important;
+      gap: 6px !important;
+    }
+    .container.workspace-active .metric-tile {
+      padding: 6px 8px !important;
+    }
+    .container.workspace-active .queue-item {
+      padding: 7px 10px !important;
+      margin-bottom: 6px !important;
+    }
+    .container.workspace-active #sourcePreviewWrap {
+      margin-top: 6px !important;
+    }
+    .container.workspace-active audio, .container.workspace-active video {
+      max-height: 150px !important;
+      margin-top: 4px !important;
+    }
+
+  
+    #aiPhotoStudio #aiQuickEffects {
+      display: grid !important;
+      grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+      gap: 10px !important;
+      align-items: stretch !important;
+    }
+    @media (max-width: 420px) {
+      #aiPhotoStudio #aiQuickEffects {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 8px !important;
+      }
+    }
+    #aiPhotoStudio #aiQuickEffects .ai-style-btn {
+      width: 100% !important;
+      min-height: 82px !important;
+      padding: 10px 8px !important;
+      border-radius: 15px !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 7px !important;
+      background: var(--glass-bg-strong) !important;
+      border: 1.5px solid var(--border) !important;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease !important;
+    }
+    #aiPhotoStudio #aiQuickEffects .ai-style-btn:hover {
+      transform: translateY(-2px) !important;
+      border-color: rgba(37, 99, 235, 0.45) !important;
+      box-shadow: 0 10px 20px -8px rgba(37, 99, 235, 0.22) !important;
+    }
+    #aiPhotoStudio #aiQuickEffects .ai-style-btn.active {
+      border-color: var(--primary) !important;
+      background: linear-gradient(160deg, rgba(37, 99, 235, 0.14), rgba(99, 102, 241, 0.14)) !important;
+      box-shadow: 0 10px 22px -6px rgba(37, 99, 235, 0.32) !important;
+    }
+    #aiPhotoStudio #aiQuickEffects .ai-style-btn span:last-child {
+      font-size: 0.78rem !important;
+      font-weight: 700 !important;
+      line-height: 1.15 !important;
+      text-align: center !important;
+    }
+
+  
+    /* Premium Smooth Micro-Interactions & Glass Motion */
+    @keyframes premiumFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    @keyframes pillShine {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    .pro-badge {
+      background: linear-gradient(90deg, rgba(37, 99, 235, 0.14), rgba(99, 102, 241, 0.28), rgba(14, 165, 233, 0.16), rgba(37, 99, 235, 0.14)) !important;
+      background-size: 200% 100% !important;
+      animation: pillShine 3.6s linear infinite !important;
+    }
+    .colorful-upload-badge {
+      animation: gradientShift 5s ease infinite, premiumFloat 3.4s ease-in-out infinite !important;
+    }
+    .chip-btn, .smart-chip, .amt-chip, .preset-btn, .pill-btn, .icon-btn, .btn-secondary {
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease !important;
+    }
+    .chip-btn:active, .smart-chip:active, .amt-chip:active, .preset-btn:active, .pill-btn:active, .icon-btn:active, .btn-secondary:active {
+      transform: scale(0.96) !important;
+    }
+    .result-box {
+      animation: iosSpringUp 0.38s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+      box-shadow: 0 14px 30px -10px rgba(5, 150, 105, 0.24) !important;
+    }
+    .modal-box {
+      animation: iosSpringUp 0.26s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+    }
+
   </style>
 </head>
 <body>
@@ -2435,6 +2560,8 @@
             <div style="margin-top:16px;padding:14px;border:1px solid var(--border);border-radius:14px;background:var(--bg-subtle);">
               <strong style="font-size:.88rem;">AI Image Transformation</strong>
               <p class="ai-note" style="margin:5px 0 9px;">Describe the transformation you want—anime, hand-painted animation, watercolor, 3D character, studio portrait, or custom scenery.</p>
+              <label class="field-label" for="aiEditPrompt">Your instruction</label>
+              <textarea class="input-box" id="aiEditPrompt" rows="3" maxlength="1200" placeholder="Describe how you want the uploaded photo transformed..." style="width:100%;height:auto;min-height:84px;resize:vertical;margin:5px 0 10px;"></textarea>
               <label class="field-label" for="aiEditPreset">Quick style</label>
               <select class="input-box" id="aiEditPreset" style="width:100%;margin:5px 0 10px;">
                 <option value="">Choose a style (optional)</option>
@@ -2445,8 +2572,6 @@
                 <option value="Create a cinematic professional portrait with dramatic but natural lighting, tasteful color grading and a softly blurred background, preserve the subject.">Cinematic portrait</option>
                 <option value="Replace the background with a beautiful natural scenic location while keeping the main subject and their appearance as close to the original as possible.">Replace background</option>
               </select>
-              <label class="field-label" for="aiEditPrompt">Your instruction</label>
-              <textarea class="input-box" id="aiEditPrompt" rows="3" maxlength="1200" placeholder="Describe how you want the uploaded photo transformed..." style="width:100%;height:auto;min-height:84px;resize:vertical;margin:5px 0 10px;"></textarea>
               <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
                 <label class="field-label" for="aiEditSize" style="margin:0;">Output</label>
                 <select class="input-box" id="aiEditSize" style="max-width:130px;"><option value="512">512 px (Fast)</option><option value="768" selected>768 px (HD)</option><option value="1024">1024 px (Ultra)</option></select>
@@ -3817,9 +3942,17 @@
     async function getLameScriptText() {
       if (cachedLameScriptText) return cachedLameScriptText;
       try {
-        const res = await fetch("https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js");
+        const ssCached = sessionStorage.getItem("ss_lamejs_v1");
+        if (ssCached && ssCached.length > 5000) {
+          cachedLameScriptText = ssCached;
+          return cachedLameScriptText;
+        }
+      } catch (_) {}
+      try {
+        const res = await fetch("https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js", { cache: "force-cache" });
         if (res.ok) {
           cachedLameScriptText = await res.text();
+          try { sessionStorage.setItem("ss_lamejs_v1", cachedLameScriptText); } catch (_) {}
           return cachedLameScriptText;
         }
       } catch (_) {}
@@ -3834,8 +3967,9 @@
         }
         const lameSrc = await getLameScriptText();
         const totalSamples = channelBuffers[0].length;
-        const workerCount = Math.min(6, Math.max(2, navigator.hardwareConcurrency || 4));
-        const chunkSize = Math.ceil(totalSamples / workerCount);
+        const workerCount = Math.min(8, Math.max(4, (navigator.hardwareConcurrency || 4) * 2));
+        const rawChunk = Math.ceil(totalSamples / workerCount);
+        const chunkSize = Math.max(1152, Math.ceil(rawChunk / 1152) * 1152);
 
         const workerCode = `
           ${lameSrc}
