@@ -25,6 +25,10 @@
   <link rel="alternate" hreflang="x-default" href="https://weartrendora.com/" />
   <link rel="manifest" id="dynamicManifest" href="data:application/manifest+json,%7B%22name%22%3A%22SonicShrink%20Pro%22%2C%22short_name%22%3A%22SonicShrink%22%2C%22start_url%22%3A%22%2F%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23f2f5fc%22%2C%22theme_color%22%3A%22%232563eb%22%7D" />
 
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <!-- Open Graph & Social Sharing -->
   <meta property="og:locale" content="en_US" />
   <meta property="og:title" content="SonicShrink Pro — Compress, Trim &amp; Convert Audio, Video &amp; Photos" />
@@ -1313,6 +1317,54 @@
       .seg-tab { font-size: 0.72rem; padding: 7px 4px; }
       .home-seg-btn { font-size: 0.72rem; padding: 7px 6px; }
     }
+
+
+    /* SonicShrink Pro polish: restrained iOS-style glass, clear focus and light motion */
+    :root {
+      --glass-bg: rgba(255,255,255,.70);
+      --glass-bg-strong: rgba(255,255,255,.88);
+      --glass-edge: rgba(37,99,235,.10);
+      --border: rgba(100,116,139,.15);
+      --border-strong: rgba(71,85,105,.22);
+      --glass-shadow: 0 16px 42px -20px rgba(30,58,138,.20), 0 3px 12px rgba(15,23,42,.045), inset 0 1px 0 rgba(255,255,255,.96);
+      --glass-shadow-hover: 0 22px 48px -20px rgba(37,99,235,.24), 0 5px 16px rgba(15,23,42,.06), inset 0 1px 0 rgba(255,255,255,1);
+    }
+    html[data-theme="dark"] {
+      --glass-bg: rgba(14,21,40,.72);
+      --glass-bg-strong: rgba(18,27,49,.90);
+      --glass-edge: rgba(148,163,184,.15);
+      --border: rgba(148,163,184,.14);
+      --border-strong: rgba(148,163,184,.22);
+    }
+    .topbar { box-shadow: 0 8px 26px -18px rgba(15,23,42,.28); }
+    .bento-card, .card, .result-box, .modal-box {
+      border-color: var(--glass-edge);
+      box-shadow: var(--glass-shadow);
+      transition: transform .22s var(--ease-spring), box-shadow .22s ease, border-color .22s ease;
+    }
+    @media (hover:hover) and (pointer:fine) {
+      .bento-card:hover, .card:hover { transform: translateY(-2px); box-shadow: var(--glass-shadow-hover); }
+    }
+    button, .btn-primary, .btn-secondary, .pill-btn, .smart-chip, .chip-btn { touch-action: manipulation; }
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {
+      outline: 3px solid rgba(37,99,235,.42); outline-offset: 3px;
+    }
+    .btn-primary { box-shadow: 0 8px 22px -12px rgba(37,99,235,.72); }
+    .btn-primary:hover:not(:disabled) { box-shadow: 0 12px 26px -12px rgba(37,99,235,.78); }
+    .btn-secondary, .input-box, .select-box { transition: border-color .18s ease, background-color .18s ease, box-shadow .18s ease, transform .18s var(--ease-spring); }
+    .input-box:focus, .select-box:focus, textarea:focus { box-shadow: 0 0 0 4px var(--primary-soft); }
+    .progress-fill { background-size: 180% 100%; animation: gradientShift 3.2s ease infinite; }
+    .toast { backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+    #aiPhotoStudio .ai-photo-preview-pane, #aiPhotoStudio .ai-export-dock { box-shadow: 0 8px 24px -18px rgba(15,23,42,.28); }
+    @media (max-width: 520px) {
+      .topbar-inner { padding-left: 12px; padding-right: 12px; }
+      .bento-card, .card { border-radius: 20px; }
+      .btn-primary, .btn-secondary { min-height: 42px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+
   </style>
 </head>
 <body>
@@ -1542,7 +1594,7 @@
     </section>
 
     <!-- Active Workspace (Audio / Video Studio) -->
-    <section id="workspaceGrid" class="studio-grid hidden">
+    <section id="workspaceGrid" class="studio-grid hidden" aria-live="polite">
       <!-- Left: Controls -->
       <div class="card">
         <div class="card-header">
@@ -1884,7 +1936,7 @@
         </div>
 
         <!-- Progress -->
-        <div id="progressWrap" class="progress-wrap hidden">
+        <div id="progressWrap" role="status" aria-live="polite" class="progress-wrap hidden">
           <div class="audio-waveform-box" id="outputWaveformBox">
             <div class="audio-waveform-header">
               <span>Live Compression Engine</span>
@@ -2523,11 +2575,15 @@
       state.waveformPeaks = null;
       drawRealWaveform();
       try {
-        if (file.size > 45 * 1024 * 1024) return;
+        const mobileLimit = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ? 24 : 45;
+        if (file.size > mobileLimit * 1024 * 1024) return;
         const buf = await file.arrayBuffer();
-        const aCtx = new (window.AudioContext || window.webkitAudioContext)();
-        const decoded = await aCtx.decodeAudioData(buf);
-        await aCtx.close();
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const aCtx = new AudioCtx();
+        let decoded;
+        try { decoded = await aCtx.decodeAudioData(buf); }
+        finally { try { await aCtx.close(); } catch (_) {} }
 
         const ch = decoded.getChannelData(0);
         const bars = 88;
@@ -3057,7 +3113,7 @@
         if (state.jobCancelled) return reject(new Error("CANCELLED"));
         const totalSamples = channelBuffers[0].length;
         const hw = navigator.hardwareConcurrency || 4;
-        const workerCount = Math.min(8, Math.max(2, hw));
+        const workerCount = Math.min(4, Math.max(1, hw - 1), Math.max(1, Math.ceil(totalSamples / (1152 * 160))));
         const rawChunk = Math.ceil(totalSamples / workerCount);
         const chunkSize = Math.max(1152, Math.ceil(rawChunk / 1152) * 1152);
 
@@ -3230,6 +3286,7 @@
         return { blob: mp3Blob, filename: `${baseName}_extracted_${kbps}kbps.mp3`, originalSize: file.size, isAudio: true, kbps };
       }
 
+      if (typeof MediaRecorder === "undefined") return Promise.reject(new Error("Video export is not supported in this browser. Try the latest Chrome, Edge, or Safari."));
       return new Promise((resolve, reject) => {
         const video = document.createElement("video");
         state.activeVideoEl = video;
@@ -3267,6 +3324,10 @@
           canvas.height = Math.max(2, Math.round((video.videoHeight || 720) * scale / 2) * 2);
           const ctx = canvas.getContext("2d", { alpha: false, desynchronized: true });
 
+          if (typeof canvas.captureStream !== "function") {
+            URL.revokeObjectURL(tempVidUrl);
+            return reject(new Error("Canvas video export is unavailable in this browser."));
+          }
           const stream = canvas.captureStream(fps);
           let aCtx = null;
 
@@ -3290,6 +3351,9 @@
           recorder.onstop = () => {
             URL.revokeObjectURL(tempVidUrl);
             if (aCtx) aCtx.close().catch(() => {});
+            try { stream.getTracks().forEach((track) => track.stop()); } catch (_) {}
+            try { video.pause(); video.removeAttribute("src"); video.load(); } catch (_) {}
+            try { canvas.width = 2; canvas.height = 2; } catch (_) {}
             state.activeRecorder = null;
             state.activeVideoEl = null;
             if (state.jobCancelled) return reject(new Error("CANCELLED"));
@@ -3316,7 +3380,7 @@
             onProgress(pct);
             if (video.currentTime >= endT - 0.05) { finishClip(); return; }
             if (typeof video.requestVideoFrameCallback === "function") video.requestVideoFrameCallback(drawFrame);
-            else requestAnimationFrame(drawFrame);
+            else setTimeout(() => requestAnimationFrame(drawFrame), Math.max(0, Math.round(1000 / fps)));
           };
           drawFrame();
           video.onended = finishClip;
@@ -3370,7 +3434,7 @@
       state.batchOutputs = [];
 
       const tStart = performance.now();
-      const timerId = setInterval(() => { $("liveCompressState").textContent = `${((performance.now() - tStart) / 1000).toFixed(1)}s`; }, 100);
+      const timerId = setInterval(() => { $("liveCompressState").textContent = `${((performance.now() - tStart) / 1000).toFixed(1)}s`; }, 250);
 
       try {
         if (state.mediaType === "audio") {
@@ -3384,7 +3448,7 @@
                 const overall = Math.round(((i + fakePct / 100) / state.files.length) * 100);
                 $("progressFill").style.width = `${overall}%`; $("progressPct").textContent = `${overall}%`;
               }
-            }, 80);
+            }, 150);
 
             const out = await processSingleAudioFile(state.files[i], i === state.activeIndex, (encPct) => {
               clearInterval(ramp);
