@@ -23,7 +23,7 @@
   <link rel="canonical" href="https://weartrendora.com/" />
   <link rel="alternate" hreflang="en" href="https://weartrendora.com/" />
   <link rel="alternate" hreflang="x-default" href="https://weartrendora.com/" />
-  <link rel="manifest" id="dynamicManifest" href="data:application/manifest+json,%7B%22name%22%3A%22SonicShrink%20Pro%22%2C%22short_name%22%3A%22SonicShrink%22%2C%22start_url%22%3A%22%2F%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23eef3fb%22%2C%22theme_color%22%3A%22%232563eb%22%7D" />
+  
 
   <link rel="preconnect" href="https://www.gstatic.com" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
@@ -72,7 +72,6 @@
         "operatingSystem": "Web, Android, Windows, macOS, iOS, iPadOS",
         "url": "https://weartrendora.com/",
         "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" },
-        "aggregateRating": { "@type": "AggregateRating", "ratingValue": "4.9", "ratingCount": "148" },
         "featureList": [
           "MP3 cutter & music trimmer with interactive touch-drag waveform and ringtone maker",
           "Turbo multi-core MP3 & audio size reducer with exact MB/KB calculator and batch ZIP",
@@ -1632,7 +1631,12 @@
     @media(prefers-reduced-motion:reduce){.mini-drop-bar,.ss-wave-bar{animation:none!important}}
 
   </style>
-</head>
+<style>
+.dropzone-card { background: linear-gradient(135deg, rgba(236,135,187,.16), rgba(160,139,238,.12)); }
+.mini-drop-wave > * { background: linear-gradient(180deg,#f29bc8,#b48be8) !important; }
+button, .select-box, .input-box { max-width:100%; min-width:0; }
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+</style><style>.pro-tools{padding:18px;margin:16px 0;border:1px solid var(--border);border-radius:24px;background:linear-gradient(135deg,#c79aef16,#ee83b416)}.pro-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.pro-grid details{border:1px solid var(--border);border-radius:16px;padding:14px;min-width:0}.pro-grid summary{cursor:pointer;font-weight:700}.pro-tools button,.pro-tools select{border:1px solid #a68bd866;border-radius:12px;padding:10px 14px;margin:8px 4px 0 0;color:inherit;background:#a68bd81a;cursor:pointer}.pro-tools input{max-width:100%;margin-top:12px}.pro-tools small{display:block;margin-top:8px}.pro-tools button:disabled{opacity:.5}@media(max-width:600px){.pro-grid{grid-template-columns:1fr}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;scroll-behavior:auto!important}}</style></head>
 <body>
   <!-- Top Bar -->
   <header class="topbar">
@@ -1687,8 +1691,8 @@
         <span class="hero-tag">🔒 Private On-Device</span>
       </div>
     </section>
-
-    <!-- Compact, Proportional 3-Column Studio Launcher -->
+<details class="home-only-section" style="margin:14px 0;padding:14px;border:1px solid var(--border);border-radius:18px"><summary style="cursor:pointer;font-weight:700">🎙️ Audio Quick Tools — Merge & Split</summary><p style="font-size:.8rem">Local WAV export. Choose audio files in the desired order.</p><input id="quickAudioFiles" type="file" accept="audio/*" multiple style="max-width:100%"><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px"><button type="button" id="quickMerge">Merge WAV</button><button type="button" id="quickSplit">Split WAV</button><select id="quickMinutes"><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option></select></div><p id="quickAudioStatus" role="status" style="font-size:.8rem"></p></details>
+    <section class="home-only-section pro-tools" id="extra-tools"><h2>Creative toolkit</h2><p>More ways to edit your media, right in your browser.</p><div class="pro-grid"><details><summary>🎙️ Voice recorder</summary><button id="proRecord">Record</button><button id="proStop">Stop & download</button></details><details><summary>🎧 Noise reduction</summary><input id="proAudio" type="file" accept="audio/*"><button id="proNoise" data-pro-run>Clean audio</button></details><details><summary>🎬 Video merger</summary><input id="proVideo" type="file" accept="video/*" multiple><button id="proVideoRun" data-pro-run>Merge videos</button><small id="proCodec"></small></details><details><summary>✨ Image tools</summary><input id="proPhoto" type="file" accept="image/*"><select id="proPhotoMode"><option value="compress">Compress JPEG</option><option value="upscale">2× resize (non-AI)</option><option value="background">AI background removal</option></select><button id="proPhotoRun" data-pro-run>Export image</button></details></div><button id="proCancel">Cancel processing</button><p id="proStatus" role="status" aria-live="polite"></p></section><!-- Compact, Proportional 3-Column Studio Launcher -->
     <section id="idleOverview" class="bento-launch-grid home-only-section">
       <div class="bento-card" id="bentoAudioCard">
         <div>
@@ -2532,8 +2536,8 @@
           <div class="faq-a">Select your file, switch to the <strong>Target Size</strong> tab, enter your desired MB/KB limit (e.g. 5 MB for WhatsApp), and the engine auto-tunes bitrate &amp; resolution.</div>
         </div>
         <div class="faq-item">
-          <button type="button" class="faq-q">Does it work offline on iPhone, Android &amp; PC? <span>+</span></button>
-          <div class="faq-a">Yes. SonicShrink Pro registers an offline Service Worker cache and adapts cleanly to iOS Safari, Android Chrome, iPads, Windows, and macOS with native Share Sheet support.</div>
+          <button type="button" class="faq-q">Do my files leave my device? <span>+</span></button>
+          <div class="faq-a">Standard audio, video and photo editing runs locally. AI transformations send a reference image to the AI service. Internet access is required for loading dependencies and online features.</div>
         </div>
       </div>
     </section>
@@ -2669,41 +2673,6 @@
     /* =========================================================================
        0. OFFLINE PWA SERVICE WORKER (SELF-CONTAINED BLOB REGISTRATION)
        ========================================================================= */
-    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
-      window.addEventListener("load", () => {
-        const swCode = `
-          const CACHE_NAME = "sonicshrink-pro-v5";
-          const CORE_ASSETS = [
-            "https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js",
-            "https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"
-          ];
-          self.addEventListener("install", (e) => {
-            e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(CORE_ASSETS).catch(() => {})));
-            self.skipWaiting();
-          });
-          self.addEventListener("activate", (e) => {
-            e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))));
-            self.clients.claim();
-          });
-          self.addEventListener("fetch", (e) => {
-            if (e.request.method !== "GET") return;
-            const url = e.request.url;
-            if (url.includes("cdn.jsdelivr.net") || url.includes("fonts.googleapis.com") || url.includes("fonts.gstatic.com")) {
-              e.respondWith(caches.match(e.request).then((cached) => cached || fetch(e.request).then((res) => {
-                const copy = res.clone();
-                caches.open(CACHE_NAME).then((c) => c.put(e.request, copy));
-                return res;
-              })));
-            }
-          });
-        `;
-        try {
-          const swUrl = URL.createObjectURL(new Blob([swCode], { type: "application/javascript" }));
-          navigator.serviceWorker.register(swUrl).catch(() => {});
-        } catch (_) {}
-      });
-    }
-
     /* =========================================================================
        1. FIREBASE CONFIGURATION
        ========================================================================= */
@@ -2885,11 +2854,7 @@
     /* =========================================================================
        4. LIVE COMMUNITY REVIEWS
        ========================================================================= */
-    const DEFAULT_REVIEWS = [
-      { name: "Arjun D.", role: "Android • Transcription", rating: 5, comment: "Shrunk long voice recordings in seconds without uploading anywhere. Super clean on mobile.", verified: true },
-      { name: "Sneha R.", role: "Windows PC • Podcast", rating: 5, comment: "Target MB size, real waveform trim, and instant ZIP download saved me hours of editing.", verified: true },
-      { name: "Rohan M.", role: "iPhone & Mac • Video", rating: 5, comment: "Extracting MP3 from MP4 and shrinking clips to 5 MB works smoothly on both iPhone and Mac.", verified: true }
-    ];
+    const DEFAULT_REVIEWS = [];
 
     $("toggleReviewFormBtn")?.addEventListener("click", () => {
       const form = $("reviewForm"), btn = $("toggleReviewFormBtn");
@@ -2914,6 +2879,7 @@
 
     function renderReviews(list) {
       const grid = $("reviewsGrid"), all = list.length ? list : DEFAULT_REVIEWS;
+      if (!all.length) { $("avgRatingBadge").textContent = "No reviews yet"; grid.textContent = "Be the first to write a review."; return; }
       const avg = (all.reduce((sum, r) => sum + (Number(r.rating) || 5), 0) / all.length).toFixed(1);
       $("avgRatingBadge").innerHTML = `<span class="star-gold">★</span> ${avg} <span style="color:var(--text-muted);font-weight:500;">(${all.length})</span>`;
       grid.innerHTML = all.slice(0, 6).map((r) => {
@@ -2948,7 +2914,7 @@
         () => renderReviews([...JSON.parse(localStorage.getItem("ss_reviews_v8") || "[]"), ...DEFAULT_REVIEWS])
       );
     } else {
-      $("reviewSyncBadge").textContent = "Verified";
+      $("reviewSyncBadge").textContent = "Local";
       renderReviews([...JSON.parse(localStorage.getItem("ss_reviews_v8") || "[]"), ...DEFAULT_REVIEWS]);
     }
 
@@ -3276,6 +3242,7 @@
 
     function cancelActiveJob() {
       state.jobCancelled = true;
+      state.cancelEncoding?.();
       state.activeWorkers.forEach((w) => { try { w.terminate(); } catch (_) {} });
       state.activeWorkers = [];
       if (state.activeRecorder && state.activeRecorder.state !== "inactive") {
@@ -3876,7 +3843,7 @@
             const endT = applyManualTrim ? Math.min(video.duration || 8, state.vTrimEnd || video.duration || 8) : Math.min(video.duration || 8, 12);
             const clipDur = Math.max(0.4, endT - startT);
             const ratio = (video.videoHeight || 720) / Math.max(1, video.videoWidth || 1280);
-            const gifH = Math.max(120, Math.round(gifW * ratio / 2) * 2);
+            const gifH = Math.min(960, Math.max(2, Math.round(gifW * ratio / 2) * 2));
 
             const canvas = document.createElement("canvas");
             canvas.width = gifW;
@@ -3884,7 +3851,7 @@
             const ctx = canvas.getContext("2d", { willReadFrequently: true });
             const vFilter = getVideoFxFilter(state.videoFx);
 
-            const maxFrames = Math.min(120, Math.max(4, Math.round((clipDur / speed) * fps)));
+            const maxFrames = Math.min(Math.max(1, Math.floor(32000000 / (gifW * gifH * 4))), 120, Math.max(4, Math.round((clipDur / speed) * fps)));
             const stepSec = clipDur / maxFrames;
             const captured = [];
 
@@ -3904,7 +3871,7 @@
             }
 
             onProgress(92);
-            const delayCs = Math.max(2, Math.round((100 / fps) / speed));
+            const delayCs = Math.max(2, Math.round(100 * clipDur / (maxFrames * speed)));
             const gifBlob = buildAnimatedGifBlob(captured, gifW, gifH, delayCs, loopReverse);
             URL.revokeObjectURL(tempVidUrl);
             state.activeVideoEl = null;
@@ -3962,7 +3929,7 @@
         if (state.jobCancelled) return reject(new Error("CANCELLED"));
         const totalSamples = channelBuffers[0].length;
         const hw = navigator.hardwareConcurrency || 4;
-        const workerCount = Math.min(4, Math.max(1, hw - 1), Math.max(1, Math.ceil(totalSamples / (1152 * 160))));
+        const workerCount = Math.min((navigator.deviceMemory || 4) <= 2 ? 1 : 4, Math.max(1, hw - 1), Math.max(1, Math.ceil(totalSamples / (1152 * 160))));
         const rawChunk = Math.ceil(totalSamples / workerCount);
         const chunkSize = Math.max(1152, Math.ceil(rawChunk / 1152) * 1152);
 
@@ -3997,7 +3964,9 @@
         const workerProgress = new Array(workerCount).fill(0);
         let completed = 0, activeWorkers = 0;
         state.activeWorkers = [];
-
+        const cleanup = () => { state.activeWorkers.forEach(w => w.terminate()); state.activeWorkers = []; URL.revokeObjectURL(blobUrl); state.cancelEncoding = null; };
+        state.cancelEncoding = () => { cleanup(); reject(new Error("CANCELLED")); };
+        if (!totalSamples) { cleanup(); reject(new Error("Empty audio")); return; }
         for (let w = 0; w < workerCount; w++) {
           const start = w * chunkSize, end = Math.min(totalSamples, start + chunkSize);
           if (start >= end) continue;
@@ -4021,15 +3990,14 @@
             completed++;
             if (onProgress) onProgress(Math.round(workerProgress.reduce((a, b) => a + b, 0) / activeWorkers));
             if (completed === activeWorkers) {
-              state.activeWorkers = [];
-              URL.revokeObjectURL(blobUrl);
+              cleanup();
               const merged = [];
               results.forEach((chunks) => { if (chunks) merged.push(...chunks); });
               resolve(new Blob(merged, { type: "audio/mp3" }));
             }
           };
           worker.onerror = (err) => {
-            worker.terminate(); URL.revokeObjectURL(blobUrl); reject(err);
+            cleanup(); reject(err);
           };
           worker.postMessage({ index: w, left, right, sampleRate, channels: numChannels, kbps }, right ? [left.buffer, right.buffer] : [left.buffer]);
         }
@@ -4830,6 +4798,7 @@
         const q = (Number(byId("aiQualityRange")?.value) || 88) / 100;
         const width = reqW || sourceImage.naturalWidth;
         const height = Math.max(1, Math.round(sourceImage.naturalHeight * width / sourceImage.naturalWidth));
+        if (width * height > 16000000) { showToast("Image too large. Reduce export width."); return; }
         const canvas = document.createElement("canvas"); canvas.width = width; canvas.height = height;
         const ctx = canvas.getContext("2d");
         if (mime === "image/jpeg") { ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, width, height); }
@@ -4858,7 +4827,7 @@
           ctx.fillText(tag, width - tw - pad + 9, height - pad - Math.round(th * 0.28));
           ctx.restore();
         }
-        canvas.toBlob(blob => { if (blob) callback(blob, ext); }, mime, q);
+        canvas.toBlob(blob => { if (blob) callback(blob, blob.type === "image/png" ? "png" : blob.type === "image/jpeg" ? "jpg" : "webp"); else showToast("Export failed. Try a smaller image."); }, mime, q);
       }
 
       aiRunBtn?.addEventListener("click", async () => {
@@ -4879,6 +4848,11 @@
           form.append("width", String(dims.width)); form.append("height", String(dims.height));
           aiStatus.textContent = `Rendering ${dims.width} × ${dims.height} with Workers AI…`;
           const response = await fetch(AI_API_BASE.replace(/\/$/, "") + "/api/edit", { method: "POST", body: form, signal: controller.signal });
+          if (response.status === 429) {
+            const retry = response.headers.get("Retry-After");
+            const seconds = retry ? (/^\d+$/.test(retry) ? Number(retry) : Math.ceil((Date.parse(retry)-Date.now())/1000)) : NaN;
+            throw new Error(Number.isFinite(seconds) ? `AI is busy. Retry in ${Math.max(1, seconds)} seconds.` : "AI usage limit reached. Please try again later.");
+          }
           const payload = await response.json().catch(() => ({}));
           if (!response.ok) throw new Error(payload.error || `AI request failed (${response.status}).`);
           if (!payload.image) throw new Error("No image returned.");
@@ -4933,5 +4907,16 @@
       window.addEventListener("beforeunload", () => { cancelRequest("", false); revokePhotoUrls(); });
     })();
   </script>
-</body>
+<script>
+(()=>{const $=id=>document.getElementById(id); const status=$('quickAudioStatus');
+function wav(buffers,start,end){const n=end-start;const ab=new ArrayBuffer(44+n*2);const d=new DataView(ab);const str=(o,t)=>[...t].forEach((c,i)=>d.setUint8(o+i,c.charCodeAt(0)));str(0,'RIFF');d.setUint32(4,36+n*2,true);str(8,'WAVE');str(12,'fmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,44100,true);d.setUint32(28,88200,true);d.setUint16(32,2,true);d.setUint16(34,16,true);str(36,'data');d.setUint32(40,n*2,true);let pos=0,out=44;for(const b of buffers){const l=b.getChannelData(0),r=b.numberOfChannels>1?b.getChannelData(1):l;for(let i=Math.max(0,start-pos);i<Math.min(b.length,end-pos);i++){d.setInt16(out,Math.max(-1,Math.min(1,(l[i]+r[i])/2))*32767,true);out+=2;}pos+=b.length;}return new Blob([ab],{type:'audio/wav'});}
+function download(blob,name){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000);}
+async function run(split){const files=[...$('quickAudioFiles').files];if(!files.length||split&&files.length!==1){status.textContent='Choose '+(split?'one audio file.':'audio files.');return;}let ctx; $('quickMerge').disabled=$('quickSplit').disabled=true;try{ctx=new (window.AudioContext||window.webkitAudioContext)({sampleRate:44100});const buffers=[];let total=0;for(const f of files){status.textContent='Decoding '+f.name;const b=await ctx.decodeAudioData(await f.arrayBuffer());if(b.sampleRate!==44100)throw Error('This browser does not support 44.1 kHz decoding.');total+=b.length;if(total>44100*900)throw Error('Quick tools support up to 15 minutes per job.');buffers.push(b);}if(split){if(typeof JSZip==='undefined')throw Error('ZIP library unavailable.');const zip=new JSZip(),step=44100*60*Number($('quickMinutes').value);for(let i=0;i<total;i+=step)zip.file('part-'+(i/step+1)+'.wav',wav(buffers,i,Math.min(total,i+step)));download(await zip.generateAsync({type:'blob'}),'audio-parts.zip');}else download(wav(buffers,0,total),'merged.wav');status.textContent='Export ready (mono WAV).';}catch(e){status.textContent=e.message;}finally{if(ctx)await ctx.close().catch(()=>{});$('quickMerge').disabled=$('quickSplit').disabled=false;}}
+$('quickMerge').onclick=()=>run(false);$('quickSplit').onclick=()=>run(true);})();
+</script><script>(()=>{'use strict';const $=id=>document.getElementById(id),status=$('proStatus');let busy=false,rec,stream,parts=[],cancel=false;const say=t=>status.textContent=t;const save=(b,n)=>{const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(u),60000)};const run=async fn=>{if(busy)return;busy=true;cancel=false;document.querySelectorAll('[data-pro-run]').forEach(b=>b.disabled=true);try{await fn()}catch(e){say(e.message||'Processing failed')}finally{busy=false;document.querySelectorAll('[data-pro-run]').forEach(b=>b.disabled=false)}};const check=()=>{if(cancel)throw Error('Cancelled')};$('proCancel').onclick=()=>{cancel=true;say('Cancelling…');if(rec?.state==='recording')rec.stop()};$('proRecord').onclick=async()=>{if(rec?.state==='recording')return;try{stream=await navigator.mediaDevices.getUserMedia({audio:{noiseSuppression:true,echoCancellation:true}});rec=new MediaRecorder(stream);parts=[];rec.ondataavailable=e=>{if(e.data.size)parts.push(e.data)};rec.onstop=()=>{stream.getTracks().forEach(t=>t.stop());const b=new Blob(parts,{type:rec.mimeType});if(!cancel)save(b,'recording.'+(b.type.includes('mp4')?'m4a':b.type.includes('ogg')?'ogg':'webm'));parts=[];say(cancel?'Cancelled':'Recording saved')};cancel=false;rec.start(1000);say('Recording…')}catch(e){stream?.getTracks().forEach(t=>t.stop());say(e.message)}};$('proStop').onclick=()=>{if(rec?.state==='recording')rec.stop()};
+$('proNoise').onclick=()=>run(async()=>{const f=$('proAudio').files[0];if(!f)throw Error('Choose audio first');if(f.size>50e6)throw Error('Maximum input 50 MB');const ctx=new (window.AudioContext||window.webkitAudioContext)();try{const b=await ctx.decodeAudioData(await f.arrayBuffer());if(b.duration>600)throw Error('Maximum 10 minutes');check();say('Reducing steady background noise…');const worker=new Worker(URL.createObjectURL(new Blob(["self.onmessage=({data:{channels,rate}})=>{const n=channels[0].length,k=channels.length,step=Math.max(1,Math.round(rate*.02));for(const a of channels){let prev=0,y=0;const levels=[];for(let i=0;i<n;i++){const x=a[i];y=.985*(y+x-prev);prev=x;a[i]=y}for(let i=0;i<n;i+=step){let sum=0;for(let j=i;j<Math.min(n,i+step);j++)sum+=a[j]*a[j];levels.push(Math.sqrt(sum/Math.min(step,n-i)))}const sorted=levels.slice().sort((a,b)=>a-b),floor=sorted[Math.floor(sorted.length*.2)]||0;let gain=1;for(let i=0;i<n;i++){const target=Math.max(.15,Math.min(1,(levels[Math.floor(i/step)]-floor*1.1)/(levels[Math.floor(i/step)]+1e-8)));gain+=.003*(target-gain);a[i]*=gain}}const ab=new ArrayBuffer(44+n*k*2),d=new DataView(ab);const str=(o,s)=>[...s].forEach((c,i)=>d.setUint8(o+i,c.charCodeAt(0)));str(0,'RIFF');d.setUint32(4,ab.byteLength-8,true);str(8,'WAVE');str(12,'fmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,k,true);d.setUint32(24,rate,true);d.setUint32(28,rate*k*2,true);d.setUint16(32,k*2,true);d.setUint16(34,16,true);str(36,'data');d.setUint32(40,n*k*2,true);for(let i=0;i<n;i++)for(let j=0;j<k;j++)d.setInt16(44+(i*k+j)*2,Math.max(-1,Math.min(1,channels[j][i]))*32767,true);self.postMessage(ab,[ab])};\n"],{type:'text/javascript'})));try{const channels=Array.from({length:b.numberOfChannels},(_,i)=>b.getChannelData(i).slice());const out=await new Promise((resolve,reject)=>{const timer=setInterval(()=>{if(cancel){clearInterval(timer);reject(Error('Cancelled'))}},100);worker.onmessage=e=>{clearInterval(timer);resolve(e.data)};worker.onerror=e=>{clearInterval(timer);reject(Error(e.message))};worker.postMessage({channels,rate:b.sampleRate},channels.map(c=>c.buffer))});check();save(new Blob([out],{type:'audio/wav'}),'cleaned.wav');say('Noise-reduced WAV saved')}finally{worker.terminate()}}finally{await ctx.close()}});
+const canvas=document.createElement('canvas');const blob=(c,type,q)=>new Promise((r,j)=>c.toBlob(b=>b?r(b):j(Error('Export failed')),type,q));$('proPhotoRun').onclick=()=>run(async()=>{const f=$('proPhoto').files[0];if(!f)throw Error('Choose an image');const u=URL.createObjectURL(f),im=new Image();try{im.src=u;await im.decode();const mode=$('proPhotoMode').value;let scale=mode==='upscale'?2:1;scale=Math.min(scale,4096/Math.max(im.width,im.height));canvas.width=Math.max(1,Math.round(im.width*scale));canvas.height=Math.max(1,Math.round(im.height*scale));const c=canvas.getContext('2d');c.imageSmoothingQuality='high';c.drawImage(im,0,0,canvas.width,canvas.height);check();if(mode==='background'){say('Loading local AI background model (internet required first time)…');const {removeBackground}=await import('https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm');const result=await removeBackground(f);check();save(result,'transparent.png')}else{const type=mode==='compress'?'image/jpeg':'image/png';save(await blob(canvas,type,.75),mode==='compress'?'compressed.jpg':'upscaled.png')}say('Image saved')}finally{URL.revokeObjectURL(u);canvas.width=canvas.height=1}});
+$('proVideoRun').onclick=()=>run(async()=>{const files=[...$('proVideo').files];if(!files.length)throw Error('Choose videos in order');if(files.reduce((n,f)=>n+f.size,0)>150e6)throw Error('Maximum combined input 150 MB');if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream)throw Error('Video merge unavailable in this browser');const v=document.createElement('video');v.playsInline=true;v.muted=false;const c=document.createElement('canvas');c.width=854;c.height=480;const g=c.getContext('2d');const ac=new (window.AudioContext||window.webkitAudioContext)();await ac.resume();const dest=ac.createMediaStreamDestination();const source=ac.createMediaElementSource(v);source.connect(dest);const s=c.captureStream(25);dest.stream.getAudioTracks().forEach(t=>s.addTrack(t));const mime=['video/mp4','video/webm;codecs=vp8,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));let recorder, chunks=[],url;try{recorder=new MediaRecorder(s,mime?{mimeType:mime,videoBitsPerSecond:1800000}:{});recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};const done=new Promise(r=>recorder.onstop=r);for(const [i,f] of files.entries()){check();if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(f);v.src=url;await new Promise((r,j)=>{v.onloadeddata=r;v.onerror=()=>j(Error('Unsupported video'))});await v.play();if(recorder.state==='inactive')recorder.start(1000);else if(recorder.state==='paused')recorder.resume();say(`Merging clip ${i+1}/${files.length} (keep this tab open)`);while(!v.ended){check();g.fillStyle='#000';g.fillRect(0,0,c.width,c.height);const k=Math.min(c.width/v.videoWidth,c.height/v.videoHeight),w=v.videoWidth*k,h=v.videoHeight*k;g.drawImage(v,(c.width-w)/2,(c.height-h)/2,w,h);await new Promise(r=>setTimeout(r,40))}if(i<files.length-1&&recorder.state==='recording')recorder.pause();}recorder.stop();await done;check();save(new Blob(chunks,{type:recorder.mimeType}),'merged.'+(recorder.mimeType.includes('mp4')?'mp4':'webm'));say('Merged video saved')}finally{if(recorder?.state!=='inactive')recorder?.stop();v.pause();v.removeAttribute('src');v.load();if(url)URL.revokeObjectURL(url);s.getTracks().forEach(t=>t.stop());await ac.close()}});
+$('proCodec').textContent=window.VideoEncoder&&window.VideoDecoder?'WebCodecs detected; existing compatible encoder remains active.':'Standard browser encoder active.';})();
+</script></body>
 </html>
