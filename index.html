@@ -124,15 +124,26 @@
   </script>
 
   <!-- Google Analytics (GA4) -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-9222848988"></script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-V3VK1FMLQN"></script>
   <script>
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
-    gtag('config', 'G-9222848988');
+    gtag('config', 'G-V3VK1FMLQN', {allow_google_signals:false, allow_ad_personalization_signals:false});
     function trackGA(eventName, params = {}) {
       try { if (typeof window.gtag === "function") window.gtag("event", eventName, params); } catch (_) {}
     }
+    // Only classify the tool; never transmit download names, object URLs or file contents.
+    const ssAnalyticsTools = new Set(['audio','cutter','quickaudio','video','gif','extract','photo','tool','background','upscale','compress','resize','merge','split','record','denoise','mergevideo','recorder','videoMerge','home']);
+    function ssAnalyticsTool(value) { return ssAnalyticsTools.has(value) ? value : 'other'; }
+    document.addEventListener('click', function(event) {
+      const target = event.target;
+      const a = target instanceof Element ? target.closest('a[download]') : null;
+      if (!a || !/^blob:/.test(a.getAttribute('href') || '')) return;
+      const route = document.body?.dataset.route || 'other';
+      const mode = route === 'tool' ? document.body.dataset.analyticsTool || route : route;
+      trackGA('media_download_started', {tool: ssAnalyticsTool(mode)});
+    }, true);
   </script>
 
   <!-- Inline Favicon -->
@@ -3381,7 +3392,7 @@ body[data-route=cutter] #audioMasterAccordion .studio-acc-head>span:first-child{
       $('ulClose')?.click(); resetWorkspace(false);
       $('premium-work').hidden=true;
       document.querySelectorAll('.home-only-section').forEach(el=>el.classList.remove('hidden'));
-      $('dropZone').classList.remove('hidden'); document.body.dataset.route=r; markStudioNav(r);
+      $('dropZone').classList.remove('hidden'); document.body.dataset.route=r; markStudioNav(r); if(r!=='home'&&r!=='tool')trackGA('studio_opened',{tool:ssAnalyticsTool(r)});
       if(r==='home'){if(scroll)window.scrollTo(0,0);return true;}
       if(r==='photo'){window.ssShowPhoto?.();return true;}
       const audio=['audio','cutter','quickaudio'].includes(r);state.mediaType=audio?'audio':'video';state.activeDuration=0;state.trimStart=state.trimEnd=state.vTrimStart=state.vTrimEnd=0;
@@ -4414,7 +4425,7 @@ body[data-route=cutter] #audioMasterAccordion .studio-acc-head>span:first-child{
           const totalNew = state.batchOutputs.reduce((s, o) => s + o.blob.size, 0);
           const savedPct = Math.max(0, Math.round((1 - totalNew / totalOrig) * 100));
 
-          trackGA("audio_compressed", { file_count: state.batchOutputs.length, kbps: first.kbps || state.selectedKbps, saved_percent: savedPct, duration_sec: Number(totalSec) });
+          trackGA(document.body.dataset.route === "cutter" ? "audio_trimmed" : "audio_compressed", { file_count: state.batchOutputs.length, kbps: first.kbps || state.selectedKbps, saved_percent: savedPct, duration_sec: Number(totalSec) });
 
           $("progressFill").style.width = "100%"; $("progressPct").textContent = "100%";
           $("outWaveTag").textContent = `Done in ${totalSec}s`; $("ssOutWaveBars").classList.remove("pulse-burst");
@@ -4463,7 +4474,7 @@ body[data-route=cutter] #audioMasterAccordion .studio-acc-head>span:first-child{
           const totalNew = state.batchOutputs.reduce((s, o) => s + o.blob.size, 0);
           const savedPct = Math.max(0, Math.round((1 - totalNew / totalOrig) * 100));
 
-          trackGA(first.isAudio ? "mp3_extracted" : "video_processed", { saved_percent: savedPct, duration_sec: Number(totalSec) });
+          trackGA(first.isAudio ? "mp3_extracted" : state.videoMode === "gif" ? "gif_created" : "video_processed", { saved_percent: savedPct, duration_sec: Number(totalSec) });
 
           $("progressFill").style.width = "100%"; $("progressPct").textContent = "100%";
           $("outWaveTag").textContent = `Done in ${totalSec}s`; $("ssOutWaveBars").classList.remove("pulse-burst");
@@ -4609,7 +4620,7 @@ body[data-route=cutter] #audioMasterAccordion .studio-acc-head>span:first-child{
 
     const INFO_COPY = {
       about: { title: "About SonicShrink Pro", body: "SonicShrink Pro is a browser-native audio compressor, touch waveform trimmer, video reducer, MP3 extractor, and AI Photo Studio built for speed and privacy across iOS, Android, Tablet & PC." },
-      privacy: { title: "Privacy Policy", body: "Audio, video, and local photo edits execute 100% on your device with zero server upload. Optional AI restyling, background removal and AI upscaling send a prepared image to Cloudflare for processing. Google sign-in is required for cloud AI. Local tools do not require sign-in." },
+      privacy: { title: "Privacy Policy", body: "Audio, video, and local photo edits execute 100% on your device with zero server upload. Optional AI restyling, background removal and AI upscaling send a prepared image to Cloudflare for processing. Google sign-in is required for cloud AI. Local tools do not require sign-in. Google Analytics measures visits and tool usage, and may use cookies or device/browser information. Our custom usage events do not include file names, uploaded media, email addresses or AI prompts." },
       terms: { title: "Terms of Use", body: "SonicShrink Pro is provided free for personal and commercial media workflows. Please ensure you own the rights to any files you process." },
       contact: { title: "Contact & Feedback", body: "Have a feature request or bug report? Leave a note in Creator Reviews or reach out via weartrendora.com." }
     };
@@ -5049,6 +5060,7 @@ studio.querySelectorAll('[data-prompt]').forEach(b=>b.onclick=()=>{byId('aiEditP
           document.querySelectorAll("[data-aiview]").forEach(b => b.classList.toggle("active", b.dataset.aiview === "wipe"));
           renderPreview();
           aiStatus.textContent = "AI transformation complete! Drag slider to compare or download.";
+          trackGA("ai_photo_transformed");
           showToast("AI image ready!");
           requestAnimationFrame(() => byId("aiExportDock")?.scrollIntoView({ behavior: "smooth", block: "nearest" }));
         } catch (error) {
@@ -5180,7 +5192,7 @@ $('quickImageQuality').oninput=()=>{$('quickQualityValue').value=$('quickImageQu
 $('proPhoto').addEventListener('change',()=>{clearImage();const f=$('proPhoto').files[0];if(!f)return;originalUrl=URL.createObjectURL(f);const img=$('quickOriginalImg'),url=originalUrl;img.onload=()=>{if(originalUrl!==url)return;ratio=img.naturalWidth/img.naturalHeight;$('resizeWidth').value=img.naturalWidth;$('quickHeight').value=img.naturalHeight;$('quickOriginalMeta').textContent=`${img.naturalWidth} × ${img.naturalHeight} · ${size(f.size)}`;$('quickPhotoPreview').hidden=false;};img.onerror=()=>{$('proStatus').textContent='Cannot preview this image format.';};img.src=url;});
 const uploads=[['quickAudioFiles','audio','Choose audio files'],['proAudio','noise','Choose audio'],['proVideo','video','Choose video clips'],['proPhoto','photo','Choose an image']];for(const [id,ic,copy] of uploads){const inp=$(id),l=document.createElement('label');l.className='quick-filebox';l.innerHTML=svg(ic,32)+`<strong>${copy}</strong><small>Tap to browse or drop a file</small>`;inp.before(l);l.append(inp);inp.addEventListener('change',()=>{q('small',l).textContent=inp.files.length===1?inp.files[0].name:inp.files.length?`${inp.files.length} files selected`:'Tap to browse or drop a file';});}
 const recHint=document.createElement('p');recHint.className='quick-record-hint';recHint.innerHTML=svg('record',24)+'Microphone access is required. Your recording stays on this device.';$('panel-record').prepend(recHint);
-function configureTool(b){delete document.body.dataset.quickImage;const m=b.dataset.panel==='image'?b.dataset.mode:b.dataset.panel==='merge'?(b.dataset.mode==='split'?'split':'merge'):b.dataset.panel;activeMode=m;const n=names[m];$('quickPageTitle').textContent=n[0];$('premium-title').textContent=n[0];let old=q('#quickPage .quick-notice');if(old)old.remove();const note=document.createElement('p');note.className='quick-notice';note.textContent=n[1];work.insertBefore(note,work.children[1]);clearImage();$('quickAudioStatus').textContent='';if(m==='split'||m==='merge')$('quickAudioFiles').multiple=m==='merge';if(b.dataset.panel==='image'){$('proPhotoMode').value=m;$('resizeWidthLabel').hidden=m!=='resize';$('quickDimensions').hidden=m!=='resize';$('quickHeight').disabled=$('quickLockRatio').checked;$('quickScaleLabel').hidden=m!=='upscale';$('quickFormatLabel').hidden=m==='background';$('quickImageFormat').value=m==='compress'?'image/jpeg':'image/png';$('quickImageQuality').value=m==='compress'?75:95;$('quickQualityValue').value=$('quickImageQuality').value+'%';$('quickQualityLabel').hidden=$('quickImageFormat').value==='image/png'||m==='background';$('proPhotoRun').textContent={compress:'Compress image',resize:'Resize image',upscale:'AI upscale',background:'Remove background'}[m];}document.body.dataset.route='tool';page.hidden=false;work.hidden=false;qa('[data-nav]').forEach(x=>x.setAttribute('aria-current',String(x.dataset.nav==='more')));window.scrollTo({top:0,behavior:'instant'});}
+function configureTool(b){delete document.body.dataset.quickImage;const m=b.dataset.panel==='image'?b.dataset.mode:b.dataset.panel==='merge'?(b.dataset.mode==='split'?'split':'merge'):b.dataset.panel;activeMode=m;document.body.dataset.analyticsTool=ssAnalyticsTool(m);trackGA('studio_opened',{tool:ssAnalyticsTool(m)});const n=names[m];$('quickPageTitle').textContent=n[0];$('premium-title').textContent=n[0];let old=q('#quickPage .quick-notice');if(old)old.remove();const note=document.createElement('p');note.className='quick-notice';note.textContent=n[1];work.insertBefore(note,work.children[1]);clearImage();$('quickAudioStatus').textContent='';if(m==='split'||m==='merge')$('quickAudioFiles').multiple=m==='merge';if(b.dataset.panel==='image'){$('proPhotoMode').value=m;$('resizeWidthLabel').hidden=m!=='resize';$('quickDimensions').hidden=m!=='resize';$('quickHeight').disabled=$('quickLockRatio').checked;$('quickScaleLabel').hidden=m!=='upscale';$('quickFormatLabel').hidden=m==='background';$('quickImageFormat').value=m==='compress'?'image/jpeg':'image/png';$('quickImageQuality').value=m==='compress'?75:95;$('quickQualityValue').value=$('quickImageQuality').value+'%';$('quickQualityLabel').hidden=$('quickImageFormat').value==='image/png'||m==='background';$('proPhotoRun').textContent={compress:'Compress image',resize:'Resize image',upscale:'AI upscale',background:'Remove background'}[m];}document.body.dataset.route='tool';page.hidden=false;work.hidden=false;qa('[data-nav]').forEach(x=>x.setAttribute('aria-current',String(x.dataset.nav==='more')));window.scrollTo({top:0,behavior:'instant'});}
 qa('.premium-tool').forEach(b=>b.addEventListener('click',()=>{if(!$('proCancel').disabled||$('quickMerge').disabled||$('quickSplit').disabled)return;configureTool(b);}));function closeTool(){if(window.ssRoute('home',false,true)){page.hidden=true;clearImage();$('extra-tools').scrollIntoView({block:'start',behavior:'smooth'});}}q('.quick-back',page).onclick=closeTool;$('premium-close').onclick=closeTool;
 window.ssQuickImage=f=>{if(!window.ssRoute('home',false,true))return;const b=q('.premium-tool[data-mode=compress]');b.click();document.body.dataset.route='tool';document.body.dataset.quickImage='true';$('quickPageTitle').textContent='Quick image compress';$('premium-title').textContent='Quick image compress';$('quickFormatLabel').hidden=true;$('quickImageFormat').value='image/jpeg';$('quickQualityLabel').hidden=false;try{const dt=new DataTransfer();dt.items.add(f);$('proPhoto').files=dt.files;$('proPhoto').dispatchEvent(new Event('change'));}catch(_){$('proStatus').textContent='Please choose the image again.';}};
 new MutationObserver(()=>{const r=document.body.dataset.route;if(r!=='tool'){page.hidden=true;clearImage();for(const [id] of uploads){$(id).value='';const small=q('small',$(id).parentElement);if(small)small.textContent='Tap to browse or drop a file';}}if(!r.startsWith('quick'))$('quickProfile').hidden=true;}).observe(document.body,{attributes:true,attributeFilter:['data-route']});
@@ -5242,7 +5254,7 @@ async function cloudJob(f,im,up){
  if(controller.signal.aborted)throw new DOMException('Cancelled','AbortError');const output=await decodeBlob(result.blob);let b=result.blob;
  if(up){const scale=Number($('quickScale').value);if(output.naturalWidth!==result.prepared.width*scale||output.naturalHeight!==result.prepared.height*scale)throw Error('Unexpected output dimensions.');const type=$('quickImageFormat').value;if(type!=='image/png'){const cv=document.createElement('canvas');cv.width=output.naturalWidth;cv.height=output.naturalHeight;try{const g=cv.getContext('2d');if(type==='image/jpeg'){g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);}g.drawImage(output,0,0);b=await new Promise(r=>cv.toBlob(r,type,Number($('quickImageQuality').value)/100));if(!b||b.type!==type)throw Error('Export format unavailable. Choose PNG.');}finally{cv.width=cv.height=1;}}}
  else{if(output.naturalWidth!==result.prepared.width||output.naturalHeight!==result.prepared.height)throw Error('Unexpected cutout dimensions.');b=await window.ssComposeBackground(output,$('ssBgFormat').value,Number($('ssBgQuality').value)/100);if(controller.signal.aborted)throw new DOMException('Cancelled','AbortError');window.ssBgCut={file:f,reference:result.prepared.blob,cut:result.blob};window.ssResetBgBrush?.();}
- if(controller.signal.aborted)throw new DOMException('Cancelled','AbortError');stage.textContent=up?'AI upscale complete':'Background removed';detail.textContent=output.naturalWidth+' × '+output.naturalHeight+' px · '+((performance.now()-started)/1000).toFixed(1)+' sec';bar.value=100;return b;
+ if(controller.signal.aborted)throw new DOMException('Cancelled','AbortError');stage.textContent=up?'AI upscale complete':'Background removed';trackGA(up?'ai_upscale_completed':'background_removed');detail.textContent=output.naturalWidth+' × '+output.naturalHeight+' px · '+((performance.now()-started)/1000).toFixed(1)+' sec';bar.value=100;return b;
  }catch(e){const msg=controller.signal.aborted?(timedOut?'Timed out after 90 seconds.':'Cancelled locally; server work may continue.'):e.message;stage.textContent='Request stopped';detail.textContent=msg;throw Error(msg);}
  finally{clearTimeout(timer);clearInterval(tick);activeCancel=null;inputs.forEach(e=>e.disabled=false);sync();window.ssRefreshCloudUsage?.(true);}
 }
