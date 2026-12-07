@@ -1,0 +1,229 @@
+// SonicShrink AI v2 — dashboard-compatible ES module, no npm dependencies.
+const MODEL = '@cf/black-forest-labs/flux-2-klein-4b';
+const PROJECT = 'sonicshrink-pro';
+const ORIGINS = new Set(['https://weartrendora.com', 'https://www.weartrendora.com']);
+const GOOGLE_KEYS = 'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com';
+const APP_CHECK_PROJECT_NUMBER = '855399508068';
+const APP_CHECK_APP_ID = '1:855399508068:web:1fb07ca894df5b6f165771';
+const APP_CHECK_ISSUER = 'https://firebaseappcheck.googleapis.com/'+APP_CHECK_PROJECT_NUMBER;
+const APP_CHECK_JWKS = 'https://firebaseappcheck.googleapis.com/v1/jwks';
+const MAX_BODY = 2 * 1024 * 1024;
+const MAX_IMAGE = 1024 * 1024;
+const GLOBAL_DAILY = 10, USER_DAILY = 3, COOLDOWN = 30;
+let keys = new Map(), keysUntil = 0, keyFetch;
+class ApiError extends Error { constructor(status, message, retry) { super(message); this.status=status; this.retry=retry; } }
+/** @returns {never} */
+function fail(status, message, retry) { throw new ApiError(status,message,retry); }
+function headers(origin) {
+  const h = {'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Vary':'Origin'};
+  if (ORIGINS.has(origin)) Object.assign(h, {'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Methods':'POST, OPTIONS','Access-Control-Allow-Headers':'Authorization, Content-Type, X-Firebase-AppCheck','Access-Control-Expose-Headers':'Retry-After','Access-Control-Max-Age':'600'});
+  return h;
+}
+function reply(origin, status, payload, retry) {
+  const h=headers(origin); if(retry) h['Retry-After']=String(retry);
+  return new Response(JSON.stringify(payload),{status,headers:h});
+}
+function b64url(s) {
+  if (!/^[A-Za-z0-9_-]+$/.test(s)) throw new Error('Invalid encoding');
+  return Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+}
+function parse(s) { return JSON.parse(new TextDecoder().decode(b64url(s))); }
+async function loadKeys() {
+  if(Date.now()<keysUntil) return keys;
+  if(!keyFetch) keyFetch=(async()=>{
+    const r=await fetch(GOOGLE_KEYS,{signal:AbortSignal.timeout(8000)});
+    if(!r.ok) throw new Error('Key service unavailable');
+    const obj=await r.json(); const next=new Map();
+    for(const k of obj.keys||[]) if(k.kid && k.kty==='RSA' && (!k.alg||k.alg==='RS256')) next.set(k.kid,await crypto.subtle.importKey('jwk',k,{name:'RSASSA-PKCS1-v1_5',hash:'SHA-256'},false,['verify']));
+    if(!next.size) throw new Error('Empty key set');
+    const age=Number((r.headers.get('cache-control')||'').match(/max-age=(\d+)/)?.[1]||300);
+    keys=next; keysUntil=Date.now()+Math.max(0,Math.min(age,300))*1000; return keys;
+  })().finally(()=>{keyFetch=null;});
+  return keyFetch;
+}
+// Dedicated JWKS cache: do not mix Firebase Auth and App Check public keys.
+let acKeys = new Map(), acUntil = 0, acFetch;
+async function appCheckKeys() {
+  if (Date.now() < acUntil) return acKeys;
+  if (!acFetch) acFetch=(async()=>{
+    const r=await fetch(APP_CHECK_JWKS,{signal:AbortSignal.timeout(8000)});
+    if(!r.ok) throw Error('App Check key service unavailable');
+    const obj=await r.json(), next=new Map();
+    for(const k of obj.keys||[]) if(k.kid && k.kty==='RSA' && (!k.alg||k.alg==='RS256') && (!k.use||k.use==='sig')) next.set(k.kid,await crypto.subtle.importKey('jwk',k,{name:'RSASSA-PKCS1-v1_5',hash:'SHA-256'},false,['verify']));
+    if(!next.size) throw Error('Empty App Check key set');
+    const age=Number((r.headers.get('cache-control')||'').match(/max-age=(\d+)/i)?.[1]||300);
+    acKeys=next; acUntil=Date.now()+Math.max(0,Math.min(age,300))*1000; return acKeys;
+  })().finally(()=>{acFetch=null;});
+  return acFetch;
+}
+async function verifyAppCheck(req,env){
+  // Migration: old clients can continue in monitor mode. Invalid supplied tokens
+  // never pass. Set APP_CHECK_MODE=enforce only after production HTML is updated.
+  const mode=env.APP_CHECK_MODE||'monitor';
+  if(mode!=='monitor'&&mode!=='enforce')fail(503,'App Check mode is misconfigured.');
+  const token=req.headers.get('X-Firebase-AppCheck');
+  if(!token){console.info('App Check: missing');if(mode==='enforce')fail(401,'App security token required. Reload the website.');return false;}
+  let parts,h,p;const now=Math.floor(Date.now()/1000);
+  try{
+    if(token.length>8192)throw 0;
+    parts=token.split('.');if(parts.length!==3)throw 0;
+    h=parse(parts[0]);p=parse(parts[1]);
+    if(h.alg!=='RS256'||h.typ!=='JWT'||typeof h.kid!=='string'||!h.kid||p.iss!==APP_CHECK_ISSUER||!Array.isArray(p.aud)||!p.aud.includes('projects/'+APP_CHECK_PROJECT_NUMBER)||p.sub!==APP_CHECK_APP_ID||!Number.isFinite(p.exp)||p.exp<=now||(p.iat!==undefined&&(!Number.isFinite(p.iat)||p.iat>now+30||p.iat>=p.exp))||(p.nbf!==undefined&&(!Number.isFinite(p.nbf)||p.nbf>now)))throw 0;
+  }catch{console.info('App Check: invalid claims');fail(401,'App security verification failed. Reload the website.');}
+  let publicKeys;try{publicKeys=await appCheckKeys();}catch{fail(503,'App security verification temporarily unavailable.');}
+  const key=publicKeys.get(h.kid);let ok=false;
+  try{if(key)ok=await crypto.subtle.verify('RSASSA-PKCS1-v1_5',key,b64url(parts[2]),new TextEncoder().encode(parts[0]+'.'+parts[1]));}catch{}
+  if(!ok){console.info('App Check: invalid signature');fail(401,'App security verification failed. Reload the website.');}
+  console.info('App Check: verified');return true;
+}
+async function authenticate(request,env) {
+  const token=request.headers.get('Authorization')?.match(/^Bearer ([^ ]+)$/i)?.[1];
+  if(!token||token.length>8192) fail(401,'Sign in to use online AI.');
+  let parts,h,p; const now=Math.floor(Date.now()/1000);
+  try {
+    parts=token.split('.'); if(parts.length!==3) throw 0;
+    h=parse(parts[0]); p=parse(parts[1]);
+    if(h.alg!=='RS256'||typeof h.kid!=='string'||p.aud!==PROJECT||p.iss!==`https://securetoken.google.com/${PROJECT}`||typeof p.sub!=='string'||!p.sub||p.sub.length>128||![p.exp,p.iat,p.auth_time].every(Number.isFinite)||p.exp<=now||p.iat>now+30||p.auth_time>now+30||p.exp<=p.iat) throw 0;
+  } catch { fail(401,'Invalid or expired sign-in. Sign in again.'); }
+  let publicKeys; try { publicKeys=await loadKeys(); } catch { fail(503,'Sign-in verification temporarily unavailable.'); }
+  const key=publicKeys.get(h.kid); let ok=false;
+  try { if(key) ok=await crypto.subtle.verify('RSASSA-PKCS1-v1_5',key,b64url(parts[2]),new TextEncoder().encode(parts[0]+'.'+parts[1])); } catch {}
+  if(!ok) fail(401,'Invalid sign-in token. Sign in again.');
+  if(p.email_verified!==true) fail(403,'Verify your email before using online AI.');
+  // Optional private beta: set TEST_UID to your own Firebase Authentication UID.
+  if(env.TEST_UID && p.sub!==env.TEST_UID) fail(403,'AI is currently in private testing.');
+  await verifyAppCheck(request,env);
+  return p.sub;
+}
+async function readForm(req) {
+  const ct=req.headers.get('content-type')||'';
+  if(!/^multipart\/form-data\s*;/i.test(ct)) fail(415,'Expected an image upload.');
+  if(Number(req.headers.get('content-length'))>MAX_BODY) fail(413,'Upload is too large.');
+  if(!req.body) fail(400,'Missing upload.');
+  const reader=req.body.getReader(); const chunks=[]; let n=0;
+  try { while(true){const {done,value}=await reader.read(); if(done)break; n+=value.length; if(n>MAX_BODY){await reader.cancel();fail(413,'Upload is too large.');} chunks.push(value);} }
+  finally {reader.releaseLock();}
+  try {return await new Response(new Blob(chunks),{headers:{'Content-Type':ct}}).formData();} catch {fail(400,'Invalid upload form.');}
+}
+// Read dimensions from PNG IHDR or JPEG SOF, without fully decoding the image.
+function imageInfo(b) {
+  const v=new DataView(b.buffer,b.byteOffset,b.byteLength);
+  if(b.length>=24 && b[0]===137&&b[1]===80&&b[2]===78&&b[3]===71&&b[4]===13&&b[5]===10&&b[6]===26&&b[7]===10&&v.getUint32(8)===13&&v.getUint32(12)===0x49484452) return {mime:'image/png',width:v.getUint32(16),height:v.getUint32(20)};
+  if(b[0]===255&&b[1]===216){let i=2;while(i+3<b.length){if(b[i++]!==255)break;while(b[i]===255)i++;const m=b[i++];if(m===217||m===218)break;if(m===1||(m>=208&&m<=215))continue;if(i+2>b.length)break;const len=v.getUint16(i);if(len<2||i+len>b.length)break;if([192,193,194,195,197,198,199,201,202,203,205,206,207].includes(m)&&len>=8)return {mime:'image/jpeg',width:v.getUint16(i+5),height:v.getUint16(i+3)};i+=len;}}
+  return null;
+}
+const RESERVE_SQL=`INSERT INTO ai_usage (request_id, uid, day, created_at)
+SELECT ?, ?, ?, ?
+WHERE (SELECT count(*) FROM ai_usage WHERE day=?) < ?
+AND (SELECT count(*) FROM ai_usage WHERE day=? AND uid=?) < ?
+AND NOT EXISTS (SELECT 1 FROM ai_usage WHERE uid=? AND created_at>?)`;
+async function reserve(db,uid) {
+  const t=Math.floor(Date.now()/1000),day=new Date(t*1000).toISOString().slice(0,10);
+  // One atomic SQL write: concurrent requests cannot both claim the last slot.
+  const r=await db.prepare(RESERVE_SQL).bind(crypto.randomUUID(),uid,day,t,day,GLOBAL_DAILY,day,uid,USER_DAILY,uid,t-COOLDOWN).run();
+  if(!r.success) fail(503,'Usage protection unavailable.');
+  if(r.meta?.changes!==1){
+    const count=await db.prepare('SELECT count(*) AS total, count(CASE WHEN uid=? THEN 1 END) AS mine FROM ai_usage WHERE day=?').bind(uid,day).first();
+    if(count && (count.total>=GLOBAL_DAILY||count.mine>=USER_DAILY)) fail(429,'Daily AI limit reached. Try again after the UTC daily reset.', Math.max(1,Math.floor((Date.parse(day+'T00:00:00Z')+86400000-Date.now())/1000)+1));
+    fail(429,'Please wait before starting another AI edit.',COOLDOWN);
+  }
+}
+function encode64(b){let s='';for(let i=0;i<b.length;i+=16384)s+=String.fromCharCode(...b.subarray(i,i+16384));return btoa(s);}
+async function output(result){
+  let x=result?.image??result?.base64??result; let b;
+  if(typeof x==='string') { const s=x.replace(/^data:image\/(?:png|jpeg|webp);base64,/i,'');if(s.length>18*1024*1024)throw new Error('Output too large'); b=Uint8Array.from(atob(s),c=>c.charCodeAt(0)); }
+  else if(x instanceof ReadableStream||x instanceof Response)b=new Uint8Array(await new Response(x instanceof Response?x.body:x).arrayBuffer());
+  else if(x instanceof ArrayBuffer)b=new Uint8Array(x);
+  else if(ArrayBuffer.isView(x))b=new Uint8Array(x.buffer,x.byteOffset,x.byteLength);
+  else throw new Error('Unknown output');
+  if(!b.length||b.length>12*1024*1024)throw new Error('Invalid output size');
+  const info=imageInfo(b);const webp=b.length>=12&&new TextDecoder().decode(b.subarray(0,4))==='RIFF'&&new TextDecoder().decode(b.subarray(8,12))==='WEBP';
+  if(!info&&!webp)throw new Error('Invalid output image');
+  return {image:encode64(b),mimeType:info?.mime||'image/webp',...(info?{width:info.width,height:info.height}:{})};
+}
+// Separate image-tool budget; existing /api/edit quota is unchanged.
+const IMAGE_GLOBAL_DAILY=10, IMAGE_USER_DAILY=5, IMAGE_COOLDOWN=15;
+async function reserveImage(db,uid) {
+  const t=Math.floor(Date.now()/1000),day=new Date(t*1000).toISOString().slice(0,10);
+  const sql=RESERVE_SQL.replaceAll('ai_usage','image_usage');
+  const r=await db.prepare(sql).bind(crypto.randomUUID(),uid,day,t,day,IMAGE_GLOBAL_DAILY,day,uid,IMAGE_USER_DAILY,uid,t-IMAGE_COOLDOWN).run();
+  if(!r.success)fail(503,'Image usage protection unavailable.');
+  if(r.meta?.changes!==1){
+    const c=await db.prepare('SELECT count(*) AS total, count(CASE WHEN uid=? THEN 1 END) AS mine FROM image_usage WHERE day=?').bind(uid,day).first();
+    if(c&&(c.total>=IMAGE_GLOBAL_DAILY||c.mine>=IMAGE_USER_DAILY))fail(429,'Daily image tools limit reached. Resets at 05:30 IST.',Math.max(1,Math.ceil((Date.parse(day+'T00:00:00Z')+86400000-Date.now())/1000)));
+    fail(429,'Please wait before using another image tool.',IMAGE_COOLDOWN);
+  }
+}
+async function imageTool(req,env,origin,path){
+  try{
+    if(!env.IMAGES||!env.DB||!env.TEST_UID)fail(503,'Image tools private testing is not configured.');
+    const uid=await authenticate(req,env);
+    const f=await readForm(req),image=f.get('image'),up=path==='/api/upscale',scale=f.get('scale');
+    const fields=up?['image','scale']:['image'];
+    if([...f.keys()].length!==fields.length||!fields.every(k=>f.getAll(k).length===1)||(up&&scale!=='2'&&scale!=='4'))fail(400,'Invalid image tool request.');
+    if(!(image instanceof Blob)||image.size<24||image.size>MAX_IMAGE)fail(400,'Upload a JPEG or PNG under 1 MB.');
+    const info=imageInfo(new Uint8Array(await image.arrayBuffer()));
+    if(!info||info.mime!==image.type||!info.width||!info.height||Math.max(info.width,info.height)>1024)fail(400,'Use JPEG or PNG, up to 1024 pixels per side for this beta.');
+    if(req.signal.aborted)fail(400,'Request cancelled.');
+    await reserveImage(env.DB,uid);
+    let r;
+    try{
+      const options=up?{width:info.width*Number(scale),height:info.height*Number(scale),fit:{mode:'scale-up',upscale:'generate'}}:{segment:'foreground'};
+      r=(await env.IMAGES.input(image.stream()).transform(options).output({format:'image/png'})).response();
+    }catch(e){
+      if(/9422|429|quota|rate.?limit/i.test(String(e?.message)))fail(429,'Cloudflare Images quota or capacity limit reached.');
+      console.warn('Images transform failed',String(e?.code||''));fail(502,'Image processing failed. Check Images availability and Worker logs.');
+    }
+    if(!r.ok||!r.body||!/^image\/png(?:;|$)/i.test(r.headers.get('content-type')||''))fail(502,'Image service did not return a PNG.');
+    const h=new Headers(headers(origin));h.set('Content-Type','image/png');
+    return new Response(r.body,{status:200,headers:h});
+  }catch(e){if(e instanceof ApiError)return reply(origin,e.status,{error:e.message,...(e.retry?{retryAfter:e.retry}:{})},e.retry);console.warn('Image tool request failed');return reply(origin,503,{error:'Image tools temporarily unavailable.'});}
+}
+
+export default {async fetch(req,env){
+  const origin=req.headers.get('Origin'), path=new URL(req.url).pathname;
+  if(req.method==='GET'&&(path==='/'||path==='/health')) return reply(origin,200,{service:'SonicShrink AI v2',ready:!!(env.AI&&env.DB),model:MODEL,imagesReady:!!(env.IMAGES&&env.DB&&env.TEST_UID)});
+  if(!ORIGINS.has(origin)) return reply(origin,403,{error:'Origin not allowed.'});
+  // Read-only credits: authenticates with the same private-beta gate; reserves no requests.
+  if(path==='/api/usage'){
+    if(req.method==='OPTIONS')return new Response(null,{status:204,headers:headers(origin)});
+    if(req.method!=='POST')return reply(origin,405,{error:'Use POST /api/usage.'});
+    try{
+      if(!env.DB)fail(503,'Usage database is not configured.');
+      const uid=await authenticate(req,env),day=new Date().toISOString().slice(0,10);
+      const count=async(table,userLimit,globalLimit)=>{
+        // Table names are fixed constants, never request-controlled.
+        const c=await env.DB.prepare(`SELECT count(*) AS total, count(CASE WHEN uid=? THEN 1 END) AS mine FROM ${table} WHERE day=?`).bind(uid,day).first();
+        if(!c||!Number.isFinite(Number(c.mine))||!Number.isFinite(Number(c.total)))fail(503,'Usage temporarily unavailable.');
+        return {dailyLimit:userLimit,remaining:Math.max(0,Math.min(userLimit-Number(c.mine),globalLimit-Number(c.total)))};
+      };
+      const [styles,images]=await Promise.all([count('ai_usage',USER_DAILY,GLOBAL_DAILY),count('image_usage',IMAGE_USER_DAILY,IMAGE_GLOBAL_DAILY)]);
+      return reply(origin,200,{styles,images,appCheckVerified:!!req.headers.get('X-Firebase-AppCheck'),resetAt:new Date(Date.parse(day+'T00:00:00Z')+86400000).toISOString()});
+    }catch(e){if(e instanceof ApiError)return reply(origin,e.status,{error:e.message});return reply(origin,503,{error:'Usage temporarily unavailable.'});}
+  }
+  if(path==='/api/remove-bg'||path==='/api/upscale'){
+    if(req.method==='OPTIONS')return new Response(null,{status:204,headers:headers(origin)});
+    if(req.method!=='POST')return reply(origin,405,{error:'Use POST.'});
+    return imageTool(req,env,origin,path);
+  }
+  if(path!=='/api/edit')return reply(origin,404,{error:'Not found. Use POST /api/edit.'});
+  if(req.method==='OPTIONS')return new Response(null,{status:204,headers:headers(origin)});
+  if(req.method!=='POST')return reply(origin,405,{error:'Use POST /api/edit.'});
+  try{
+    if(!env.AI||!env.DB)fail(503,'AI or usage database binding is missing.');
+    const uid=await authenticate(req,env);
+    const f=await readForm(req); const image=f.get('image'), prompt=f.get('prompt'),w=f.get('width'),h=f.get('height');
+    if([...f.keys()].length!==4||!['image','prompt','width','height'].every(k=>f.getAll(k).length===1)||typeof prompt!=='string'||!prompt.trim()||prompt.length>1200||typeof w!=='string'||typeof h!=='string'||!['512','768','1024'].includes(w)||!['512','768','1024'].includes(h))fail(400,'Invalid prompt or output size.');
+    if(!(image instanceof Blob)||image.size<24||image.size>MAX_IMAGE)fail(400,'Upload a JPEG or PNG reference under 1 MB.');
+    const info=imageInfo(new Uint8Array(await image.arrayBuffer()));
+    if(!info||info.mime!==image.type||!info.width||!info.height||Math.max(info.width,info.height)>512)fail(400,'Reference must be JPEG or PNG, at most 512 pixels per side.');
+    if(req.signal.aborted)fail(400,'Request cancelled.');
+    await reserve(env.DB,uid);
+    const input=new FormData();input.append('prompt',prompt.trim());input.append('width',w);input.append('height',h);input.append('input_image_0',image,info.mime==='image/png'?'reference.png':'reference.jpg');
+    const body=new Response(input);
+    let result;
+    try {result=await env.AI.run(MODEL,{multipart:{body:body.body,contentType:body.headers.get('content-type')}});}
+    catch(e){if(/429|rate.?limit|quota|capacity|3036/i.test(String(e?.message)))fail(429,'AI capacity or account quota reached.',60);console.warn('AI inference failed');fail(502,'AI service could not complete this edit. Try again later.');}
+    return reply(origin,200,await output(result));
+  }catch(e){if(e instanceof ApiError)return reply(origin,e.status,{error:e.message,...(e.retry?{retryAfter:e.retry}:{})},e.retry); console.warn('AI service request failed');return reply(origin,503,{error:'AI service temporarily unavailable.'});}
+}};
