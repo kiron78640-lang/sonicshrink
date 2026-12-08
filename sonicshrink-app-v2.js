@@ -710,6 +710,9 @@
       if (state.mediaType !== type) { state.files = []; state.mediaType = type; }
       state.files.push(...incoming);
       state.activeIndex = 0;
+      // Load codec only after a media file is selected, not during home-page load.
+      if (type === 'audio' || state.videoMode === 'extract') void ssFastMp3Core();
+      else if (type === 'video' && window.VideoEncoder && window.VideoDecoder && state.videoMode !== 'gif') void ssFastCore();
 
       trackGA("files_selected", { media_type: type, file_count: state.files.length });
       
@@ -946,8 +949,8 @@
       const list = [
         { mime: "video/mp4;codecs=avc1.42E01E,mp4a.40.2", ext: "mp4", label: "MP4" },
         { mime: "video/mp4", ext: "mp4", label: "MP4" },
-        { mime: "video/webm;codecs=vp9,opus", ext: "webm", label: "WebM" },
         { mime: "video/webm;codecs=vp8,opus", ext: "webm", label: "WebM" },
+        { mime: "video/webm;codecs=vp9,opus", ext: "webm", label: "WebM" },
         { mime: "video/webm", ext: "webm", label: "WebM" }
       ];
       if (typeof MediaRecorder !== "undefined" && typeof MediaRecorder.isTypeSupported === "function") {
@@ -1369,7 +1372,129 @@
       return out;
     }
 
+    /* Fast Processing V3: lazy, version-pinned browser codecs; existing engines remain fallback. */
+    const ssFastVersion = '1.59.0';
+    const ssFastCDN = 'https://cdn.jsdelivr.net/npm/';
+    let ssFastCorePromise, ssFastMp3Promise;
+    function ssFastLoadScript(url, ready) {
+      if (ready()) return Promise.resolve();
+      return new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = url; script.async = true; script.crossOrigin = 'anonymous';
+        let settled = false;
+        const finish = (ok) => {
+          if (settled) return; settled = true; clearTimeout(timer);
+          script.onload = script.onerror = null;
+          if (ok && ready()) resolve();
+          else { script.remove(); reject(new Error('Fast codec unavailable')); }
+        };
+        const timer = setTimeout(() => finish(false), 7000);
+        script.onload = () => finish(true); script.onerror = () => finish(false);
+        document.head.appendChild(script);
+      });
+    }
+    function ssFastCore() {
+      if (!ssFastCorePromise) ssFastCorePromise = ssFastLoadScript(
+        `${ssFastCDN}mediabunny@${ssFastVersion}/dist/bundles/mediabunny.min.js`,
+        () => !!window.Mediabunny?.Conversion
+      ).catch(() => ssFastLoadScript(
+        `${ssFastCDN}mediabunny@${ssFastVersion}/dist/bundles/mediabunny.min.cjs`,
+        () => !!window.Mediabunny?.Conversion
+      )).then(() => window.Mediabunny).catch(() => null);
+      return ssFastCorePromise;
+    }
+    async function ssFastMp3Core() {
+      if (!ssFastMp3Promise) ssFastMp3Promise = (async () => {
+        const M = await ssFastCore();
+        if (!M || !window.WebAssembly || !window.Worker || !window.AudioBuffer) return null;
+        if (!(await M.canEncodeAudio('mp3'))) {
+          await ssFastLoadScript(`${ssFastCDN}@mediabunny/mp3-encoder@${ssFastVersion}/dist/bundles/mediabunny-mp3-encoder.min.js`, () => !!window.MediabunnyMp3Encoder?.registerMp3Encoder);
+          window.MediabunnyMp3Encoder.registerMp3Encoder();
+        }
+        return M;
+      })().catch(() => null);
+      return ssFastMp3Promise;
+    }
+    function ssFastCheck() { if (state.jobCancelled) throw new Error('CANCELLED'); }
+    async function ssFastEncodeMp3(buffers, sr, channels, kbps, progress) {
+      // LAME accepts only MPEG sample rates and bitrate combinations; preserve legacy handling for others.
+      const rates = [8000,11025,12000,16000,22050,24000,32000,44100,48000];
+      const bitrates = sr >= 32000 ? [32,40,48,56,64,80,96,112,128,160,192,224,256,320] : [8,16,24,32,40,48,56,64,80,96,112,128,144,160];
+      if (!rates.includes(sr) || !bitrates.includes(kbps)) return null;
+      if (!buffers[0]?.length) return null;
+      const M = await ssFastMp3Core(); ssFastCheck();
+      if (!M) return null;
+      let output, done = false;
+      try {
+        const target = new M.BufferTarget();
+        output = new M.Output({format:new M.Mp3OutputFormat(),target});
+        const source = new M.AudioBufferSource({codec:'mp3',bitrate:kbps*1000});
+        output.addAudioTrack(source);
+        state.cancelEncoding = () => { Promise.resolve(output.cancel()).catch(()=>{}); };
+        await output.start(); ssFastCheck();
+        // Feed bounded PCM chunks instead of creating another full-size audio copy.
+        const n = buffers[0].length, chunk = sr * 2;
+        for (let pos=0; pos<n; pos+=chunk) {
+          ssFastCheck();
+          const end=Math.min(n,pos+chunk);
+          const b=new AudioBuffer({length:end-pos,numberOfChannels:channels,sampleRate:sr});
+          for(let c=0;c<channels;c++) b.copyToChannel(buffers[c].subarray(pos,end),c);
+          await source.add(b); ssFastCheck();
+          progress?.(Math.min(98,Math.round(end/n*98)));
+        }
+        source.close(); await output.finalize(); ssFastCheck();
+        if(!target.buffer?.byteLength) throw new Error('Empty fast MP3 output');
+        done=true; progress?.(100);
+        return new Blob([target.buffer],{type:'audio/mpeg'});
+      } catch(err) {
+        ssFastCheck(); console.warn('[SonicShrink] MP3 fast path fallback:',err); return null;
+      } finally {
+        if(output&&!done) try { await output.cancel(); } catch(_){}
+        state.cancelEncoding=null;
+      }
+    }
+    async function ssFastEncodeVideo(file, opts, progress) {
+      if(!window.VideoEncoder || !window.VideoDecoder || opts.speed!==1 || state.videoFx!=='none') return null;
+      const M=await ssFastCore(); ssFastCheck(); if(!M) return null;
+      let input, output, conversion, done=false;
+      try {
+        input=new M.Input({source:new M.BlobSource(file),formats:M.ALL_FORMATS});
+        const videoTrack=await input.getPrimaryVideoTrack();
+        const audioTrack=opts.muted?null:await input.getPrimaryAudioTrack();
+        ssFastCheck(); if(!videoTrack) return null;
+        const target=new M.BufferTarget();
+        const mp4=opts.codec.ext==='mp4';
+        output=new M.Output({format:mp4?new M.Mp4OutputFormat():new M.WebMOutputFormat(),target});
+        const video={width:opts.width,height:opts.height,fit:'contain',frameRate:opts.fps,codec:mp4?'avc':'vp8',bitrate:opts.bps,hardwareAcceleration:'no-preference',forceTranscode:true};
+        const audio=opts.muted?{discard:true}:{codec:mp4?'aac':'opus',bitrate:96000,numberOfChannels:2};
+        conversion=await M.Conversion.init({input,output,video,audio,tracks:'primary',trim:{start:opts.start,end:opts.end},showWarnings:false,tags:{}});
+        ssFastCheck();
+        // Never silently drop the selected video or its primary audio track.
+        const used=conversion.utilizedTracks||[];
+        if(!conversion.isValid || !used.some(t=>t.id===videoTrack.id) || (audioTrack&&!used.some(t=>t.id===audioTrack.id))) return null;
+        state.cancelEncoding=()=>{Promise.resolve(conversion.cancel()).catch(()=>{});};
+        let last=-1;
+        conversion.onProgress=(p)=>{const pct=Math.min(99,Math.max(0,Math.round(p*100)));if(pct!==last&&!state.jobCancelled){last=pct;progress?.(pct);}};
+        await conversion.execute(); ssFastCheck();
+        if(!target.buffer?.byteLength) throw new Error('Empty fast video output');
+        done=true; progress?.(100);
+        return new Blob([target.buffer],{type:mp4?'video/mp4':'video/webm'});
+      } catch(err) {
+        ssFastCheck(); console.warn('[SonicShrink] Video fast path fallback:',err);return null;
+      } finally {
+        if(!done) {try {if(conversion) await conversion.cancel();else if(output) await output.cancel();}catch(_){}}
+        try {input?.dispose();}catch(_){}
+        state.cancelEncoding=null;
+      }
+    }
+
     async function encodeMp3WithWorkers(channelBuffers, sampleRate, numChannels, kbps, onProgress) {
+      ssFastCheck();
+      const fast = await ssFastEncodeMp3(channelBuffers, sampleRate, numChannels, kbps, onProgress);
+      ssFastCheck();
+      if (fast) return fast;
+      // Compatibility mode uses the original LameJS workers.
+      onProgress?.(0);
       const lameSrc = await getLameScriptText();
       return new Promise((resolve, reject) => {
         if (state.jobCancelled) return reject(new Error("CANCELLED"));
@@ -1421,7 +1546,8 @@
           const left = floatTo16BitPCM(channelBuffers[0].subarray(start, end));
           const right = numChannels === 2 ? floatTo16BitPCM(channelBuffers[1].subarray(start, end)) : null;
 
-          const worker = new Worker(blobUrl);
+          let worker;
+          try { worker = new Worker(blobUrl); } catch(err) { cleanup(); reject(err); return; }
           state.activeWorkers.push(worker);
           worker.onmessage = (ev) => {
             if (state.jobCancelled) { worker.terminate(); return; }
@@ -1529,12 +1655,22 @@
       }
 
       const finalDuration = ch0.length / sr;
-      const kbps = getEffectiveAudioKbps(finalDuration);
+      let kbps = getEffectiveAudioKbps(finalDuration);
 
       if ($("turboSpeedToggle")?.checked && forceMono && kbps <= 64 && sr > 32000) {
         ch0 = fastResampleByFactor(ch0, sr / 24000);
         sr = 24000;
       }
+      // Target estimates can be nonstandard. Use a legal CBR bitrate at or below the target.
+      // At very low bitrates use a legal lower sample rate; leave higher-quality presets alone.
+      if (kbps < 32 && sr >= 32000) {
+        ch0 = fastResampleByFactor(ch0, sr / 24000);
+        if (ch1) ch1 = fastResampleByFactor(ch1, sr / 24000);
+        sr=24000;
+      }
+      const supported = sr >= 32000 ? [32,40,48,56,64,80,96,112,128,160,192,224,256,320] : [8,16,24,32,40,48,56,64,80,96,112,128,144,160];
+      if (state.audioMode === 'target') kbps = supported.filter(k => k <= kbps).pop() || supported[0];
+      else kbps = supported.reduce((best,k) => Math.abs(k-kbps)<Math.abs(best-kbps)?k:best,supported[0]);
 
       const buffers = outChannels === 2 ? [ch0, ch1] : [ch0];
       const mp3Blob = await encodeMp3WithWorkers(buffers, sr, outChannels, kbps, onProgress);
@@ -1578,10 +1714,14 @@
         if(fps===24)bps=Math.round(bps*.86);
         if(state.videoMode==="vtarget"){const val=Math.max(.2,Number($("videoTargetVal").value)||8),bytes=val*($("videoTargetUnit").value==="MB"?1048576:1024);bps=Math.max(180000,Math.floor(bytes*8/outDur*.9)-(muted?0:96000));if(bps<500000)h=480;else if(bps<1400000)h=720;}
         const scale=Math.min(1,h/video.videoHeight);cv.width=Math.max(2,Math.round(video.videoWidth*scale/2)*2);cv.height=Math.max(2,Math.round(video.videoHeight*scale/2)*2);const height=cv.height,g=cv.getContext("2d",{alpha:false,desynchronized:true});
+        const fast = await ssFastEncodeVideo(file,{speed,fps,muted,start,end,codec,bps,width:cv.width,height},onProgress);
+        ssFastCheck();
+        if(fast) return {blob:fast,filename:`${file.name.replace(/\.[^.]+$/,"")}_sonicshrink_${height}p.${codec.ext}`,originalSize:file.size,isAudio:false};
+        onProgress(0);
         if(start>.001){video.currentTime=start;await waitFor("seeked",()=>!video.seeking&&video.readyState>=2&&Math.abs(video.currentTime-start)<.1);}
         g.filter=getVideoFxFilter(state.videoFx);g.drawImage(video,0,0,cv.width,cv.height);stream=cv.captureStream(fps);
         if(!muted){ac=new (window.AudioContext||window.webkitAudioContext)();await ac.resume();const dest=ac.createMediaStreamDestination();ac.createMediaElementSource(video).connect(dest);dest.stream.getAudioTracks().forEach(t=>stream.addTrack(t));}else video.muted=true;
-        rec=new MediaRecorder(stream,{mimeType:codec.mime,videoBitsPerSecond:bps});state.activeRecorder=rec;const chunks=[];
+        rec=new MediaRecorder(stream,{mimeType:codec.mime,videoBitsPerSecond:bps,...(muted?{}:{audioBitsPerSecond:96000})});state.activeRecorder=rec;const chunks=[];
         const result=await new Promise((resolve,reject)=>{
           let done=false,lastTime=video.currentTime,lastChange=performance.now();
           const finish=(err)=>{if(done)return;done=true;clearInterval(watch);clearTimeout(timer);video.pause();if(err)reject(err);else if(state.jobCancelled)reject(new Error("CANCELLED"));else if(!chunks.length)reject(new Error("No video data was recorded."));else resolve(new Blob(chunks,{type:rec.mimeType.split(";")[0]}));};
