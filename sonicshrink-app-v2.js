@@ -712,7 +712,7 @@
       state.activeIndex = 0;
       // Load codec only after a media file is selected, not during home-page load.
       if (type === 'audio' || state.videoMode === 'extract') void ssFastMp3Core();
-      else if (type === 'video' && window.VideoEncoder && window.VideoDecoder && state.videoMode !== 'gif') void ssFastCore();
+      // Video codec loads in the dedicated worker when processing begins.
 
       trackGA("files_selected", { media_type: type, file_count: state.files.length });
       
@@ -1453,39 +1453,64 @@
         state.cancelEncoding=null;
       }
     }
+    // V3.1: isolate WebCodecs conversion, muxing and frame callbacks from the UI.
     async function ssFastEncodeVideo(file, opts, progress) {
-      if(!window.VideoEncoder || !window.VideoDecoder || opts.speed!==1 || state.videoFx!=='none') return null;
-      const M=await ssFastCore(); ssFastCheck(); if(!M) return null;
-      let input, output, conversion, done=false;
-      try {
-        input=new M.Input({source:new M.BlobSource(file),formats:M.ALL_FORMATS});
-        const videoTrack=await input.getPrimaryVideoTrack();
-        const audioTrack=opts.muted?null:await input.getPrimaryAudioTrack();
-        ssFastCheck(); if(!videoTrack) return null;
-        const target=new M.BufferTarget();
-        const mp4=opts.codec.ext==='mp4';
-        output=new M.Output({format:mp4?new M.Mp4OutputFormat():new M.WebMOutputFormat(),target});
-        const video={width:opts.width,height:opts.height,fit:'contain',frameRate:opts.fps,codec:mp4?'avc':'vp8',bitrate:opts.bps,hardwareAcceleration:'no-preference',forceTranscode:true};
-        const audio=opts.muted?{discard:true}:{codec:mp4?'aac':'opus',bitrate:96000,numberOfChannels:2};
-        conversion=await M.Conversion.init({input,output,video,audio,tracks:'primary',trim:{start:opts.start,end:opts.end},showWarnings:false,tags:{}});
-        ssFastCheck();
-        // Never silently drop the selected video or its primary audio track.
-        const used=conversion.utilizedTracks||[];
-        if(!conversion.isValid || !used.some(t=>t.id===videoTrack.id) || (audioTrack&&!used.some(t=>t.id===audioTrack.id))) return null;
-        state.cancelEncoding=()=>{Promise.resolve(conversion.cancel()).catch(()=>{});};
-        let last=-1;
-        conversion.onProgress=(p)=>{const pct=Math.min(99,Math.max(0,Math.round(p*100)));if(pct!==last&&!state.jobCancelled){last=pct;progress?.(pct);}};
-        await conversion.execute(); ssFastCheck();
-        if(!target.buffer?.byteLength) throw new Error('Empty fast video output');
-        done=true; progress?.(100);
-        return new Blob([target.buffer],{type:mp4?'video/mp4':'video/webm'});
-      } catch(err) {
-        ssFastCheck(); console.warn('[SonicShrink] Video fast path fallback:',err);return null;
-      } finally {
-        if(!done) {try {if(conversion) await conversion.cancel();else if(output) await output.cancel();}catch(_){}}
-        try {input?.dispose();}catch(_){}
-        state.cancelEncoding=null;
-      }
+      if(!window.Worker || !window.VideoEncoder || !window.VideoDecoder || opts.speed!==1 || state.videoFx!=='none') return null;
+      ssFastCheck();
+      const moduleUrl = `${ssFastCDN}mediabunny@${ssFastVersion}/dist/bundles/mediabunny.min.mjs`;
+      const code = `
+        self.onmessage = async ({data:{file,opts,moduleUrl}}) => {
+          let input, output, conversion, done=false;
+          try {
+            const M=await import(moduleUrl);
+            if(!self.VideoEncoder || !self.VideoDecoder) throw Error('Worker codecs unavailable');
+            input=new M.Input({source:new M.BlobSource(file),formats:M.ALL_FORMATS});
+            const videoTrack=await input.getPrimaryVideoTrack(), audioTrack=opts.muted?null:await input.getPrimaryAudioTrack();
+            if(!videoTrack) throw Error('Missing video track');
+            const target=new M.BufferTarget(), mp4=opts.codec.ext==='mp4';
+            output=new M.Output({format:mp4?new M.Mp4OutputFormat():new M.WebMOutputFormat(),target});
+            const video={width:opts.width,height:opts.height,fit:'contain',frameRate:opts.fps,codec:mp4?'avc':'vp8',bitrate:opts.bps,hardwareAcceleration:'prefer-hardware',forceTranscode:true};
+            const audio=opts.muted?{discard:true}:{codec:mp4?'aac':'opus',bitrate:96000,numberOfChannels:2};
+            conversion=await M.Conversion.init({input,output,video,audio,tracks:'primary',trim:{start:opts.start,end:opts.end},showWarnings:false,tags:{}});
+            const used=conversion.utilizedTracks||[];
+            if(!conversion.isValid || !used.some(t=>t.id===videoTrack.id) || (audioTrack&&!used.some(t=>t.id===audioTrack.id))) throw Error('Unsupported track configuration');
+            let last=0;
+            conversion.onProgress=p=>{const now=performance.now();if(now-last>=150){last=now;self.postMessage({type:'progress',pct:Math.min(99,Math.round(p*100))});}};
+            self.postMessage({type:'started'});
+            await conversion.execute();
+            const buffer=target.buffer;
+            if(!buffer?.byteLength) throw Error('Empty fast video output');
+            const check=new M.Input({source:new M.BlobSource(new Blob([buffer])),formats:M.ALL_FORMATS});
+            try {
+              if(!await check.getPrimaryVideoTrack() || (audioTrack && !await check.getPrimaryAudioTrack())) throw Error('Output is missing a track');
+              const duration=await check.computeDuration();
+              const expected=opts.end-opts.start;
+              if(!Number.isFinite(duration)||Math.abs(duration-expected)>Math.max(.5,expected*.03)) throw Error('Unexpected output duration');
+            } finally {check.dispose();}
+            done=true;self.postMessage({type:'done',buffer},[buffer]);
+          } catch(e) {self.postMessage({type:'fallback',message:e?.message||'Fast video unavailable'});}
+          finally {if(!done)try{if(conversion)await conversion.cancel();else if(output)await output.cancel();}catch(_){};try{input?.dispose();}catch(_){} }
+        };`;
+      let worker,url;
+      try {url=URL.createObjectURL(new Blob([code],{type:'text/javascript'}));worker=new Worker(url,{type:'module'});}
+      catch(e){if(url)URL.revokeObjectURL(url);return null;}
+      return new Promise((resolve,reject)=>{
+        let settled=false, timeout;
+        const finish=(value,error)=>{if(settled)return;settled=true;clearTimeout(timeout);worker.terminate();URL.revokeObjectURL(url);state.cancelEncoding=null;error?reject(error):resolve(value);};
+        const arm=(ms)=>{clearTimeout(timeout);timeout=setTimeout(()=>finish(null),ms);};
+        state.cancelEncoding=()=>finish(null,new Error('CANCELLED'));
+        worker.onerror=()=>finish(null);
+        worker.onmessageerror=()=>finish(null);
+        worker.onmessage=({data})=>{
+          if(state.jobCancelled){finish(null,new Error('CANCELLED'));return;}
+          if(data.type==='started'){arm(60000);return;}
+          if(data.type==='progress'){arm(60000);progress?.(data.pct);return;}
+          if(data.type==='done'){finish(new Blob([data.buffer],{type:opts.codec.ext==='mp4'?'video/mp4':'video/webm'}));return;}
+          if(data.type==='fallback'){console.warn('[SonicShrink] Worker video fallback:',data.message);finish(null);}
+        };
+        arm(20000);
+        try{worker.postMessage({file,opts,moduleUrl});}catch(e){finish(null);}
+      });
     }
 
     async function encodeMp3WithWorkers(channelBuffers, sampleRate, numChannels, kbps, onProgress) {
@@ -1718,13 +1743,14 @@
         ssFastCheck();
         if(fast) return {blob:fast,filename:`${file.name.replace(/\.[^.]+$/,"")}_sonicshrink_${height}p.${codec.ext}`,originalSize:file.size,isAudio:false};
         onProgress(0);
+        $("outWaveTag").textContent = "Compatibility mode";
         if(start>.001){video.currentTime=start;await waitFor("seeked",()=>!video.seeking&&video.readyState>=2&&Math.abs(video.currentTime-start)<.1);}
         g.filter=getVideoFxFilter(state.videoFx);g.drawImage(video,0,0,cv.width,cv.height);stream=cv.captureStream(fps);
         if(!muted){ac=new (window.AudioContext||window.webkitAudioContext)();await ac.resume();const dest=ac.createMediaStreamDestination();ac.createMediaElementSource(video).connect(dest);dest.stream.getAudioTracks().forEach(t=>stream.addTrack(t));}else video.muted=true;
         rec=new MediaRecorder(stream,{mimeType:codec.mime,videoBitsPerSecond:bps,...(muted?{}:{audioBitsPerSecond:96000})});state.activeRecorder=rec;const chunks=[];
         const result=await new Promise((resolve,reject)=>{
           let done=false,lastTime=video.currentTime,lastChange=performance.now();
-          const finish=(err)=>{if(done)return;done=true;clearInterval(watch);clearTimeout(timer);video.pause();if(err)reject(err);else if(state.jobCancelled)reject(new Error("CANCELLED"));else if(!chunks.length)reject(new Error("No video data was recorded."));else resolve(new Blob(chunks,{type:rec.mimeType.split(";")[0]}));};
+          const finish=(err)=>{if(done)return;done=true;clearInterval(watch);clearTimeout(timer);video.pause();if(err)reject(err);else if(state.jobCancelled)reject(new Error("CANCELLED"));else if(!chunks.length)reject(new Error("No video data was recorded."));else if(video.currentTime<end-Math.max(.2,clipDur*.02)&&!video.ended)reject(new Error("Video encoder stopped before the clip finished. Try a lower resolution."));else resolve(new Blob(chunks,{type:rec.mimeType.split(";")[0]}));};
           const stop=()=>{if(rec.state!=="inactive")rec.stop();};rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};rec.onstop=()=>finish();rec.onerror=e=>finish(e.error||new Error("Video encoder failed."));video.onerror=()=>finish(new Error("Video playback failed."));video.onended=stop;
           const tick=()=>{if(done)return;if(state.jobCancelled){stop();return;}if(video.currentTime>=end-.02){stop();return;}if(video.currentTime!==lastTime){lastTime=video.currentTime;lastChange=performance.now();}else if(performance.now()-lastChange>12000){finish(new Error("Video playback stalled. Keep this tab active."));return;}if(video.readyState>=2){g.drawImage(video,0,0,cv.width,cv.height);onProgress(Math.min(99,Math.round((video.currentTime-start)/clipDur*100)));}};
           timer=setTimeout(()=>finish(new Error("Video processing timed out.")),Math.max(30000,outDur*2500+15000));
@@ -1785,6 +1811,7 @@
       if (!state.files.length || $("processBtn").disabled) return;
       if(state.mediaType==="audio" && state.audioMode==="target" && (!Number.isFinite(Number($("audioTargetVal").value)) || Number($("audioTargetVal").value)<0.05)){showToast("Enter a valid target size.");$("audioTargetVal").focus();return;}
       stopSelectionPreview();
+      document.querySelectorAll("video").forEach(v=>{try{v.pause();}catch(_){}});
       state.jobCancelled = false;
       const btn = $("processBtn");
       btn.disabled = true;
@@ -1800,6 +1827,14 @@
       state.batchOutputs = [];
 
       const tStart = performance.now();
+      let lastProgressPaint=0;
+      const paintProgress=(overall,label)=>{
+        const now=performance.now();
+        if(overall<100 && now-lastProgressPaint<150) return;
+        lastProgressPaint=now;
+        $("progressFill").style.width=`${overall}%`; $("progressPct").textContent=`${overall}%`;
+        $("liveCompressStage").textContent=label;
+      };
       const timerId = setInterval(() => { $("liveCompressState").textContent = `${((performance.now() - tStart) / 1000).toFixed(1)}s`; }, 250);
 
       try {
@@ -1812,8 +1847,7 @@
             const out = await processSingleAudioFile(state.files[i], i === state.activeIndex, (encPct) => {
               const mapped = 25 + Math.round(encPct * 0.75);
               const overall = Math.round(((i + mapped / 100) / state.files.length) * 100);
-              $("progressFill").style.width = `${overall}%`; $("progressPct").textContent = `${overall}%`;
-              $("liveCompressStage").textContent = `Encoding MP3 (${overall}%)…`;
+              paintProgress(overall, `Encoding MP3 (${overall}%)…`);
             });
             if(state.jobCancelled) throw new Error("CANCELLED"); state.batchOutputs.push(out);
           }
@@ -1846,9 +1880,9 @@
           $("downloadZipBatchBtn").classList.toggle("hidden", state.batchOutputs.length <= 1);
           setupShareButton(first.blob, first.filename);
           $("resultBox").classList.remove("hidden");
-          requestAnimationFrame(() => $("resultBox").scrollIntoView({ behavior: "smooth", block: "nearest" }));
+          requestAnimationFrame(() => $("resultBox").scrollIntoView({ behavior: "auto", block: "nearest" }));
 
-          if (state.batchOutputs.length === 1) triggerAutoDownload(url, first.filename);
+          // V3.1: wait for the user to press Download.
           showToast(`${document.body.dataset.route==="cutter"?"Exported":"Processed"} ${state.batchOutputs.length} track(s) in ${totalSec}s!`);
         } else {
           for (let i = 0; i < state.files.length; i++) {
@@ -1860,13 +1894,11 @@
             const out = state.videoMode === "gif"
               ? await convertVideoToGifFile(state.files[i], i === state.activeIndex, (pct) => {
                   const overall = Math.round(((i + pct / 100) / state.files.length) * 100);
-                  $("progressFill").style.width = `${overall}%`; $("progressPct").textContent = `${overall}%`;
-                  $("liveCompressStage").textContent = `Rendering GIF frames (${overall}%)…`;
+                  paintProgress(overall, `Rendering GIF frames (${overall}%)…`);
                 })
               : await processVideoFile(state.files[i], i === state.activeIndex, (pct) => {
                   const overall = Math.round(((i + pct / 100) / state.files.length) * 100);
-                  $("progressFill").style.width = `${overall}%`; $("progressPct").textContent = `${overall}%`;
-                  $("liveCompressStage").textContent = `Encoding locally (${overall}%)…`;
+                  paintProgress(overall, `Encoding locally (${overall}%)…`);
                 });
             if(state.jobCancelled) throw new Error("CANCELLED"); state.batchOutputs.push(out);
           }
@@ -1913,8 +1945,8 @@
           $("downloadZipBatchBtn").classList.toggle("hidden", state.batchOutputs.length <= 1);
           setupShareButton(first.blob, first.filename);
           $("resultBox").classList.remove("hidden");
-          requestAnimationFrame(() => $("resultBox").scrollIntoView({ behavior: "smooth", block: "nearest" }));
-          if (state.batchOutputs.length === 1) triggerAutoDownload(url, first.filename);
+          requestAnimationFrame(() => $("resultBox").scrollIntoView({ behavior: "auto", block: "nearest" }));
+          // V3.1: wait for the user to press Download.
           showToast(`Completed ${state.batchOutputs.length} video(s) in ${totalSec}s!`);
         }
       } catch (err) {
@@ -1927,6 +1959,8 @@
           showToast("Processing cancelled. Your files are ready to retry.");
         } else {
           $("outWaveTag").textContent = "Error";
+          $("liveCompressStage").textContent = err.message || "Processing failed. Please retry.";
+          $("progressLabel").textContent = "Processing failed — review the error above.";
           showToast(err.message || "Processing failed.");
         }
       } finally {
