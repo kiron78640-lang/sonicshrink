@@ -1,0 +1,12 @@
+{
+  "name": "sonicshrink",
+  "compatibility_date": "2026-12-08",
+  "main": "site-router.js",
+  "workers_dev": true,
+  "assets": {
+    "directory": "./site-dist",
+    "binding": "ASSETS",
+    "html_handling": "none",
+    "not_found_handling": "none"
+  }
+}
