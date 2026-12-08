@@ -1,0 +1,4 @@
+Contact: mailto:info@weartrendora.com
+Expires: 2027-06-08T00:00:00Z
+Preferred-Languages: en, bn, hi
+Canonical: https://weartrendora.com/.well-known/security.txt
