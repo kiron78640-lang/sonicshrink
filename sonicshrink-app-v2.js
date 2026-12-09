@@ -669,6 +669,7 @@
     };
 
     function resetWorkspace(updateHistory = false) {
+      ssDropWarmVideo();
       stopSelectionPreview();
       cancelActiveJob();
       state.files = []; state.batchOutputs = []; state.mediaType = null; state.waveformPeaks = null; state.activeDuration=0;state.trimStart=state.trimEnd=state.vTrimStart=state.vTrimEnd=0;
@@ -752,6 +753,7 @@
       renderQueue();
       loadActivePreview(0);
       applyStudioRoute();
+      if(type==='video' && ['shrink','vtarget'].includes(state.videoMode)) ssWarmVideoWorker();
       window.scrollTo({top:0,behavior:"auto"});
     }
 
@@ -1467,7 +1469,8 @@
         try{importScripts(root+path);}catch(_){importScripts(alt+path);}
         if(!ready())throw Error('Codec library unavailable');
       }
-      self.onmessage=async ({data:{file,opts}})=>{
+      self.onmessage=async ({data:{file,opts,warm}})=>{
+        if(warm){try{load(`mediabunny@${ver}/dist/bundles/mediabunny.min.cjs`,()=>!!self.Mediabunny?.Conversion);self.postMessage({type:'warm-ready'});}catch(e){self.postMessage({type:'warm-failed'});}return;}
         let input,output,conversion,done=false;
         try{
           load(`mediabunny@${ver}/dist/bundles/mediabunny.min.cjs`,()=>!!self.Mediabunny?.Conversion);
@@ -1496,10 +1499,11 @@
             // Target mode still needs the requested bitrate, so do not bypass its audio budget.
             const aacCopy=mp4&&!opts.target&&!opts.muted&&audioTrack&&await audioTrack.getCodec?.()==='aac'&&opts.start<.001&&opts.full;
             audio=opts.muted?{discard:true}:aacCopy?{codec:'aac'}:{codec:mp4?'aac':'opus',bitrate:96000,numberOfChannels:2};
-            trim={start:opts.start,end:opts.end};expected=opts.end-opts.start;
+            // For full-file jobs, leave the trim origin at its natural default (AAC priming can be negative).
+            trim=opts.start<.001&&opts.full?undefined:{start:opts.start,end:opts.end};expected=opts.end-opts.start;
           }
           output=new M.Output({format,target});
-          conversion=await M.Conversion.init({input,output,video,audio,tracks:'primary',trim,showWarnings:false,tags:{}});
+          conversion=await M.Conversion.init({input,output,video,audio,tracks:'primary',...(trim?{trim}:{}),showWarnings:false,tags:{}});
           const used=conversion.utilizedTracks||[];
           if(!conversion.isValid||(videoTrack&&!used.some(t=>t.id===videoTrack.id))||(!opts.muted&&audioTrack&&!used.some(t=>t.id===audioTrack.id)))throw Error('Unsupported track configuration');
           let last=0;
@@ -1518,10 +1522,27 @@
         finally{if(!done)try{if(conversion)await conversion.cancel();else if(output)await output.cancel();}catch(_){};try{input?.dispose();}catch(_){}}
       };
     }
-    function ssNativeConvert(file,opts,progress){
+    // Video-only warm worker: load the codec while the user selects settings, not on the home page.
+    let ssWarmVideoSlot=null;
+    function ssMakeNativeWorker(){
+      const url=URL.createObjectURL(new Blob(['('+ssNativeWorkerMain.toString()+')();'],{type:'text/javascript'}));
+      try{return {worker:new Worker(url),url};}catch(e){URL.revokeObjectURL(url);throw e;}
+    }
+    function ssDropWarmVideo(){const slot=ssWarmVideoSlot;if(!slot)return;ssWarmVideoSlot=null;clearTimeout(slot.expiry);slot.worker.terminate();URL.revokeObjectURL(slot.url);}
+    function ssWarmVideoWorker(){
+      if(ssWarmVideoSlot||!window.Worker||!window.VideoEncoder||!window.VideoDecoder)return;
+      try{const slot=ssMakeNativeWorker();ssWarmVideoSlot=slot;
+        slot.expiry=setTimeout(()=>{if(ssWarmVideoSlot===slot)ssDropWarmVideo();},60000);
+        slot.worker.onerror=()=>{if(ssWarmVideoSlot===slot)ssDropWarmVideo();};
+        slot.worker.onmessage=({data})=>{if(data.type==='warm-failed'&&ssWarmVideoSlot===slot)ssDropWarmVideo();};
+        slot.worker.postMessage({warm:true});
+      }catch(_){ssDropWarmVideo();}
+    }
+    window.addEventListener('pagehide',ssDropWarmVideo);
+    function ssNativeConvert(file,opts,progress,onFailure){
       if(!window.Worker)return Promise.resolve(null);
       ssFastCheck();let worker,url;
-      try{url=URL.createObjectURL(new Blob(['('+ssNativeWorkerMain.toString()+')();'],{type:'text/javascript'}));worker=new Worker(url);}
+      try{if(opts.kind==='video'&&ssWarmVideoSlot){const slot=ssWarmVideoSlot;ssWarmVideoSlot=null;clearTimeout(slot.expiry);({worker,url}=slot);}else{({worker,url}=ssMakeNativeWorker());}}
       catch(e){if(url)URL.revokeObjectURL(url);return Promise.resolve(null);}
       return new Promise((resolve,reject)=>{
         let settled=false,timeout;
@@ -1534,7 +1555,8 @@
           if(data.type==='started'){ $('outWaveTag').textContent=opts.kind==='audio'?'Fast MP3':'Fast video';arm(60000);return; }
           if(data.type==='progress'){arm(60000);progress?.(data.pct);return;}
           if(data.type==='done'){const mime=data.ext==='mp3'?'audio/mpeg':data.ext==='mp4'?'video/mp4':'video/webm';finish({blob:new Blob([data.buffer],{type:mime}),ext:data.ext});return;}
-          if(data.type==='fallback'){console.warn('[SonicShrink] Native codec fallback:',data.message);finish(null);}
+          if(data.type==='warm-ready'||data.type==='warm-failed')return;
+          if(data.type==='fallback'){console.warn('[SonicShrink] Native codec fallback:',data.message);if(opts.kind==='video')onFailure?.(data.message);finish(null);}
         };
         arm(16000);try{worker.postMessage({file,opts});}catch(e){finish(null);}
       });
@@ -1542,9 +1564,15 @@
     async function ssFastEncodeVideo(file, opts, progress) {
       if(!window.VideoEncoder||!window.VideoDecoder||opts.speed!==1||state.videoFx!=='none')return null;
       // Use the actual requested MP4 preference even when MediaRecorder only advertises WebM.
-      const fast=await ssNativeConvert(file,{...opts,kind:'video',ext:'mp4'},progress);
+      let failure='',started=false;
+      const report=p=>{if(p>0)started=true;progress?.(p);};
+      const fast=await ssNativeConvert(file,{...opts,kind:'video',ext:'mp4'},report,e=>failure=e);
       if(fast)return fast;ssFastCheck();
-      if(getBestVideoMime().ext==='webm')return ssNativeConvert(file,{...opts,kind:'video',ext:'webm'},progress);
+      // A second native format only helps for codec/configuration errors, not a failed CDN or a late encode failure.
+      if(!started&&failure&&!/library|load|fetch|network|importscripts/i.test(failure)&&getBestVideoMime().ext==='webm'){
+        $('liveCompressStage').textContent='Checking alternate video codec…';
+        return ssNativeConvert(file,{...opts,kind:'video',ext:'webm'},report);
+      }
       return null;
     }
     async function ssFastPlainAudio(file,applyManualTrim,progress){
@@ -1803,26 +1831,32 @@
         if(state.videoMode==="vtarget"){const val=Math.max(.2,Number($("videoTargetVal").value)||8),bytes=val*($("videoTargetUnit").value==="MB"?1048576:1024);bps=Math.max(180000,Math.floor(bytes*8/outDur*.9)-(muted?0:96000));if(bps<500000)h=480;else if(bps<1400000)h=720;}
         const scale=Math.min(1,h/Math.min(video.videoWidth,video.videoHeight),1920/Math.max(video.videoWidth,video.videoHeight));
         const width=Math.max(2,Math.round(video.videoWidth*scale/2)*2),height=Math.max(2,Math.round(video.videoHeight*scale/2)*2),res=Math.min(width,height);
-        const fast = await ssFastEncodeVideo(file,{speed,fps,muted,start,end,bps,width,height,target:state.videoMode==='vtarget',full:Math.abs(end-video.duration)<.05},onProgress);
+        const full=Math.abs(end-video.duration)<.05;
+        // Release the metadata-only decoder before the worker acquires a hardware codec.
+        video.removeAttribute('src');video.load();
+        $('outWaveTag').textContent='Preparing…';
+        $('liveCompressStage').textContent='Preparing video encoder…';
+        const fast = await ssFastEncodeVideo(file,{speed,fps,muted,start,end,bps,width,height,target:state.videoMode==='vtarget',full},onProgress);
         ssFastCheck();
         if(fast){
           try{await ssValidateVideo(fast.blob,outDur,width,height);return {blob:fast.blob,filename:`${file.name.replace(/\.[^.]+$/,'')}_sonicshrink_${res}p.${fast.ext}`,originalSize:file.size,isAudio:false,format:`${width}×${height} ${fast.ext.toUpperCase()}`,engine:'Fast video'};}
           catch(e){ssFastCheck();console.warn('[SonicShrink] Invalid fast output:',e);}
         }
         if(typeof MediaRecorder==='undefined'||!HTMLCanvasElement.prototype.captureStream)throw Error('Video export is unavailable in this browser.');
-        video.preload='auto';await waitFor('loadeddata',()=>video.readyState>=2);
+        $('liveCompressStage').textContent='Preparing compatibility encoder…';
+        video.preload='auto';video.src=url;await waitFor('loadeddata',()=>video.readyState>=2);
         cv.width=width;cv.height=height;const g=cv.getContext('2d',{alpha:false,desynchronized:true});
-        onProgress(0);
         $("outWaveTag").textContent = "Compatibility mode";
+        onProgress(0);
         if(start>.001){video.currentTime=start;await waitFor("seeked",()=>!video.seeking&&video.readyState>=2&&Math.abs(video.currentTime-start)<.1);}
         g.filter=getVideoFxFilter(state.videoFx);g.drawImage(video,0,0,cv.width,cv.height);stream=cv.captureStream(fps);
         if(!muted){ac=new (window.AudioContext||window.webkitAudioContext)();await ac.resume();const dest=ac.createMediaStreamDestination();ac.createMediaElementSource(video).connect(dest);dest.stream.getAudioTracks().forEach(t=>stream.addTrack(t));}else video.muted=true;
         rec=new MediaRecorder(stream,{mimeType:codec.mime,videoBitsPerSecond:bps,...(muted?{}:{audioBitsPerSecond:96000})});state.activeRecorder=rec;const chunks=[];
         const result=await new Promise((resolve,reject)=>{
-          let done=false,lastTime=video.currentTime,lastChange=performance.now();
+          let done=false,lastTime=video.currentTime,lastChange=performance.now(),lastDraw=-1,lastPresented=-1;
           const finish=(err)=>{if(done)return;done=true;clearInterval(watch);clearTimeout(timer);video.pause();if(err)reject(err);else if(state.jobCancelled)reject(new Error("CANCELLED"));else if(!chunks.length)reject(new Error("No video data was recorded."));else if(video.currentTime<end-Math.max(.2,clipDur*.02)&&!video.ended)reject(new Error("Video encoder stopped before the clip finished. Try a lower resolution."));else resolve(new Blob(chunks,{type:rec.mimeType.split(";")[0]}));};
           const stop=()=>{if(rec.state!=="inactive")rec.stop();};rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};rec.onstop=()=>finish();rec.onerror=e=>finish(e.error||new Error("Video encoder failed."));video.onerror=()=>finish(new Error("Video playback failed."));video.onended=stop;
-          const tick=()=>{if(done)return;if(state.jobCancelled){stop();return;}if(video.currentTime>=end-.02){stop();return;}if(video.currentTime!==lastTime){lastTime=video.currentTime;lastChange=performance.now();}else if(performance.now()-lastChange>12000){finish(new Error("Video playback stalled. Keep this tab active."));return;}if(video.readyState>=2){g.drawImage(video,0,0,cv.width,cv.height);onProgress(Math.min(99,Math.round((video.currentTime-start)/clipDur*100)));}};
+          const tick=()=>{if(done)return;if(state.jobCancelled){stop();return;}if(video.currentTime>=end-.02){stop();return;}if(video.currentTime!==lastTime){lastTime=video.currentTime;lastChange=performance.now();}else if(performance.now()-lastChange>12000){finish(new Error("Video playback stalled. Keep this tab active."));return;}if(video.readyState>=2){const now=video.currentTime;const frames=video.getVideoPlaybackQuality?.().totalVideoFrames;const fresh=Number.isFinite(frames)&&frames>0?frames!==lastPresented:now!==lastDraw;if(fresh){g.drawImage(video,0,0,cv.width,cv.height);lastDraw=now;lastPresented=frames;}onProgress(Math.min(98,Math.round((now-start)/clipDur*100)));}};
           timer=setTimeout(()=>finish(new Error("Video processing timed out.")),Math.max(30000,outDur*2500+15000));
           try{video.playbackRate=speed;rec.start(250);video.play().then(()=>{if(done)return;watch=setInterval(tick,Math.max(16,Math.round(1000/fps)));tick();}).catch(finish);}catch(e){finish(e);}
         });
@@ -1896,7 +1930,10 @@
       $("resultBox").classList.add("hidden");
       $("progressWrap").classList.remove("hidden");
       requestAnimationFrame(() => ($("outputWaveformBox") || $("progressWrap")).scrollIntoView({ behavior: "smooth", block: "center" }));
-      $("progressFill").style.width = "3%"; $("progressPct").textContent = "3%";
+      const videoCompression=state.mediaType==='video'&&['shrink','vtarget'].includes(state.videoMode);
+      const initialProgress=videoCompression?'0%':'3%';
+      $("progressFill").style.width = initialProgress; $("progressPct").textContent = initialProgress;
+      if(videoCompression)$("liveCompressStage").textContent='Preparing video encoder…';
       $("outWaveTag").textContent = "Encoding…"; $("ssOutWaveBars").classList.add("pulse-burst");
       state.batchOutputs = [];
       for(const id of ['outAudioPlayer','outVideoPlayer']){const p=$(id);p.pause();p.removeAttribute('src');p.load();}
@@ -1904,11 +1941,17 @@
       await new Promise(r=>setTimeout(r,0));
 
       const tStart = performance.now();
-      let lastProgressPaint=0;
+      let lastProgressPaint=0,lastVideoProgress=0;
       const paintProgress=(overall,label)=>{
         const now=performance.now();
         if(overall<100 && now-lastProgressPaint<150) return;
         lastProgressPaint=now;
+        if(videoCompression){
+          // A retry reports its own progress in the stage label; the overall job bar never moves backward.
+          const actual=Math.max(0,Math.min(99,overall));
+          if(actual<lastVideoProgress)label=`Compatibility retry (${actual}%)…`;
+          overall=lastVideoProgress=Math.max(lastVideoProgress,actual);
+        }
         $("progressFill").style.width=`${overall}%`; $("progressPct").textContent=`${overall}%`;
         $("liveCompressStage").textContent=label;
       };
@@ -1976,7 +2019,7 @@
                 })
               : await processVideoFile(state.files[i], i === state.activeIndex, (pct) => {
                   const overall = Math.round(((i + pct / 100) / state.files.length) * 100);
-                  paintProgress(overall, `Encoding locally (${overall}%)…`);
+                  paintProgress(overall, videoCompression&&$("outWaveTag").textContent==="Compatibility mode"?`Compatibility encoding (${overall}%)…`:`Encoding locally (${overall}%)…`);
                 });
             if(state.jobCancelled) throw new Error("CANCELLED"); state.batchOutputs.push(out);
           }
