@@ -1756,7 +1756,37 @@ html[data-theme=dark] :is(.btn-secondary,.select-box,.smart-chip,.chip-btn){colo
 .ss-range-companion{display:block;margin:8px 0 12px;min-width:0}.ss-range-companion input{width:100%;accent-color:#9064d0;min-height:30px}.ss-range-companion small{display:block;color:var(--text-muted);font-size:.75rem}.ss-time-band{height:9px;border-radius:99px;background:var(--border);position:relative;overflow:hidden;margin:10px 0}.ss-time-band i{position:absolute;height:100%;background:linear-gradient(90deg,#8a5bc7,#bc77c1);border-radius:99px}
 @media(max-width:779px){#ultimateLab[data-editor="video"] #ulPreview:not(:empty){grid-template-columns:1fr}#ultimateLab[data-editor="video"] #ulControls,#ultimateLab[data-editor="audio"] #ulControls{grid-template-columns:1fr!important}#ultimateLab[data-editor="video"] #ulPreview video,#ssVideoCanvas{max-height:230px}#ultimateLab[data-editor="video"] #ulPreview .ss-processed-preview{display:none}#ultimateLab[data-editor="video"] #ulPreview[data-show-edited="true"] .ss-processed-preview{display:block}#labToolTabs button{min-height:44px;font-size:.72rem}#ultimateLab[data-editor="video"] #labToolTabs{grid-template-columns:repeat(2,minmax(0,1fr))!important}.premium-nav,.topbar{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}.bento-card,.directory-card,.premium-tool{transition:none!important}.ss-tool-help{padding:12px}}
 @media(prefers-reduced-motion:reduce){.bento-card,.directory-card,.premium-tool{animation:none!important;transition:none!important}}
-</style><style>#ultimateLab[data-editor="audio"] .ss-video-actions,#ultimateLab[data-editor="photo"] #ssEditorSummary{display:none!important}</style><style>.ss-speed-companion{flex:0 1 48%;max-width:52%;margin:0;min-width:100px}.ss-speed-companion small{font-weight:700;text-align:center}.ss-editor-summary audio,.ss-editor-summary video{display:block;width:100%;max-height:320px;margin-top:10px}.ss-quick-details a{display:inline-block;margin-top:8px;text-decoration:none}#ssToggleEdited{display:none}@media(max-width:779px){#ssToggleEdited{display:inline-block}.ss-speed-companion{min-width:80px}}</style><style id="ss-performance-v2">#dropZone button.premium-hero-cta{font-family:inherit;cursor:pointer;border:0}#dropZone button.premium-hero-cta:focus-visible{outline:3px solid #7652d0;outline-offset:4px}@keyframes miniWavePulse{0%,100%{transform:scaleY(.27);opacity:.40}50%{transform:scaleY(1);opacity:.90}}@keyframes ssWaveDance{0%,100%{transform:scaleY(.22);opacity:.62}50%{transform:scaleY(1);opacity:1}}.mini-drop-bar,.ss-wave-bar{height:94%;transform-origin:center center}.ss-style img[data-ss-preview]{background:linear-gradient(135deg,#e6e1f5,#cbdcf2)}@media(prefers-reduced-motion:reduce){.mini-drop-bar,.ss-wave-bar{animation:none!important;transform:none}}</style><style id="ss-pdf-launch">#bentoPdfCard{grid-column:1/-1;min-height:0}#bentoPdfCard .bento-cta{align-self:flex-start;text-align:left}#bentoPdfCard a:focus-visible{outline:3px solid #a28af5;outline-offset:3px}</style><style id="ss-pdf-launch-v3">#bentoPdfCard.bento-card{grid-column:1/-1;display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:12px}#bentoPdfCard>div{min-width:0}#bentoPdfCard .bento-cta{flex:0 0 auto;width:auto!important;align-self:center!important;margin:0!important;white-space:nowrap;min-height:44px;justify-content:center;text-align:center!important;padding-inline:5px}@media(max-width:340px){#bentoPdfCard .bento-cta{font-size:.72rem}}</style></head>
+</style><style>#ultimateLab[data-editor="audio"] .ss-video-actions,#ultimateLab[data-editor="photo"] #ssEditorSummary{display:none!important}</style><style>.ss-speed-companion{flex:0 1 48%;max-width:52%;margin:0;min-width:100px}.ss-speed-companion small{font-weight:700;text-align:center}.ss-editor-summary audio,.ss-editor-summary video{display:block;width:100%;max-height:320px;margin-top:10px}.ss-quick-details a{display:inline-block;margin-top:8px;text-decoration:none}#ssToggleEdited{display:none}@media(max-width:779px){#ssToggleEdited{display:inline-block}.ss-speed-companion{min-width:80px}}</style><style id="ss-performance-v2">#dropZone button.premium-hero-cta{font-family:inherit;cursor:pointer;border:0}#dropZone button.premium-hero-cta:focus-visible{outline:3px solid #7652d0;outline-offset:4px}@keyframes miniWavePulse{0%,100%{transform:scaleY(.27);opacity:.40}50%{transform:scaleY(1);opacity:.90}}@keyframes ssWaveDance{0%,100%{transform:scaleY(.22);opacity:.62}50%{transform:scaleY(1);opacity:1}}.mini-drop-bar,.ss-wave-bar{height:94%;transform-origin:center center}.ss-style img[data-ss-preview]{background:linear-gradient(135deg,#e6e1f5,#cbdcf2)}@media(prefers-reduced-motion:reduce){.mini-drop-bar,.ss-wave-bar{animation:none!important;transform:none}}</style><style id="ss-pdf-launch">#bentoPdfCard{grid-column:1/-1;min-height:0}#bentoPdfCard .bento-cta{align-self:flex-start;text-align:left}#bentoPdfCard a:focus-visible{outline:3px solid #a28af5;outline-offset:3px}</style><style id="ss-pdf-launch-v3">#bentoPdfCard.bento-card{grid-column:1/-1;display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:12px}#bentoPdfCard>div{min-width:0}#bentoPdfCard .bento-cta{flex:0 0 auto;width:auto!important;align-self:center!important;margin:0!important;white-space:nowrap;min-height:44px;justify-content:center;text-align:center!important;padding-inline:5px}@media(max-width:340px){#bentoPdfCard .bento-cta{font-size:.72rem}}</style><style id="ss-four-studio-layout">
+/* Four home studios; old launcher nodes are retained for existing event bindings. */
+#idleOverview > :is(#bentoAudioCard,#bentoVideoCard,#bentoVideoExtractCard){display:none!important}
+#idleOverview{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+#idleOverview #bentoAudioCompressCard{display:flex!important}
+#idleOverview #bentoAudioCompressCard{--studio-tint:#e0effb;--studio-end:#e8eafa;--studio-ink:#3566a9;--studio-dark:#20364e;--studio-dark-end:#292f4a}
+#idleOverview #premium-video-card{--studio-tint:#ece4fa;--studio-end:#e5e7fa;--studio-ink:#7550b0;--studio-dark:#37294e;--studio-dark-end:#302e4c}
+#idleOverview #bentoAIPhotoCard{--studio-tint:#f7e4f1;--studio-end:#ece2fa;--studio-ink:#8c4c92;--studio-dark:#422d50;--studio-dark-end:#373052}
+#idleOverview #bentoPdfCard{--studio-tint:#f8e8ed;--studio-end:#f1e5f6;--studio-ink:#a34e70;--studio-dark:#432d3b;--studio-dark-end:#392f49}
+#idleOverview > :is(#bentoAudioCompressCard,#premium-video-card,#bentoAIPhotoCard,#bentoPdfCard){background:linear-gradient(125deg,var(--studio-tint),var(--studio-end))!important;color:var(--text-main)!important}
+#idleOverview > :is(#bentoAudioCompressCard,#premium-video-card,#bentoAIPhotoCard,#bentoPdfCard) .bento-cta{color:var(--studio-ink)!important}
+#idleOverview > :is(#bentoAudioCompressCard,#premium-video-card,#bentoAIPhotoCard,#bentoPdfCard) p{color:var(--text-muted)!important}
+html[data-theme=dark] #idleOverview > :is(#bentoAudioCompressCard,#premium-video-card,#bentoAIPhotoCard,#bentoPdfCard){background:linear-gradient(125deg,var(--studio-dark),var(--studio-dark-end))!important}
+html[data-theme=dark] #idleOverview > :is(#bentoAudioCompressCard,#premium-video-card,#bentoAIPhotoCard,#bentoPdfCard) .bento-cta{color:#e0ccff!important}
+@media(max-width:779px){
+ #idleOverview :is(#bentoAIPhotoCard,#bentoPdfCard){grid-column:1/-1!important;min-height:105px;flex-direction:row!important;align-items:center!important;gap:12px}
+ #idleOverview :is(#bentoAIPhotoCard,#bentoPdfCard) .bento-cta{width:auto!important;margin:0!important;flex-shrink:0;max-width:40%;white-space:normal}
+}
+@media(min-width:780px){#idleOverview :is(#bentoAIPhotoCard,#bentoPdfCard){grid-column:auto!important;min-height:145px;flex-direction:column!important;align-items:stretch!important}#idleOverview :is(#bentoAIPhotoCard,#bentoPdfCard) .bento-cta{align-self:flex-start!important;margin-top:auto!important}}
+/* Match the existing directory cards to their parent studio, not the global theme. */
+body[data-route=directory-audio] #studioDirectory{--dir-tint:#dcecfb;--dir-ink:#3566a9;--dir-dark:#253a52}
+body[data-route=directory-video] #studioDirectory{--dir-tint:#eee4fa;--dir-ink:#7550b0;--dir-dark:#382d51}
+body[data-route=directory-photo] #studioDirectory{--dir-tint:#f5e1f2;--dir-ink:#8c4c92;--dir-dark:#432e50}
+body:is([data-route=directory-audio],[data-route=directory-video],[data-route=directory-photo]) #studioDirectory .directory-head{background:linear-gradient(125deg,var(--dir-tint),var(--bg-card))}
+body:is([data-route=directory-audio],[data-route=directory-video],[data-route=directory-photo]) #studioDirectory .dir-icon{background:var(--dir-tint);color:var(--dir-ink)}
+body:is([data-route=directory-audio],[data-route=directory-video],[data-route=directory-photo]) #studioDirectory :is(.dir-link,.directory-kicker){color:var(--dir-ink)}
+html[data-theme=dark] body:is([data-route=directory-audio],[data-route=directory-video],[data-route=directory-photo]) #studioDirectory .directory-head{background:linear-gradient(125deg,var(--dir-dark),var(--bg-card))}
+html[data-theme=dark] body:is([data-route=directory-audio],[data-route=directory-video],[data-route=directory-photo]) #studioDirectory .dir-icon{background:var(--dir-dark);color:#e0ccff}
+html[data-theme=dark] body:is([data-route=directory-audio],[data-route=directory-video],[data-route=directory-photo]) #studioDirectory :is(.dir-link,.directory-kicker){color:#e0ccff}
+</style>
+</head>
 <body data-ss-page="index.html">
   <!-- Top Bar -->
   <header class="topbar">
@@ -1828,7 +1858,7 @@ html[data-theme=dark] :is(.btn-secondary,.select-box,.smart-chip,.chip-btn){colo
 
 </div>
 <h3>Audio Studio</h3>
-<p>Master, record &amp; edit</p>
+<p>Compress, trim, record &amp; edit</p>
 </div>
 <button class="bento-cta" id="openAudioCompressBtn" type="button">Open studio ↗</button>
 </div><div class="bento-card" id="bentoAudioCard">
@@ -2226,7 +2256,7 @@ html[data-theme=dark] :is(.btn-secondary,.select-box,.smart-chip,.chip-btn){colo
                     <small>Encodes speech 2x faster with cleaner clarity</small>
                   </span>
                   <span class="switch">
-                    <input id="turboSpeedToggle" type="checkbox" checked />
+                    <input id="turboSpeedToggle" type="checkbox" />
                     <span class="slider"></span>
                   </span>
                 </label>
@@ -2270,7 +2300,7 @@ html[data-theme=dark] :is(.btn-secondary,.select-box,.smart-chip,.chip-btn){colo
                     <small>Boosts quiet voice recordings cleanly</small>
                   </span>
                   <span class="switch">
-                    <input id="normalizeToggle" type="checkbox" checked />
+                    <input id="normalizeToggle" type="checkbox" />
                     <span class="slider"></span>
                   </span>
                 </label>
@@ -2281,7 +2311,7 @@ html[data-theme=dark] :is(.btn-secondary,.select-box,.smart-chip,.chip-btn){colo
                     <small>Doubles clarity per kbps for speech</small>
                   </span>
                   <span class="switch">
-                    <input id="monoToggle" type="checkbox" checked />
+                    <input id="monoToggle" type="checkbox" />
                     <span class="slider"></span>
                   </span>
                 </label>
@@ -2805,5 +2835,5 @@ html[data-theme=dark] :is(.btn-secondary,.select-box,.smart-chip,.chip-btn){colo
 
 
 
-<script src="sonicshrink-app-v2.js?v=perf6-audio-wave" defer></script></body>
+<script src="sonicshrink-app-v2.js?v=perf6-four-studios" defer></script></body>
 </html>
