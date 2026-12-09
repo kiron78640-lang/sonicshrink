@@ -635,8 +635,8 @@
     function applyStudioRoute(){
       const r=document.body.dataset.route||'home'; if(!['audio','cutter','video','gif','extract','quickaudio','quickvideo'].includes(r))return;
       const title={audio:'Audio Compressor',cutter:'Music Cutter',video:'Video Studio',gif:'GIF Maker',extract:'Video to MP3',quickaudio:'Quick Audio Compress',quickvideo:'Quick Video Compress'}[r];
-      $('studioKicker').textContent=({audio:'AUDIO STUDIO',cutter:'PRECISION TRIM',video:'VIDEO EDITING',gif:'ANIMATION STUDIO',extract:'AUDIO EXTRACTION',quickaudio:'QUICK COMPRESS',quickvideo:'QUICK COMPRESS'})[r];
-      $('studioHeading').textContent=title; $('routeIntro').textContent=({audio:'Reduce file size using bitrate presets or custom kbps.',cutter:'Select a clip on the timeline, preview and export MP3.',video:'Compress a video or open the dedicated editor.',gif:'Choose a clip, frame rate and animation size.',extract:'Extract the soundtrack as MP3. Trim a single video if needed.',quickaudio:'Choose a simple quality profile and compress. Choose Target Size for a desired MB/KB limit, or open Audio Studio for advanced settings.',quickvideo:'Choose a simple quality profile and compress. For trimming, crop and precise settings, open Video Studio.'})[r];
+      $('studioKicker').textContent=({audio:'AUDIO STUDIO',cutter:'PRECISION TRIM',video:'VIDEO COMPRESSION',gif:'ANIMATION STUDIO',extract:'AUDIO EXTRACTION',quickaudio:'QUICK COMPRESS',quickvideo:'QUICK COMPRESS'})[r];
+      $('studioHeading').textContent=title; $('routeIntro').textContent=({audio:'Reduce file size using bitrate presets or custom kbps.',cutter:'Select a clip on the timeline, preview and export MP3.',video:'Reduce video size with resolution, frame rate and target-size settings.',gif:'Choose a clip, frame rate and animation size.',extract:'Extract the soundtrack as MP3. Trim a single video if needed.',quickaudio:'Choose a simple quality profile and compress. Choose Target Size for a desired MB/KB limit, or open Audio Studio for advanced settings.',quickvideo:'Choose a simple quality profile and compress. For resolution and target-size settings, open Video Studio.'})[r];
       const audio=['audio','cutter','quickaudio'].includes(r); $('audioControlsPanel').classList.toggle('hidden',!audio);$('videoControlsPanel').classList.toggle('hidden',audio);
       if(r==='audio')$('processBtnText').textContent=state.files.length>1?`Compress ${state.files.length} Audio Files Now`:'Compress Audio Now';
       if(r==='cutter'){$('audioTrimAccordion').classList.add('open');$('audioMasterAccordion').classList.add('open');$('processBtnText').textContent='Export selected MP3';requestAnimationFrame(drawRealWaveform);}
@@ -1484,8 +1484,10 @@
           if(!self.ssMp3Registered){self.MediabunnyMp3Encoder.registerMp3Encoder();self.ssMp3Registered=true;}
         }
       }
-      self.onmessage=async ({data:{file,opts,warm}})=>{
-        if(warm){try{load(`mediabunny@${ver}/dist/bundles/mediabunny.min.cjs`,()=>!!self.Mediabunny?.Conversion);self.postMessage({type:'warm-ready'});}catch(e){self.postMessage({type:'warm-failed'});}return;}
+      let warming=Promise.resolve();
+      self.onmessage=async ({data:{file,opts,warm,warmKind}})=>{
+        if(warm){warming=warming.then(async()=>{try{load(`mediabunny@${ver}/dist/bundles/mediabunny.min.cjs`,()=>!!self.Mediabunny?.Conversion);if(warmKind==='audio')await prepareMp3(self.Mediabunny);self.postMessage({type:'warm-ready'});}catch(e){self.postMessage({type:'warm-failed',message:e?.message||'Codec load failed'});}});return;}
+        await warming;
         let input,output,conversion,done=false;
         try{
           load(`mediabunny@${ver}/dist/bundles/mediabunny.min.cjs`,()=>!!self.Mediabunny?.Conversion);
@@ -1493,7 +1495,7 @@
           input=new M.Input({source:new M.BlobSource(file),formats:M.ALL_FORMATS});
           const audioTrack=await input.getPrimaryAudioTrack();
           const videoTrack=opts.kind==='video'?await input.getPrimaryVideoTrack():null;
-          const target=new M.BufferTarget();
+          let target;
           let video,audio,format,ext,expected,trim;
           if(opts.kind==='audio'){
             if(!audioTrack)throw Error('Missing audio track');
@@ -1502,7 +1504,9 @@
             const start=Math.max(0,opts.start||0),end=Math.min(duration,opts.end||duration);
             expected=end-start;if(!Number.isFinite(expected)||expected<=0)throw Error('Invalid audio duration');
             trim={start,end};ext='mp3';format=new M.Mp3OutputFormat();video={discard:true};
-            audio={codec:'mp3',bitrate:opts.kbps*1000,numberOfChannels:opts.mono?1:opts.stereo?2:Math.min(2,(await audioTrack.getNumberOfChannels?.())||audioTrack.numberOfChannels||2),sampleRate:opts.mono&&opts.kbps<=64?24000:44100,forceTranscode:true};
+            const sourceRate=(await audioTrack.getSampleRate?.())||audioTrack.sampleRate||44100;
+            const sampleRate=[32000,44100,48000].includes(sourceRate)?sourceRate:44100;
+            audio={codec:'mp3',bitrate:opts.kbps*1000,numberOfChannels:opts.mono?1:opts.stereo?2:Math.min(2,(await audioTrack.getNumberOfChannels?.())||audioTrack.numberOfChannels||2),sampleRate,forceTranscode:true};
           }else{
             if(!videoTrack)throw Error('Missing video track');
             const mp4=opts.ext==='mp4';ext=opts.ext;format=mp4?new M.Mp4OutputFormat():new M.WebMOutputFormat();
@@ -1514,8 +1518,11 @@
             // For full-file jobs, leave the trim origin at its natural default (AAC priming can be negative).
             trim=opts.start<.001&&opts.full?undefined:{start:opts.start,end:opts.end};expected=opts.end-opts.start;
           }
-          output=new M.Output({format,target});
-          conversion=await M.Conversion.init({input,output,video,audio,tracks:'primary',...(trim?{trim}:{}),showWarnings:false,tags:{}});
+          const init=async()=>{target=new M.BufferTarget();output=new M.Output({format,target});return M.Conversion.init({input,output,video,audio,tracks:'primary',...(trim?{trim}:{}),showWarnings:false,tags:{}});};
+          try{conversion=await init();}catch(e){if(opts.kind!=='video'||!/codec|encoder|hardware|config|support/i.test(e?.message||''))throw e;try{await output?.cancel();}catch(_){}video.hardwareAcceleration='no-preference';conversion=await init();}
+          if(opts.kind==='video'&&!conversion.isValid&&video.hardwareAcceleration==='prefer-hardware'){
+            try{await conversion.cancel();}catch(_){}video.hardwareAcceleration='no-preference';conversion=await init();
+          }
           const used=conversion.utilizedTracks||[];
           if(!conversion.isValid||(videoTrack&&!used.some(t=>t.id===videoTrack.id))||(!opts.muted&&audioTrack&&!used.some(t=>t.id===audioTrack.id)))throw Error('Unsupported track configuration');
           let last=0;
@@ -1536,24 +1543,25 @@
       };
     }
     // Shared on-demand native worker: warm while selecting settings; recycle only successful jobs.
-    let ssWarmVideoSlot=null;
+    let ssWarmVideoSlot=null,ssCodecNetworkFailedUntil=0;
     function ssMakeNativeWorker(){
       const url=URL.createObjectURL(new Blob(['('+ssNativeWorkerMain.toString()+')();'],{type:'text/javascript'}));
       try{return {worker:new Worker(url),url};}catch(e){URL.revokeObjectURL(url);throw e;}
     }
     function ssDropWarmVideo(){const slot=ssWarmVideoSlot;if(!slot)return;ssWarmVideoSlot=null;clearTimeout(slot.expiry);slot.worker.terminate();URL.revokeObjectURL(slot.url);}
     function ssWarmVideoWorker(kind='video'){
-      if(ssWarmVideoSlot||!window.Worker||(kind==='video'&&(!window.VideoEncoder||!window.VideoDecoder))||(kind==='audio'&&!window.AudioDecoder))return;
-      try{const slot=ssMakeNativeWorker();ssWarmVideoSlot=slot;
+      if(ssWarmVideoSlot){if(kind==='audio'&&ssWarmVideoSlot.kind!=='audio'){ssWarmVideoSlot.kind='audio';ssWarmVideoSlot.worker.postMessage({warm:true,warmKind:'audio'});}return;}
+      if(Date.now()<ssCodecNetworkFailedUntil||!window.Worker||(kind==='video'&&(!window.VideoEncoder||!window.VideoDecoder))||(kind==='audio'&&!window.AudioDecoder))return;
+      try{const slot=ssMakeNativeWorker();slot.kind=kind;ssWarmVideoSlot=slot;
         slot.expiry=setTimeout(()=>{if(ssWarmVideoSlot===slot)ssDropWarmVideo();},60000);
         slot.worker.onerror=()=>{if(ssWarmVideoSlot===slot)ssDropWarmVideo();};
-        slot.worker.onmessage=({data})=>{if(data.type==='warm-failed'&&ssWarmVideoSlot===slot)ssDropWarmVideo();};
-        slot.worker.postMessage({warm:true});
+        slot.worker.onmessage=({data})=>{if(data.type==='warm-failed'&&ssWarmVideoSlot===slot){if(/load|fetch|network|importscripts|library/i.test(data.message||''))ssCodecNetworkFailedUntil=Date.now()+20000;ssDropWarmVideo();}};
+        slot.worker.postMessage({warm:true,warmKind:kind});
       }catch(_){ssDropWarmVideo();}
     }
     window.addEventListener('pagehide',ssDropWarmVideo);
     function ssNativeConvert(file,opts,progress,onFailure){
-      if(!window.Worker)return Promise.resolve(null);
+      if(!window.Worker||(!ssWarmVideoSlot&&Date.now()<ssCodecNetworkFailedUntil))return Promise.resolve(null);
       ssFastCheck();let worker,url;
       try{if(ssWarmVideoSlot){const slot=ssWarmVideoSlot;ssWarmVideoSlot=null;clearTimeout(slot.expiry);({worker,url}=slot);}else{({worker,url}=ssMakeNativeWorker());}}
       catch(e){if(url)URL.revokeObjectURL(url);return Promise.resolve(null);}
@@ -1562,7 +1570,7 @@
         const finish=(value,error)=>{if(settled)return;settled=true;clearTimeout(timeout);
           worker.onmessage=worker.onerror=worker.onmessageerror=null;
           if(value&&!error&&!state.jobCancelled&&!ssWarmVideoSlot){
-            const slot={worker,url};ssWarmVideoSlot=slot;
+            const slot={worker,url,kind:opts.kind};ssWarmVideoSlot=slot;
             slot.expiry=setTimeout(()=>{if(ssWarmVideoSlot===slot)ssDropWarmVideo();},25000);
             worker.onerror=()=>{if(ssWarmVideoSlot===slot)ssDropWarmVideo();};
           }else{worker.terminate();URL.revokeObjectURL(url);}
@@ -1576,8 +1584,8 @@
           if(data.type==='started'){ $('outWaveTag').textContent=opts.kind==='audio'?'Fast MP3':'Fast video';arm(60000);return; }
           if(data.type==='progress'){arm(60000);progress?.(data.pct);return;}
           if(data.type==='done'){const mime=data.ext==='mp3'?'audio/mpeg':data.ext==='mp4'?'video/mp4':'video/webm';finish({blob:new Blob([data.buffer],{type:mime}),ext:data.ext});return;}
-          if(data.type==='warm-ready'||data.type==='warm-failed')return;
-          if(data.type==='fallback'){console.warn('[SonicShrink] Native codec fallback:',data.message);if(opts.kind==='video')onFailure?.(data.message);finish(null);}
+          if(data.type==='warm-ready')return;if(data.type==='warm-failed'){if(/load|fetch|network|importscripts|library/i.test(data.message||''))ssCodecNetworkFailedUntil=Date.now()+20000;return finish(null);}
+          if(data.type==='fallback'){if(/load|fetch|network|importscripts|library/i.test(data.message||''))ssCodecNetworkFailedUntil=Date.now()+20000;console.warn('[SonicShrink] Native codec fallback:',data.message);if(opts.kind==='video')onFailure?.(data.message);finish(null);}
         };
         arm(16000);try{worker.postMessage({file,opts});}catch(e){finish(null);}
       });
@@ -1607,10 +1615,11 @@
     }
     async function encodeMp3WithWorkers(channelBuffers, sampleRate, numChannels, kbps, onProgress) {
       ssFastCheck();
-      const fast = await ssFastEncodeMp3(channelBuffers, sampleRate, numChannels, kbps, onProgress);
+      const fast = Date.now()<ssCodecNetworkFailedUntil?null:await ssFastEncodeMp3(channelBuffers, sampleRate, numChannels, kbps, onProgress);
       ssFastCheck();
       if (fast) return fast;
       // Compatibility mode uses the original LameJS workers.
+      $("outWaveTag").textContent="MP3 compatibility";
       onProgress?.(0);
       const lameSrc = await getLameScriptText();
       return new Promise((resolve, reject) => {
@@ -2700,7 +2709,7 @@ studio.querySelectorAll('[data-prompt]').forEach(b=>b.onclick=()=>{byId('aiEditP
         });
       }
 
-      window.addEventListener("beforeunload", () => { cancelRequest("", false); revokePhotoUrls(); });
+      window.addEventListener("pagehide", (e) => { if(!e.persisted){cancelRequest("", false); revokePhotoUrls();} });
     })();
   
 ;
@@ -2785,7 +2794,7 @@ let activeLab=false;
 function closeLab(){if(!$('ulCancel').disabled)return; $('ulClose').click();activeLab=false;document.body.classList.remove('ss-lab-mode','ss-mastering');document.querySelectorAll('.route-tab').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===0)));}
 function openLab(r,standalone=false){if(!$('ulCancel').disabled||!$('cancelProcessBtn').classList.contains('hidden'))return;window.ssOpenEditor(r,r==='photo'?window.ssPhotoFile?.():window.ssCurrentFile?.());activeLab=true;document.body.classList.add('ss-lab-mode');document.body.classList.toggle('ss-mastering',standalone);$('ulClose').textContent=standalone?'← Audio tools':'Close';if(r!=='photo'){requestAnimationFrame(()=>{if(!lab.hidden){window.scrollTo({top:0,behavior:'instant'});requestAnimationFrame(()=>lab.querySelector('.ulUpload').scrollIntoView({block:'nearest',behavior:'instant'}));}});}}
 window.ssOpenMastering=()=>openLab('audio',true);
-function renderTabs(){const r=document.body.dataset.route;const target=r==='photo'?$('aiPhotoStudio').querySelector('.card'): $('routeIntro').parentElement;const show=['video','photo'].includes(r); if(!show){tabs.hidden=true;tabs.replaceChildren();return;} if(tabs.parentElement!==target){if(r==='photo')target.insertBefore(tabs,target.querySelector('.ai-photo-layout'));else target.insertBefore(tabs,$('routeUpload'));}tabs.hidden=false;tabs.replaceChildren();const names={audio:['Compress','Mastering'],video:['Compress','Edit video'],photo:['AI styles & filters','Crop & edit']}[r];names.forEach((n,i)=>{const b=document.createElement('button');b.className='route-tab';b.type='button';b.textContent=n;b.setAttribute('aria-pressed',String(i===0));b.onclick=()=>{if(!$('ulCancel').disabled||!$('cancelProcessBtn').classList.contains('hidden'))return;if(!i){closeLab();return;}openLab(r);tabs.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));};tabs.append(b)});}
+function renderTabs(){const r=document.body.dataset.route;const target=r==='photo'?$('aiPhotoStudio').querySelector('.card'): $('routeIntro').parentElement;const show=r==='photo'; if(!show){tabs.hidden=true;tabs.replaceChildren();return;} if(tabs.parentElement!==target){if(r==='photo')target.insertBefore(tabs,target.querySelector('.ai-photo-layout'));else target.insertBefore(tabs,$('routeUpload'));}tabs.hidden=false;tabs.replaceChildren();const names={audio:['Compress','Mastering'],photo:['AI styles & filters','Crop & edit']}[r];names.forEach((n,i)=>{const b=document.createElement('button');b.className='route-tab';b.type='button';b.textContent=n;b.setAttribute('aria-pressed',String(i===0));b.onclick=()=>{if(!$('ulCancel').disabled||!$('cancelProcessBtn').classList.contains('hidden'))return;if(!i){closeLab();return;}openLab(r);tabs.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));};tabs.append(b)});}
 new MutationObserver(()=>{closeLab();renderTabs();}).observe(document.body,{attributes:true,attributeFilter:['data-route']});
 $('ulClose').addEventListener('click',()=>{if($('ulCancel').disabled){activeLab=false;document.body.classList.remove('ss-lab-mode','ss-mastering');tabs.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===0)));}});
 // use explicit quality selector only for cutter, not compressor preset cards
@@ -2828,10 +2837,10 @@ qa('.ss-style').forEach(b=>{b.setAttribute('aria-pressed','false');b.addEventLis
 
 (()=>{'use strict';const $=id=>document.getElementById(id),q=(s,r=document)=>r.querySelector(s),qa=(s,r=document)=>[...r.querySelectorAll(s)];
 const paths={audio:'<path d="M4 10v4m4-8v12m4-15v18m4-14v10m4-7v4"/>',cut:'<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8 16m6-2 6 6M8 8l4 4"/>',video:'<rect x="3" y="5" width="13" height="14" rx="3"/><path d="m16 10 5-3v10l-5-3"/>',gif:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M3 15h18M8 4v5m8-5v5M8 15v5m8-5v5"/>',music:'<path d="M9 18V5l11-2v13M9 9l11-2"/><ellipse cx="6" cy="18" rx="3" ry="2"/><ellipse cx="17" cy="16" rx="3" ry="2"/>',photo:'<rect x="3" y="6" width="18" height="15" rx="4"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8 6l1.5-3h5L16 6M20 2v4m-2-2h4"/>',record:'<rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4m-4 0h8"/>',noise:'<path d="M3 12a9 9 0 0 1 18 0v6h-5v-6h5M3 12h5v6H3z"/>',merge:'<path d="M4 5h4l8 14h4M4 19h4L16 5h4m-3-3 3 3-3 3m0 8 3 3-3 3"/>',crop:'<path d="M5 3v16h16M3 5h16v16"/>',adjust:'<path d="M4 7h16M4 12h16M4 17h16"/><circle cx="8" cy="7" r="2" fill="currentColor"/><circle cx="15" cy="12" r="2" fill="currentColor"/><circle cx="10" cy="17" r="2" fill="currentColor"/>',text:'<path d="M4 5h16M12 5v14m-4 0h8"/>',expand:'<path d="M3 9V3h6M15 3h6v6m0 6v6h-6M9 21H3v-6"/>',erase:'<path d="m4 15 9-10 7 6-8 9H8zM9 10l7 6M14 20h7"/>',compress:'<path d="M3 3l6 6m-6 0h6V3m12 0-6 6m0-6v6h6M3 21l6-6m-6 0h6v6m12 0-6-6m0 6v-6h6"/>',help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4.5 1.5L12 13v1m0 3h.01"/>'};const svg=(k,n=24)=>`<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[k]||paths.adjust}</svg>`;
-const info={audio:['Audio Studio','Compress, trim, master, record, clean or combine your audio.'],video:['Video Studio','Edit, compress, create GIFs or extract a soundtrack. Each workspace has its own controls.'],photo:['AI Photo Studio','Choose a creative AI style, remove a background, upscale, or edit and compress locally.'],more:['All quick tools','Choose a focused utility for one task. No duplicated mode selectors.']};
-const tools={audio:['Audio compressor','Bitrate presets, custom kbps and batch MP3','audio','audio'],cutter:['Music cutter','Precision trim and ringtone export','cut','cutter'],master:['Audio mastering','Equalizer, gain and normalization','adjust','audio','lab'],video:['Video compressor','Resolution and target size','video','video'],edit:['Video editor','Trim, speed, crop, rotate and watermark','crop','video','lab'],gif:['GIF maker','Frame rate, width and animated loops','gif','gif'],extract:['Video to MP3','Extract the soundtrack','music','extract'],photo:['AI styles','AI transformations, filters, crop & edit','photo','photo'],photoedit:['Photo editor','Crop, rotate, adjust and export locally','adjust','photo','lab'],record:['Voice recorder','Record microphone audio','record','tool','record'],noise:['Noise reduction','Clean steady background noise','noise','tool','noise'],merge:['Merge audio','Join audio clips in order','merge','tool','merge'],split:['Split audio','Divide a recording into parts','cut','tool','split'],mergevideo:['Merge video','Combine video clips','video','tool','video'],background:['Remove background','Cloud AI cutout + manual erase / restore','erase','tool','background'],upscale:['AI Upscaler','AI-enhanced 2× or 4× output','expand','tool','upscale'],compress:['Compress image','Choose format and quality','compress','tool','compress'],resize:['Resize image','Width, height and aspect ratio','crop','tool','resize']};
+const info={audio:['Audio Studio','Compress, trim, master, record, clean or combine your audio.'],video:['Video Studio','Extract MP3, compress videos, make GIFs or combine clips. Choose a dedicated tool.'],photo:['AI Photo Studio','Choose a creative AI style, remove a background, upscale, or edit and compress locally.'],more:['All quick tools','Choose a focused utility for one task. No duplicated mode selectors.']};
+const tools={audio:['Audio compressor','Bitrate presets, custom kbps and batch MP3','audio','audio'],cutter:['Music cutter','Precision trim and ringtone export','cut','cutter'],master:['Audio mastering','Equalizer, gain and normalization','adjust','audio','lab'],video:['Video compressor','Resolution and target size','video','video'],gif:['GIF maker','Frame rate, width and animated loops','gif','gif'],extract:['Video to MP3','Extract the soundtrack','music','extract'],photo:['AI styles','AI transformations, filters, crop & edit','photo','photo'],photoedit:['Photo editor','Crop, rotate, adjust and export locally','adjust','photo','lab'],record:['Voice recorder','Record microphone audio','record','tool','record'],noise:['Noise reduction','Clean steady background noise','noise','tool','noise'],merge:['Merge audio','Join audio clips in order','merge','tool','merge'],split:['Split audio','Divide a recording into parts','cut','tool','split'],mergevideo:['Merge video','Combine video clips','video','tool','video'],background:['Remove background','Cloud AI cutout + manual erase / restore','erase','tool','background'],upscale:['AI Upscaler','AI-enhanced 2× or 4× output','expand','tool','upscale'],compress:['Compress image','Choose format and quality','compress','tool','compress'],resize:['Resize image','Width, height and aspect ratio','crop','tool','resize']};
 tools.pdf=['PDF Studio','Merge, split, compress and convert documents','text','external'];
-const groups={audio:['audio','master','cutter','record','noise','merge','split'],video:['video','edit','gif','extract','mergevideo'],photo:['photo','background','upscale','compress','resize'],more:['pdf','record','noise','merge','split','mergevideo','background','upscale','compress','resize']};
+const groups={audio:['audio','cutter','noise','master','merge','split','record'],video:['extract','video','gif','mergevideo'],photo:['photo','background','compress','resize','upscale'],more:['pdf','record','noise','merge','split','mergevideo','background','upscale','compress','resize']};
 const dir=document.createElement('section');dir.id='studioDirectory';dir.hidden=true;dir.innerHTML='<button type="button" class="btn-secondary directory-back">← Home</button><header class="directory-head"><div class="directory-kicker">SONICSHRINK / WORKSPACE</div><h1 id="directoryTitle"></h1><p id="directoryDesc"></p></header><div class="directory-grid"></div>';$('dropZone').after(dir);let lastDirectory='';
 function selectNav(k){qa('[data-nav]').forEach(b=>{if(b.dataset.nav===k)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current')});}
 function showDirectory(k){if(!window.ssRoute('home',false,true))return false;lastDirectory=k;document.body.dataset.route='directory-'+k;$('directoryTitle').textContent=info[k][0];$('directoryDesc').textContent=info[k][1];q('.directory-grid',dir).innerHTML=groups[k].map(key=>{const t=tools[key];return `<button type="button" class="directory-card" data-tool-key="${key}"><span class="dir-icon">${svg(t[2])}</span><strong>${t[0]}</strong><small>${t[1]}</small><span class="dir-link">Open tool ↗</span></button>`}).join('');dir.hidden=false;selectNav(k);window.scrollTo({top:0,behavior:'instant'});return true;}
