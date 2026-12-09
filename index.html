@@ -2533,6 +2533,11 @@ html[data-theme=dark] #bentoPdfCard .bento-icon{background:#285346!important;col
           <div class="field-label">Original Preview</div>
           <audio id="sourceAudioPlayer" controls class="hidden"></audio>
           <video id="sourceVideoPlayer" controls playsinline class="hidden"></video>
+          <div id="ssSuspendedPreview" class="hidden" style="border-radius:14px;background:var(--bg-subtle);padding:12px;text-align:center;overflow:hidden;">
+            <img id="ssSuspendedFrame" class="hidden" alt="Original video still frame" style="max-width:100%;max-height:240px;width:auto;height:auto;margin:0 auto 10px;border-radius:8px;object-fit:contain;">
+            <div style="font-weight:600;font-size:.82rem;">Preview paused during compression</div>
+            <div style="font-size:.75rem;opacity:.8;margin-top:4px;">Playback returns automatically when processing ends.</div>
+          </div>
         </div>
 
         <!-- Progress -->
@@ -2844,5 +2849,5 @@ html[data-theme=dark] #bentoPdfCard .bento-icon{background:#285346!important;col
 
 
 
-<script src="sonicshrink-app-v2.js?v=perf9-focus" defer></script></body>
+<script src="sonicshrink-app-v2.js?v=perf10-preview" defer></script></body>
 </html>
