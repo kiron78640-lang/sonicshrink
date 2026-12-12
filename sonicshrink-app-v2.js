@@ -1,4 +1,4 @@
-/* SonicShrink auto9. Keep the processing engine and upload client in the same script as their callers. */
+/* SonicShrink auto10. Keep the processing engine and upload client in the same script as their callers. */
 // Privacy-first routing. Smart mode never uploads based on device hints alone.
 const ssHybrid = (() => {
   'use strict';
@@ -148,7 +148,7 @@ const ssHybrid = (() => {
     root.prepend(header,info);
     function refresh(){
       const d=forced?{cloud:true,note:''}:recommendation();
-      badge.textContent=(label==='Video'?'V9 · ':'')+(d.cloud?'Automatic · Cloud':d.ready?'Automatic · On device':'Automatic');
+      badge.textContent=(label==='Video'?'V10 · ':'')+(d.cloud?'Automatic · Cloud':d.ready?'Automatic · On device':'Automatic');
       info.textContent=d.note;info.hidden=!d.note;
       root.dataset.engine=forced?'cloud':'smart';
       announce?.(d.cloud,forced);
@@ -2014,6 +2014,38 @@ return Object.freeze({LIMITS, validateFiles, validateRequest, processMedia, trig
           if(!self.ssMp3Registered){self.MediabunnyMp3Encoder.registerMp3Encoder();self.ssMp3Registered=true;}
         }
       }
+      // Check presentation order, including B-frames. Do not infer CFR from average FPS.
+      async function matchesRate(M,track,fps,seconds){
+        if(!M.EncodedPacketSink||!(fps>0&&seconds>0)||seconds*fps>24000)return false;
+        const deadline=performance.now()+220;
+        const pts=[];
+        try{
+          const sink=new M.EncodedPacketSink(track);
+          for await(const p of sink.packets(undefined,undefined,{metadataOnly:true})){
+            if(!Number.isFinite(p.timestamp)||pts.length>=24000||performance.now()>deadline)return false;
+            pts.push(p.timestamp);
+          }
+        }catch{return false;}
+        if(pts.length<2||Math.abs(pts.length-seconds*fps)>1.05)return false;
+        pts.sort((a,b)=>a-b);
+        return pts.every((t,i)=>Math.abs((t-pts[0])-i/fps)<.00012);
+      }
+      async function streamline(M,track,video,opts){
+        if(opts.ext!=='mp4'||!opts.full||opts.start!==0||opts.target)return '';
+        const hints=[];
+        try{
+          const width=await track.getDisplayWidth(),height=await track.getDisplayHeight();
+          if(width===opts.width&&height===opts.height){
+            delete video.width;delete video.height;delete video.fit;
+            hints.push('original dimensions');
+          }
+        }catch{}
+        if(await matchesRate(M,track,opts.fps,opts.end)){
+          delete video.frameRate;
+          hints.push('original '+opts.fps+' fps');
+        }
+        return hints.join(' + ');
+      }
       let warming=Promise.resolve();
       self.onmessage=async ({data:{file,opts,warm,warmKind}})=>{
         if(warm){warming=warming.then(async()=>{try{load(`mediabunny@${ver}/dist/bundles/mediabunny.min.cjs`,()=>!!self.Mediabunny?.Conversion);if(warmKind==='audio')await prepareMp3(self.Mediabunny);self.postMessage({type:'warm-ready'});}catch(e){self.postMessage({type:'warm-failed',message:e?.message||'Codec load failed'});}});return;}
@@ -2048,8 +2080,18 @@ return Object.freeze({LIMITS, validateFiles, validateRequest, processMedia, trig
             // For full-file jobs, leave the trim origin at its natural default (AAC priming can be negative).
             trim=opts.start<.001&&opts.full?undefined:{start:opts.start,end:opts.end};expected=opts.end-opts.start;
           }
+          const standardVideo=videoTrack?{...video}:null;
+          let path=videoTrack?await streamline(M,videoTrack,video,opts):'';
           const init=async()=>{target=new M.BufferTarget();output=new M.Output({format,target});return M.Conversion.init({input,output,video,audio,tracks:'primary',...(trim?{trim}:{}),showWarnings:false,tags:{}});};
-          try{conversion=await init();}catch(e){if(opts.kind!=='video'||!/codec|encoder|hardware|config|support/i.test(e?.message||''))throw e;try{await output?.cancel();}catch(_){}video.hardwareAcceleration='no-preference';conversion=await init();}
+          const startConversion=async()=>{
+            if(path){
+              try{const candidate=await init();if(candidate.isValid)return candidate;}catch{}
+              try{await output?.cancel();}catch{}
+              video=standardVideo;path='';
+            }
+            return init();
+          };
+          try{conversion=await startConversion();}catch(e){if(opts.kind!=='video'||!/codec|encoder|hardware|config|support/i.test(e?.message||''))throw e;try{await output?.cancel();}catch(_){}video.hardwareAcceleration='no-preference';conversion=await init();}
           if(opts.kind==='video'&&!conversion.isValid&&video.hardwareAcceleration==='prefer-hardware'){
             try{await conversion.cancel();}catch(_){}video.hardwareAcceleration='no-preference';conversion=await init();
           }
@@ -2057,9 +2099,13 @@ return Object.freeze({LIMITS, validateFiles, validateRequest, processMedia, trig
           if(!conversion.isValid||(videoTrack&&!used.some(t=>t.id===videoTrack.id))||(!opts.muted&&audioTrack&&!used.some(t=>t.id===audioTrack.id)))throw Error('Unsupported track configuration');
           let last=0;
           conversion.onProgress=p=>{const now=performance.now();if(now-last>=150){last=now;self.postMessage({type:'progress',pct:Math.min(97,Math.round(p*97))});}};
-          self.postMessage({type:'started'});await conversion.execute();
+          self.postMessage({type:'started'});
+          const startEncode=performance.now();
+          await conversion.execute();
+          const encodeSeconds=(performance.now()-startEncode)/1000;
           const buffer=target.buffer;if(!buffer?.byteLength)throw Error('Empty output');
-          const check=new M.Input({source:new M.BlobSource(new Blob([buffer])),formats:M.ALL_FORMATS});
+          const videoBlob=videoTrack?new Blob([buffer],{type:ext==='mp4'?'video/mp4':'video/webm'}):null;
+          const check=new M.Input({source:new M.BlobSource(videoBlob||new Blob([buffer])),formats:M.ALL_FORMATS});
           try{
             if(videoTrack&&!await check.getPrimaryVideoTrack())throw Error('Missing output video');
             if(!opts.muted&&audioTrack&&!await check.getPrimaryAudioTrack())throw Error('Missing output audio');
@@ -2067,7 +2113,9 @@ return Object.freeze({LIMITS, validateFiles, validateRequest, processMedia, trig
             if(!Number.isFinite(duration)||Math.abs(duration-expected)>Math.max(.5,expected*.03))throw Error('Unexpected output duration');
           }finally{check.dispose();}
           try{input.dispose();}catch(_){};input=null;conversion=null;output=null;
-          done=true;self.postMessage({type:'done',buffer,ext},[buffer]);
+          done=true;
+          if(videoBlob)self.postMessage({type:'done',blob:videoBlob,ext,path,encodeSeconds});
+          else self.postMessage({type:'done',buffer,ext},[buffer]);
         }catch(e){self.postMessage({type:'fallback',message:e?.message||'Native codec unavailable'});}
         finally{if(!done)try{if(conversion)await conversion.cancel();else if(output)await output.cancel();}catch(_){};try{input?.dispose();}catch(_){}}
       };
@@ -2113,7 +2161,7 @@ return Object.freeze({LIMITS, validateFiles, validateRequest, processMedia, trig
           if(state.jobCancelled)return finish(null,new Error('CANCELLED'));
           if(data.type==='started'){ $('outWaveTag').textContent=opts.kind==='audio'?'Fast MP3':'Fast video';arm(60000);return; }
           if(data.type==='progress'){arm(60000);progress?.(data.pct);return;}
-          if(data.type==='done'){const mime=data.ext==='mp3'?'audio/mpeg':data.ext==='mp4'?'video/mp4':'video/webm';finish({blob:new Blob([data.buffer],{type:mime}),ext:data.ext});return;}
+          if(data.type==='done'){const mime=data.ext==='mp3'?'audio/mpeg':data.ext==='mp4'?'video/mp4':'video/webm';finish({blob:data.blob||new Blob([data.buffer],{type:mime}),ext:data.ext,path:data.path,encodeSeconds:data.encodeSeconds});return;}
           if(data.type==='warm-ready')return;if(data.type==='warm-failed'){if(/load|fetch|network|importscripts|library/i.test(data.message||''))ssCodecNetworkFailedUntil=Date.now()+20000;return finish(null);}
           if(data.type==='fallback'){if(/load|fetch|network|importscripts|library/i.test(data.message||''))ssCodecNetworkFailedUntil=Date.now()+20000;console.warn('[SonicShrink] Native codec fallback:',data.message);if(opts.kind==='video')onFailure?.(data.message);finish(null);}
         };
@@ -2406,7 +2454,7 @@ return Object.freeze({LIMITS, validateFiles, validateRequest, processMedia, trig
           details.hidden=false;details.textContent=(first.cloudAttempt?'After Cloud attempt · ':'')+first.localStats;return;
         }
         details.hidden=!cloud||!timing||state.files.length!==1;
-        details.textContent=details.hidden?'':(kind==='video'?'V9 · ':'')+'Upload '+timing.upload.toFixed(1)+'s · Server wait '+timing.wait.toFixed(1)+'s · Download '+timing.download.toFixed(1)+'s';
+        details.textContent=details.hidden?'':(kind==='video'?'V10 · ':'')+'Upload '+timing.upload.toFixed(1)+'s · Server wait '+timing.wait.toFixed(1)+'s · Download '+timing.download.toFixed(1)+'s';
       }
     }
     function ssCloudSelected() {
@@ -2730,7 +2778,7 @@ return Object.freeze({LIMITS, validateFiles, validateRequest, processMedia, trig
         const fast = await ssFastEncodeVideo(file,{speed,fps,muted,start,end,bps,width,height,target:state.videoMode==='vtarget',full},onProgress);
         ssFastCheck();
         if(fast){
-          try{await ssValidateVideo(fast.blob,outDur,width,height);return {blob:fast.blob,filename:`${file.name.replace(/\.[^.]+$/,'')}_sonicshrink_${res}p.${fast.ext}`,originalSize:file.size,isAudio:false,format:`${width}×${height} ${fast.ext.toUpperCase()}`,engine:'Fast video'};}
+          try{await ssValidateVideo(fast.blob,outDur,width,height);return {blob:fast.blob,filename:`${file.name.replace(/\.[^.]+$/,'')}_sonicshrink_${res}p.${fast.ext}`,originalSize:file.size,isAudio:false,format:`${width}×${height} ${fast.ext.toUpperCase()}`,engine:'Fast video',videoPath:fast.path,encodeSeconds:fast.encodeSeconds};}
           catch(e){ssFastCheck();console.warn('[SonicShrink] Invalid fast output:',e);}
         }
         if(typeof MediaRecorder==='undefined'||!HTMLCanvasElement.prototype.captureStream)throw Error('Video export is unavailable in this browser.');
@@ -2909,7 +2957,8 @@ return Object.freeze({LIMITS, validateFiles, validateRequest, processMedia, trig
           const localStart=performance.now();
           const out=await local();
           if(state.mediaType==='video'&&state.videoMode==='shrink'){
-            out.localStats='V9 · '+decision+' Local processing '+((performance.now()-localStart)/1000).toFixed(1)+'s';
+            out.localStats='V10 · '+decision+' Local processing '+((performance.now()-localStart)/1000).toFixed(1)+'s';
+            if(out.encodeSeconds>0)out.localStats+=' · Encode '+out.encodeSeconds.toFixed(1)+'s · '+(out.videoPath||'standard conversion');
           }
           if(attemptedUpload)out.cloudAttempt=true;
           return out;
