@@ -1,4 +1,4 @@
-/* SonicShrink auto8. Keep the processing engine and upload client in the same script as their callers. */
+/* SonicShrink auto9. Keep the processing engine and upload client in the same script as their callers. */
 // Privacy-first routing. Smart mode never uploads based on device hints alone.
 const ssHybrid = (() => {
   'use strict';
@@ -56,7 +56,10 @@ const ssHybrid = (() => {
     if(protectedJob)return {cloud:true,required:true,note:'Automatic · Upload starts only when you press the button.'};
     if(kind!=='pdf'&&files.length>1)return local('On this device to avoid repeated batch uploads.');
     const net=link();
-    if(net.slow||cooldown>now())return local('On this device to avoid network delays.');
+    if(cooldown>now())return local('Cloud temporarily paused after a previous attempt.');
+    const linkInfo=navigator.connection||{};
+    const probeVideo=kind==='video'&&job.standard&&files.length===1&&files[0].size>=90*MiB&&job.seconds>=30;
+    if(net.slow && (!probeVideo||navigator.onLine===false||linkInfo.saveData||/2g|3g/.test(linkInfo.effectiveType||'')||linkInfo.rtt>500))return local('Offline, Data Saver or slow connection.');
     const cores=Number(navigator.hardwareConcurrency)||0, ram=Number(navigator.deviceMemory)||0;
     const small=(ram>0&&ram<=4)||(cores>0&&cores<=4);
     const tiny=(ram>0&&ram<=2)||(cores>0&&cores<=2);
@@ -75,12 +78,16 @@ const ssHybrid = (() => {
     if(kind==='video' && job.standard && mib>=90 && sec>=30 && files.length===1){
       const hardware=!!(window.VideoEncoder&&window.VideoDecoder&&window.Worker);
       const factor=job.height===1080?1.65:job.height===480?.65:1;
-      const localSecs=sec*(history || (phone?(small?1.45:1.20):hardware?.35:1.12));
+      // A browser network hint is not a speed test. Only use measured
+      // download throughput as a hard cost for mobile video routing.
+      const localSecs=sec*(history || (phone?(small?1.55:1.30):hardware?.35:1.12));
       const compute=sec*(rate('remote-video')||.34*factor);
-      const receive=sec*(job.height===1080?4.8:job.height===480?1.4:2.6)/Math.max(1,down);
-      const budget=Math.min(localSecs*.9-compute-receive-2,120);
-      const known=rate('up-'+net.key);
-      if(compute>78 || budget<bytes*8/1e6/120 || (known && transfer>budget))return here;
+      const measuredDown=rate('down-'+net.key);
+      const receive=measuredDown?sec*(job.height===1080?4.8:job.height===480?1.4:2.6)/measuredDown:localSecs*.14;
+      const budget=Math.min(localSecs*.95-compute-receive-2,120);
+      if(compute>78)return local('Estimated Cloud encoding time is near the server timeout.');
+      if(budget<=0)return local('Estimated encoding and download time favor this device.');
+      if(rate('up-'+net.key)&&transfer>budget)return local('Recent upload speed favors this device.');
       return {...offer,videoBudget:budget,note:'Start uploads video to Cloud. If the first chunks are slow, processing continues on this device.'};
     }
     // Consistent with the in-flight upload guard.
@@ -113,11 +120,11 @@ const ssHybrid = (() => {
     return offer;
   }
   function pauseCloud(){cooldown=now()+60000;}
-  async function available(signal) {
-    if(signal?.aborted||link().slow||cooldown>now()||typeof fetch!=='function')return false;
+  async function available(signal,probe=false) {
+    if(signal?.aborted||(!probe&&link().slow)||navigator.onLine===false||navigator.connection?.saveData||cooldown>now()||typeof fetch!=='function')return false;
     const test=new AbortController();
     const stop=()=>test.abort();
-    const timeout=setTimeout(stop,1600);
+    const timeout=setTimeout(stop,probe?3000:1600);
     signal?.addEventListener('abort',stop,{once:true});
     try{
       const r=await fetch('https://api.weartrendora.com/',{method:'GET',credentials:'omit',
@@ -141,7 +148,7 @@ const ssHybrid = (() => {
     root.prepend(header,info);
     function refresh(){
       const d=forced?{cloud:true,note:''}:recommendation();
-      badge.textContent=d.cloud?'Automatic · Cloud':d.ready?'Automatic · On device':'Automatic';
+      badge.textContent=(label==='Video'?'V9 · ':'')+(d.cloud?'Automatic · Cloud':d.ready?'Automatic · On device':'Automatic');
       info.textContent=d.note;info.hidden=!d.note;
       root.dataset.engine=forced?'cloud':'smart';
       announce?.(d.cloud,forced);
@@ -323,7 +330,7 @@ async function transferFiles(endpoint,list,signal,progress,budget){
         ...(token?{'X-Sonic-Transfer':token}:{}),...headers},body});
       if(!r.ok)throw Object.assign(Error(r.status===507?'Cloud storage is busy. Try later.':r.status===404?'The server needs the large upload update.':'Cloud transfer unavailable. Try again later.'),{status:r.status});
       return path==='start'?await r.json():null;
-    }catch(e){checkAbort(signal);if(probing&&e.name==='AbortError')throw slow();if(e.name==='AbortError')throw Error('Upload timed out. Try again.');throw e}
+    }catch(e){checkAbort(signal);if(probing&&e.name==='AbortError')throw slow();if(probing&&e.name==='TypeError')throw Object.assign(Error('Cloud transfer unavailable'),{code:'NETWORK'});if(e.name==='AbortError')throw Error('Upload timed out. Try again.');throw e}
     finally{clearTimeout(timer);signal?.removeEventListener('abort',abort)}
   }
   try{
@@ -338,8 +345,8 @@ async function transferFiles(endpoint,list,signal,progress,budget){
       finished+=part.size;
       if(budget>0 && finished<=8388608 && finished<total){
         const projected=(Date.now()-began)/1000*total/finished;
-        if(projected>budget*(finished===4194304?1.4:1))
-          throw Object.assign(Error('Slow video upload'),{code:'SLOW_UPLOAD'});
+        if(projected>budget*(finished===4194304?2:1))
+          throw Object.assign(Error('Slow video upload'),{code:'SLOW_UPLOAD',projected});
       }
       notify(progress,{stage:'uploading',percent:Math.min(99,Math.floor(finished*100/total)),attempt:1});
     }
@@ -2399,7 +2406,7 @@ return Object.freeze({LIMITS, validateFiles, validateRequest, processMedia, trig
           details.hidden=false;details.textContent=(first.cloudAttempt?'After Cloud attempt · ':'')+first.localStats;return;
         }
         details.hidden=!cloud||!timing||state.files.length!==1;
-        details.textContent=details.hidden?'':'Upload '+timing.upload.toFixed(1)+'s · Server wait '+timing.wait.toFixed(1)+'s · Download '+timing.download.toFixed(1)+'s';
+        details.textContent=details.hidden?'':(kind==='video'?'V9 · ':'')+'Upload '+timing.upload.toFixed(1)+'s · Server wait '+timing.wait.toFixed(1)+'s · Download '+timing.download.toFixed(1)+'s';
       }
     }
     function ssCloudSelected() {
@@ -2874,13 +2881,14 @@ return Object.freeze({LIMITS, validateFiles, validateRequest, processMedia, trig
           }
           if(smart && plans) {
             $('liveCompressStage').textContent='Checking server availability…';
-            cloud=required||await ssHybrid.available(controller.signal);
+            cloud=required||await ssHybrid.available(controller.signal,!!choice.videoBudget);
             if(!cloud && !controller.signal.aborted)ssHybrid.pauseCloud();
           }
           if(controller.signal.aborted || state.jobCancelled)throw Error('CANCELLED');
           if(!cloud)state.cancelEncoding=null;
         }
         let attemptedUpload=false;
+        let decision=choice.cloud?'Cloud busy or unreachable.':choice.note;
         const runJob=async (index,local)=>{
           if(cloud){
             try { return await ssCloudRun(client, plans[index], index, controller.signal, smart&&!required); }
@@ -2890,6 +2898,7 @@ return Object.freeze({LIMITS, validateFiles, validateRequest, processMedia, trig
               ssHybrid.pauseCloud();
               cloud=false;
               attemptedUpload=true;
+              decision=err.code==='SLOW_UPLOAD'?(err.projected?'Estimated upload '+Math.round(err.projected)+'s exceeded '+Math.round(choice.videoBudget)+'s budget.':'Upload too slow.'):'Cloud interrupted.';
               state.cancelEncoding=null;
               $('progressLabel').textContent=err.code==='SLOW_UPLOAD'?'Slow upload stopped. Processing here…':'Cloud unavailable. Continuing on this device…';
               $('progressPct').textContent='0%';
@@ -2897,7 +2906,11 @@ return Object.freeze({LIMITS, validateFiles, validateRequest, processMedia, trig
               $('liveCompressStage').textContent='Switching to local processing…';
             }
           }
+          const localStart=performance.now();
           const out=await local();
+          if(state.mediaType==='video'&&state.videoMode==='shrink'){
+            out.localStats='V9 · '+decision+' Local processing '+((performance.now()-localStart)/1000).toFixed(1)+'s';
+          }
           if(attemptedUpload)out.cloudAttempt=true;
           return out;
         };
