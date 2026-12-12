@@ -637,7 +637,9 @@
       const title={audio:'Audio Compressor',cutter:'Music Cutter',video:'Video Studio',gif:'GIF Maker',extract:'Video to MP3',quickaudio:'Quick Audio Compress',quickvideo:'Quick Video Compress'}[r];
       $('studioKicker').textContent=({audio:'AUDIO STUDIO',cutter:'PRECISION TRIM',video:'VIDEO COMPRESSION',gif:'ANIMATION STUDIO',extract:'AUDIO EXTRACTION',quickaudio:'QUICK COMPRESS',quickvideo:'QUICK COMPRESS'})[r];
       $('studioHeading').textContent=title; $('routeIntro').textContent=({audio:'Reduce file size using bitrate presets or custom kbps.',cutter:'Select a clip on the timeline, preview and export MP3.',video:'Reduce video size with resolution, frame rate and target-size settings.',gif:'Choose a clip, frame rate and animation size.',extract:'Extract the soundtrack as MP3. Trim a single video if needed.',quickaudio:'Choose a simple quality profile and compress. Choose Target Size for a desired MB/KB limit, or open Audio Studio for advanced settings.',quickvideo:'Choose a simple quality profile and compress. For resolution and target-size settings, open Video Studio.'})[r];
-      const audio=['audio','cutter','quickaudio'].includes(r); if ($('ssCloudAudioChoice')) $('ssCloudAudioChoice').hidden = r !== 'audio'; $('audioControlsPanel').classList.toggle('hidden',!audio);$('videoControlsPanel').classList.toggle('hidden',audio);
+      const audio=['audio','cutter','quickaudio'].includes(r); $('ssCloudAudioChoice').hidden = !['audio','cutter'].includes(r);
+      $('ssCloudVideoChoice').hidden = !['video','gif','extract'].includes(r); $('audioControlsPanel').classList.toggle('hidden',!audio);$('videoControlsPanel').classList.toggle('hidden',audio);
+      ssEngines[state.mediaType]?.refresh();
       if(r==='audio')$('processBtnText').textContent=state.files.length>1?`Compress ${state.files.length} Audio Files Now`:'Compress Audio Now';
       if(r==='cutter'){$('audioTrimAccordion').classList.add('open');$('audioMasterAccordion').classList.add('open');$('processBtnText').textContent='Export selected MP3';requestAnimationFrame(drawRealWaveform);}
       if(r==='gif'||r==='extract'){$('videoFxRow').classList.add('open');$('videoFxRow').classList.remove('hidden');}
@@ -690,7 +692,8 @@
     }
     function ssScrollTop(){window.scrollTo({top:0,behavior:'instant'});}
     function resetWorkspace(updateHistory = false) {
-      if ($("ssCloudAudioToggle")) $("ssCloudAudioToggle").checked = false;
+      ssEngines.audio.reset(); ssEngines.video.reset();
+      ssCloudView();
       ssDropWarmVideo();
       ssDropDirectLame();
       $("largeVideoTip")?.classList.add("hidden");
@@ -944,7 +947,7 @@
       tab.addEventListener("click", () => {
         document.querySelectorAll("[data-video-mode]").forEach((t) => t.classList.remove("active"));
         tab.classList.add("active");
-        state.videoMode = tab.dataset.videoMode;
+        state.videoMode = tab.dataset.videoMode; ssCloudView();
         $("videoPresetPane").classList.toggle("hidden", state.videoMode !== "shrink");
         $("videoGifPane").classList.toggle("hidden", state.videoMode !== "gif");
         $("videoTargetPane").classList.toggle("hidden", state.videoMode !== "vtarget");
@@ -1788,59 +1791,144 @@
       });
     }
 
-    // Optional Oracle audio engine. Never upload without a deliberate opt-in.
-    const SS_ORACLE_AUDIO_URL = 'https://api.weartrendora.com/compress';
-    const SS_ORACLE_MAX_BYTES = 90 * 1024 * 1024;
-    const SS_ORACLE_BITRATES = [32,48,64,80,96,112,128,160,192,224,256,320];
-    function ssCloudAudioSelected() {
-      return document.body.dataset.route === 'audio' && $('ssCloudAudioToggle')?.checked === true;
+    // Link the same optional Cloud client to the existing local tools.
+    function ssSmartChoice(kind) {
+      const files=state.mediaType===kind ? state.files : [];
+      let compatible = true;
+      try {
+        // Smart never changes a local GIF clip, output size, custom bitrate or filter.
+        if (kind==='video' && state.videoMode==='gif') compatible=false;
+        if (kind==='audio' && document.body.dataset.route==='cutter') compatible=false;
+        if (files.length) files.map(ssCloudPlan);
+      } catch { compatible=false; }
+      return {...ssHybrid.suggest(files,kind,90,compatible),ready:files.length>0};
     }
-    function ssCloudAudioProblem() {
-      if (state.audioMode === 'target' || state.audioFx !== 'flat' || Number($('audioSpeedSelect').value) !== 1 ||
-          ['monoToggle','normalizeToggle','fadeToggle','trimSilenceToggle','voiceClarityToggle','turboSpeedToggle'].some(id => $(id)?.checked) ||
-          (state.activeDuration > 0 && (state.trimStart > .01 || (state.trimEnd > 0 && state.trimEnd < state.activeDuration - .05)))) {
-        return 'Cloud supports plain MP3 bitrate compression only. Turn off Cloud to use edits, target size or audio effects.';
+    const ssEngines = {
+      audio:ssHybrid.mount('ssCloudAudioChoice','ssCloudAudioToggle','Audio',()=>ssSmartChoice('audio')),
+      video:ssHybrid.mount('ssCloudVideoChoice','ssCloudVideoToggle','Video',()=>ssSmartChoice('video'))
+    };
+    for (const [kind,panel] of [['audio','audioControlsPanel'],['video','videoControlsPanel']]) {
+      for (const event of ['click','change']) $(panel).addEventListener(event,()=>ssEngines[kind].refresh());
+    }
+    function ssCloudSelected() {
+      const r = document.body.dataset.route;
+      return state.mediaType === 'audio'
+        ? ['audio','cutter'].includes(r) && $('ssCloudAudioToggle').checked
+        : ['video','gif','extract'].includes(r) && $('ssCloudVideoToggle').checked;
+    }
+    window.addEventListener('pagehide',()=>{ if(document.body.classList.contains('ss-processing')) cancelActiveJob(); });
+    function ssCloudView() {
+      const audio = $('ssCloudAudioToggle').checked;
+      const video = $('ssCloudVideoToggle').checked;
+      $('ssCloudAudioHelp').textContent = audio
+        ? (document.body.dataset.route==='cutter' ? 'Cloud exports MP3 at 128 kbps. Choose a clip of 1–600 seconds.' : 'Cloud MP3 supports bitrate, trim, speed, fades, mono and normalization. Target sizes and other effects need local mode.')
+        : 'Optional upload to our server. Under 90 MiB per file.';
+      const gif = state.videoMode === 'gif';
+      const tip = $('ssCloudVideoHelp');
+      tip.textContent = !video ? 'Optional upload to our server. Under 90 MiB per file.' :
+        gif ? 'Cloud GIF uses the selected 1–10 s clip or the first 5 s by default. Ping-pong and filters need local mode.' :
+        state.videoMode === 'extract' ? 'Cloud extracts the full audio track. Switch off Cloud to trim.' :
+        state.videoMode === 'vtarget' ? 'Target size requires local mode. Switch off Cloud or choose Size Reducer.' :
+        'Cloud uses your resolution preset and keeps audio. MP4 up to 30 fps. Use local mode for edits and target size.';
+      for (const kind of ['Audio','Video']) {
+        const active = $('ssCloud'+kind+'Toggle').checked;
+        $('ssCloud'+kind+'Info').hidden = !active;
       }
-      if (!SS_ORACLE_BITRATES.includes(getEffectiveAudioKbps(60))) return 'Choose a supported cloud bitrate (32, 48, 64, 80, 96, 112, 128, 160, 192, 224, 256 or 320 kbps), or turn off Cloud.';
-      if (state.files.some(f => !f.size || f.size > SS_ORACLE_MAX_BYTES)) return 'Cloud accepts non-empty files up to 90 MiB each. Turn off Cloud for local processing.';
-      return '';
+      for (const [id, values] of [['gifWidthSelect',[240,320,480]],['gifFpsSelect',[8,10,12,15]]]) {
+        const sel = $(id);
+        if (video && gif && sel.dataset.orig === undefined) {
+          const v = sel.value;
+          sel.dataset.orig = sel.innerHTML;
+          sel.dataset.localValue = v;
+          sel.replaceChildren(...values.map(k=>new Option(k+(id==='gifWidthSelect'?' px':' fps'),String(k))));
+          sel.value = values.includes(+v) ? v : String(values[values.length-1]);
+        } else if (!(video && gif) && sel.dataset.orig !== undefined) {
+          sel.innerHTML = sel.dataset.orig;
+          sel.value = sel.dataset.localValue;
+          delete sel.dataset.orig;
+          delete sel.dataset.localValue;
+        }
+      }
+      $('ssGifLimit').textContent = video && gif ? 'Cloud clip length: 1–10 seconds.' : 'Choose a clip up to 12 seconds using the range below.';
     }
-    function ssCompressAudioOnServer(file, kbps, report) {
-      return new Promise((resolve, reject) => {
-        const xhr = new XMLHttpRequest();
-        let done = false;
-        const finish = (err, value) => {
-          if (done) return;
-          done = true;
-          if (state.cancelEncoding === cancel) state.cancelEncoding = null;
-          err ? reject(err) : resolve(value);
-        };
-        const cancel = () => { finish(Error('CANCELLED')); xhr.abort(); };
-        try {
-          xhr.open('POST', SS_ORACLE_AUDIO_URL);
-          xhr.responseType = 'blob'; xhr.timeout = 180000;
-          xhr.upload.onprogress = e => { if (!done) report(e.lengthComputable ? Math.round(e.loaded / e.total * 40) : 0, 'Uploading to cloud…'); };
-          xhr.upload.onload = () => { if (!done) report(40, 'Server processing — waiting for result…'); };
-          xhr.onprogress = e => { if (!done) report(e.lengthComputable ? 80 + Math.round(e.loaded / e.total * 19) : 80, 'Receiving compressed MP3…'); };
-          xhr.onerror = () => finish(Error('Cloud connection failed. Turn off Cloud to retry locally.'));
-          xhr.ontimeout = () => finish(Error('Cloud request timed out. Retry or turn off Cloud.'));
-          xhr.onabort = () => finish(Error('CANCELLED'));
-          xhr.onload = () => {
-            if (state.jobCancelled) return finish(Error('CANCELLED'));
-            if (xhr.status !== 200) {
-              const message = ({400:'Cloud could not accept this audio or bitrate.',413:'File exceeds the cloud upload limit.',429:'Cloud request limit reached. Try again in a minute.',503:'Cloud is busy. Try again shortly.',504:'Cloud processing timed out.'})[xhr.status] || `Cloud processing failed (HTTP ${xhr.status}).`;
-              return finish(Error(message + ' Turn off Cloud to retry locally.'));
-            }
-            const blob = xhr.response;
-            if (!blob?.size || !/^audio\/mpeg(?:;|$)/i.test(xhr.getResponseHeader('Content-Type') || '')) return finish(Error('Cloud did not return an MP3. Turn off Cloud to retry locally.'));
-            report(99, 'Cloud MP3 received');
-            finish(null, {blob, filename:`${file.name.replace(/\.[^.]+$/, '')}_sonicshrink_${kbps}kbps.mp3`, originalSize:file.size, kbps, engine:'Oracle Cloud'});
-          };
-          const form = new FormData(); form.append('audio', file, file.name); form.append('bitrate', `${kbps}k`);
-          state.cancelEncoding = cancel;
-          report(0, 'Uploading to cloud…'); xhr.send(form);
-        } catch (err) { finish(err); }
+    for (const kind of ['Audio','Video']) {
+      const control = $('ssCloud'+kind+'Toggle');
+      control.checked = false;
+      control.addEventListener('change', ssCloudView);
+    }
+    ssCloudView();
+
+    function ssCloudPlan(file, index) {
+      const active = index === state.activeIndex;
+      const secs = n => Number(n.toFixed(3));
+      const local = label => { throw Error(label + ' requires local mode. Switch off Cloud and try again.'); };
+      if (state.mediaType === 'audio') {
+        const cutter = document.body.dataset.route === 'cutter';
+        if (!cutter && state.audioMode === 'target') local('Target size');
+        if (state.audioFx !== 'flat' || ['trimSilenceToggle','voiceClarityToggle','turboSpeedToggle'].some(id=>$(id)?.checked)) local('This audio effect');
+        const kbps = cutter ? 128 : getEffectiveAudioKbps(60);
+        const params = {bitrate:kbps+'k'};
+        const trimmed = active && (state.trimStart > .001 || state.trimEnd > 0 && state.trimEnd < state.activeDuration - .001);
+        if (trimmed) {
+          params.start = secs(Math.max(0,state.trimStart));
+          params.duration = secs(state.trimEnd-state.trimStart);
+        }
+        const speed = +$('audioSpeedSelect').value;
+        if (speed !== 1) params.speed = speed;
+        if ($('monoToggle').checked) params.mono = true;
+        if ($('normalizeToggle').checked) params.normalize = true;
+        if ($('fadeToggle').checked) {
+          if (state.files.length > 1 || !state.activeDuration) local('Batch fade or unavailable duration');
+          params.duration ??= secs(state.activeDuration);
+          params.fadeIn = params.fadeOut = secs(Math.min(.6,params.duration/speed/4));
+        }
+        const endpoint = cutter || Object.keys(params).length > 1 ? '/process-audio' : '/compress';
+        return {endpoint, files:file, params};
+      }
+      const mode = state.videoMode;
+      const trimmed = active && (state.vTrimStart > .001 || state.vTrimEnd > 0 && state.vTrimEnd < state.activeDuration - .001);
+      if (mode === 'vtarget') local('Target size');
+      if (mode === 'gif') {
+        if ($('gifBoomerangCheck').checked || state.videoFx !== 'none') local('Ping-pong or filters');
+        const duration = trimmed ? secs(state.vTrimEnd-state.vTrimStart) : 5;
+        return {endpoint:'/video-to-gif', files:file, params:{
+          start:trimmed?secs(Math.max(0,state.vTrimStart)):0, duration,
+          width:$('gifWidthSelect').value, fps:$('gifFpsSelect').value
+        }};
+      }
+      if (trimmed) local('Video trimming');
+      if (mode === 'extract') return {endpoint:'/video-to-mp3',files:file,params:{bitrate:$('extractKbpsSelect').value+'k'}};
+      if (state.videoFx !== 'none' || $('muteVideoToggle').checked || +$('videoSpeedSelect').value !== 1 ||
+          +$('videoFpsSelect').value !== 30) local('Video editing');
+      return {endpoint:'/compress-video', files:file, params:{quality:({lite:'480',social:'720',hd:'1080'})[state.videoPreset]}};
+    }
+    async function ssCloudRun(client, plan, i, signal) {
+      const {files:file, params} = plan;
+      function status(message) {
+        if (signal.aborted) return;
+        $('progressLabel').textContent = 'Cloud ('+(i+1)+'/'+state.files.length+') · '+message;
+        $('liveCompressStage').textContent = message;
+      }
+      const result = await client.processMedia({...plan,signal,
+        onProgress({stage,percent}) {
+          if (signal.aborted) return;
+          const uploading = stage === 'uploading', downloading = stage === 'downloading';
+          const tag = uploading?'Uploading':downloading?'Downloading':stage==='done'?'Ready':'Processing';
+          $('outWaveTag').textContent = tag;
+          $('progressPct').textContent = stage === 'processing' ? 'Processing…' : percent+'%';
+          $('progressFill').style.width = percent+'%';
+          status(tag + (uploading || downloading ? ' '+percent+'%' : '…'));
+        },
+        onStatus(message) {
+          status(message);
+          $('progressPct').textContent = 'Waiting…';
+          $('outWaveTag').textContent = 'Waiting';
+        }
       });
+      const ext = result.filename.split('.').pop();
+      const kbps = parseInt(params.bitrate,10) || undefined;
+      return {...result, filename:file.name.replace(/\.[^.]+$/,'')+'_sonicshrink'+(kbps?'_'+kbps+'kbps':'')+'.'+ext,
+        kbps, originalSize:file.size, format:ext.toUpperCase(), isAudio:ext==='mp3', isGif:ext==='gif', engine:'Oracle Cloud'};
     }
 
     async function processSingleAudioFile(file, applyManualTrim, onProgress) {
@@ -2089,8 +2177,10 @@
     $("processBtn").addEventListener("click", async () => {
       if (!state.files.length || $("processBtn").disabled) return;
       if(state.mediaType==="audio" && state.audioMode==="target" && (!Number.isFinite(Number($("audioTargetVal").value)) || Number($("audioTargetVal").value)<0.05)){showToast("Enter a valid target size.");$("audioTargetVal").focus();return;}
-      const useCloudAudio = state.mediaType === "audio" && ssCloudAudioSelected();
-      if (useCloudAudio) { const issue = ssCloudAudioProblem(); if (issue) { showToast(issue); return; } }
+      let cloud = ssCloudSelected();
+      const smart = ['audio','video','extract'].includes(document.body.dataset.route) && ssEngines[state.mediaType]?.candidate();
+      const controller = (cloud || smart) ? new AbortController() : null;
+      if (controller) state.cancelEncoding = () => controller.abort();
       stopSelectionPreview();
       document.querySelectorAll("video").forEach(v=>{try{v.pause();}catch(_){}});
       state.jobCancelled = false;
@@ -2109,7 +2199,7 @@
       const videoCompression=state.mediaType==='video'&&['shrink','vtarget'].includes(state.videoMode);
       const sourcePreview=$('sourceVideoPlayer');
       const suspendedPreview=videoCompression?ssSuspendVideoPreview(sourcePreview):null;
-      const initialProgress=videoCompression?'0%':'3%';
+      const initialProgress=(cloud||videoCompression)?'0%':'3%';
       $("progressFill").style.width = initialProgress; $("progressPct").textContent = initialProgress;
       if(videoCompression)$("liveCompressStage").textContent='Preparing video encoder…';
       $("outWaveTag").textContent = "Encoding…"; $("ssOutWaveBars").classList.add("pulse-burst");
@@ -2136,19 +2226,33 @@
       const timerId = setInterval(() => { $("liveCompressState").textContent = `${((performance.now() - tStart) / 1000).toFixed(1)}s`; }, 250);
 
       try {
+        let client, plans;
+        if (smart) {
+          try {
+            client = await import('./apiClient.js?v=cloud-studios-1');
+            plans = state.files.map(ssCloudPlan);
+            plans.forEach(plan=>client.validateRequest(plan));
+          } catch { plans=null; }
+          if (plans) cloud = await ssHybrid.ask(state.mediaType,state.files.length,
+            state.videoMode==='shrink'&&state.mediaType==='video'?'Cloud produces an MP4.':'',controller.signal);
+          if (!cloud) state.cancelEncoding=null;
+          if (controller.signal.aborted) throw Error('CANCELLED');
+        }
+        if (cloud && !plans) {
+          $('progressLabel').textContent = 'Checking cloud settings…';
+          client = await import('./apiClient.js?v=cloud-studios-1');
+          if (controller.signal.aborted) throw Error('CANCELLED');
+          plans = state.files.map(ssCloudPlan);
+          plans.forEach(plan=>client.validateRequest(plan));
+        }
+        if (state.jobCancelled || controller?.signal.aborted) throw Error('CANCELLED');
         if (state.mediaType === "audio") {
           for (let i = 0; i < state.files.length; i++) {
             $("progressLabel").textContent = `Compressing (${i + 1}/${state.files.length}): ${state.files[i].name}`;
             $("liveCompressStage").textContent = `Decoding audio (${i + 1}/${state.files.length})…`;
             $("progressPct").textContent = "Decoding…";
 
-            const out = useCloudAudio ? await ssCompressAudioOnServer(state.files[i], getEffectiveAudioKbps(60), (pct, stage) => {
-              const overall = Math.round(((i + pct / 100) / state.files.length) * 100);
-              paintProgress(overall, stage);
-              $('liveCompressStage').textContent = stage;
-              $('progressLabel').textContent = `Cloud (${i+1}/${state.files.length}) — ${stage}`;
-              $('progressPct').textContent = pct === 40 ? 'Processing…' : `${overall}%`;
-            }) : await processSingleAudioFile(state.files[i], i === state.activeIndex, (encPct) => {
+            const out = cloud ? await ssCloudRun(client, plans[i], i, controller.signal) : await processSingleAudioFile(state.files[i], i === state.activeIndex, (encPct) => {
               const mapped = 25 + Math.round(encPct * 0.75);
               const overall = Math.round(((i + mapped / 100) / state.files.length) * 100);
               paintProgress(overall, `Encoding MP3 (${overall}%)…`);
@@ -2176,7 +2280,7 @@
           $("liveCompressStage").textContent = `Done in ${totalSec}s — Ready!`; $("liveCompressState").textContent = `${totalSec}s`;
           $("resultSizeSummary").textContent = `${formatBytes(totalOrig)} → ${formatBytes(totalNew)} • ${totalSec}s`;
           $("resultSavingBadge").textContent = totalNew <= totalOrig ? `${savedPct}% smaller` : `${Math.round((totalNew / totalOrig - 1)*100)}% larger`;
-          $("progressLabel").textContent=useCloudAudio?"Oracle Cloud • MP3 ready — preview and download":"Audio ready — preview and download";
+          $("progressLabel").textContent=cloud?"Oracle Cloud • MP3 ready — preview and download":"Audio ready — preview and download";
           $("outVideoPlayer").classList.add("hidden");
           $("outAudioPlayer").src = url; $("outAudioPlayer").classList.remove("hidden");
           $("downloadSingleBtn").href = url;
@@ -2196,7 +2300,7 @@
               : `Compressing video (${i + 1}/${state.files.length}): ${state.files[i].name}`;
             $("liveCompressStage").textContent = `Processing video (${i + 1}/${state.files.length})…`;
 
-            const out = state.videoMode === "gif"
+            const out = cloud ? await ssCloudRun(client, plans[i], i, controller.signal) : state.videoMode === "gif"
               ? await convertVideoToGifFile(state.files[i], i === state.activeIndex, (pct) => {
                   const overall = Math.round(((i + pct / 100) / state.files.length) * 100);
                   paintProgress(overall, `Rendering GIF frames (${overall}%)…`);
@@ -2263,7 +2367,7 @@
       } catch (err) {
         clearInterval(timerId);
         $("ssOutWaveBars").classList.remove("pulse-burst");
-        if (state.jobCancelled || (err && err.message === "CANCELLED")) {
+        if (state.jobCancelled || err?.name === "AbortError" || (err && err.message === "CANCELLED")) {
           state.batchOutputs = [];
           $("progressWrap").classList.add("hidden");
           $("resultBox").classList.add("hidden");
@@ -2271,10 +2375,11 @@
         } else {
           $("outWaveTag").textContent = "Error";
           $("liveCompressStage").textContent = err.message || "Processing failed. Please retry.";
-          $("progressLabel").textContent = "Processing failed — review the error above.";
+          $("progressLabel").textContent = cloud ? "Cloud stopped. Choose Local to process on this device." : "Processing failed — review the error above.";
           showToast(err.message || "Processing failed.");
         }
       } finally {
+        if (controller) state.cancelEncoding = null;
         if(suspendedPreview)ssRestoreVideoPreview(sourcePreview,suspendedPreview);
         document.body.classList.remove("ss-processing");locked.forEach(e=>e.disabled=false);
         btn.disabled = !state.files.length;
@@ -2373,7 +2478,7 @@
 
     const INFO_COPY = {
       about: { title: "About SonicShrink Pro", body: "SonicShrink Pro is a browser-native audio compressor, touch waveform trimmer, video reducer, MP3 extractor, and AI Photo Studio built for speed and privacy across iOS, Android, Tablet & PC." },
-      privacy: { title: "Privacy Policy", body: "By default audio, video, and local photo edits run on your device. If you enable Cloud Compression, your audio is uploaded over HTTPS to our Oracle server for MP3 processing; temporary files are intended to be removed after processing or download. Use local mode for sensitive files. Optional AI restyling, background removal and AI upscaling send a prepared image to Cloudflare for processing. Google sign-in is required for cloud AI. Local tools do not require sign-in. Google Analytics measures visits and tool usage, and may use cookies or device/browser information. Our custom usage events do not include file names, uploaded media, email addresses or AI prompts." },
+      privacy: { title: "Privacy Policy", body: "Audio, video and PDF tools run on your device by default. Smart asks before using Cloud. Choosing Cloud sends full files over HTTPS to our Oracle server. If busy, an upload may retry twice. PDF lock and unlock send the password for that operation and do not retry automatically. The API removes temporary files after processing or download. Use local mode for sensitive files. Optional AI restyling, background removal and AI upscaling send a prepared image to Cloudflare for processing. Google sign-in is required for cloud AI. Local tools do not require sign-in. Google Analytics measures visits and tool usage, and may use cookies or device/browser information. Our custom usage events do not include file names, uploaded media, email addresses or AI prompts." },
       terms: { title: "Terms of Use", body: "SonicShrink Pro is provided free for personal and commercial media workflows. Please ensure you own the rights to any files you process." },
       contact: { title: "Contact & Feedback", body: "Have a feature request or bug report? Leave a note in Creator Reviews or reach out via weartrendora.com." }
     };
@@ -2983,7 +3088,7 @@ qa('.ss-style').forEach(b=>{b.setAttribute('aria-pressed','false');b.addEventLis
 const paths={audio:'<path d="M4 10v4m4-8v12m4-15v18m4-14v10m4-7v4"/>',cut:'<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8 16m6-2 6 6M8 8l4 4"/>',video:'<rect x="3" y="5" width="13" height="14" rx="3"/><path d="m16 10 5-3v10l-5-3"/>',gif:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M3 15h18M8 4v5m8-5v5M8 15v5m8-5v5"/>',music:'<path d="M9 18V5l11-2v13M9 9l11-2"/><ellipse cx="6" cy="18" rx="3" ry="2"/><ellipse cx="17" cy="16" rx="3" ry="2"/>',photo:'<rect x="3" y="6" width="18" height="15" rx="4"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8 6l1.5-3h5L16 6M20 2v4m-2-2h4"/>',record:'<rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4m-4 0h8"/>',noise:'<path d="M3 12a9 9 0 0 1 18 0v6h-5v-6h5M3 12h5v6H3z"/>',merge:'<path d="M4 5h4l8 14h4M4 19h4L16 5h4m-3-3 3 3-3 3m0 8 3 3-3 3"/>',crop:'<path d="M5 3v16h16M3 5h16v16"/>',adjust:'<path d="M4 7h16M4 12h16M4 17h16"/><circle cx="8" cy="7" r="2" fill="currentColor"/><circle cx="15" cy="12" r="2" fill="currentColor"/><circle cx="10" cy="17" r="2" fill="currentColor"/>',text:'<path d="M4 5h16M12 5v14m-4 0h8"/>',expand:'<path d="M3 9V3h6M15 3h6v6m0 6v6h-6M9 21H3v-6"/>',erase:'<path d="m4 15 9-10 7 6-8 9H8zM9 10l7 6M14 20h7"/>',compress:'<path d="M3 3l6 6m-6 0h6V3m12 0-6 6m0-6v6h6M3 21l6-6m-6 0h6v6m12 0-6-6m0 6v-6h6"/>',help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4.5 1.5L12 13v1m0 3h.01"/>'};const svg=(k,n=24)=>`<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[k]||paths.adjust}</svg>`;
 const info={audio:['Audio Studio','Compress, trim, master, record, clean or combine your audio.'],video:['Video Studio','Extract MP3, compress videos, make GIFs or combine clips. Choose a dedicated tool.'],photo:['AI Photo Studio','Choose a creative AI style, remove a background, upscale, or edit and compress locally.'],more:['All quick tools','Choose a focused utility for one task. No duplicated mode selectors.']};
 const tools={audio:['Audio compressor','Bitrate presets, custom kbps and batch MP3','audio','audio'],cutter:['Music cutter','Precision trim and ringtone export','cut','cutter'],master:['Audio mastering','Equalizer, gain and normalization','adjust','audio','lab'],video:['Video compressor','Resolution and target size','video','video'],gif:['GIF maker','Frame rate, width and animated loops','gif','gif'],extract:['Video to MP3','Extract the soundtrack','music','extract'],photo:['AI styles','AI transformations, filters, crop & edit','photo','photo'],photoedit:['Photo editor','Crop, rotate, adjust and export locally','adjust','photo','lab'],record:['Voice recorder','Record microphone audio','record','tool','record'],noise:['Noise reduction','Clean steady background noise','noise','tool','noise'],merge:['Merge audio','Join audio clips in order','merge','tool','merge'],split:['Split audio','Divide a recording into parts','cut','tool','split'],mergevideo:['Merge video','Combine video clips','video','tool','video'],background:['Remove background','Cloud AI cutout + manual erase / restore','erase','tool','background'],upscale:['AI Upscaler','AI-enhanced 2× or 4× output','expand','tool','upscale'],compress:['Compress image','Choose format and quality','compress','tool','compress'],resize:['Resize image','Width, height and aspect ratio','crop','tool','resize']};
-tools.pdf=['PDF Studio','Merge, split, compress and convert documents','text','external'];
+tools.pdf=['PDF Studio','Merge, split, protect, repair and OCR documents','text','external'];
 const groups={audio:['audio','cutter','noise','master','merge','split','record'],video:['extract','video','gif','mergevideo'],photo:['photo','background','compress','resize','upscale'],more:['pdf','record','noise','merge','split','mergevideo','background','upscale','compress','resize']};
 const dir=document.createElement('section');dir.id='studioDirectory';dir.hidden=true;dir.innerHTML='<button type="button" class="btn-secondary directory-back">← Home</button><header class="directory-head"><div class="directory-kicker">SONICSHRINK / WORKSPACE</div><h1 id="directoryTitle"></h1><p id="directoryDesc"></p></header><div class="directory-grid"></div>';$('dropZone').after(dir);let lastDirectory='';
 function selectNav(k){qa('[data-nav]').forEach(b=>{if(b.dataset.nav===k)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current')});}
@@ -3360,7 +3465,7 @@ for(const id of ['audioSpeedSelect','videoSpeedSelect']){const s=$(id);if(!s)con
  new MutationObserver(loadPreviews).observe(root,{attributes:true,attributeFilter:['data-route']});loadPreviews();
 })();
 
-;(()=>{const host=document.getElementById('idleOverview');if(host&&!document.getElementById('bentoPdfCard')){const card=document.createElement('div');card.style.gridColumn='1 / -1';card.style.minHeight='0';card.id='bentoPdfCard';card.className='bento-card';card.innerHTML=`<div><div class="bento-top"><div class="bento-icon" style="background:#f9e1e8;color:#a53e64"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 2h9l5 5v15H5zM14 2v6h5M8 13h8M8 17h8"/></svg></div></div><h3>PDF Studio</h3><p>Merge, compress &amp; convert</p></div><a class="bento-cta" href="/pdf-studio.html" style="text-decoration:none">Open studio ↗</a>`;host.append(card)};for(const id of ['aiPhotoPreview','aiCompareStage','starPicker','reviewsGrid']){const el=document.getElementById(id);if(el&&el.hasAttribute('aria-label')&&!el.hasAttribute('role'))el.setAttribute('role','group')}})();
+;(()=>{const host=document.getElementById('idleOverview');if(host&&!document.getElementById('bentoPdfCard')){const card=document.createElement('div');card.style.gridColumn='1 / -1';card.style.minHeight='0';card.id='bentoPdfCard';card.className='bento-card';card.innerHTML=`<div><div class="bento-top"><div class="bento-icon" style="background:#f9e1e8;color:#a53e64"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 2h9l5 5v15H5zM14 2v6h5M8 13h8M8 17h8"/></svg></div></div><h3>PDF Studio</h3><p>Merge, protect, repair &amp; OCR</p></div><a class="bento-cta" href="/pdf-studio.html" style="text-decoration:none">Open studio ↗</a>`;host.append(card)};for(const id of ['aiPhotoPreview','aiCompareStage','starPicker','reviewsGrid']){const el=document.getElementById(id);if(el&&el.hasAttribute('aria-label')&&!el.hasAttribute('role'))el.setAttribute('role','group')}})();
 
 ;(()=>{const st=document.createElement('style');st.textContent=`
 @keyframes ssLiveEncodeWave{0%,100%{transform:scaleY(.27);opacity:.65}50%{transform:scaleY(1);opacity:1}}

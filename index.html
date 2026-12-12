@@ -1795,7 +1795,8 @@ html[data-theme=dark] #bentoPdfCard .bento-icon{background:#285346!important;col
 #studioDirectory,#studioDirectory .directory-card,#workspaceGrid,#aiPhotoStudio,#idleOverview,.home-only-section,.dropzone-card{animation:none!important}
 @media(max-width:779px){.topbar,.premium-nav,.mobile-sticky-cta-wrap,.directory-card,.directory-head,.support-strip{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}.topbar,.premium-nav{background:var(--glass-bg-strong)!important}.bento-card,.directory-card{transition:transform .13s ease,border-color .13s ease!important}}
 </style>
-<style id="ss-v9-focus">body:is([data-route=video],[data-route=quickvideo]) #videoStudioFxGrid,body:is([data-route=video],[data-route=quickvideo]) #videoFxRow .range-sliders,body:is([data-route=video],[data-route=quickvideo]) #videoFxRow .toggle-item:has(#videoSpeedSelect){display:none!important}body:is([data-route=video],[data-route=quickvideo]) #videoFxRow .studio-acc-head>span:first-child{font-size:0}body:is([data-route=video],[data-route=quickvideo]) #videoFxRow .studio-acc-head>span:first-child:after{content:"Compression options";font-size:.85rem}</style></head>
+<style id="ss-v9-focus">body:is([data-route=video],[data-route=quickvideo]) #videoStudioFxGrid,body:is([data-route=video],[data-route=quickvideo]) #videoFxRow .range-sliders,body:is([data-route=video],[data-route=quickvideo]) #videoFxRow .toggle-item:has(#videoSpeedSelect){display:none!important}body:is([data-route=video],[data-route=quickvideo]) #videoFxRow .studio-acc-head>span:first-child{font-size:0}body:is([data-route=video],[data-route=quickvideo]) #videoFxRow .studio-acc-head>span:first-child:after{content:"Compression options";font-size:.85rem}</style><link rel="stylesheet" href="hybrid.css?v=hybrid1">
+</head>
 <body data-ss-page="index.html">
   <!-- Top Bar -->
   <header class="topbar">
@@ -2139,11 +2140,10 @@ html[data-theme=dark] #bentoPdfCard .bento-icon{background:#285346!important;col
 <button id="quickAdvanced" type="button" class="btn-secondary">Open advanced studio ↗</button></div>
         <!-- AUDIO CONTROLS -->
         <div id="audioControlsPanel">
-          <div id="ssCloudAudioChoice" hidden style="margin:0 0 12px;padding:10px 12px;border:1px solid var(--border);border-radius:14px;background:var(--accent-soft);">
-            <label class="toggle-item" style="margin:0;gap:10px;">
-              <span>☁️ Cloud Compression (optional)<small>Upload audio to our server for plain MP3 compression. Up to 90 MiB per file. Off = local/private mode.</small></span>
-              <span class="switch"><input id="ssCloudAudioToggle" type="checkbox"/><span class="slider"></span></span>
-            </label>
+          <div id="ssCloudAudioChoice" hidden>
+            <input id="ssCloudAudioToggle" class="ss-engine-state" type="checkbox" hidden autocomplete="off"/>
+            <div class="ss-cloud-help"><small id="ssCloudAudioHelp"></small>
+            <small id="ssCloudAudioInfo" hidden>Uploads full files under 90 MiB each. May retry twice if busy. Cancel stops retries.</small></div>
           </div>
           <div class="quick-presets-strip" id="audioSmartPresets">
             <span class="quick-presets-label">Quick:</span>
@@ -2337,6 +2337,11 @@ html[data-theme=dark] #bentoPdfCard .bento-icon{background:#285346!important;col
 
         <!-- VIDEO CONTROLS -->
         <div id="videoControlsPanel" class="hidden">
+          <div id="ssCloudVideoChoice" hidden>
+            <input id="ssCloudVideoToggle" class="ss-engine-state" type="checkbox" hidden autocomplete="off"/>
+            <div class="ss-cloud-help"><small id="ssCloudVideoHelp"></small>
+            <small id="ssCloudVideoInfo" hidden>Uploads full files under 90 MiB each. May retry twice if busy. Cancel stops retries.</small></div>
+          </div>
           <div id="largeVideoTip" class="smart-tip-banner hidden">
             <span>⚡ Large video detected — 480p Lite or trimming exports fastest on mobile.</span>
           </div>
@@ -2392,7 +2397,7 @@ html[data-theme=dark] #bentoPdfCard .bento-icon{background:#285346!important;col
               </div>
             </div>
             <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-              <span style="font-size:0.72rem;color:var(--text-muted);">Choose a clip up to 12 seconds using the range below.</span>
+              <span id="ssGifLimit" style="font-size:0.72rem;color:var(--text-muted);">Choose a clip up to 12 seconds using the range below.</span>
               <label style="display:inline-flex;align-items:center;gap:5px;font-size:0.72rem;font-weight:700;cursor:pointer;">
                 <input id="gifBoomerangCheck" type="checkbox" style="accent-color:var(--primary);" />
                 <span>Ping-pong loop</span>
@@ -2697,7 +2702,7 @@ html[data-theme=dark] #bentoPdfCard .bento-icon{background:#285346!important;col
       <div id="htab-faq" class="faq-grid tab-pane-anim hidden">
         <div class="faq-item">
           <button type="button" class="faq-q">Are my files uploaded to any server? <span>+</span></button>
-          <div class="faq-a">Audio compression runs locally by default. Optional Cloud Compression uploads your audio to our Oracle server for MP3 processing. Video shrinking, MP3 extraction and photo color grading run locally. Optional AI restyling, background removal and AI upscaling send a prepared image to Cloudflare for processing.</div>
+          <div class="faq-a">Audio, video and PDF tools run locally by default. Choosing Cloud processing uploads selected files to our Oracle server. Photo color grading runs locally. Optional AI restyling, background removal and AI upscaling send a prepared image to Cloudflare for processing.</div>
         </div>
         <div class="faq-item">
           <button type="button" class="faq-q">Can I trim directly on the audio waveform? <span>+</span></button>
@@ -2855,5 +2860,6 @@ html[data-theme=dark] #bentoPdfCard .bento-icon{background:#285346!important;col
 
 
 
-<script src="sonicshrink-app-v2.js?v=oracle-audio1" defer></script></body>
+<script src="hybridEngine.js?v=hybrid1" defer></script>
+<script src="sonicshrink-app-v2.js?v=hybrid1" defer></script></body>
 </html>
