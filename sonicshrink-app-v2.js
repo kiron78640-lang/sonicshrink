@@ -1,4 +1,4 @@
-/* SonicShrink auto4. Keep the processing engine and upload client in the same script as their callers. */
+/* SonicShrink auto5. Keep the processing engine and upload client in the same script as their callers. */
 // Privacy-first routing. Smart mode never uploads based on device hints alone.
 const ssHybrid = (() => {
   'use strict';
@@ -39,6 +39,10 @@ const ssHybrid = (() => {
     if(!cloud)learn('local-'+kind,clamp(elapsed/seconds,.002,8));
     else if(timing?.wait>.1)learn('remote-'+kind,clamp(timing.wait/seconds,.002,8));
   }
+  let probeRate=0;
+  function measured(value){
+    if(Number.isFinite(value)&&value>0)probeRate=clamp(value,.005,1);
+  }
   function weak(){
     const m=Number(navigator.deviceMemory)||0,c=Number(navigator.hardwareConcurrency)||0;
     return (m>0&&m<=2)||(c>0&&c<=2)||(!m&&/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent||'')&&c<=4);
@@ -63,10 +67,12 @@ const ssHybrid = (() => {
     const down=rate('down-'+net.key) || net.down || 6;
     const sec=Number.isFinite(job.seconds)?job.seconds:0;
     const type=job.extract?'extract':kind;
-    const learned=rate('local-'+type);
+    const history=rate('local-'+type);
+    const phone=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent||'')||navigator.maxTouchPoints>1;
+    const learned=type==='audio'?(probeRate&&history?probeRate*.65+history*.35:probeRate||history):history;
     const transfer=bytes*8/1e6/up;
     // Consistent with the in-flight upload guard.
-    if(transfer>30)return local('On this device to avoid a long upload.');
+    if(transfer>(type==='audio'&&learned>.14?55:30))return local('On this device to avoid a long upload.');
     if(kind==='pdf'){
       // Small merges, rotations and page copies are usually cheap locally.
       if(!small || mib<(tiny?10:17) || transfer>22 || !net.down && !rate('up-'+net.key))return here;
@@ -75,11 +81,11 @@ const ssHybrid = (() => {
     if(sec<=0 || !cores&&!ram&&!learned)return here;
     let localTime,remoteTime,returnMbit;
     if(kind==='audio'||job.extract){
-      // Keep typical music tracks local even if a browser rounds memory down.
-      if(!job.extract&&mib<=16&&sec<=420&&(!learned||learned<.14))return here;
-      if(sec<90 || (!small&&!learned&&sec<600&&!job.extract))return here;
+      if(sec<45)return here;
+      // Before a local measurement, be conservative on mobile. Never infer upload from 5G alone.
+      const initial=phone ? (small ? .205 : .15) : (small ? .115 : .055);
       const pressure=sec*(job.extract?0.16:0.37)>(tiny?145:small?265:530);
-      localTime=sec*(learned||(tiny ? .22 : small ? .115 : .055))*(pressure?1.6:1);
+      localTime=sec*(learned||initial)*(pressure?1.6:1);
       remoteTime=sec*(rate('remote-'+type)||.038);
       returnMbit=sec*(job.kbps||128)/1000;
     }else{
@@ -99,7 +105,7 @@ const ssHybrid = (() => {
     if(signal?.aborted||link().slow||cooldown>now()||typeof fetch!=='function')return false;
     const test=new AbortController();
     const stop=()=>test.abort();
-    const timeout=setTimeout(stop,850);
+    const timeout=setTimeout(stop,1600);
     signal?.addEventListener('abort',stop,{once:true});
     try{
       const r=await fetch('https://api.weartrendora.com/',{method:'GET',credentials:'omit',
@@ -132,7 +138,7 @@ const ssHybrid = (() => {
     reset();
     return {reset,refresh,get mode(){return forced?'cloud':'smart'},candidate:()=>!forced&&recommendation().cloud};
   }
-  return Object.freeze({weak,suggest,mount,remember,available,pauseCloud});
+  return Object.freeze({weak,measured,suggest,mount,remember,available,pauseCloud});
 })();
 
 const ssBundledApi = (() => {
@@ -1245,7 +1251,7 @@ return Object.freeze({LIMITS, validateFiles, validateRequest, processMedia, trig
       renderQueue();
       loadActivePreview(0);
       applyStudioRoute();
-      if(type==='audio'&&!ssSmartChoice(type).cloud)ssWarmDirectLame();
+      if(type==='audio'&&!ssHybrid.weak()&&!ssSmartChoice(type).required)ssWarmDirectLame();
       else if(type==='video'&&!ssHybrid.weak()&&state.videoMode==='extract'&&window.AudioDecoder)ssWarmVideoWorker('audio');
       else if(type==='video'&&!ssHybrid.weak()&&['shrink','vtarget'].includes(state.videoMode))ssWarmVideoWorker('video');
       window.scrollTo({top:0,behavior:"auto"});
@@ -1604,7 +1610,7 @@ return Object.freeze({LIMITS, validateFiles, validateRequest, processMedia, trig
       } catch (_) {}
       try {
         const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 12000);
+        const timeout = setTimeout(() => controller.abort(), 5500);
         state.cancelEncoding = () => controller.abort();
         const res = await fetch("https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js", { cache: "force-cache", signal: controller.signal }).finally(() => { clearTimeout(timeout); state.cancelEncoding = null; });
         if (res.ok) {
@@ -1929,7 +1935,12 @@ return Object.freeze({LIMITS, validateFiles, validateRequest, processMedia, trig
       const bitrates = sr >= 32000 ? [32,40,48,56,64,80,96,112,128,160,192,224,256,320] : [8,16,24,32,40,48,56,64,80,96,112,128,144,160];
       if (!rates.includes(sr) || !bitrates.includes(kbps)) return null;
       if (!buffers[0]?.length) return null;
-      const M = await ssFastMp3Core(); ssFastCheck();
+      let loadTimer;
+      let M;
+      try {
+        M = await Promise.race([ssFastMp3Core(),new Promise(resolve=>{loadTimer=setTimeout(()=>resolve(null),4500)})]);
+      } finally {clearTimeout(loadTimer)}
+      ssFastCheck();
       if (!M) return null;
       let output, done = false;
       try {
@@ -2118,7 +2129,27 @@ return Object.freeze({LIMITS, validateFiles, validateRequest, processMedia, trig
       })());}
       let parts=[];
       self.onmessage=async({data:d})=>{try{
-        if(d.type==='warm'){await init();self.postMessage({type:'warm-ready'});return;}
+        if(d.type==='warm'){
+          await init();
+          let cost=0;
+          if(d.measure){
+            // Synthetic stereo only. No selected file data enters the trial.
+            const sr=44100,left=new Float32Array(sr/2),right=new Float32Array(sr/2);
+            let seed=123;
+            for(let i=0;i<left.length;i++){
+              seed=(Math.imul(1664525,seed)+1013904223)>>>0;
+              left[i]=.43*Math.sin(i*.041)+.31*Math.sin(i*.075)+.04*(seed/2147483648-1);
+              right[i]=.54*left[i]+.22*Math.sin(i*.034);
+            }
+            encoder.configure({channels:2,sampleRate:sr,outputSampleRate:sr,bitrate:128});
+            encoder.encode([left,right]);
+            const t=performance.now();
+            encoder.encode([left,right]);encoder.encode([left,right]);
+            cost=(performance.now()-t)/1000;
+            encoder.finalize();
+          }
+          self.postMessage({type:'warm-ready',cost});return;
+        }
         if(d.type==='start'){await init();parts=[];encoder.configure({channels:d.channels,sampleRate:d.sr,outputSampleRate:d.sr,bitrate:d.kbps});self.postMessage({type:'next'});return;}
         if(d.type==='pcm'){const b=encoder.encode(d.buffers);if(b.length)parts.push(b.slice());self.postMessage({type:'next'});return;}
         if(d.type==='finish'){const b=encoder.finalize();if(b.length)parts.push(b.slice());const blob=new Blob(parts,{type:'audio/mpeg'});parts=[];if(!blob.size)throw Error('Empty MP3');self.postMessage({type:'done',blob});}
@@ -2132,10 +2163,12 @@ return Object.freeze({LIMITS, validateFiles, validateRequest, processMedia, trig
       const url=URL.createObjectURL(new Blob(['('+ssDirectLameWorker.toString()+')();'],{type:'application/javascript'}));
       try{
         const slot={url,worker:new Worker(url),ready:false};ssLameSlot=slot;
-        const fail=()=>{ssLameUnavailableUntil=Date.now()+60000;ssDisposeLame(slot);};
+        const fail=()=>{ssLameUnavailableUntil=Date.now()+60000;ssDisposeLame(slot);
+          ssHybrid.measured(.26);ssEngines.audio.refresh();if(!navigator.connection?.saveData)ssFastMp3Core().catch(()=>{});};
         slot.worker.onerror=fail;
-        slot.worker.onmessage=({data})=>{if(data.type==='warm-ready'){slot.ready=true;clearTimeout(slot.timer);slot.timer=setTimeout(()=>ssDisposeLame(slot),60000);}else if(data.type==='failed')fail();};
-        slot.timer=setTimeout(fail,9000);slot.worker.postMessage({type:'warm'});
+        slot.worker.onmessage=({data})=>{if(data.type==='warm-ready'){slot.ready=true;
+          if(data.cost>0){ssHybrid.measured(data.cost+.005);ssEngines.audio.refresh();}clearTimeout(slot.timer);slot.timer=setTimeout(()=>ssDisposeLame(slot),60000);}else if(data.type==='failed')fail();};
+        slot.timer=setTimeout(fail,4500);slot.worker.postMessage({type:'warm',measure:state.files.length===1&&state.files[0].size>524288&&document.body.dataset.route==='audio'});
       }catch(e){URL.revokeObjectURL(url);ssLameUnavailableUntil=Date.now()+60000;}
     }
     window.addEventListener('pagehide',ssDropDirectLame);
@@ -2175,17 +2208,19 @@ return Object.freeze({LIMITS, validateFiles, validateRequest, processMedia, trig
           if(d.type==='next'){$('outWaveTag').textContent='Fast WASM MP3';send();return;}
           if(d.type==='done'){if(!d.blob?.size)return fail();progress?.(100);finish(d.blob);}
         }catch(e){fail();}};
-        arm(slot.ready?5000:9000);try{w.postMessage({type:'start',sr,channels,kbps});}catch(e){fail();}
+        arm(slot.ready?5000:4500);try{w.postMessage({type:'start',sr,channels,kbps});}catch(e){fail();}
       });
     }
 
+    let ssEncoderName='';
     async function encodeMp3WithWorkers(channelBuffers, sampleRate, numChannels, kbps, onProgress) {
       ssFastCheck();
       const directWasm=state.mediaType==='audio'?await ssEncodeDirectLame(channelBuffers,sampleRate,numChannels,kbps,onProgress):null;
-      ssFastCheck();if(directWasm)return directWasm;
+      ssFastCheck();if(directWasm){ssEncoderName='WASM';return directWasm;}
       const fast = Date.now()<ssCodecNetworkFailedUntil?null:await ssFastEncodeMp3(channelBuffers, sampleRate, numChannels, kbps, onProgress);
       ssFastCheck();
-      if (fast) return fast;
+      if (fast){ssEncoderName='Media encoder';return fast;}
+      ssEncoderName='Compatibility';
       // Compatibility mode uses the original LameJS workers.
       $("outWaveTag").textContent="MP3 compatibility";
       onProgress?.(0);
@@ -2275,7 +2310,13 @@ return Object.freeze({LIMITS, validateFiles, validateRequest, processMedia, trig
     }
 
     // Link the same optional Cloud client to the existing local tools.
+    let ssLastTrack=null;
+    function ssReusable(){
+      if(!ssLastTrack||ssLastTrack.file!==state.files[0]||ssLastTrack.output!==state.batchOutputs[0])return false;
+      return !!ssLastTrack.key && ssLastTrack.key===ssTrackKey();
+    }
     function ssSmartChoice(kind) {
+      if(kind==='audio'&&ssReusable())return {ready:true,cloud:false,note:'Same settings · last result ready.'};
       const files=state.mediaType===kind ? state.files : [];
       const route=document.body.dataset.route;
       let plan;
@@ -2311,7 +2352,6 @@ return Object.freeze({LIMITS, validateFiles, validateRequest, processMedia, trig
     const ssRefreshNetwork=()=>ssEngines[state.mediaType]?.refresh();
     navigator.connection?.addEventListener?.('change',ssRefreshNetwork);
     for(const ev of ['offline','online'])window.addEventListener(ev,ssRefreshNetwork);
-    let ssLastTrack=null;
     function ssTrackKey(){
       if(state.mediaType!=='audio'||state.files.length!==1||state.audioMode==='target'||state.audioFx!=='flat'||
         ['trimSilenceToggle','voiceClarityToggle','turboSpeedToggle','normalizeToggle','fadeToggle','monoToggle'].some(id=>$(id)?.checked)||
@@ -2321,12 +2361,15 @@ return Object.freeze({LIMITS, validateFiles, validateRequest, processMedia, trig
     function ssResultStats(first,cloud,totalSec,wasCached,canLearn){
       const timing=first.timing;
       const label=$('ssEngineNoteText');
-      if(label)label.textContent=cloud?'Oracle Cloud · Upload complete':wasCached?'On device · Reused last result':first.cloudAttempt?'On device · After Cloud attempt':'On device · No upload';
+      if(label)label.textContent=cloud?'Oracle Cloud · Upload complete':wasCached?'Reused result · '+(first.engine||'On device'):first.cloudAttempt?'On device · After Cloud attempt':'On device · No upload';
       const kind=state.mediaType==='video'&&state.videoMode==='extract'?'extract':state.mediaType;
       if(!wasCached&&!first.cloudAttempt&&state.files.length===1 && canLearn)
         ssHybrid.remember(kind,state.activeDuration,state.files[0],+totalSec,cloud,timing);
       const details=$('ssStageTimes');
       if(details){
+        if(!cloud && first.localStats && !wasCached && state.files.length===1){
+          details.hidden=false;details.textContent=(first.cloudAttempt?'After Cloud attempt · ':'')+first.localStats;return;
+        }
         details.hidden=!cloud||!timing||state.files.length!==1;
         details.textContent=details.hidden?'':'Upload '+timing.upload.toFixed(1)+'s · Server wait '+timing.wait.toFixed(1)+'s · Download '+timing.download.toFixed(1)+'s';
       }
@@ -2479,8 +2522,10 @@ return Object.freeze({LIMITS, validateFiles, validateRequest, processMedia, trig
 
     async function processSingleAudioFile(file, applyManualTrim, onProgress) {
       if (state.jobCancelled) throw new Error("CANCELLED");
+      const localStart=performance.now();
+      ssEncoderName='';
       // Decode once with the browser and feed the independent WASM worker.
-      if(Date.now()<ssLameUnavailableUntil||!window.WebAssembly||!window.Worker){const direct=await ssFastPlainAudio(file,applyManualTrim,onProgress);if(direct)return direct;}
+      
       ssFastCheck();
       const arrayBuf = await file.arrayBuffer();
       const AC=window.AudioContext||window.webkitAudioContext;
@@ -2580,10 +2625,11 @@ return Object.freeze({LIMITS, validateFiles, validateRequest, processMedia, trig
       else kbps = supported.reduce((best,k) => Math.abs(k-kbps)<Math.abs(best-kbps)?k:best,supported[0]);
 
       const buffers = outChannels === 2 ? [ch0, ch1] : [ch0];
+      const encStart=performance.now();
       const mp3Blob = await encodeMp3WithWorkers(buffers, sr, outChannels, kbps, onProgress);
 
       const baseName = file.name.replace(/\.[^.]+$/, "");
-      return { blob: mp3Blob, filename: `${baseName}_sonicshrink_${kbps}kbps.mp3`, originalSize: file.size, kbps };
+      return { localStats:'Read & prepare '+((encStart-localStart)/1000).toFixed(1)+'s · Encode '+((performance.now()-encStart)/1000).toFixed(1)+'s · '+(ssEncoderName||'MP3'),blob: mp3Blob, filename: `${baseName}_sonicshrink_${kbps}kbps.mp3`, originalSize: file.size, kbps };
     }
 
     async function ssValidateVideo(blob,expected,width,height){
@@ -2730,7 +2776,7 @@ return Object.freeze({LIMITS, validateFiles, validateRequest, processMedia, trig
         ssEngines[state.mediaType].refresh();showToast('Cloud upload needed. Review the start button.');return;
       }
       const required=!!choice.required;
-      if(!choice.cloud && ssHybrid.weak() && (state.activeDuration>90||state.files.some(f=>f.size*8>(navigator.deviceMemory||1)*64*1048576))){
+      if(!choice.cloud && !ssReusable() && ssHybrid.weak() && (state.activeDuration>90||state.files.some(f=>f.size*8>(navigator.deviceMemory||1)*64*1048576))){
         showToast('These settings need more memory. Try a smaller file or a standard preset.');return;
       }
       let cloud=false;
@@ -2847,7 +2893,7 @@ return Object.freeze({LIMITS, validateFiles, validateRequest, processMedia, trig
           const first = state.batchOutputs[0];
           ssResultStats(first,cloud,totalSec,!!cached,canLearn);
           const url = setManagedUrl("output", first.blob);
-          if(!cloud&&key)ssLastTrack={file:state.files[0],key,output:first};
+          if(key)ssLastTrack={file:state.files[0],key,output:first};
           abCompressedUrl = url; abOriginalUrl = managedUrls.source; abIsVideo = false;
           document.querySelectorAll("[data-ab]").forEach((b) => b.classList.toggle("active", b.dataset.ab === "compressed"));
           $("abCompareBar").classList.remove("hidden");
@@ -2863,7 +2909,7 @@ return Object.freeze({LIMITS, validateFiles, validateRequest, processMedia, trig
           $("liveCompressStage").textContent = `Done in ${totalSec}s — Ready!`; $("liveCompressState").textContent = `${totalSec}s`;
           $("resultSizeSummary").textContent = `${formatBytes(totalOrig)} → ${formatBytes(totalNew)} • ${totalSec}s`;
           $("resultSavingBadge").textContent = totalNew <= totalOrig ? `${savedPct}% smaller` : `${Math.round((totalNew / totalOrig - 1)*100)}% larger`;
-          $("progressLabel").textContent=cloud?"Oracle Cloud • MP3 ready — preview and download":cached?"On device • Last result ready":"On device • Audio ready — preview and download";
+          $("progressLabel").textContent=cloud?"Oracle Cloud • MP3 ready — preview and download":cached?"Last result ready • No new upload":"On device • Audio ready — preview and download";
           $("outVideoPlayer").classList.add("hidden");
           $("outAudioPlayer").src = url; $("outAudioPlayer").classList.remove("hidden");
           $("downloadSingleBtn").href = url;
