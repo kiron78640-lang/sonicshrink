@@ -4,19 +4,18 @@ const ssHybrid = (() => {
   'use strict';
   const MiB = 1048576;
   function suggest(files, kind, limit, canUseCloud = true) {
-    if (!files.length) return {cloud:false, note:'Choose files to see a recommendation. Uploads need your approval.'};
+    if (!files.length) return {cloud:false, note:'Smart auto-routes < 3 MB on-device and ≥ 3 MB to Oracle Cloud.'};
     if (!canUseCloud) return {cloud:false, note:'Local keeps these settings. Your files stay on this device.'};
     if (files.some(f=>f.size >= limit * MiB || !f.size)) return {cloud:false, note:'Local recommended. A file is outside the cloud size limit.'};
     const net = navigator.connection;
     if (navigator.onLine === false || net?.saveData || /(^|-)2g$/.test(net?.effectiveType || '')) {
-      return {cloud:false, note:'Local recommended to save data on this connection.'};
+      return {cloud:false, note:'Offline / data-saver detected — running on this device.'};
     }
-    const low = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4;
-    const total = files.reduce((n, f)=>n+f.size,0);
-    const threshold = {audio:20,video:16,pdf:10}[kind] * (low ? 0.5 : 1);
-    const heavy = total >= threshold * MiB || (kind==='video' && low && total>=4*MiB);
-    return heavy ? {cloud:true, note:'Cloud recommended to reduce work on this device. You will be asked first.'}
-      : {cloud:false, note:'Local recommended for this job. No file upload.'};
+    const CLOUD_THRESHOLD_BYTES = 3 * MiB;
+    const needsCloud = files.some(f => f.size >= CLOUD_THRESHOLD_BYTES);
+    return needsCloud
+      ? {cloud:true, note:'File ≥ 3 MB — Smart auto-routing to Oracle Cloud for maximum speed.'}
+      : {cloud:false, note:'File < 3 MB — Smart running instantly on this device.'};
   }
   function ask(kind, count, details='', signal) {
     if (signal?.aborted) return Promise.reject(new DOMException('Cancelled.','AbortError'));
@@ -68,7 +67,7 @@ const ssHybrid = (() => {
       buttons.forEach(b=>b.setAttribute('aria-pressed',String(mode===b.dataset.engine)));
       info.hidden=mode==='cloud';
       info.textContent=mode==='local'?'Files stay on this device. Some tools load software on first use.':d?.note||'';
-      badge.textContent=forced?'Cloud only':mode==='cloud'?'Oracle Cloud':d?.cloud?'Ask first':mode==='smart'&&!d?.ready?'Auto':'On device';
+      badge.textContent=forced?'Cloud only':mode==='cloud'?'Oracle Cloud':d?.cloud?'Oracle Cloud (Auto)':mode==='smart'&&!d?.ready?'Auto (<3MB Local)':'On device';
     }
     function set(key,dispatch=false) {
       mode=key;toggle.checked=key==='cloud';refresh();
@@ -2139,9 +2138,7 @@ return Object.freeze({LIMITS, validateFiles, validateRequest, processMedia, trig
       const files=state.mediaType===kind ? state.files : [];
       let compatible = true;
       try {
-        // Smart never changes a local GIF clip, output size, custom bitrate or filter.
-        if (kind==='video' && state.videoMode==='gif') compatible=false;
-        if (kind==='audio' && document.body.dataset.route==='cutter') compatible=false;
+        // Check if current settings are supported by Oracle Cloud; otherwise Smart falls back cleanly to Local.
         if (files.length) files.map(ssCloudPlan);
       } catch { compatible=false; }
       return {...ssHybrid.suggest(files,kind,90,compatible),ready:files.length>0};
@@ -2521,7 +2518,7 @@ return Object.freeze({LIMITS, validateFiles, validateRequest, processMedia, trig
       if (!state.files.length || $("processBtn").disabled) return;
       if(state.mediaType==="audio" && state.audioMode==="target" && (!Number.isFinite(Number($("audioTargetVal").value)) || Number($("audioTargetVal").value)<0.05)){showToast("Enter a valid target size.");$("audioTargetVal").focus();return;}
       let cloud = ssCloudSelected();
-      const smart = ['audio','video','extract'].includes(document.body.dataset.route) && ssEngines[state.mediaType]?.candidate();
+      const smart = ['audio','cutter','video','gif','extract'].includes(document.body.dataset.route) && Boolean(ssEngines[state.mediaType]?.candidate());
       const controller = (cloud || smart) ? new AbortController() : null;
       if (controller) state.cancelEncoding = () => controller.abort();
       stopSelectionPreview();
@@ -2575,10 +2572,12 @@ return Object.freeze({LIMITS, validateFiles, validateRequest, processMedia, trig
             client = ssBundledApi;
             plans = state.files.map(ssCloudPlan);
             plans.forEach(plan=>client.validateRequest(plan));
-          } catch { plans=null; }
-          if (plans) cloud = await ssHybrid.ask(state.mediaType,state.files.length,
-            state.videoMode==='shrink'&&state.mediaType==='video'?'Cloud produces an MP4.':'',controller.signal);
-          if (!cloud) state.cancelEncoding=null;
+            cloud = true;
+          } catch {
+            plans = null;
+            cloud = false;
+            state.cancelEncoding = null;
+          }
           if (controller.signal.aborted) throw Error('CANCELLED');
         }
         if (cloud && !plans) {
@@ -2595,11 +2594,28 @@ return Object.freeze({LIMITS, validateFiles, validateRequest, processMedia, trig
             $("liveCompressStage").textContent = `Decoding audio (${i + 1}/${state.files.length})…`;
             $("progressPct").textContent = "Decoding…";
 
-            const out = cloud ? await ssCloudRun(client, plans[i], i, controller.signal) : await processSingleAudioFile(state.files[i], i === state.activeIndex, (encPct) => {
-              const mapped = 25 + Math.round(encPct * 0.75);
-              const overall = Math.round(((i + mapped / 100) / state.files.length) * 100);
-              paintProgress(overall, `Encoding MP3 (${overall}%)…`);
-            });
+            let out;
+            if (cloud) {
+              try {
+                out = await ssCloudRun(client, plans[i], i, controller.signal);
+              } catch (cloudErr) {
+                if (state.jobCancelled || controller?.signal.aborted || !smart) throw cloudErr;
+                cloud = false;
+                $("outWaveTag").textContent = "Local Fallback";
+                $("liveCompressStage").textContent = "Cloud unreachable — finishing on device…";
+                out = await processSingleAudioFile(state.files[i], i === state.activeIndex, (encPct) => {
+                  const mapped = 25 + Math.round(encPct * 0.75);
+                  const overall = Math.round(((i + mapped / 100) / state.files.length) * 100);
+                  paintProgress(overall, `Encoding MP3 (${overall}%)…`);
+                });
+              }
+            } else {
+              out = await processSingleAudioFile(state.files[i], i === state.activeIndex, (encPct) => {
+                const mapped = 25 + Math.round(encPct * 0.75);
+                const overall = Math.round(((i + mapped / 100) / state.files.length) * 100);
+                paintProgress(overall, `Encoding MP3 (${overall}%)…`);
+              });
+            }
             if(state.jobCancelled) throw new Error("CANCELLED"); state.batchOutputs.push(out);
           }
 
@@ -2643,15 +2659,29 @@ return Object.freeze({LIMITS, validateFiles, validateRequest, processMedia, trig
               : `Compressing video (${i + 1}/${state.files.length}): ${state.files[i].name}`;
             $("liveCompressStage").textContent = `Processing video (${i + 1}/${state.files.length})…`;
 
-            const out = cloud ? await ssCloudRun(client, plans[i], i, controller.signal) : state.videoMode === "gif"
-              ? await convertVideoToGifFile(state.files[i], i === state.activeIndex, (pct) => {
+            const runLocalVideo = () => state.videoMode === "gif"
+              ? convertVideoToGifFile(state.files[i], i === state.activeIndex, (pct) => {
                   const overall = Math.round(((i + pct / 100) / state.files.length) * 100);
                   paintProgress(overall, `Rendering GIF frames (${overall}%)…`);
                 })
-              : await processVideoFile(state.files[i], i === state.activeIndex, (pct) => {
+              : processVideoFile(state.files[i], i === state.activeIndex, (pct) => {
                   const overall = Math.round(((i + pct / 100) / state.files.length) * 100);
                   paintProgress(overall, videoCompression&&$("outWaveTag").textContent==="Compatibility mode"?`Compatibility encoding (${overall}%)…`:`Encoding locally (${overall}%)…`);
                 });
+            let out;
+            if (cloud) {
+              try {
+                out = await ssCloudRun(client, plans[i], i, controller.signal);
+              } catch (cloudErr) {
+                if (state.jobCancelled || controller?.signal.aborted || !smart) throw cloudErr;
+                cloud = false;
+                $("outWaveTag").textContent = "Local Fallback";
+                $("liveCompressStage").textContent = "Cloud unreachable — finishing on device…";
+                out = await runLocalVideo();
+              }
+            } else {
+              out = await runLocalVideo();
+            }
             if(state.jobCancelled) throw new Error("CANCELLED"); state.batchOutputs.push(out);
           }
 
@@ -2821,7 +2851,7 @@ return Object.freeze({LIMITS, validateFiles, validateRequest, processMedia, trig
 
     const INFO_COPY = {
       about: { title: "About SonicShrink Pro", body: "SonicShrink Pro is a browser-native audio compressor, touch waveform trimmer, video reducer, MP3 extractor, and AI Photo Studio built for speed and privacy across iOS, Android, Tablet & PC." },
-      privacy: { title: "Privacy Policy", body: "Audio, video and PDF tools run on your device by default. Smart asks before using Cloud. Choosing Cloud sends full files over HTTPS to our Oracle server. If busy, an upload may retry twice. PDF lock and unlock send the password for that operation and do not retry automatically. The API removes temporary files after processing or download. Use local mode for sensitive files. Optional AI restyling, background removal and AI upscaling send a prepared image to Cloudflare for processing. Google sign-in is required for cloud AI. Local tools do not require sign-in. Google Analytics measures visits and tool usage, and may use cookies or device/browser information. Our custom usage events do not include file names, uploaded media, email addresses or AI prompts." },
+      privacy: { title: "Privacy Policy", body: "Audio, video and PDF tools run on your device by default. Smart processes files under 3 MB on your device and automatically routes files 3 MB or larger to Cloud. Choosing Cloud sends full files over HTTPS to our Oracle server. If busy, an upload may retry twice. PDF lock and unlock send the password for that operation and do not retry automatically. The API removes temporary files after processing or download. Use local mode for sensitive files. Optional AI restyling, background removal and AI upscaling send a prepared image to Cloudflare for processing. Google sign-in is required for cloud AI. Local tools do not require sign-in. Google Analytics measures visits and tool usage, and may use cookies or device/browser information. Our custom usage events do not include file names, uploaded media, email addresses or AI prompts." },
       terms: { title: "Terms of Use", body: "SonicShrink Pro is provided free for personal and commercial media workflows. Please ensure you own the rights to any files you process." },
       contact: { title: "Contact & Feedback", body: "Have a feature request or bug report? Leave a note in Creator Reviews or reach out via weartrendora.com." }
     };
