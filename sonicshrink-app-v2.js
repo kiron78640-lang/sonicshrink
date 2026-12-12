@@ -1,3 +1,346 @@
+/* SonicShrink hybrid2. Keep the processing engine and upload client in the same script as their callers. */
+// Privacy-first routing. Smart mode never uploads based on device hints alone.
+const ssHybrid = (() => {
+  'use strict';
+  const MiB = 1048576;
+  function suggest(files, kind, limit, canUseCloud = true) {
+    if (!files.length) return {cloud:false, note:'Choose files to see a recommendation. Uploads need your approval.'};
+    if (!canUseCloud) return {cloud:false, note:'Local keeps these settings. Your files stay on this device.'};
+    if (files.some(f=>f.size >= limit * MiB || !f.size)) return {cloud:false, note:'Local recommended. A file is outside the cloud size limit.'};
+    const net = navigator.connection;
+    if (navigator.onLine === false || net?.saveData || /(^|-)2g$/.test(net?.effectiveType || '')) {
+      return {cloud:false, note:'Local recommended to save data on this connection.'};
+    }
+    const low = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4;
+    const total = files.reduce((n, f)=>n+f.size,0);
+    const threshold = {audio:20,video:16,pdf:10}[kind] * (low ? 0.5 : 1);
+    const heavy = total >= threshold * MiB || (kind==='video' && low && total>=4*MiB);
+    return heavy ? {cloud:true, note:'Cloud recommended to reduce work on this device. You will be asked first.'}
+      : {cloud:false, note:'Local recommended for this job. No file upload.'};
+  }
+  function ask(kind, count, details='', signal) {
+    if (signal?.aborted) return Promise.reject(new DOMException('Cancelled.','AbortError'));
+    if (!window.HTMLDialogElement || !HTMLDialogElement.prototype.showModal) return Promise.resolve(false);
+    const el=document.createElement('dialog');
+    el.className='ss-route-dialog';
+    el.setAttribute('aria-labelledby','ss-prompt-title');
+    el.setAttribute('aria-describedby','ss-prompt-details');
+    el.innerHTML='<form method="dialog"><h2 id="ss-prompt-title">Where should this run?</h2><p id="ss-prompt-details"></p><button value="cloud">Use Oracle Cloud</button><button value="local" autofocus>Keep on this device</button><button value="cancel">Cancel</button></form>';
+    el.querySelector('p').textContent='Cloud can reduce work on this device. It uploads '+count+' full '+kind+' file'+(count===1?'':'s')+', including any unselected pages or clips. Busy servers may trigger up to two retries. '+details;
+    document.body.append(el);
+    return new Promise((resolve,reject)=>{
+      const abort=()=>el.close('cancel');
+      el.addEventListener('close',()=>{
+        signal?.removeEventListener('abort',abort);
+        const choice=el.returnValue;
+        el.remove();
+        if (signal?.aborted || !['local','cloud'].includes(choice)) reject(new DOMException('Cancelled.', 'AbortError'));
+        else resolve(choice==='cloud');
+      },{once:true});
+      signal?.addEventListener('abort',abort,{once:true});
+      try { el.showModal(); } catch { el.remove(); signal?.removeEventListener('abort',abort); resolve(false); }
+    });
+  }
+  function mount(rootId, toggleId, label, recommendation) {
+    const root=document.getElementById(rootId), toggle=document.getElementById(toggleId);
+    const header=document.createElement('div');
+    header.className='ss-hybrid-head';
+    header.innerHTML='<span class="ss-engine-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 10-13h-8l1-7Z"/></svg> Processing</span><span class="ss-route-status"></span>';
+    const group=document.createElement('div');
+    group.className='ss-modes';group.setAttribute('role','group'); group.setAttribute('aria-label',label+' processing mode');
+    const info=document.createElement('div');info.className='ss-decision';info.setAttribute('aria-live','polite');
+    const badge=header.lastElementChild;
+    const buttons=[];
+    const icons={smart:'M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5Z',local:'M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2M11 18h2',cloud:'M6 19h12a4.5 4.5 0 0 0 .3-9 6.5 6.5 0 0 0-12.6-.6A4.8 4.8 0 0 0 6 19Z'};
+    let mode='smart', forced=false;
+    for (const key of Object.keys(icons)) {
+      const button=document.createElement('button');button.type='button';button.dataset.engine=key;
+      button.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons[key]+'"/></svg>'+key[0].toUpperCase()+key.slice(1);
+      button.addEventListener('click',()=>{ if(!toggle.disabled && !forced && key!==mode) set(key,true); });
+      group.append(button);buttons.push(button);
+    }
+    root.classList.add('ss-hybrid');
+    root.prepend(header,group,info);
+    function refresh() {
+      const d=mode==='smart'?recommendation():null;
+      root.dataset.engine=mode;
+      group.hidden=forced;
+      buttons.forEach(b=>b.setAttribute('aria-pressed',String(mode===b.dataset.engine)));
+      info.hidden=mode==='cloud';
+      info.textContent=mode==='local'?'Files stay on this device. Some tools load software on first use.':d?.note||'';
+      badge.textContent=forced?'Cloud only':mode==='cloud'?'Oracle Cloud':d?.cloud?'Ask first':mode==='smart'&&!d?.ready?'Auto':'On device';
+    }
+    function set(key,dispatch=false) {
+      mode=key;toggle.checked=key==='cloud';refresh();
+      if(dispatch)toggle.dispatchEvent(new Event('change',{bubbles:true}));
+    }
+    function reset(cloudOnly=false) { forced=cloudOnly;set(forced?'cloud':'smart'); }
+    reset();
+    return {reset,refresh,get mode(){return mode;},candidate:()=>mode==='smart'&&recommendation().cloud};
+  }
+  return Object.freeze({suggest,ask,mount});
+})();
+
+const ssBundledApi = (() => {
+'use strict';
+// SonicShrink Pro · browser ES module. Uploads only on explicit processMedia calls.
+const API_BASE = 'https://api.weartrendora.com';
+const MiB = 1024 * 1024;
+const routes = new Map([
+  ['/compress',       ['audio', 90, 'mp3']],
+  ['/process-audio',  ['audio', 90, 'mp3']],
+  ['/video-to-mp3',   ['video', 90, 'mp3']],
+  ['/compress-video', ['video', 90, 'mp4']],
+  ['/video-to-gif',   ['video', 90, 'gif']],
+  ['/process-pdf',    ['pdf',   25, 'pdf']],
+  ['/merge-pdf',      ['pdfs',  12, 'pdf']]
+]);
+const types = {zip:'application/zip', mp3:'audio/mpeg', mp4:'video/mp4', gif:'image/gif', pdf:'application/pdf',
+  png:'image/png', jpg:'image/jpeg', txt:'text/plain'};
+const LIMITS = Object.freeze(Object.fromEntries(
+  [...routes].map(([path, [, size]]) => [path, size * MiB])
+));
+
+function check(ok, message) {
+  if (!ok) throw new Error(message);
+}
+function abortError() { return new DOMException('Cancelled.', 'AbortError'); }
+function checkAbort(signal) { if (signal?.aborted) throw abortError(); }
+function listOf(files) {
+  if (files instanceof Blob) return [files];
+  if (Array.isArray(files) || (typeof FileList !== 'undefined' && files instanceof FileList)) {
+    return Array.from(files);
+  }
+  return [];
+}
+
+// All settings are checked before any upload. The server remains authoritative.
+function validateFiles(endpoint, files) {
+  check(routes.has(endpoint), 'Unknown SonicShrink endpoint.');
+  const input = listOf(files);
+  const [field, limit] = routes.get(endpoint);
+  check(input.length, 'Select a file first.');
+  if (field === 'pdfs') check(input.length >= 2 && input.length <= 4, 'Cloud merge needs 2 to 4 PDFs.');
+  else check(input.length === 1, 'Choose one file per request.');
+  for (const file of input) {
+    check(file instanceof Blob && file.size > 0, 'Select a non-empty file.');
+    // Multipart fileSize can fire as soon as this boundary is reached.
+    check(file.size < LIMITS[endpoint], 'Choose a file under ' + limit + ' MiB for Cloud.');
+    if (field.startsWith('pdf')) {
+      check(file.type === 'application/pdf' || /\.pdf$/i.test(file.name || ''), 'Select PDF files only.');
+    }
+  }
+  return input;
+}
+
+function optionsFor(path, params) {
+  const data = Object.create(null);
+  for (const [key, value] of Object.entries(params ?? {})) {
+    if (value == null || value === '') continue;
+    data[key] = typeof value === 'boolean' ? String(+value) : String(value);
+  }
+  let fields = [];
+  const choice = (key, allowed) => {
+    if (data[key] !== undefined) check(allowed.includes(data[key]), 'Unsupported ' + key + ' for Cloud.');
+  };
+  const range = (key, lo, hi) => {
+    const v = data[key];
+    if (v !== undefined) check(/^\d+(?:\.\d+)?$/.test(v) && +v >= lo && +v <= hi,
+      'Cloud ' + key + ' must be between ' + lo + ' and ' + hi + '.');
+  };
+  const page = key => check(/^[1-9]\d{0,3}$/.test(data[key] || ''), 'Choose a page between 1 and 9999.');
+  if (routes.get(path)[2] === 'mp3') {
+    fields = ['bitrate'];
+    choice('bitrate', '32k 48k 64k 80k 96k 112k 128k 160k 192k 224k 256k 320k'.split(' '));
+    if (path === '/process-audio') {
+      fields.push('start','duration','volume','speed','fadeIn','fadeOut','normalize','mono','denoise');
+      range('start',0,3600); range('duration',1,600); range('speed',0.5,2); range('volume',0.25,3);
+      range('fadeIn',0,10); range('fadeOut',0,10);
+      for (const k of ['mono','denoise','normalize']) choice(k,['0','1']);
+      check(!+data.fadeOut || data.duration !== undefined, 'Choose a duration for fade out.');
+      if (data.duration) check((+data.fadeIn || 0) + (+data.fadeOut || 0) <= data.duration / (data.speed || 1),
+        'Fade time exceeds the output duration.');
+    }
+  } else if (path === '/compress-video') {
+    fields = ['quality']; choice('quality',['480','720','1080']);
+  } else if (path === '/video-to-gif') {
+    fields = ['width','fps','start','duration'];
+    choice('width',['240','320','480']); choice('fps',['8','10','12','15']);
+    range('start',0,3600); range('duration',1,10);
+  } else if (path === '/process-pdf') {
+    fields = ['action'];
+    const action = data.action || 'optimize';
+    choice('action',['optimize','compress','text','extract','rotate','image','split','lock','unlock','repair','ocr']);
+    if (action === 'split') {
+      fields.push('pagesPerFile');
+      check(/^[1-9]\d{0,2}$/.test(data.pagesPerFile ?? '1') && +(data.pagesPerFile ?? 1) <= 200,
+        'Enter 1 to 200 pages per file.');
+    } else if (action === 'ocr') {
+      fields.push('lang'); choice('lang',['eng','ben']);
+    } else if (action === 'lock' || action === 'unlock') {
+      fields.push('password');
+      const min = action === 'lock' ? 4 : 1;
+      check(/^[\x21-\x7e]+$/.test(data.password || '') && data.password.length >= min && data.password.length <= 64,
+        'Use ' + min + ' to 64 printable ASCII characters without spaces.');
+    } else if (action === 'compress') {
+      fields.push('quality'); choice('quality',['extreme','balanced','high']);
+    } else if (action === 'extract') {
+      fields.push('from','to'); page('from');
+      if ('to' in data) {
+        page('to'); check(+data.to >= +data.from && data.to - data.from < 200, 'Choose 1 to 200 consecutive pages.');
+      }
+    } else if (action === 'rotate') {
+      fields.push('angle'); choice('angle',['90','180','270']);
+    } else if (action === 'image') {
+      fields.push('page','format','resolution');
+      if ('page' in data) page('page');
+      choice('format',['png','jpg']); choice('resolution',['800','1200','1600','2000']);
+    }
+  }
+  for (const key of Object.keys(data)) check(fields.includes(key), 'Unsupported setting for this tool: ' + key);
+  return data;
+}
+
+function validateRequest({endpoint, files, fieldName, params}) {
+  const list = validateFiles(endpoint, files);
+  const [field,,defaultExt] = routes.get(endpoint);
+  check(fieldName === undefined || fieldName === field, 'Expected the file field "' + field + '".');
+  const options = optionsFor(endpoint, params);
+  const ext = options.action === 'split' ? 'zip' : options.action === 'image' ? (options.format || 'png') :
+    options.action === 'text' ? 'txt' : defaultExt;
+  return {list, field, options, ext};
+}
+
+function retryDelay(header) {
+  if (!header?.trim()) return null;
+  const raw = header.trim();
+  if (/^\d+$/.test(raw)) return Number(raw);
+  const date = Date.parse(raw);
+  return Number.isFinite(date) ? Math.max(0, Math.ceil((date - Date.now()) / 1000)) : null;
+}
+function pause(ms, signal) {
+  return new Promise((resolve, reject) => {
+    checkAbort(signal);
+    const cancel = () => { clearTimeout(timer); reject(abortError()); };
+    const timer = setTimeout(() => { signal?.removeEventListener('abort', cancel); resolve(); }, ms);
+    signal?.addEventListener('abort', cancel, {once:true});
+  });
+}
+function fileName(name, ext) {
+  const stem = (name || '').split(/[\\/]/).pop().replace(/[\x00-\x1f\x7f<>:"|?*\u202a-\u202e\u2066-\u2069]/g, '')
+    .replace(/\.[^.]*$/, '').trim().slice(0,128);
+  return (stem && !/^\.+$/.test(stem) ? stem : 'sonicshrink-output') + '.' + ext;
+}
+function notify(fn, ...args) {
+  try { fn?.(...args); } catch (e) { console.warn('SonicShrink UI callback failed', e); }
+}
+function transmit(endpoint, body, ext, attempt, {signal, onProgress, timeoutMs}) {
+  return new Promise((resolve, reject) => {
+    checkAbort(signal);
+    const xhr = new XMLHttpRequest();
+    let settled = false, uploaded = false;
+    const emit = (stage, percent) => {
+      if (!settled && !signal?.aborted) notify(onProgress, {stage, percent, attempt});
+    };
+    const end = (err, value) => {
+      if (settled) return;
+      settled = true;
+      signal?.removeEventListener('abort', abort);
+      if (err) reject(err); else resolve(value);
+    };
+    const abort = () => { xhr.abort(); end(abortError()); };
+    xhr.open('POST', API_BASE + endpoint, true);
+    xhr.responseType = 'blob';
+    xhr.timeout = timeoutMs;
+    xhr.upload.onprogress = e => {
+      if (e.lengthComputable && e.total && !uploaded) emit('uploading', Math.min(99, Math.floor(e.loaded * 100 / e.total)));
+    };
+    xhr.upload.onload = () => { uploaded = true; emit('uploading', 100); emit('processing', 100); };
+    xhr.onprogress = e => {
+      if (xhr.status === 200 && e.lengthComputable && e.total) emit('downloading', Math.floor(100 * e.loaded / e.total));
+    };
+    xhr.onabort = () => end(abortError());
+    xhr.onerror = () => end(new Error('Cannot reach Cloud. Check your connection or use local mode.'));
+    xhr.ontimeout = () => end(new Error('Cloud timed out. Try a smaller file or use local mode.'));
+    xhr.onload = async () => {
+      try {
+        const blob = xhr.response;
+        if (xhr.status !== 200) {
+          const retryAfter = [429,503].includes(xhr.status) ? retryDelay(xhr.getResponseHeader('Retry-After')) : null;
+          let message = 'Cloud request failed (HTTP ' + xhr.status + ').';
+          try {
+            const parsed = JSON.parse(await blob.slice(0,4096).text());
+            if (typeof parsed.error === 'string' && !body.has('password')) message = parsed.error.slice(0,240);
+          } catch {}
+          if (body.has('password')) message = xhr.status === 429 || xhr.status === 503
+            ? 'Server busy. Re-enter your password and try later.'
+            : (body.get('action') === 'unlock' ? 'Could not unlock this PDF. Check the password and file.' : 'Could not protect this PDF. Check the file and password.');
+          throw Object.assign(new Error(message), {status:xhr.status, retryAfter});
+        }
+        const mime = (xhr.getResponseHeader('Content-Type') || '').split(';')[0].trim().toLowerCase();
+        check(blob?.size > 0 && mime === types[ext], 'Unexpected or empty Cloud output. Download stopped.');
+        // Production CORS exposes Retry-After, but can hide Content-Disposition.
+        const disposition = /(?:^|\r?\n)content-disposition:/i.test(xhr.getAllResponseHeaders?.() || '') ? xhr.getResponseHeader('Content-Disposition') : '';
+        const name = /filename\s*=\s*"?([^";]+)/i.exec(disposition)?.[1];
+        const filename = fileName(name || (endpoint === '/merge-pdf' ? 'sonicshrink-merged' : ''), ext);
+        end(null, {blob, filename});
+      } catch (error) { end(error); }
+    };
+    signal?.addEventListener('abort', abort, {once:true});
+    emit('uploading', 0);
+    if (!settled) try { xhr.send(body); } catch (err) { end(err); }
+  });
+}
+
+async function processMedia(input = {}) {
+  const {endpoint, signal, maxRetries = 2, timeoutMs = 120000, onStatus, onProgress} = input;
+  checkAbort(signal);
+  check(Number.isInteger(maxRetries) && maxRetries >= 0 && maxRetries <= 2, 'Choose 0 to 2 retries.');
+  check(Number.isInteger(timeoutMs) && timeoutMs > 0 && timeoutMs <= 600000, 'Invalid request timeout.');
+  const {list, field, options, ext} = validateRequest(input);
+  const form = new FormData();
+  for (const file of list) {
+    if (field.startsWith('pdf')) check(await file.slice(0,5).text() === '%PDF-', 'Invalid PDF header.');
+    checkAbort(signal);
+    form.append(field, file, file.name || 'input.' + (field.startsWith('pdf') ? 'pdf' : 'bin'));
+  }
+  for (const [key,value] of Object.entries(options)) form.append(key,value);
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const result = await transmit(endpoint, form, ext, attempt, {signal,onProgress,timeoutMs});
+      checkAbort(signal);
+      notify(onProgress, {stage:'done',percent:100,attempt});
+      return result;
+    } catch (err) {
+      checkAbort(signal);
+      if (form.has('password') || ![429,503].includes(err.status) || attempt > maxRetries) throw err;
+      const seconds = err.retryAfter ?? (err.status === 429 ? 60 : 10);
+      // Do not shorten Retry-After. Hand very long waits back to the user.
+      if (seconds > 120) throw Object.assign(new Error('Cloud is busy. Try again later.'), {status:err.status,retryAfter:seconds});
+      const wait = Math.max(1, seconds);
+      notify(onStatus, (err.status === 429 ? 'Rate limit reached.' : 'Server busy.') +
+        ' Retrying in ' + wait + 's (' + attempt + '/' + maxRetries + ').',
+        {status:err.status, waitSec:wait, retry:attempt});
+      await pause(wait * 1000, signal);
+    }
+  }
+}
+
+// Call from a user action. The studios keep their existing preview + Download buttons.
+function triggerDownload(blob, filename) {
+  const ext = Object.keys(types).find(k => types[k] === blob?.type?.split(';')[0].toLowerCase());
+  check(blob?.size && ext, 'Select a valid output to download.');
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = fileName(filename, ext);
+  try { document.body.append(a); a.click(); }
+  finally { a.remove(); setTimeout(() => URL.revokeObjectURL(url),60000); }
+}
+
+return Object.freeze({LIMITS, validateFiles, validateRequest, processMedia, triggerDownload});
+})();
+/* End of local studio dependencies. */
 
     /* =========================================================================
        0. OFFLINE PWA SERVICE WORKER (SELF-CONTAINED BLOB REGISTRATION)
@@ -2229,7 +2572,7 @@
         let client, plans;
         if (smart) {
           try {
-            client = await import('./apiClient.js?v=cloud-studios-1');
+            client = ssBundledApi;
             plans = state.files.map(ssCloudPlan);
             plans.forEach(plan=>client.validateRequest(plan));
           } catch { plans=null; }
@@ -2240,7 +2583,7 @@
         }
         if (cloud && !plans) {
           $('progressLabel').textContent = 'Checking cloud settings…';
-          client = await import('./apiClient.js?v=cloud-studios-1');
+          client = ssBundledApi;
           if (controller.signal.aborted) throw Error('CANCELLED');
           plans = state.files.map(ssCloudPlan);
           plans.forEach(plan=>client.validateRequest(plan));

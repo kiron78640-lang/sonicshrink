@@ -5,7 +5,102 @@
 :root{color-scheme:light;--ink:#11182d;--muted:#536078;--paper:#fffffff0;--soft:#f0f1fb;--edge:#dcddeb;--accent:#7852bf;--accent2:#a065b6;--shadow:0 18px 48px #424c8420;--bg:radial-gradient(ellipse at 4% 0%,#d2eafa 0,transparent 42%),radial-gradient(ellipse at 100% 0%,#e7dcf8 0,transparent 45%),#edf1fa}html[data-theme=dark]{color-scheme:dark;--ink:#f0edfb;--muted:#b7bed4;--paper:#202439;--soft:#292e47;--edge:#3f4662;--accent:#b9a0ff;--accent2:#d698dc;--shadow:0 18px 48px #0003;--bg:radial-gradient(ellipse at 4% 0%,#223c54 0,transparent 45%),radial-gradient(ellipse at 100% 0%,#392747 0,transparent 45%),#151a2a}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;min-height:100vh}button,input,select{font:inherit}button,a,input,select{-webkit-tap-highlight-color:transparent}button,a{touch-action:manipulation}button{cursor:pointer;color:inherit}a{color:var(--accent)}button:disabled{opacity:.48;cursor:not-allowed}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #a28af5;outline-offset:3px}[hidden]{display:none!important}h1,h2,h3,p{margin:0}h1{font-size:clamp(28px,4vw,44px);letter-spacing:-.04em;line-height:1.15}h2{font-size:21px;letter-spacing:-.025em}h3{font-size:16px}small,.muted{color:var(--muted)}.top{background:var(--paper);border-bottom:1px solid var(--edge)}.top-inner{max-width:1180px;margin:auto;padding:12px 20px;display:flex;align-items:center;gap:12px}.brand{font-weight:800;color:var(--ink);text-decoration:none;display:flex;align-items:center;gap:9px;white-space:nowrap}.brand b{font-size:10px;color:var(--accent);background:var(--soft);border:1px solid var(--edge);border-radius:8px;padding:1px 6px}.logo,.hero-icon{display:grid;place-items:center;background:linear-gradient(135deg,#6950ed,#8550b8);color:white;border-radius:13px;width:39px;height:39px}.top-links{margin-left:auto;display:flex;gap:8px;align-items:center}.btn{display:inline-flex;justify-content:center;align-items:center;gap:7px;border:1px solid var(--edge);border-radius:12px;background:var(--paper);color:var(--ink);font-weight:650;text-decoration:none;padding:10px 14px;min-height:44px}.primary{background:linear-gradient(120deg,#7650bc,#a05eb0);color:white;border:0}.wrap{max-width:1180px;margin:auto;padding:22px 20px 48px}.hero{padding:26px;border:1px solid var(--edge);border-radius:24px;background:linear-gradient(115deg,#f4dcea,#e4e1fa);color:#27213d;display:flex;gap:17px;align-items:center;margin-bottom:22px;box-shadow:var(--shadow)}[data-theme=dark] .hero{background:linear-gradient(115deg,#392a47,#2a304e);color:var(--ink)}.hero-icon{width:66px;height:66px;flex:none;background:linear-gradient(145deg,#c15b9d,#7656d3)}.hero p{margin-top:6px;color:inherit;opacity:.85}.pills{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}.pill{font-size:12px;border:1px solid #a995c64d;padding:3px 9px;border-radius:99px;background:#ffffff69;font-weight:650}[data-theme=dark] .pill{background:#20243999}.layout{display:grid;grid-template-columns:minmax(240px,330px) minmax(0,1fr);gap:17px;align-items:start}.panel{border:1px solid var(--edge);background:var(--paper);border-radius:22px;padding:20px;box-shadow:var(--shadow);min-width:0}.tool-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.tool{background:var(--soft);border:1px solid var(--edge);border-radius:15px;padding:13px 8px;text-align:left;display:flex;flex-direction:column;gap:7px;min-width:0;font-weight:700;font-size:13px;line-height:1.25}.tool[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);color:var(--accent)}.tool .ico{display:grid;place-items:center;width:35px;height:35px;border-radius:11px;background:#e9defb;color:#7044c2}.tool:nth-child(3n+2) .ico{background:#dcebf9;color:#216dc2}.tool:nth-child(3n) .ico{background:#f8e4d7;color:#9a5415}.head-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.head-row p{margin-top:4px}.drop{margin:18px 0 12px;min-height:144px;border:1.5px dashed #ad8be0;border-radius:17px;background:var(--soft);display:grid;place-items:center;text-align:center;padding:16px;width:100%;gap:5px;color:var(--accent);font-weight:700}.drop.over{outline:3px solid var(--accent)}.drop span{color:var(--muted);font-weight:400;font-size:13px}.files{display:grid;gap:7px;margin-bottom:14px}.file{display:flex;align-items:center;gap:8px;background:var(--soft);border:1px solid var(--edge);border-radius:12px;padding:8px}.file-info{min-width:0;flex:1;overflow-wrap:anywhere}.file-info strong{display:block;font-size:13px}.file-info small{font-size:12px}.file-actions{display:flex;gap:4px}.file-actions button{padding:4px 7px;min-width:34px;min-height:36px;background:var(--paper);border:1px solid var(--edge);border-radius:8px}.options{display:grid;gap:12px;margin:14px 0}.field{display:grid;gap:5px;font-size:14px;font-weight:650}.field input:not([type=range]),.field select{width:100%;min-width:0;padding:11px;border:1px solid var(--edge);border-radius:10px;background:var(--soft);color:var(--ink)}.field input[type=range]{width:100%;accent-color:var(--accent)}.field small{font-weight:400}.notice{border:1px solid var(--edge);background:var(--soft);padding:11px 13px;border-radius:12px;font-size:13px;color:var(--muted);margin:12px 0}.actions{display:flex;gap:8px;flex-wrap:wrap}.actions .primary{flex:1}.progress{width:100%;accent-color:var(--accent);height:12px;margin:14px 0 4px}.status{font-size:13px;color:var(--muted);margin-top:12px;overflow-wrap:anywhere}.status.error{color:#c03751}[data-theme=dark] .status.error{color:#ff9cae}.result{margin-top:15px;border:1px solid var(--edge);border-radius:15px;padding:14px;background:var(--soft)}.result p{margin:5px 0 12px}.preview{margin-top:15px;text-align:center}.preview canvas{max-width:100%;height:auto;border:1px solid var(--edge);border-radius:8px;background:white}.guide{margin-top:18px;display:grid;grid-template-columns:1fr 1fr;gap:16px}.guide p{margin-top:5px;color:var(--muted);font-size:14px}.guide details{margin-top:9px;border-top:1px solid var(--edge);padding-top:9px}.guide summary{cursor:pointer;font-weight:650}.footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:24px;color:var(--muted);font-size:13px}.footer a{margin-right:10px}@media(max-width:760px){.layout,.guide{grid-template-columns:1fr}.wrap{padding:15px 12px 35px}.top-inner{padding:10px 12px}.brand b{display:none}.hero{padding:18px;gap:11px;align-items:flex-start}.hero-icon{width:43px;height:43px}.panel{padding:15px;border-radius:19px}.tool-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.tool{font-size:12px;padding:10px 6px;align-items:center;text-align:center}.top-links .home-label{display:none}.file-actions button{min-width:30px;padding:4px}.hero p{font-size:13px}}@media(max-width:350px){.tool-grid{grid-template-columns:1fr 1fr}.brand{font-size:14px}.top-inner{gap:5px}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 
 .drop{position:relative;cursor:pointer;min-height:132px;isolation:isolate}.drop input[type=file]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;z-index:2;font-size:16px}.drop:focus-within{outline:3px solid var(--accent);outline-offset:3px}.drop:has(input:disabled){opacity:.6;cursor:wait}.more-tools{margin-top:10px;width:100%;font-size:13px}.file-summary{font-size:13px;color:var(--muted);margin:4px 0 12px}.page-picker{border:1px solid var(--edge);border-radius:15px;padding:12px;margin:12px 0;background:var(--soft)}.page-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px;margin-top:12px}.page-tile{display:grid;gap:6px;padding:8px;border:1px solid var(--edge);border-radius:10px;background:var(--paper);text-align:center}.page-tile strong{font-size:13px}.page-tile .file-actions{justify-content:center}.page-tile .file-actions button{min-width:26px;padding:3px}.field input[type=text]{font-size:16px}.file-actions button:disabled{opacity:.35}.notice{font-size:12px}.tool-grid .tool[hidden]{display:none!important}#workspace{scroll-margin-top:12px}@media(max-width:760px){.hero{margin-bottom:12px}.panel{padding:14px}.tool-grid{gap:7px}.tool{min-height:73px}.drop{min-height:120px}.guide{gap:10px}.file-actions button{min-height:40px}.actions .btn{font-size:13px}.field input:not([type=range]),.field select{font-size:16px}.page-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.page-tile{padding:5px}.page-tile .file-actions{gap:2px}.page-tile .file-actions button{min-width:24px}}@media(max-width:340px){.page-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
-</style><link rel="stylesheet" href="hybrid.css?v=hybrid1">
+</style><style id="ss-studio-hybrid2">
+/* Shared light and dark control surface. Blurs are kept to small static areas. */
+.ss-hybrid {
+  --hb-ink:var(--text-main,var(--ink,#182035)); --hb-sub:var(--text-muted,var(--muted,#515974));
+  --hb-accent:var(--primary,var(--accent,#6554cb));
+  --hb-line:var(--border,var(--edge,#d5d9ea));
+  --hb-face:var(--bg-input,var(--paper,#fff));
+  box-sizing:border-box; min-width:0; color:var(--hb-ink); margin:0 0 14px; padding:13px;
+  background:var(--hb-face); border:1px solid var(--hb-line); border-radius:20px;
+  background:linear-gradient(120deg,color-mix(in srgb,var(--hb-accent) 9%,var(--hb-face)),var(--hb-face) 80%);
+  box-shadow:inset 0 1px 0 #fff5,0 5px 18px #252d5c0a;
+}
+.ss-hybrid[hidden],.ss-hybrid [hidden],.ss-hybrid:not([data-engine=cloud]) .ss-cloud-help,
+.ss-hybrid .ss-engine-state {display:none!important}
+.ss-hybrid .ss-hybrid-head,.ss-engine-title,.ss-modes button {
+  display:flex;align-items:center;gap:6px
+}
+.ss-hybrid-head{justify-content:space-between;flex-wrap:wrap;margin-bottom:10px}
+.ss-engine-title{font-size:13px;font-weight:720;letter-spacing:-.015em}
+.ss-hybrid svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.ss-engine-title svg{color:var(--hb-accent);fill:currentColor;stroke-width:1}
+.ss-route-status{font-size:11px;color:var(--hb-sub);font-weight:650}
+.ss-modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:4px;border-radius:15px;background:rgba(114,116,164,.12);gap:3px}
+.ss-hybrid .ss-modes button{
+  -webkit-appearance:none;appearance:none;min-width:0;width:100%;min-height:40px;justify-content:center;
+  font:inherit;font-size:13px;font-weight:630;letter-spacing:-.01em;padding:5px 2px;border:1px solid transparent;border-radius:12px;
+  cursor:pointer;color:var(--hb-sub);background:transparent;touch-action:manipulation;transition:background .14s ease,color .14s ease,box-shadow .14s ease;
+}
+.ss-hybrid .ss-modes [aria-pressed=true]{color:var(--hb-ink);background:var(--hb-face);border-color:var(--hb-line);box-shadow:0 2px 7px #29234514,inset 0 1px 0 #fff5}
+.ss-hybrid .ss-modes [aria-pressed=true] svg{color:var(--hb-accent)}
+.ss-modes button:focus-visible,.ss-allow input:focus-visible{outline:2px solid var(--hb-accent);outline-offset:2px}
+.ss-hybrid .ss-modes button:disabled{opacity:.6;cursor:wait}
+.ss-decision,.ss-cloud-help,.ss-hybrid .ss-cloud-help small{color:var(--hb-sub);font-size:12.5px;font-weight:480;line-height:1.48;display:block;overflow-wrap:anywhere}
+.ss-cloud-help,.ss-decision{margin-top:9px}
+.ss-cloud-help small+small{margin-top:3px}
+#pdfCloudChoice{margin:12px 0}
+.ss-allow{display:flex;align-items:center;gap:10px;padding:12px;background:var(--soft);border-radius:14px;line-height:1.45;font-size:13px;cursor:pointer;margin:10px 0}
+.ss-allow[hidden]{display:none!important}
+.ss-allow input{width:18px;height:18px;accent-color:var(--accent);flex:none}
+#workspace .options[hidden],#cloudOptions:empty{display:none!important}
+#workspace .field input[type=password]{font-size:16px;letter-spacing:1px}
+#workspace .tool-grid .tool{min-height:48px}
+#workspace .progress{accent-color:var(--accent)}
+#workspace .file-summary,#workspace .status,#workspace #resultInfo,#progressLabel{overflow-wrap:anywhere}
+#workspace .options .field{min-width:0}
+#workspace .result{border-radius:18px}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+ .ss-hybrid,.wrap>.hero,.layout>.panel{backdrop-filter:saturate(140%) blur(14px);-webkit-backdrop-filter:saturate(140%) blur(14px)}
+}
+@media(max-width:760px){
+ .ss-hybrid{border-radius:18px;padding:11px}
+ .ss-hybrid .ss-modes button{min-height:44px;font-size:12px;gap:4px}
+ #workspace .actions .btn,#workspace .tool-grid .tool,.layout .tool-grid .tool{min-height:44px}
+ .ss-hybrid .ss-modes svg{width:14px;height:14px}
+ .layout>.panel{backdrop-filter:none;-webkit-backdrop-filter:none}
+ #processBtnDock{padding-bottom:max(8px,env(safe-area-inset-bottom))}
+}
+@media(max-width:360px){.ss-hybrid .ss-modes svg{display:none}}
+@media(prefers-reduced-motion:reduce){.ss-hybrid *{transition:none!important;animation:none!important}}
+@media(prefers-reduced-transparency:reduce){.ss-hybrid,.layout>.panel{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--hb-face,var(--paper))}}
+.ss-route-dialog{box-sizing:border-box;color:var(--text-main,var(--ink,#161b31));background:var(--bg-input,var(--paper,#fff));border:1px solid var(--border,var(--edge,#ddd));box-shadow:0 20px 65px #0e124739,inset 0 1px #fff5;border-radius:26px;width:min(92vw,400px);padding:22px;backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)}
+.ss-route-dialog::backdrop{background:#090e2b64}
+.ss-route-dialog h2{font-size:1.19rem;margin:0 0 10px}
+.ss-route-dialog p{font-size:.89rem;line-height:1.5;margin:0 0 15px}
+.ss-route-dialog button{display:block;box-sizing:border-box;width:100%;min-height:46px;font:inherit;font-weight:620;font-size:.9rem;cursor:pointer;margin:7px 0 0;background:#8190ae22;color:inherit;border:none;border-radius:15px}
+.ss-route-dialog button[value=cloud]{background:linear-gradient(120deg,#5744bd,#6652cb);color:white}
+.ss-route-dialog button[value=cancel]{background:transparent}
+.ss-route-dialog button:focus-visible{outline:2px solid var(--primary,var(--accent,#604bc4));outline-offset:1px}
+.ss-cloud-heading{font-size:14px;letter-spacing:-.01em;margin:22px 0 0;padding:16px 0 0;border-top:1px solid var(--edge)}
+#extraTools .ico{color:var(--accent);background:var(--soft)}
+#extraTools .tool:last-child{grid-column:span 2}
+@media(min-width:351px) and (max-width:760px){#extraTools .tool:last-child{grid-column:span 2}}
+#workspaceGrid>.card{min-width:0;border-radius:24px;border:1px solid var(--border);box-shadow:inset 0 1px 0 #fff4,0 12px 38px #2939750b}
+#workspaceGrid .card-header{flex-wrap:wrap;row-gap:10px}
+#workspaceGrid :is(.card-title,.card-kicker,#queueHeading,#progressPct){overflow-wrap:anywhere}
+#workspaceGrid .card-header>div:first-child{min-width:0}
+#workspaceGrid #progressWrap{border-radius:18px}
+#workspaceGrid #progressFill{background:linear-gradient(95deg,#5478ea,#9766db 55%,#e165aa)}
+#workspaceGrid #resultBox{border-radius:20px}
+#workspaceGrid #processBtnDock button{touch-action:manipulation}
+#workspaceGrid #progressPct{font-variant-numeric:tabular-nums}
+#workspaceGrid .ss-hybrid,#workspaceGrid .ss-hybrid button{box-sizing:border-box}
+@media(max-width:760px){
+  #workspaceGrid>.card{border-radius:20px}
+  #workspaceGrid .card-header>div:first-child{max-width:100%}
+  #workspaceGrid .card-header button{min-height:40px}
+  #workspaceGrid .card-header>div:last-child{flex-wrap:wrap}
+  #workspaceGrid #processBtnDock{border-radius:20px;background-color:var(--bg-input);border:1px solid var(--border)}
+  #workspaceGrid #processBtnDock .cta-action-row{gap:8px}
+  #workspaceGrid :is(.input-box,.select-box){min-width:0;max-width:100%}
+}
+@media(prefers-reduced-motion:reduce){
+  #workspaceGrid :is(.pulse-burst,.progress-fill,.cta-spotlight,.card,.btn-primary){animation:none!important;transition:none!important}
+}
+
+</style>
 </head><body>
 <header class="top"><div class="top-inner"><a class="brand" href="/"><span class="logo" aria-hidden="true"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 10v4m4-8v12m4-15v18m4-14v10m4-7v4"/></svg></span>SonicShrink <b>PRO</b></a><div class="top-links"><a class="btn" href="/" aria-label="Return to SonicShrink home">← <span class="home-label">Home</span></a><button class="btn" id="theme" type="button" aria-label="Toggle dark mode">◐</button></div></div></header>
 <main class="wrap"><section class="hero"><span class="hero-icon" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M5 2h9l5 5v15H5zM14 2v6h5M8 12h8M8 16h6"/></svg></span><div><h1>PDF Studio</h1><p>Make documents smaller, smarter and easier to share.</p><div class="pills"><span class="pill">Free tools</span><span class="pill">Local by default</span><span class="pill">No sign-in</span></div></div></section>
@@ -20,9 +115,353 @@
 <div class="guide"><section class="panel"><h2>How it works</h2><p>Choose a tool, select files from your device, adjust the options, then download the result. For merge and image-to-PDF, use the arrow buttons to set the order.</p><p>Local mode processes files in your browser and may download software from a public CDN. Smart asks before uploading. Cloud processing sends full PDFs to Oracle. Busy uploads may retry twice, except for password jobs. Choose local mode for sensitive documents.</p></section><section class="panel"><h2>Good to know</h2><details><summary>Does compression preserve text?</summary><p>Optimize mode keeps page content; results vary. Scanned PDF compression renders pages as JPEG images and removes selectable text, links, forms and accessibility tags. Always keep the original.</p></details><details><summary>Can I use password-protected PDFs?</summary><p>Use Unlock PDF with the current password and permission to edit. Lock and Unlock send the document and password to the server only after you approve the upload. Use a unique document password.</p></details><details><summary>What about scanned text?</summary><p>Extract text reads an existing text layer; it is not OCR. Choose Scanned PDF OCR for English or Bengali and English scans.</p></details></section></div>
 <footer class="footer"><span>© 2026 SonicShrink Pro · PDF Studio</span><span><a href="/">All studios</a><a href="/audio-compressor.html">Audio</a><a href="/ai-photo-editor.html">Photo</a></span></footer></main>
 <noscript><p>Enable JavaScript to use the PDF tools.</p></noscript>
-<script src="hybridEngine.js?v=hybrid1"></script>
+
 <script>
 (()=>{'use strict';
+/* SonicShrink hybrid2. Keep the processing engine and upload client in the same script as their callers. */
+// Privacy-first routing. Smart mode never uploads based on device hints alone.
+const ssHybrid = (() => {
+  'use strict';
+  const MiB = 1048576;
+  function suggest(files, kind, limit, canUseCloud = true) {
+    if (!files.length) return {cloud:false, note:'Choose files to see a recommendation. Uploads need your approval.'};
+    if (!canUseCloud) return {cloud:false, note:'Local keeps these settings. Your files stay on this device.'};
+    if (files.some(f=>f.size >= limit * MiB || !f.size)) return {cloud:false, note:'Local recommended. A file is outside the cloud size limit.'};
+    const net = navigator.connection;
+    if (navigator.onLine === false || net?.saveData || /(^|-)2g$/.test(net?.effectiveType || '')) {
+      return {cloud:false, note:'Local recommended to save data on this connection.'};
+    }
+    const low = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4;
+    const total = files.reduce((n, f)=>n+f.size,0);
+    const threshold = {audio:20,video:16,pdf:10}[kind] * (low ? 0.5 : 1);
+    const heavy = total >= threshold * MiB || (kind==='video' && low && total>=4*MiB);
+    return heavy ? {cloud:true, note:'Cloud recommended to reduce work on this device. You will be asked first.'}
+      : {cloud:false, note:'Local recommended for this job. No file upload.'};
+  }
+  function ask(kind, count, details='', signal) {
+    if (signal?.aborted) return Promise.reject(new DOMException('Cancelled.','AbortError'));
+    if (!window.HTMLDialogElement || !HTMLDialogElement.prototype.showModal) return Promise.resolve(false);
+    const el=document.createElement('dialog');
+    el.className='ss-route-dialog';
+    el.setAttribute('aria-labelledby','ss-prompt-title');
+    el.setAttribute('aria-describedby','ss-prompt-details');
+    el.innerHTML='<form method="dialog"><h2 id="ss-prompt-title">Where should this run?</h2><p id="ss-prompt-details"></p><button value="cloud">Use Oracle Cloud</button><button value="local" autofocus>Keep on this device</button><button value="cancel">Cancel</button></form>';
+    el.querySelector('p').textContent='Cloud can reduce work on this device. It uploads '+count+' full '+kind+' file'+(count===1?'':'s')+', including any unselected pages or clips. Busy servers may trigger up to two retries. '+details;
+    document.body.append(el);
+    return new Promise((resolve,reject)=>{
+      const abort=()=>el.close('cancel');
+      el.addEventListener('close',()=>{
+        signal?.removeEventListener('abort',abort);
+        const choice=el.returnValue;
+        el.remove();
+        if (signal?.aborted || !['local','cloud'].includes(choice)) reject(new DOMException('Cancelled.', 'AbortError'));
+        else resolve(choice==='cloud');
+      },{once:true});
+      signal?.addEventListener('abort',abort,{once:true});
+      try { el.showModal(); } catch { el.remove(); signal?.removeEventListener('abort',abort); resolve(false); }
+    });
+  }
+  function mount(rootId, toggleId, label, recommendation) {
+    const root=document.getElementById(rootId), toggle=document.getElementById(toggleId);
+    const header=document.createElement('div');
+    header.className='ss-hybrid-head';
+    header.innerHTML='<span class="ss-engine-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 10-13h-8l1-7Z"/></svg> Processing</span><span class="ss-route-status"></span>';
+    const group=document.createElement('div');
+    group.className='ss-modes';group.setAttribute('role','group'); group.setAttribute('aria-label',label+' processing mode');
+    const info=document.createElement('div');info.className='ss-decision';info.setAttribute('aria-live','polite');
+    const badge=header.lastElementChild;
+    const buttons=[];
+    const icons={smart:'M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5Z',local:'M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2M11 18h2',cloud:'M6 19h12a4.5 4.5 0 0 0 .3-9 6.5 6.5 0 0 0-12.6-.6A4.8 4.8 0 0 0 6 19Z'};
+    let mode='smart', forced=false;
+    for (const key of Object.keys(icons)) {
+      const button=document.createElement('button');button.type='button';button.dataset.engine=key;
+      button.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons[key]+'"/></svg>'+key[0].toUpperCase()+key.slice(1);
+      button.addEventListener('click',()=>{ if(!toggle.disabled && !forced && key!==mode) set(key,true); });
+      group.append(button);buttons.push(button);
+    }
+    root.classList.add('ss-hybrid');
+    root.prepend(header,group,info);
+    function refresh() {
+      const d=mode==='smart'?recommendation():null;
+      root.dataset.engine=mode;
+      group.hidden=forced;
+      buttons.forEach(b=>b.setAttribute('aria-pressed',String(mode===b.dataset.engine)));
+      info.hidden=mode==='cloud';
+      info.textContent=mode==='local'?'Files stay on this device. Some tools load software on first use.':d?.note||'';
+      badge.textContent=forced?'Cloud only':mode==='cloud'?'Oracle Cloud':d?.cloud?'Ask first':mode==='smart'&&!d?.ready?'Auto':'On device';
+    }
+    function set(key,dispatch=false) {
+      mode=key;toggle.checked=key==='cloud';refresh();
+      if(dispatch)toggle.dispatchEvent(new Event('change',{bubbles:true}));
+    }
+    function reset(cloudOnly=false) { forced=cloudOnly;set(forced?'cloud':'smart'); }
+    reset();
+    return {reset,refresh,get mode(){return mode;},candidate:()=>mode==='smart'&&recommendation().cloud};
+  }
+  return Object.freeze({suggest,ask,mount});
+})();
+
+const ssBundledApi = (() => {
+'use strict';
+// SonicShrink Pro · browser ES module. Uploads only on explicit processMedia calls.
+const API_BASE = 'https://api.weartrendora.com';
+const MiB = 1024 * 1024;
+const routes = new Map([
+  ['/compress',       ['audio', 90, 'mp3']],
+  ['/process-audio',  ['audio', 90, 'mp3']],
+  ['/video-to-mp3',   ['video', 90, 'mp3']],
+  ['/compress-video', ['video', 90, 'mp4']],
+  ['/video-to-gif',   ['video', 90, 'gif']],
+  ['/process-pdf',    ['pdf',   25, 'pdf']],
+  ['/merge-pdf',      ['pdfs',  12, 'pdf']]
+]);
+const types = {zip:'application/zip', mp3:'audio/mpeg', mp4:'video/mp4', gif:'image/gif', pdf:'application/pdf',
+  png:'image/png', jpg:'image/jpeg', txt:'text/plain'};
+const LIMITS = Object.freeze(Object.fromEntries(
+  [...routes].map(([path, [, size]]) => [path, size * MiB])
+));
+
+function check(ok, message) {
+  if (!ok) throw new Error(message);
+}
+function abortError() { return new DOMException('Cancelled.', 'AbortError'); }
+function checkAbort(signal) { if (signal?.aborted) throw abortError(); }
+function listOf(files) {
+  if (files instanceof Blob) return [files];
+  if (Array.isArray(files) || (typeof FileList !== 'undefined' && files instanceof FileList)) {
+    return Array.from(files);
+  }
+  return [];
+}
+
+// All settings are checked before any upload. The server remains authoritative.
+function validateFiles(endpoint, files) {
+  check(routes.has(endpoint), 'Unknown SonicShrink endpoint.');
+  const input = listOf(files);
+  const [field, limit] = routes.get(endpoint);
+  check(input.length, 'Select a file first.');
+  if (field === 'pdfs') check(input.length >= 2 && input.length <= 4, 'Cloud merge needs 2 to 4 PDFs.');
+  else check(input.length === 1, 'Choose one file per request.');
+  for (const file of input) {
+    check(file instanceof Blob && file.size > 0, 'Select a non-empty file.');
+    // Multipart fileSize can fire as soon as this boundary is reached.
+    check(file.size < LIMITS[endpoint], 'Choose a file under ' + limit + ' MiB for Cloud.');
+    if (field.startsWith('pdf')) {
+      check(file.type === 'application/pdf' || /\.pdf$/i.test(file.name || ''), 'Select PDF files only.');
+    }
+  }
+  return input;
+}
+
+function optionsFor(path, params) {
+  const data = Object.create(null);
+  for (const [key, value] of Object.entries(params ?? {})) {
+    if (value == null || value === '') continue;
+    data[key] = typeof value === 'boolean' ? String(+value) : String(value);
+  }
+  let fields = [];
+  const choice = (key, allowed) => {
+    if (data[key] !== undefined) check(allowed.includes(data[key]), 'Unsupported ' + key + ' for Cloud.');
+  };
+  const range = (key, lo, hi) => {
+    const v = data[key];
+    if (v !== undefined) check(/^\d+(?:\.\d+)?$/.test(v) && +v >= lo && +v <= hi,
+      'Cloud ' + key + ' must be between ' + lo + ' and ' + hi + '.');
+  };
+  const page = key => check(/^[1-9]\d{0,3}$/.test(data[key] || ''), 'Choose a page between 1 and 9999.');
+  if (routes.get(path)[2] === 'mp3') {
+    fields = ['bitrate'];
+    choice('bitrate', '32k 48k 64k 80k 96k 112k 128k 160k 192k 224k 256k 320k'.split(' '));
+    if (path === '/process-audio') {
+      fields.push('start','duration','volume','speed','fadeIn','fadeOut','normalize','mono','denoise');
+      range('start',0,3600); range('duration',1,600); range('speed',0.5,2); range('volume',0.25,3);
+      range('fadeIn',0,10); range('fadeOut',0,10);
+      for (const k of ['mono','denoise','normalize']) choice(k,['0','1']);
+      check(!+data.fadeOut || data.duration !== undefined, 'Choose a duration for fade out.');
+      if (data.duration) check((+data.fadeIn || 0) + (+data.fadeOut || 0) <= data.duration / (data.speed || 1),
+        'Fade time exceeds the output duration.');
+    }
+  } else if (path === '/compress-video') {
+    fields = ['quality']; choice('quality',['480','720','1080']);
+  } else if (path === '/video-to-gif') {
+    fields = ['width','fps','start','duration'];
+    choice('width',['240','320','480']); choice('fps',['8','10','12','15']);
+    range('start',0,3600); range('duration',1,10);
+  } else if (path === '/process-pdf') {
+    fields = ['action'];
+    const action = data.action || 'optimize';
+    choice('action',['optimize','compress','text','extract','rotate','image','split','lock','unlock','repair','ocr']);
+    if (action === 'split') {
+      fields.push('pagesPerFile');
+      check(/^[1-9]\d{0,2}$/.test(data.pagesPerFile ?? '1') && +(data.pagesPerFile ?? 1) <= 200,
+        'Enter 1 to 200 pages per file.');
+    } else if (action === 'ocr') {
+      fields.push('lang'); choice('lang',['eng','ben']);
+    } else if (action === 'lock' || action === 'unlock') {
+      fields.push('password');
+      const min = action === 'lock' ? 4 : 1;
+      check(/^[\x21-\x7e]+$/.test(data.password || '') && data.password.length >= min && data.password.length <= 64,
+        'Use ' + min + ' to 64 printable ASCII characters without spaces.');
+    } else if (action === 'compress') {
+      fields.push('quality'); choice('quality',['extreme','balanced','high']);
+    } else if (action === 'extract') {
+      fields.push('from','to'); page('from');
+      if ('to' in data) {
+        page('to'); check(+data.to >= +data.from && data.to - data.from < 200, 'Choose 1 to 200 consecutive pages.');
+      }
+    } else if (action === 'rotate') {
+      fields.push('angle'); choice('angle',['90','180','270']);
+    } else if (action === 'image') {
+      fields.push('page','format','resolution');
+      if ('page' in data) page('page');
+      choice('format',['png','jpg']); choice('resolution',['800','1200','1600','2000']);
+    }
+  }
+  for (const key of Object.keys(data)) check(fields.includes(key), 'Unsupported setting for this tool: ' + key);
+  return data;
+}
+
+function validateRequest({endpoint, files, fieldName, params}) {
+  const list = validateFiles(endpoint, files);
+  const [field,,defaultExt] = routes.get(endpoint);
+  check(fieldName === undefined || fieldName === field, 'Expected the file field "' + field + '".');
+  const options = optionsFor(endpoint, params);
+  const ext = options.action === 'split' ? 'zip' : options.action === 'image' ? (options.format || 'png') :
+    options.action === 'text' ? 'txt' : defaultExt;
+  return {list, field, options, ext};
+}
+
+function retryDelay(header) {
+  if (!header?.trim()) return null;
+  const raw = header.trim();
+  if (/^\d+$/.test(raw)) return Number(raw);
+  const date = Date.parse(raw);
+  return Number.isFinite(date) ? Math.max(0, Math.ceil((date - Date.now()) / 1000)) : null;
+}
+function pause(ms, signal) {
+  return new Promise((resolve, reject) => {
+    checkAbort(signal);
+    const cancel = () => { clearTimeout(timer); reject(abortError()); };
+    const timer = setTimeout(() => { signal?.removeEventListener('abort', cancel); resolve(); }, ms);
+    signal?.addEventListener('abort', cancel, {once:true});
+  });
+}
+function fileName(name, ext) {
+  const stem = (name || '').split(/[\\/]/).pop().replace(/[\x00-\x1f\x7f<>:"|?*\u202a-\u202e\u2066-\u2069]/g, '')
+    .replace(/\.[^.]*$/, '').trim().slice(0,128);
+  return (stem && !/^\.+$/.test(stem) ? stem : 'sonicshrink-output') + '.' + ext;
+}
+function notify(fn, ...args) {
+  try { fn?.(...args); } catch (e) { console.warn('SonicShrink UI callback failed', e); }
+}
+function transmit(endpoint, body, ext, attempt, {signal, onProgress, timeoutMs}) {
+  return new Promise((resolve, reject) => {
+    checkAbort(signal);
+    const xhr = new XMLHttpRequest();
+    let settled = false, uploaded = false;
+    const emit = (stage, percent) => {
+      if (!settled && !signal?.aborted) notify(onProgress, {stage, percent, attempt});
+    };
+    const end = (err, value) => {
+      if (settled) return;
+      settled = true;
+      signal?.removeEventListener('abort', abort);
+      if (err) reject(err); else resolve(value);
+    };
+    const abort = () => { xhr.abort(); end(abortError()); };
+    xhr.open('POST', API_BASE + endpoint, true);
+    xhr.responseType = 'blob';
+    xhr.timeout = timeoutMs;
+    xhr.upload.onprogress = e => {
+      if (e.lengthComputable && e.total && !uploaded) emit('uploading', Math.min(99, Math.floor(e.loaded * 100 / e.total)));
+    };
+    xhr.upload.onload = () => { uploaded = true; emit('uploading', 100); emit('processing', 100); };
+    xhr.onprogress = e => {
+      if (xhr.status === 200 && e.lengthComputable && e.total) emit('downloading', Math.floor(100 * e.loaded / e.total));
+    };
+    xhr.onabort = () => end(abortError());
+    xhr.onerror = () => end(new Error('Cannot reach Cloud. Check your connection or use local mode.'));
+    xhr.ontimeout = () => end(new Error('Cloud timed out. Try a smaller file or use local mode.'));
+    xhr.onload = async () => {
+      try {
+        const blob = xhr.response;
+        if (xhr.status !== 200) {
+          const retryAfter = [429,503].includes(xhr.status) ? retryDelay(xhr.getResponseHeader('Retry-After')) : null;
+          let message = 'Cloud request failed (HTTP ' + xhr.status + ').';
+          try {
+            const parsed = JSON.parse(await blob.slice(0,4096).text());
+            if (typeof parsed.error === 'string' && !body.has('password')) message = parsed.error.slice(0,240);
+          } catch {}
+          if (body.has('password')) message = xhr.status === 429 || xhr.status === 503
+            ? 'Server busy. Re-enter your password and try later.'
+            : (body.get('action') === 'unlock' ? 'Could not unlock this PDF. Check the password and file.' : 'Could not protect this PDF. Check the file and password.');
+          throw Object.assign(new Error(message), {status:xhr.status, retryAfter});
+        }
+        const mime = (xhr.getResponseHeader('Content-Type') || '').split(';')[0].trim().toLowerCase();
+        check(blob?.size > 0 && mime === types[ext], 'Unexpected or empty Cloud output. Download stopped.');
+        // Production CORS exposes Retry-After, but can hide Content-Disposition.
+        const disposition = /(?:^|\r?\n)content-disposition:/i.test(xhr.getAllResponseHeaders?.() || '') ? xhr.getResponseHeader('Content-Disposition') : '';
+        const name = /filename\s*=\s*"?([^";]+)/i.exec(disposition)?.[1];
+        const filename = fileName(name || (endpoint === '/merge-pdf' ? 'sonicshrink-merged' : ''), ext);
+        end(null, {blob, filename});
+      } catch (error) { end(error); }
+    };
+    signal?.addEventListener('abort', abort, {once:true});
+    emit('uploading', 0);
+    if (!settled) try { xhr.send(body); } catch (err) { end(err); }
+  });
+}
+
+async function processMedia(input = {}) {
+  const {endpoint, signal, maxRetries = 2, timeoutMs = 120000, onStatus, onProgress} = input;
+  checkAbort(signal);
+  check(Number.isInteger(maxRetries) && maxRetries >= 0 && maxRetries <= 2, 'Choose 0 to 2 retries.');
+  check(Number.isInteger(timeoutMs) && timeoutMs > 0 && timeoutMs <= 600000, 'Invalid request timeout.');
+  const {list, field, options, ext} = validateRequest(input);
+  const form = new FormData();
+  for (const file of list) {
+    if (field.startsWith('pdf')) check(await file.slice(0,5).text() === '%PDF-', 'Invalid PDF header.');
+    checkAbort(signal);
+    form.append(field, file, file.name || 'input.' + (field.startsWith('pdf') ? 'pdf' : 'bin'));
+  }
+  for (const [key,value] of Object.entries(options)) form.append(key,value);
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const result = await transmit(endpoint, form, ext, attempt, {signal,onProgress,timeoutMs});
+      checkAbort(signal);
+      notify(onProgress, {stage:'done',percent:100,attempt});
+      return result;
+    } catch (err) {
+      checkAbort(signal);
+      if (form.has('password') || ![429,503].includes(err.status) || attempt > maxRetries) throw err;
+      const seconds = err.retryAfter ?? (err.status === 429 ? 60 : 10);
+      // Do not shorten Retry-After. Hand very long waits back to the user.
+      if (seconds > 120) throw Object.assign(new Error('Cloud is busy. Try again later.'), {status:err.status,retryAfter:seconds});
+      const wait = Math.max(1, seconds);
+      notify(onStatus, (err.status === 429 ? 'Rate limit reached.' : 'Server busy.') +
+        ' Retrying in ' + wait + 's (' + attempt + '/' + maxRetries + ').',
+        {status:err.status, waitSec:wait, retry:attempt});
+      await pause(wait * 1000, signal);
+    }
+  }
+}
+
+// Call from a user action. The studios keep their existing preview + Download buttons.
+function triggerDownload(blob, filename) {
+  const ext = Object.keys(types).find(k => types[k] === blob?.type?.split(';')[0].toLowerCase());
+  check(blob?.size && ext, 'Select a valid output to download.');
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = fileName(filename, ext);
+  try { document.body.append(a); a.click(); }
+  finally { a.remove(); setTimeout(() => URL.revokeObjectURL(url),60000); }
+}
+
+return Object.freeze({LIMITS, validateFiles, validateRequest, processMedia, triggerDownload});
+})();
+/* End of local studio dependencies. */
+
 const $=id=>document.getElementById(id);const paths={merge:'M4 3h9v13H4z M11 8h9v13h-9 M7 7h3',split:'M3 6h8m3 0h7M3 18h8m3 0h7M12 3v18',compress:'M4 4l6 6M4 9V4h5m11 0-6 6m1-6h5v5M4 20l6-6m-6 1v5h5m11 0-6-6m1 6h5v-5',img:'M3 4h18v16H3z M3 16l5-5 4 4 3-3 6 6 M15 8h1',pdf:'M5 2h9l5 5v15H5z M14 2v6h5 M8 13h8 M8 17h8',rotate:'M4 11a8 8 0 1 1 3 7 M4 5v6h6',text:'M4 5h16M12 5v14m-4 0h8',num:'M9 3 7 21m10-18-2 18M4 9h16M3 15h16',trash:'M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6m4-6v6'};
 const defs={merge:['Merge PDF','Combine PDFs in the selected order.','merge',true],split:['Extract / Split','Keep selected pages or split them into separate PDFs.','split'],compress:['Compress PDF','Optimize the PDF or compress scanned pages.','compress'],imgpdf:['Images to PDF','Turn JPG, PNG or WebP images into one document.','img',true],pdfimg:['PDF to image','Export selected PDF pages as JPG or PNG images.','pdf'],rotate:['Rotate pages','Rotate selected pages without converting them to images.','rotate'],remove:['Remove pages','Delete selected pages from a PDF.','trash'],text:['Extract text','Save text from a searchable PDF as a TXT file.','text'],number:['Page numbers','Add page numbers to a PDF.','num'],organize:['Organize PDF','Reorder or remove pages using simple page cards.','merge'],watermark:['Watermark PDF','Add a custom text watermark to selected pages.','text'],blank:['Insert blank page','Insert a blank page before or after the selected page.','pdf']};
 const icon=k=>`<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[k]}"/></svg>`;
@@ -177,7 +616,7 @@ async function processCloudPdf(settings=null){
   stop();
   cloudJob = new AbortController();
   try{
-    const api=await import('./apiClient.js?v=cloud-studios-1');
+    const api=ssBundledApi;
     stop();
     const params=settings??pdfParams();
     wipePasswords();
