@@ -1795,7 +1795,7 @@ html[data-theme=dark] #bentoPdfCard .bento-icon{background:#285346!important;col
 #studioDirectory,#studioDirectory .directory-card,#workspaceGrid,#aiPhotoStudio,#idleOverview,.home-only-section,.dropzone-card{animation:none!important}
 @media(max-width:779px){.topbar,.premium-nav,.mobile-sticky-cta-wrap,.directory-card,.directory-head,.support-strip{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}.topbar,.premium-nav{background:var(--glass-bg-strong)!important}.bento-card,.directory-card{transition:transform .13s ease,border-color .13s ease!important}}
 </style>
-<style id="ss-v9-focus">body:is([data-route=video],[data-route=quickvideo]) #videoStudioFxGrid,body:is([data-route=video],[data-route=quickvideo]) #videoFxRow .range-sliders,body:is([data-route=video],[data-route=quickvideo]) #videoFxRow .toggle-item:has(#videoSpeedSelect){display:none!important}body:is([data-route=video],[data-route=quickvideo]) #videoFxRow .studio-acc-head>span:first-child{font-size:0}body:is([data-route=video],[data-route=quickvideo]) #videoFxRow .studio-acc-head>span:first-child:after{content:"Compression options";font-size:.85rem}</style><style id="ss-studio-hybrid2">
+<style id="ss-v9-focus">body:is([data-route=video],[data-route=quickvideo]) #videoStudioFxGrid,body:is([data-route=video],[data-route=quickvideo]) #videoFxRow .range-sliders,body:is([data-route=video],[data-route=quickvideo]) #videoFxRow .toggle-item:has(#videoSpeedSelect){display:none!important}body:is([data-route=video],[data-route=quickvideo]) #videoFxRow .studio-acc-head>span:first-child{font-size:0}body:is([data-route=video],[data-route=quickvideo]) #videoFxRow .studio-acc-head>span:first-child:after{content:"Compression options";font-size:.85rem}</style><style id="ss-studio-auto3">
 /* Shared light and dark control surface. Blurs are kept to small static areas. */
 .ss-hybrid {
   --hb-ink:var(--text-main,var(--ink,#182035)); --hb-sub:var(--text-muted,var(--muted,#515974));
@@ -1889,6 +1889,10 @@ html[data-theme=dark] #bentoPdfCard .bento-icon{background:#285346!important;col
 @media(prefers-reduced-motion:reduce){
   #workspaceGrid :is(.pulse-burst,.progress-fill,.cta-spotlight,.card,.btn-primary){animation:none!important;transition:none!important}
 }
+
+#processBtn:not([data-upload="yes"]) #ssUploadAction,
+#processBtn[data-upload="yes"] #processBtnText, #ssStageTimes[hidden] {display:none!important}
+#ssStageTimes{font-size:.8rem;line-height:1.5;margin:0 0 .65rem;overflow-wrap:anywhere;color:inherit}
 
 </style>
 </head>
@@ -2139,7 +2143,7 @@ html[data-theme=dark] #bentoPdfCard .bento-icon{background:#285346!important;col
             <section id="ssLocalWorkspace" class="ss-local-workspace" aria-label="Local photo adjustments">
             <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:7px;">
               <h3 style="font-size:.88rem;">Instant Color Grades</h3>
-              <span style="font-size:0.68rem;color:var(--text-soft);">Local by Default</span>
+              <span style="font-size:0.68rem;color:var(--text-soft);">Auto Processing</span>
             </div>
             <details class="ss-adjust" open><summary>Manual adjustments · Local</summary><div class="ss-adjust-grid"><label>Brightness <output id="ss-val-brightness">100</output><input type="range" data-ss-filter="brightness" min="50" max="150" value="100" data-default="100"></label><label>Contrast <output id="ss-val-contrast">100</output><input type="range" data-ss-filter="contrast" min="50" max="150" value="100" data-default="100"></label><label>Saturation <output id="ss-val-saturate">100</output><input type="range" data-ss-filter="saturate" min="0" max="200" value="100" data-default="100"></label><label>Warm tone <output id="ss-val-sepia">0</output><input type="range" data-ss-filter="sepia" min="0" max="70" value="0" data-default="0"></label><label>Soft blur <output id="ss-val-blur">0</output><input type="range" data-ss-filter="blur" min="0" max="8" value="0" data-default="0"></label><label>Hue <output id="ss-val-hue-rotate">0</output><input type="range" data-ss-filter="hue-rotate" min="-180" max="180" value="0" data-default="0"></label></div><div class="ss-actions"><button type="button" class="btn-secondary" id="ssUndo">Undo</button><button type="button" class="btn-secondary" id="ssRedo">Redo</button><button type="button" class="btn-secondary" id="ssReset">Reset adjustments</button></div></details><div class="ai-style-grid" id="aiQuickEffects">
               <button class="ai-style-btn active" type="button" data-filter="none">
@@ -2600,7 +2604,7 @@ html[data-theme=dark] #bentoPdfCard .bento-icon{background:#285346!important;col
           <div class="cta-action-row">
             <button id="processBtn" type="button" class="btn-primary">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-              <span id="processBtnText">Compress Audio Now</span>
+              <span id="processBtnText">Compress Audio Now</span><span id="ssUploadAction">Upload &amp; process on Cloud</span>
             </button>
             <button id="cancelProcessBtn" type="button" class="btn-cancel-job hidden">Cancel</button>
           </div>
@@ -2679,6 +2683,7 @@ html[data-theme=dark] #bentoPdfCard .bento-icon{background:#285346!important;col
             <span id="resultSavingBadge" class="saving-badge">-0%</span>
           </div>
 
+          <div id="ssStageTimes" hidden></div>
           <div class="ab-compare-bar" id="abCompareBar">
             <button type="button" class="ab-btn active" data-ab="compressed">Compressed</button>
             <button type="button" class="ab-btn" data-ab="original">Original</button>
@@ -2708,7 +2713,7 @@ html[data-theme=dark] #bentoPdfCard .bento-icon{background:#285346!important;col
         </div>
 
         <div class="studio-note-pill" id="studioEngineNote">
-          <span>🔒 <strong>On-Device Engine</strong> • No upload in local mode</span>
+          <span id="ssEngineNoteText">On device · No upload</span>
           <span id="studioOutFormatTag">MP3 Output</span>
         </div>
       </div>
@@ -2797,7 +2802,7 @@ html[data-theme=dark] #bentoPdfCard .bento-icon{background:#285346!important;col
       <div id="htab-faq" class="faq-grid tab-pane-anim hidden">
         <div class="faq-item">
           <button type="button" class="faq-q">Are my files uploaded to any server? <span>+</span></button>
-          <div class="faq-a">Audio, video and PDF tools run locally by default. Choosing Cloud processing uploads selected files to our Oracle server. Photo color grading runs locally. Optional AI restyling, background removal and AI upscaling send a prepared image to Cloudflare for processing.</div>
+          <div class="faq-a">Auto checks your device and connection. If the start button says Upload, starting sends your files to Oracle Cloud. Choose Local to process on this device. Photo color grading runs locally. Optional AI restyling, background removal and AI upscaling send a prepared image to Cloudflare for processing.</div>
         </div>
         <div class="faq-item">
           <button type="button" class="faq-q">Can I trim directly on the audio waveform? <span>+</span></button>
@@ -2956,5 +2961,5 @@ html[data-theme=dark] #bentoPdfCard .bento-icon{background:#285346!important;col
 
 
 
-<script src="sonicshrink-app-v2.js?v=hybrid2" defer></script></body>
+<script src="sonicshrink-app-v2.js?v=auto3" defer></script></body>
 </html>
