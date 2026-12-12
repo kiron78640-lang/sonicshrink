@@ -1,4 +1,4 @@
-/* SonicShrink auto5. Keep the processing engine and upload client in the same script as their callers. */
+/* SonicShrink auto8. Keep the processing engine and upload client in the same script as their callers. */
 // Privacy-first routing. Smart mode never uploads based on device hints alone.
 const ssHybrid = (() => {
   'use strict';
@@ -71,6 +71,18 @@ const ssHybrid = (() => {
     const phone=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent||'')||navigator.maxTouchPoints>1;
     const learned=type==='audio'?(probeRate&&history?probeRate*.65+history*.35:probeRate||history):history;
     const transfer=bytes*8/1e6/up;
+    // Large standard videos use the actual first two chunks as an upload estimate.
+    if(kind==='video' && job.standard && mib>=90 && sec>=30 && files.length===1){
+      const hardware=!!(window.VideoEncoder&&window.VideoDecoder&&window.Worker);
+      const factor=job.height===1080?1.65:job.height===480?.65:1;
+      const localSecs=sec*(history || (phone?(small?1.45:1.20):hardware?.35:1.12));
+      const compute=sec*(rate('remote-video')||.34*factor);
+      const receive=sec*(job.height===1080?4.8:job.height===480?1.4:2.6)/Math.max(1,down);
+      const budget=Math.min(localSecs*.9-compute-receive-2,120);
+      const known=rate('up-'+net.key);
+      if(compute>78 || budget<bytes*8/1e6/120 || (known && transfer>budget))return here;
+      return {...offer,videoBudget:budget,note:'Start uploads video to Cloud. If the first chunks are slow, processing continues on this device.'};
+    }
     // Consistent with the in-flight upload guard.
     if(transfer>(type==='audio'&&learned>.14?55:30))return local('On this device to avoid a long upload.');
     if(kind==='pdf'){
@@ -294,14 +306,16 @@ function fileName(name, ext) {
 function notify(fn, ...args) {
   try { fn?.(...args); } catch (e) { console.warn('SonicShrink UI callback failed', e); }
 }
-async function transferFiles(endpoint,list,signal,progress){
+async function transferFiles(endpoint,list,signal,progress,budget){
   let token,finished=0;
   const total=list.reduce((n,f)=>n+f.size,0);
   async function send(path,body,headers={}){
     checkAbort(signal);
     const controller=new AbortController();
     const abort=()=>controller.abort();
-    const timer=setTimeout(abort,90000);
+    const probing=budget>0 && (path==='start'||finished<8388608);
+    const slow=()=>Object.assign(Error('Slow video upload'),{code:'SLOW_UPLOAD'});
+    const timer=setTimeout(abort,probing?Math.max(3500,Math.min(9000,2500*budget*4194304/total)):90000);
     signal?.addEventListener('abort',abort,{once:true});
     try{
       const r=await fetch(API_BASE+'/transfer/'+path,{method:'POST',credentials:'omit',redirect:'error',
@@ -309,7 +323,7 @@ async function transferFiles(endpoint,list,signal,progress){
         ...(token?{'X-Sonic-Transfer':token}:{}),...headers},body});
       if(!r.ok)throw Object.assign(Error(r.status===507?'Cloud storage is busy. Try later.':r.status===404?'The server needs the large upload update.':'Cloud transfer unavailable. Try again later.'),{status:r.status});
       return path==='start'?await r.json():null;
-    }catch(e){checkAbort(signal);if(e.name==='AbortError')throw Error('Upload timed out. Try again.');throw e}
+    }catch(e){checkAbort(signal);if(probing&&e.name==='AbortError')throw slow();if(e.name==='AbortError')throw Error('Upload timed out. Try again.');throw e}
     finally{clearTimeout(timer);signal?.removeEventListener('abort',abort)}
   }
   try{
@@ -317,10 +331,16 @@ async function transferFiles(endpoint,list,signal,progress){
     const init=await send('start',JSON.stringify({endpoint,sizes:list.map(f=>f.size)}));
     if(!/^[a-f0-9]{64}$/.test(init.token)||init.block!==4194304)throw Error('Invalid transfer response');
     token=init.token;
+    const began=Date.now();
     for(const [i,file] of list.entries())for(let off=0;off<file.size;off+=init.block){
       const part=file.slice(off,off+init.block);
       await send('part',part,{'X-Sonic-Index':String(i),'X-Sonic-Offset':String(off)});
       finished+=part.size;
+      if(budget>0 && finished<=8388608 && finished<total){
+        const projected=(Date.now()-began)/1000*total/finished;
+        if(projected>budget*(finished===4194304?1.4:1))
+          throw Object.assign(Error('Slow video upload'),{code:'SLOW_UPLOAD'});
+      }
       notify(progress,{stage:'uploading',percent:Math.min(99,Math.floor(finished*100/total)),attempt:1});
     }
     return token;
@@ -420,7 +440,7 @@ async function processMedia(input = {}) {
   for (const [key,value] of Object.entries(options)) form.append(key,value);
   if(list.some(f=>f.size>=LIMITS[endpoint])){
     const transferStart=Date.now();
-    const token=await transferFiles(endpoint,list,signal,onProgress);
+    const token=await transferFiles(endpoint,list,signal,onProgress,endpoint==='/compress-video'&&input.autoUploadGuard?input.videoBudget:0);
     try{
       const result=await transmit(endpoint,form,ext,1,{signal,onProgress,timeoutMs,token,options,transferStart});
       checkAbort(signal);
@@ -2316,7 +2336,7 @@ return Object.freeze({LIMITS, validateFiles, validateRequest, processMedia, trig
       return !!ssLastTrack.key && ssLastTrack.key===ssTrackKey();
     }
     function ssSmartChoice(kind) {
-      if(kind==='audio'&&ssReusable())return {ready:true,cloud:false,note:'Same settings · last result ready.'};
+      if(kind===state.mediaType&&ssReusable())return {ready:true,cloud:false,note:'Same settings · last result ready.'};
       const files=state.mediaType===kind ? state.files : [];
       const route=document.body.dataset.route;
       let plan;
@@ -2330,7 +2350,7 @@ return Object.freeze({LIMITS, validateFiles, validateRequest, processMedia, trig
           plan=plans[0];
         }catch{}
       }
-      const job={seconds:state.activeDuration,extract:plan?.endpoint==='/video-to-mp3',
+      const job={standard:plan?.endpoint==='/compress-video',seconds:state.activeDuration,extract:plan?.endpoint==='/video-to-mp3',
                  kbps:parseInt(plan?.params.bitrate,10),height:Number(plan?.params.quality)};
       return {...ssHybrid.suggest(files,kind,90,!!plan,job),ready:files.length>0};
     }
@@ -2353,6 +2373,14 @@ return Object.freeze({LIMITS, validateFiles, validateRequest, processMedia, trig
     navigator.connection?.addEventListener?.('change',ssRefreshNetwork);
     for(const ev of ['offline','online'])window.addEventListener(ev,ssRefreshNetwork);
     function ssTrackKey(){
+      if(state.mediaType==='video' && state.files.length===1 && state.videoMode==='shrink'){
+        try{
+          const plan=ssCloudPlan(state.files[0],0);
+          if(plan.endpoint==='/compress-video'&&plan.params.quality)
+            return JSON.stringify(['video',plan.params.quality,state.activeDuration,state.vTrimStart,state.vTrimEnd]);
+        }catch{}
+        return '';
+      }
       if(state.mediaType!=='audio'||state.files.length!==1||state.audioMode==='target'||state.audioFx!=='flat'||
         ['trimSilenceToggle','voiceClarityToggle','turboSpeedToggle','normalizeToggle','fadeToggle','monoToggle'].some(id=>$(id)?.checked)||
         +$('audioSpeedSelect').value!==1||document.body.dataset.route!=='audio')return '';
@@ -2838,6 +2866,7 @@ return Object.freeze({LIMITS, validateFiles, validateRequest, processMedia, trig
           client=ssBundledApi;
           try {
             plans=state.files.map(ssCloudPlan);
+            if(choice.videoBudget)plans[0].videoBudget=choice.videoBudget;
             plans.forEach(plan=>client.validateRequest(plan));
           } catch(e) {
             if(!smart||required)throw e;
@@ -2929,7 +2958,7 @@ return Object.freeze({LIMITS, validateFiles, validateRequest, processMedia, trig
               : `Compressing video (${i + 1}/${state.files.length}): ${state.files[i].name}`;
             $("liveCompressStage").textContent = `Processing video (${i + 1}/${state.files.length})…`;
 
-            const out = await runJob(i, async () => state.videoMode === "gif"
+            const out = cached || await runJob(i, async () => state.videoMode === "gif"
               ? await convertVideoToGifFile(state.files[i], i === state.activeIndex, (pct) => {
                   const overall = Math.round(((i + pct / 100) / state.files.length) * 100);
                   paintProgress(overall, `Rendering GIF frames (${overall}%)…`);
@@ -2946,6 +2975,7 @@ return Object.freeze({LIMITS, validateFiles, validateRequest, processMedia, trig
 
           const first = state.batchOutputs[0];
           ssResultStats(first,cloud,totalSec,!!cached,canLearn);
+          if(key)ssLastTrack={file:state.files[0],key,output:first};
           const url = setManagedUrl("output", first.blob);
           const totalOrig = state.batchOutputs.reduce((s, o) => s + o.originalSize, 0);
           const totalNew = state.batchOutputs.reduce((s, o) => s + o.blob.size, 0);
@@ -2959,7 +2989,7 @@ return Object.freeze({LIMITS, validateFiles, validateRequest, processMedia, trig
           $("resultSizeSummary").textContent = `${formatBytes(totalOrig)} → ${formatBytes(totalNew)} • ${totalSec}s`;
           $("resultSavingBadge").textContent = totalNew <= totalOrig ? `${savedPct}% smaller` : `${Math.round((totalNew / totalOrig - 1)*100)}% larger`;
 
-          $('progressLabel').textContent=first.engine?`${first.engine} • ${first.format} • Ready`:'Processing complete — ready';
+          $('progressLabel').textContent=cached?'Reused video • Same settings':first.engine?`${first.engine} • ${first.format} • Ready`:'Processing complete — ready';
           if(first.format)$('studioOutFormatTag').textContent=first.format;
           $('resultSizeSummary').title=first.engine||'Local processing';
           const highReduction=!first.isAudio&&!first.isGif&&savedPct>=98;

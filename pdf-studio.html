@@ -5,7 +5,7 @@
 :root{color-scheme:light;--ink:#11182d;--muted:#536078;--paper:#fffffff0;--soft:#f0f1fb;--edge:#dcddeb;--accent:#7852bf;--accent2:#a065b6;--shadow:0 18px 48px #424c8420;--bg:radial-gradient(ellipse at 4% 0%,#d2eafa 0,transparent 42%),radial-gradient(ellipse at 100% 0%,#e7dcf8 0,transparent 45%),#edf1fa}html[data-theme=dark]{color-scheme:dark;--ink:#f0edfb;--muted:#b7bed4;--paper:#202439;--soft:#292e47;--edge:#3f4662;--accent:#b9a0ff;--accent2:#d698dc;--shadow:0 18px 48px #0003;--bg:radial-gradient(ellipse at 4% 0%,#223c54 0,transparent 45%),radial-gradient(ellipse at 100% 0%,#392747 0,transparent 45%),#151a2a}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;min-height:100vh}button,input,select{font:inherit}button,a,input,select{-webkit-tap-highlight-color:transparent}button,a{touch-action:manipulation}button{cursor:pointer;color:inherit}a{color:var(--accent)}button:disabled{opacity:.48;cursor:not-allowed}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #a28af5;outline-offset:3px}[hidden]{display:none!important}h1,h2,h3,p{margin:0}h1{font-size:clamp(28px,4vw,44px);letter-spacing:-.04em;line-height:1.15}h2{font-size:21px;letter-spacing:-.025em}h3{font-size:16px}small,.muted{color:var(--muted)}.top{background:var(--paper);border-bottom:1px solid var(--edge)}.top-inner{max-width:1180px;margin:auto;padding:12px 20px;display:flex;align-items:center;gap:12px}.brand{font-weight:800;color:var(--ink);text-decoration:none;display:flex;align-items:center;gap:9px;white-space:nowrap}.brand b{font-size:10px;color:var(--accent);background:var(--soft);border:1px solid var(--edge);border-radius:8px;padding:1px 6px}.logo,.hero-icon{display:grid;place-items:center;background:linear-gradient(135deg,#6950ed,#8550b8);color:white;border-radius:13px;width:39px;height:39px}.top-links{margin-left:auto;display:flex;gap:8px;align-items:center}.btn{display:inline-flex;justify-content:center;align-items:center;gap:7px;border:1px solid var(--edge);border-radius:12px;background:var(--paper);color:var(--ink);font-weight:650;text-decoration:none;padding:10px 14px;min-height:44px}.primary{background:linear-gradient(120deg,#7650bc,#a05eb0);color:white;border:0}.wrap{max-width:1180px;margin:auto;padding:22px 20px 48px}.hero{padding:26px;border:1px solid var(--edge);border-radius:24px;background:linear-gradient(115deg,#f4dcea,#e4e1fa);color:#27213d;display:flex;gap:17px;align-items:center;margin-bottom:22px;box-shadow:var(--shadow)}[data-theme=dark] .hero{background:linear-gradient(115deg,#392a47,#2a304e);color:var(--ink)}.hero-icon{width:66px;height:66px;flex:none;background:linear-gradient(145deg,#c15b9d,#7656d3)}.hero p{margin-top:6px;color:inherit;opacity:.85}.pills{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}.pill{font-size:12px;border:1px solid #a995c64d;padding:3px 9px;border-radius:99px;background:#ffffff69;font-weight:650}[data-theme=dark] .pill{background:#20243999}.layout{display:grid;grid-template-columns:minmax(240px,330px) minmax(0,1fr);gap:17px;align-items:start}.panel{border:1px solid var(--edge);background:var(--paper);border-radius:22px;padding:20px;box-shadow:var(--shadow);min-width:0}.tool-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.tool{background:var(--soft);border:1px solid var(--edge);border-radius:15px;padding:13px 8px;text-align:left;display:flex;flex-direction:column;gap:7px;min-width:0;font-weight:700;font-size:13px;line-height:1.25}.tool[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);color:var(--accent)}.tool .ico{display:grid;place-items:center;width:35px;height:35px;border-radius:11px;background:#e9defb;color:#7044c2}.tool:nth-child(3n+2) .ico{background:#dcebf9;color:#216dc2}.tool:nth-child(3n) .ico{background:#f8e4d7;color:#9a5415}.head-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.head-row p{margin-top:4px}.drop{margin:18px 0 12px;min-height:144px;border:1.5px dashed #ad8be0;border-radius:17px;background:var(--soft);display:grid;place-items:center;text-align:center;padding:16px;width:100%;gap:5px;color:var(--accent);font-weight:700}.drop.over{outline:3px solid var(--accent)}.drop span{color:var(--muted);font-weight:400;font-size:13px}.files{display:grid;gap:7px;margin-bottom:14px}.file{display:flex;align-items:center;gap:8px;background:var(--soft);border:1px solid var(--edge);border-radius:12px;padding:8px}.file-info{min-width:0;flex:1;overflow-wrap:anywhere}.file-info strong{display:block;font-size:13px}.file-info small{font-size:12px}.file-actions{display:flex;gap:4px}.file-actions button{padding:4px 7px;min-width:34px;min-height:36px;background:var(--paper);border:1px solid var(--edge);border-radius:8px}.options{display:grid;gap:12px;margin:14px 0}.field{display:grid;gap:5px;font-size:14px;font-weight:650}.field input:not([type=range]),.field select{width:100%;min-width:0;padding:11px;border:1px solid var(--edge);border-radius:10px;background:var(--soft);color:var(--ink)}.field input[type=range]{width:100%;accent-color:var(--accent)}.field small{font-weight:400}.notice{border:1px solid var(--edge);background:var(--soft);padding:11px 13px;border-radius:12px;font-size:13px;color:var(--muted);margin:12px 0}.actions{display:flex;gap:8px;flex-wrap:wrap}.actions .primary{flex:1}.progress{width:100%;accent-color:var(--accent);height:12px;margin:14px 0 4px}.status{font-size:13px;color:var(--muted);margin-top:12px;overflow-wrap:anywhere}.status.error{color:#c03751}[data-theme=dark] .status.error{color:#ff9cae}.result{margin-top:15px;border:1px solid var(--edge);border-radius:15px;padding:14px;background:var(--soft)}.result p{margin:5px 0 12px}.preview{margin-top:15px;text-align:center}.preview canvas{max-width:100%;height:auto;border:1px solid var(--edge);border-radius:8px;background:white}.guide{margin-top:18px;display:grid;grid-template-columns:1fr 1fr;gap:16px}.guide p{margin-top:5px;color:var(--muted);font-size:14px}.guide details{margin-top:9px;border-top:1px solid var(--edge);padding-top:9px}.guide summary{cursor:pointer;font-weight:650}.footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:24px;color:var(--muted);font-size:13px}.footer a{margin-right:10px}@media(max-width:760px){.layout,.guide{grid-template-columns:1fr}.wrap{padding:15px 12px 35px}.top-inner{padding:10px 12px}.brand b{display:none}.hero{padding:18px;gap:11px;align-items:flex-start}.hero-icon{width:43px;height:43px}.panel{padding:15px;border-radius:19px}.tool-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.tool{font-size:12px;padding:10px 6px;align-items:center;text-align:center}.top-links .home-label{display:none}.file-actions button{min-width:30px;padding:4px}.hero p{font-size:13px}}@media(max-width:350px){.tool-grid{grid-template-columns:1fr 1fr}.brand{font-size:14px}.top-inner{gap:5px}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 
 .drop{position:relative;cursor:pointer;min-height:132px;isolation:isolate}.drop input[type=file]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;z-index:2;font-size:16px}.drop:focus-within{outline:3px solid var(--accent);outline-offset:3px}.drop:has(input:disabled){opacity:.6;cursor:wait}.more-tools{margin-top:10px;width:100%;font-size:13px}.file-summary{font-size:13px;color:var(--muted);margin:4px 0 12px}.page-picker{border:1px solid var(--edge);border-radius:15px;padding:12px;margin:12px 0;background:var(--soft)}.page-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px;margin-top:12px}.page-tile{display:grid;gap:6px;padding:8px;border:1px solid var(--edge);border-radius:10px;background:var(--paper);text-align:center}.page-tile strong{font-size:13px}.page-tile .file-actions{justify-content:center}.page-tile .file-actions button{min-width:26px;padding:3px}.field input[type=text]{font-size:16px}.file-actions button:disabled{opacity:.35}.notice{font-size:12px}.tool-grid .tool[hidden]{display:none!important}#workspace{scroll-margin-top:12px}@media(max-width:760px){.hero{margin-bottom:12px}.panel{padding:14px}.tool-grid{gap:7px}.tool{min-height:73px}.drop{min-height:120px}.guide{gap:10px}.file-actions button{min-height:40px}.actions .btn{font-size:13px}.field input:not([type=range]),.field select{font-size:16px}.page-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.page-tile{padding:5px}.page-tile .file-actions{gap:2px}.page-tile .file-actions button{min-width:24px}}@media(max-width:340px){.page-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
-</style><style id="ss-studio-auto5">
+</style><style id="ss-studio-auto8">
 /* Shared light and dark control surface. Blurs are kept to small static areas. */
 .ss-hybrid {
   --hb-ink:var(--text-main,var(--ink,#182035)); --hb-sub:var(--text-muted,var(--muted,#515974));
@@ -122,7 +122,7 @@
 
 <script>
 (()=>{'use strict';
-/* SonicShrink auto5. Keep the processing engine and upload client in the same script as their callers. */
+/* SonicShrink auto8. Keep the processing engine and upload client in the same script as their callers. */
 // Privacy-first routing. Smart mode never uploads based on device hints alone.
 const ssHybrid = (() => {
   'use strict';
@@ -195,6 +195,18 @@ const ssHybrid = (() => {
     const phone=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent||'')||navigator.maxTouchPoints>1;
     const learned=type==='audio'?(probeRate&&history?probeRate*.65+history*.35:probeRate||history):history;
     const transfer=bytes*8/1e6/up;
+    // Large standard videos use the actual first two chunks as an upload estimate.
+    if(kind==='video' && job.standard && mib>=90 && sec>=30 && files.length===1){
+      const hardware=!!(window.VideoEncoder&&window.VideoDecoder&&window.Worker);
+      const factor=job.height===1080?1.65:job.height===480?.65:1;
+      const localSecs=sec*(history || (phone?(small?1.45:1.20):hardware?.35:1.12));
+      const compute=sec*(rate('remote-video')||.34*factor);
+      const receive=sec*(job.height===1080?4.8:job.height===480?1.4:2.6)/Math.max(1,down);
+      const budget=Math.min(localSecs*.9-compute-receive-2,120);
+      const known=rate('up-'+net.key);
+      if(compute>78 || budget<bytes*8/1e6/120 || (known && transfer>budget))return here;
+      return {...offer,videoBudget:budget,note:'Start uploads video to Cloud. If the first chunks are slow, processing continues on this device.'};
+    }
     // Consistent with the in-flight upload guard.
     if(transfer>(type==='audio'&&learned>.14?55:30))return local('On this device to avoid a long upload.');
     if(kind==='pdf'){
@@ -418,14 +430,16 @@ function fileName(name, ext) {
 function notify(fn, ...args) {
   try { fn?.(...args); } catch (e) { console.warn('SonicShrink UI callback failed', e); }
 }
-async function transferFiles(endpoint,list,signal,progress){
+async function transferFiles(endpoint,list,signal,progress,budget){
   let token,finished=0;
   const total=list.reduce((n,f)=>n+f.size,0);
   async function send(path,body,headers={}){
     checkAbort(signal);
     const controller=new AbortController();
     const abort=()=>controller.abort();
-    const timer=setTimeout(abort,90000);
+    const probing=budget>0 && (path==='start'||finished<8388608);
+    const slow=()=>Object.assign(Error('Slow video upload'),{code:'SLOW_UPLOAD'});
+    const timer=setTimeout(abort,probing?Math.max(3500,Math.min(9000,2500*budget*4194304/total)):90000);
     signal?.addEventListener('abort',abort,{once:true});
     try{
       const r=await fetch(API_BASE+'/transfer/'+path,{method:'POST',credentials:'omit',redirect:'error',
@@ -433,7 +447,7 @@ async function transferFiles(endpoint,list,signal,progress){
         ...(token?{'X-Sonic-Transfer':token}:{}),...headers},body});
       if(!r.ok)throw Object.assign(Error(r.status===507?'Cloud storage is busy. Try later.':r.status===404?'The server needs the large upload update.':'Cloud transfer unavailable. Try again later.'),{status:r.status});
       return path==='start'?await r.json():null;
-    }catch(e){checkAbort(signal);if(e.name==='AbortError')throw Error('Upload timed out. Try again.');throw e}
+    }catch(e){checkAbort(signal);if(probing&&e.name==='AbortError')throw slow();if(e.name==='AbortError')throw Error('Upload timed out. Try again.');throw e}
     finally{clearTimeout(timer);signal?.removeEventListener('abort',abort)}
   }
   try{
@@ -441,10 +455,16 @@ async function transferFiles(endpoint,list,signal,progress){
     const init=await send('start',JSON.stringify({endpoint,sizes:list.map(f=>f.size)}));
     if(!/^[a-f0-9]{64}$/.test(init.token)||init.block!==4194304)throw Error('Invalid transfer response');
     token=init.token;
+    const began=Date.now();
     for(const [i,file] of list.entries())for(let off=0;off<file.size;off+=init.block){
       const part=file.slice(off,off+init.block);
       await send('part',part,{'X-Sonic-Index':String(i),'X-Sonic-Offset':String(off)});
       finished+=part.size;
+      if(budget>0 && finished<=8388608 && finished<total){
+        const projected=(Date.now()-began)/1000*total/finished;
+        if(projected>budget*(finished===4194304?1.4:1))
+          throw Object.assign(Error('Slow video upload'),{code:'SLOW_UPLOAD'});
+      }
       notify(progress,{stage:'uploading',percent:Math.min(99,Math.floor(finished*100/total)),attempt:1});
     }
     return token;
@@ -544,7 +564,7 @@ async function processMedia(input = {}) {
   for (const [key,value] of Object.entries(options)) form.append(key,value);
   if(list.some(f=>f.size>=LIMITS[endpoint])){
     const transferStart=Date.now();
-    const token=await transferFiles(endpoint,list,signal,onProgress);
+    const token=await transferFiles(endpoint,list,signal,onProgress,endpoint==='/compress-video'&&input.autoUploadGuard?input.videoBudget:0);
     try{
       const result=await transmit(endpoint,form,ext,1,{signal,onProgress,timeoutMs,token,options,transferStart});
       checkAbort(signal);
