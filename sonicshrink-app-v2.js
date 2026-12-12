@@ -1,4 +1,4 @@
-/* SonicShrink auto3. Keep the processing engine and upload client in the same script as their callers. */
+/* SonicShrink auto4. Keep the processing engine and upload client in the same script as their callers. */
 // Privacy-first routing. Smart mode never uploads based on device hints alone.
 const ssHybrid = (() => {
   'use strict';
@@ -39,11 +39,17 @@ const ssHybrid = (() => {
     if(!cloud)learn('local-'+kind,clamp(elapsed/seconds,.002,8));
     else if(timing?.wait>.1)learn('remote-'+kind,clamp(timing.wait/seconds,.002,8));
   }
+  function weak(){
+    const m=Number(navigator.deviceMemory)||0,c=Number(navigator.hardwareConcurrency)||0;
+    return (m>0&&m<=2)||(c>0&&c<=2)||(!m&&/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent||'')&&c<=4);
+  }
   function suggest(files,kind,limit,canUseCloud=true,job={}){
     const local=note=>({cloud:false,note});
     if(!files.length)return local('Auto checks your device and connection when you choose a file.');
     if(!canUseCloud)return local('On this device to keep your settings. No upload.');
-    if(files.some(f=>!f.size||f.size>=limit*MiB))return local('On this device. File outside Cloud limits.');
+
+    const protectedJob=weak() || (kind==='audio' && job.seconds*.37>Math.max(180,(navigator.deviceMemory||4)*100));
+    if(protectedJob)return {cloud:true,required:true,note:'Automatic · Upload starts only when you press the button.'};
     if(kind!=='pdf'&&files.length>1)return local('On this device to avoid repeated batch uploads.');
     const net=link();
     if(net.slow||cooldown>now())return local('On this device to avoid network delays.');
@@ -51,7 +57,7 @@ const ssHybrid = (() => {
     const small=(ram>0&&ram<=4)||(cores>0&&cores<=4);
     const tiny=(ram>0&&ram<=2)||(cores>0&&cores<=2);
     const bytes=files.reduce((s,f)=>s+f.size,0), mib=bytes/MiB;
-    const offer={cloud:true,note:'Auto selected Oracle Cloud. Starting uploads the full file'+(files.length>1?'s':'')+'. Choose Local to keep files here.'};
+    const offer={cloud:true,note:'Auto selected Oracle Cloud. Starting uploads the full file'+(files.length>1?'s':'')+'.'};
     const here=local('On this device. No upload needed.');
     const up=rate('up-'+net.key) || (net.down?clamp(net.down*.38,1.2,8):3);
     const down=rate('down-'+net.key) || net.down || 6;
@@ -110,42 +116,23 @@ const ssHybrid = (() => {
     const header=document.createElement('div');
     header.className='ss-hybrid-head';
     header.innerHTML='<span class="ss-engine-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 10-13h-8l1-7Z"/></svg> Processing</span><span class="ss-route-status"></span>';
-    const group=document.createElement('div');
-    group.className='ss-modes';group.setAttribute('role','group'); group.setAttribute('aria-label',label+' processing mode');
-    const info=document.createElement('div');info.className='ss-decision';info.setAttribute('aria-live','polite');
     const badge=header.lastElementChild;
-    const buttons=[];
-    const icons={smart:'M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5Z',local:'M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2M11 18h2',cloud:'M6 19h12a4.5 4.5 0 0 0 .3-9 6.5 6.5 0 0 0-12.6-.6A4.8 4.8 0 0 0 6 19Z'};
-    let mode='smart', forced=false;
-    for (const key of Object.keys(icons)) {
-      const button=document.createElement('button');button.type='button';button.dataset.engine=key;
-      button.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons[key]+'"/></svg>'+(key==='smart'?'Auto':key[0].toUpperCase()+key.slice(1));
-      button.addEventListener('click',()=>{ if(!toggle.disabled && !forced && key!==mode) set(key,true); });
-      group.append(button);buttons.push(button);
-    }
+    const info=document.createElement('div');info.className='ss-decision';info.setAttribute('aria-live','polite');
+    let forced=false;
     root.classList.add('ss-hybrid');
-    root.prepend(header,group,info);
-    let shown=false;
-    function refresh() {
-      const d=mode==='smart'?recommendation():null;
-      shown=!!d?.cloud;
-      root.dataset.engine=mode;
-      group.hidden=forced;
-      announce?.(shown||mode==="cloud",forced);
-      buttons.forEach(b=>b.setAttribute('aria-pressed',String(mode===b.dataset.engine)));
-      info.hidden=mode==='cloud';
-      info.textContent=mode==='local'?'Files stay on this device. Some tools load software on first use.':d?.note||'';
-      badge.textContent=forced?'Cloud only':mode==='cloud'?'Oracle Cloud':d?.cloud?'Auto · Cloud':mode==='smart'&&!d?.ready?'Auto':'On device';
+    root.prepend(header,info);
+    function refresh(){
+      const d=forced?{cloud:true,note:''}:recommendation();
+      badge.textContent=d.cloud?'Automatic · Cloud':d.ready?'Automatic · On device':'Automatic';
+      info.textContent=d.note;info.hidden=!d.note;
+      root.dataset.engine=forced?'cloud':'smart';
+      announce?.(d.cloud,forced);
     }
-    function set(key,dispatch=false) {
-      mode=key;toggle.checked=key==='cloud';refresh();
-      if(dispatch)toggle.dispatchEvent(new Event('change',{bubbles:true}));
-    }
-    function reset(cloudOnly=false) { forced=cloudOnly;set(forced?'cloud':'smart'); }
+    function reset(only=false){forced=only;toggle.checked=forced;refresh();}
     reset();
-    return {reset,refresh,get mode(){return mode;},candidate:()=>mode==='smart'&&shown&&recommendation().cloud};
+    return {reset,refresh,get mode(){return forced?'cloud':'smart'},candidate:()=>!forced&&recommendation().cloud};
   }
-  return Object.freeze({suggest,mount,remember,available,pauseCloud});
+  return Object.freeze({weak,suggest,mount,remember,available,pauseCloud});
 })();
 
 const ssBundledApi = (() => {
@@ -192,7 +179,7 @@ function validateFiles(endpoint, files) {
   for (const file of input) {
     check(file instanceof Blob && file.size > 0, 'Select a non-empty file.');
     // Multipart fileSize can fire as soon as this boundary is reached.
-    check(file.size < LIMITS[endpoint], 'Choose a file under ' + limit + ' MiB for Cloud.');
+
     if (field.startsWith('pdf')) {
       check(file.type === 'application/pdf' || /\.pdf$/i.test(file.name || ''), 'Select PDF files only.');
     }
@@ -301,12 +288,48 @@ function fileName(name, ext) {
 function notify(fn, ...args) {
   try { fn?.(...args); } catch (e) { console.warn('SonicShrink UI callback failed', e); }
 }
-function transmit(endpoint, body, ext, attempt, {signal, onProgress, timeoutMs, autoUploadGuard}) {
+async function transferFiles(endpoint,list,signal,progress){
+  let token,finished=0;
+  const total=list.reduce((n,f)=>n+f.size,0);
+  async function send(path,body,headers={}){
+    checkAbort(signal);
+    const controller=new AbortController();
+    const abort=()=>controller.abort();
+    const timer=setTimeout(abort,90000);
+    signal?.addEventListener('abort',abort,{once:true});
+    try{
+      const r=await fetch(API_BASE+'/transfer/'+path,{method:'POST',credentials:'omit',redirect:'error',
+        signal:controller.signal,headers:{'Content-Type':token?'application/octet-stream':'application/json',
+        ...(token?{'X-Sonic-Transfer':token}:{}),...headers},body});
+      if(!r.ok)throw Object.assign(Error(r.status===507?'Cloud storage is busy. Try later.':r.status===404?'The server needs the large upload update.':'Cloud transfer unavailable. Try again later.'),{status:r.status});
+      return path==='start'?await r.json():null;
+    }catch(e){checkAbort(signal);if(e.name==='AbortError')throw Error('Upload timed out. Try again.');throw e}
+    finally{clearTimeout(timer);signal?.removeEventListener('abort',abort)}
+  }
+  try{
+    notify(progress,{stage:'uploading',percent:0,attempt:1});
+    const init=await send('start',JSON.stringify({endpoint,sizes:list.map(f=>f.size)}));
+    if(!/^[a-f0-9]{64}$/.test(init.token)||init.block!==4194304)throw Error('Invalid transfer response');
+    token=init.token;
+    for(const [i,file] of list.entries())for(let off=0;off<file.size;off+=init.block){
+      const part=file.slice(off,off+init.block);
+      await send('part',part,{'X-Sonic-Index':String(i),'X-Sonic-Offset':String(off)});
+      finished+=part.size;
+      notify(progress,{stage:'uploading',percent:Math.min(99,Math.floor(finished*100/total)),attempt:1});
+    }
+    return token;
+  }catch(e){releaseTransfer(token);throw e}
+}
+function releaseTransfer(token){
+  if(token)fetch(API_BASE+'/transfer/cancel',{method:'POST',credentials:'omit',redirect:'error',headers:{'X-Sonic-Transfer':token}}).catch(()=>{});
+}
+
+function transmit(endpoint, body, ext, attempt, {signal, onProgress, timeoutMs, autoUploadGuard, token,options,transferStart}) {
   return new Promise((resolve, reject) => {
     checkAbort(signal);
     const xhr = new XMLHttpRequest();
     let settled = false, uploaded = false;
-    const started=Date.now();
+    const started=transferStart||Date.now();
     let sent=0, first=0, watch, fraction=0;
     xhr.onreadystatechange=()=>{if(xhr.readyState===2&&!first)first=Date.now()};
     const emit = (stage, percent) => {
@@ -321,15 +344,16 @@ function transmit(endpoint, body, ext, attempt, {signal, onProgress, timeoutMs, 
     };
     const abort = () => { xhr.abort(); end(abortError()); };
     xhr.open('POST', API_BASE + endpoint, true);
+    if(token){xhr.setRequestHeader('X-Sonic-Transfer',token);xhr.setRequestHeader('Content-Type','application/json');}
     xhr.responseType = 'blob';
     xhr.timeout = timeoutMs;
     xhr.upload.onprogress = e => {
       if (e.lengthComputable && e.total) fraction=e.loaded/e.total;
-      if (e.lengthComputable && e.total && !uploaded) emit('uploading', Math.min(99, Math.floor(e.loaded * 100 / e.total)));
+      if (!token && e.lengthComputable && e.total && !uploaded) emit('uploading', Math.min(99, Math.floor(e.loaded * 100 / e.total)));
     };
     xhr.upload.onload = () => { sent=Date.now(); clearTimeout(watch); uploaded = true; emit('uploading', 100); emit('processing', 100); };
     xhr.onprogress = e => {
-      if (xhr.status === 200 && e.lengthComputable && e.total) emit('downloading', Math.floor(100 * e.loaded / e.total));
+      if (xhr.status === 200) emit('downloading',e.lengthComputable&&e.total?Math.floor(100*e.loaded/e.total):null);
     };
     xhr.onabort = () => end(abortError());
     xhr.onerror = () => end(Object.assign(new Error('Cannot reach Cloud. Check your connection or use local mode.'),{code:'NETWORK'}));
@@ -362,7 +386,7 @@ function transmit(endpoint, body, ext, attempt, {signal, onProgress, timeoutMs, 
       } catch (error) { end(error); }
     };
     signal?.addEventListener('abort', abort, {once:true});
-    emit('uploading', 0);
+    if(!token)emit('uploading', 0);
     if(autoUploadGuard&&!settled){
       // Re-evaluate slow starts once. Don't abandon a file close to finishing.
       watch=setTimeout(()=>{
@@ -371,7 +395,7 @@ function transmit(endpoint, body, ext, attempt, {signal, onProgress, timeoutMs, 
         xhr.abort();
       },5500);
     }
-    if (!settled) try { xhr.send(body); } catch (err) { end(err); }
+    if (!settled) try { xhr.send(token?JSON.stringify(options):body); } catch (err) { end(err); }
   });
 }
 
@@ -388,6 +412,16 @@ async function processMedia(input = {}) {
     form.append(field, file, file.name || 'input.' + (field.startsWith('pdf') ? 'pdf' : 'bin'));
   }
   for (const [key,value] of Object.entries(options)) form.append(key,value);
+  if(list.some(f=>f.size>=LIMITS[endpoint])){
+    const transferStart=Date.now();
+    const token=await transferFiles(endpoint,list,signal,onProgress);
+    try{
+      const result=await transmit(endpoint,form,ext,1,{signal,onProgress,timeoutMs,token,options,transferStart});
+      checkAbort(signal);
+      notify(onProgress,{stage:'done',percent:100,attempt:1});
+      return result;
+    }catch(e){releaseTransfer(token);throw e;}
+  }
   for (let attempt = 1; ; attempt++) {
     try {
       const result = await transmit(endpoint, form, ext, attempt, {signal,onProgress,timeoutMs,autoUploadGuard:input.autoUploadGuard===true});
@@ -1211,9 +1245,9 @@ return Object.freeze({LIMITS, validateFiles, validateRequest, processMedia, trig
       renderQueue();
       loadActivePreview(0);
       applyStudioRoute();
-      if(type==='audio')ssWarmDirectLame();
-      else if(type==='video'&&state.videoMode==='extract'&&window.AudioDecoder)ssWarmVideoWorker('audio');
-      else if(type==='video'&&['shrink','vtarget'].includes(state.videoMode))ssWarmVideoWorker('video');
+      if(type==='audio'&&!ssSmartChoice(type).cloud)ssWarmDirectLame();
+      else if(type==='video'&&!ssHybrid.weak()&&state.videoMode==='extract'&&window.AudioDecoder)ssWarmVideoWorker('audio');
+      else if(type==='video'&&!ssHybrid.weak()&&['shrink','vtarget'].includes(state.videoMode))ssWarmVideoWorker('video');
       window.scrollTo({top:0,behavior:"auto"});
     }
 
@@ -1275,7 +1309,7 @@ return Object.freeze({LIMITS, validateFiles, validateRequest, processMedia, trig
           $("trimStartRange").max = state.activeDuration; $("trimStartRange").value = 0;
           $("trimEndRange").max = state.activeDuration; $("trimEndRange").value = state.activeDuration;
           updateTrimLabel(); updateEstimateBadge(); ssEngines.audio.refresh();
-          if(document.body.dataset.route === "cutter") computeAndDrawWaveform(file);
+          if(document.body.dataset.route === "cutter" && !ssHybrid.weak()) computeAndDrawWaveform(file);
         };
       } else {
         $("sourceAudioPlayer").classList.add("hidden");
@@ -2245,15 +2279,14 @@ return Object.freeze({LIMITS, validateFiles, validateRequest, processMedia, trig
       const files=state.mediaType===kind ? state.files : [];
       const route=document.body.dataset.route;
       let plan;
-      // Do not change an edit, output format, speed effect or clip in Auto.
-      if(files.length===1 && ['audio','video','quickvideo','extract'].includes(route) &&
-         (kind==='audio' ? Number($('audioSpeedSelect').value)===1 && !$('normalizeToggle').checked &&
-            !$('fadeToggle').checked && !(state.trimStart>.001 || state.trimEnd>0 && state.trimEnd<state.activeDuration-.001)
-           : ['shrink','extract'].includes(state.videoMode))){
-        try {
-          const p=ssCloudPlan(files[0],0);
-          ssBundledApi.validateRequest(p);
-          if(p.endpoint!=='/compress-video' || p.params.quality)plan=p;
+      if(files.length && ['audio','cutter','gif','video','quickvideo','extract'].includes(route)){
+        try{
+          const plans=files.map(ssCloudPlan);
+          for(const p of plans){
+            ssBundledApi.validateRequest(p);
+            if(p.endpoint==='/compress-video'&&!p.params.quality)throw Error('quality');
+          }
+          plan=plans[0];
         }catch{}
       }
       const job={seconds:state.activeDuration,extract:plan?.endpoint==='/video-to-mp3',
@@ -2310,10 +2343,10 @@ return Object.freeze({LIMITS, validateFiles, validateRequest, processMedia, trig
       const video = $('ssCloudVideoToggle').checked;
       $('ssCloudAudioHelp').textContent = audio
         ? (document.body.dataset.route==='cutter' ? 'Cloud exports MP3 at 128 kbps. Choose a clip of 1–600 seconds.' : 'Cloud MP3 supports bitrate, trim, speed, fades, mono and normalization. Target sizes and other effects need local mode.')
-        : 'Optional upload to our server. Under 90 MiB per file.';
+        : 'Optional upload to our server. Large files upload in parts.';
       const gif = state.videoMode === 'gif';
       const tip = $('ssCloudVideoHelp');
-      tip.textContent = !video ? 'Optional upload to our server. Under 90 MiB per file.' :
+      tip.textContent = !video ? 'Optional upload to our server. Large files upload in parts.' :
         gif ? 'Cloud GIF uses the selected 1–10 s clip or the first 5 s by default. Ping-pong and filters need local mode.' :
         state.videoMode === 'extract' ? 'Cloud extracts the full audio track. Switch off Cloud to trim.' :
         state.videoMode === 'vtarget' ? 'Target size requires local mode. Switch off Cloud or choose Size Reducer.' :
@@ -2397,15 +2430,17 @@ return Object.freeze({LIMITS, validateFiles, validateRequest, processMedia, trig
         $('progressLabel').textContent = 'Cloud ('+(i+1)+'/'+state.files.length+') · '+message;
         $('liveCompressStage').textContent = message;
       }
-      const result = await client.processMedia({...plan,signal,maxRetries:auto?0:2,autoUploadGuard:auto,
+      const result = await client.processMedia({...plan,signal,maxRetries:0,autoUploadGuard:auto,
         onProgress({stage,percent}) {
           if (signal.aborted) return;
           const uploading = stage === 'uploading', downloading = stage === 'downloading';
-          const tag = uploading?'Uploading':downloading?'Downloading':stage==='done'?'Ready':'Processing';
+          const tag = uploading?'Uploading':downloading?'Downloading':stage==='done'?'Ready':'Waiting for server';
+          const note=$('ssEngineNoteText');
+          if(note)note.textContent=uploading?'Cloud · Uploading':downloading?'Cloud · Receiving file':stage==='done'?'Cloud · Received':'Cloud · Upload finished, waiting for response';
           $('outWaveTag').textContent = tag;
-          $('progressPct').textContent = stage === 'processing' ? 'Processing…' : percent+'%';
-          $('progressFill').style.width = percent+'%';
-          status(tag + (uploading || downloading ? ' '+percent+'%' : '…'));
+          $('progressPct').textContent = stage === 'processing' ? 'Waiting…' : percent==null?'Receiving…':percent+'%';
+          $('progressFill').style.width = (stage==='processing'?0:percent||0)+'%';
+          status(tag + ((uploading || downloading) && percent!=null ? ' '+percent+'%' : '…'));
         },
         onStatus(message) {
           status(message);
@@ -2690,12 +2725,20 @@ return Object.freeze({LIMITS, validateFiles, validateRequest, processMedia, trig
     $("processBtn").addEventListener("click", async () => {
       if (!state.files.length || $("processBtn").disabled) return;
       if(state.mediaType==="audio" && state.audioMode==="target" && (!Number.isFinite(Number($("audioTargetVal").value)) || Number($("audioTargetVal").value)<0.05)){showToast("Enter a valid target size.");$("audioTargetVal").focus();return;}
-      let cloud = ssCloudSelected();
+      const choice=ssSmartChoice(state.mediaType);
+      if(choice.cloud&&($('processBtn').dataset.upload!=='yes'||!$('ssUploadAction'))){
+        ssEngines[state.mediaType].refresh();showToast('Cloud upload needed. Review the start button.');return;
+      }
+      const required=!!choice.required;
+      if(!choice.cloud && ssHybrid.weak() && (state.activeDuration>90||state.files.some(f=>f.size*8>(navigator.deviceMemory||1)*64*1048576))){
+        showToast('These settings need more memory. Try a smaller file or a standard preset.');return;
+      }
+      let cloud=false;
       const engine=ssEngines[state.mediaType];
       const key=ssTrackKey();
-      const cached=!cloud && key && ssLastTrack?.file===state.files[0] && ssLastTrack.key===key && ssLastTrack.output===state.batchOutputs[0] ? ssLastTrack.output : null;
+      const cached=!choice.cloud && key && ssLastTrack?.file===state.files[0] && ssLastTrack.key===key && ssLastTrack.output===state.batchOutputs[0] ? ssLastTrack.output : null;
       ssLastTrack=null;
-      const smart=!cloud && !cached && !!$('ssUploadAction') && $('processBtn').dataset.upload==='yes' && engine?.candidate();
+      const smart=choice.cloud;
       const canLearn=engine?.mode!=='local' ? ['audio','extract','video','quickvideo'].includes(document.body.dataset.route) && state.files.length===1 && (state.mediaType==='audio'?!!key:['shrink','extract'].includes(state.videoMode)) : !!key;
       const controller = (cloud || smart) ? new AbortController() : null;
       if (controller) state.cancelEncoding = () => controller.abort();
@@ -2751,12 +2794,12 @@ return Object.freeze({LIMITS, validateFiles, validateRequest, processMedia, trig
             plans=state.files.map(ssCloudPlan);
             plans.forEach(plan=>client.validateRequest(plan));
           } catch(e) {
-            if(!smart)throw e;
+            if(!smart||required)throw e;
             plans=null;
           }
           if(smart && plans) {
             $('liveCompressStage').textContent='Checking server availability…';
-            cloud=await ssHybrid.available(controller.signal);
+            cloud=required||await ssHybrid.available(controller.signal);
             if(!cloud && !controller.signal.aborted)ssHybrid.pauseCloud();
           }
           if(controller.signal.aborted || state.jobCancelled)throw Error('CANCELLED');
@@ -2765,9 +2808,9 @@ return Object.freeze({LIMITS, validateFiles, validateRequest, processMedia, trig
         let attemptedUpload=false;
         const runJob=async (index,local)=>{
           if(cloud){
-            try { return await ssCloudRun(client, plans[index], index, controller.signal, smart); }
+            try { return await ssCloudRun(client, plans[index], index, controller.signal, smart&&!required); }
             catch(err) {
-              if(!smart||controller.signal.aborted||state.jobCancelled||err.name==='AbortError'||
+              if(required||!smart||controller.signal.aborted||state.jobCancelled||err.name==='AbortError'||
                 !(err.status===503||err.status===429||err.status===502||err.code==='NETWORK'||err.code==='SLOW_UPLOAD'))throw err;
               ssHybrid.pauseCloud();
               cloud=false;
@@ -2916,7 +2959,7 @@ return Object.freeze({LIMITS, validateFiles, validateRequest, processMedia, trig
         } else {
           $("outWaveTag").textContent = "Error";
           $("liveCompressStage").textContent = err.message || "Processing failed. Please retry.";
-          $("progressLabel").textContent = cloud ? "Cloud stopped. Choose Local to process on this device." : "Processing failed — review the error above.";
+          $("progressLabel").textContent = cloud ? "Cloud stopped. Check your connection or try again later." : "Processing failed — review the error above.";
           showToast(err.message || "Processing failed.");
         }
       } finally {
@@ -3020,7 +3063,7 @@ return Object.freeze({LIMITS, validateFiles, validateRequest, processMedia, trig
 
     const INFO_COPY = {
       about: { title: "About SonicShrink Pro", body: "SonicShrink Pro is a browser-native audio compressor, touch waveform trimmer, video reducer, MP3 extractor, and AI Photo Studio built for speed and privacy across iOS, Android, Tablet & PC." },
-      privacy: { title: "Privacy Policy", body: "Auto considers device capability, network estimates and recent speeds in this tab. It labels Cloud uploads on the start button. Starting a Cloud job sends full files over HTTPS to Oracle. Choose Local for on-device processing. Manual Cloud jobs may retry twice. PDF lock and unlock send the password for that operation and do not retry automatically. The API removes temporary files after processing or download. Use local mode for sensitive files. Optional AI restyling, background removal and AI upscaling send a prepared image to Cloudflare for processing. Google sign-in is required for cloud AI. Local tools do not require sign-in. Google Analytics measures visits and tool usage, and may use cookies or device/browser information. Our custom usage events do not include file names, uploaded media, email addresses or AI prompts." },
+      privacy: { title: "Privacy Policy", body: "Auto considers device capability, network estimates and recent speeds in this tab. It labels Cloud uploads on the start button. Starting a Cloud job sends full files over HTTPS to Oracle. The start button identifies an upload. Cancel before starting if you want to keep files on your device. PDF lock and unlock send the password for that operation and do not retry automatically. The API removes temporary files after processing or download. Use local mode for sensitive files. Optional AI restyling, background removal and AI upscaling send a prepared image to Cloudflare for processing. Google sign-in is required for cloud AI. Local tools do not require sign-in. Google Analytics measures visits and tool usage, and may use cookies or device/browser information. Our custom usage events do not include file names, uploaded media, email addresses or AI prompts." },
       terms: { title: "Terms of Use", body: "SonicShrink Pro is provided free for personal and commercial media workflows. Please ensure you own the rights to any files you process." },
       contact: { title: "Contact & Feedback", body: "Have a feature request or bug report? Leave a note in Creator Reviews or reach out via weartrendora.com." }
     };

@@ -1795,7 +1795,7 @@ html[data-theme=dark] #bentoPdfCard .bento-icon{background:#285346!important;col
 #studioDirectory,#studioDirectory .directory-card,#workspaceGrid,#aiPhotoStudio,#idleOverview,.home-only-section,.dropzone-card{animation:none!important}
 @media(max-width:779px){.topbar,.premium-nav,.mobile-sticky-cta-wrap,.directory-card,.directory-head,.support-strip{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}.topbar,.premium-nav{background:var(--glass-bg-strong)!important}.bento-card,.directory-card{transition:transform .13s ease,border-color .13s ease!important}}
 </style>
-<style id="ss-v9-focus">body:is([data-route=video],[data-route=quickvideo]) #videoStudioFxGrid,body:is([data-route=video],[data-route=quickvideo]) #videoFxRow .range-sliders,body:is([data-route=video],[data-route=quickvideo]) #videoFxRow .toggle-item:has(#videoSpeedSelect){display:none!important}body:is([data-route=video],[data-route=quickvideo]) #videoFxRow .studio-acc-head>span:first-child{font-size:0}body:is([data-route=video],[data-route=quickvideo]) #videoFxRow .studio-acc-head>span:first-child:after{content:"Compression options";font-size:.85rem}</style><style id="ss-studio-auto3">
+<style id="ss-v9-focus">body:is([data-route=video],[data-route=quickvideo]) #videoStudioFxGrid,body:is([data-route=video],[data-route=quickvideo]) #videoFxRow .range-sliders,body:is([data-route=video],[data-route=quickvideo]) #videoFxRow .toggle-item:has(#videoSpeedSelect){display:none!important}body:is([data-route=video],[data-route=quickvideo]) #videoFxRow .studio-acc-head>span:first-child{font-size:0}body:is([data-route=video],[data-route=quickvideo]) #videoFxRow .studio-acc-head>span:first-child:after{content:"Compression options";font-size:.85rem}</style><style id="ss-studio-auto4">
 /* Shared light and dark control surface. Blurs are kept to small static areas. */
 .ss-hybrid {
   --hb-ink:var(--text-main,var(--ink,#182035)); --hb-sub:var(--text-muted,var(--muted,#515974));
@@ -2242,7 +2242,7 @@ html[data-theme=dark] #bentoPdfCard .bento-icon{background:#285346!important;col
           <div id="ssCloudAudioChoice" hidden>
             <input id="ssCloudAudioToggle" class="ss-engine-state" type="checkbox" hidden autocomplete="off"/>
             <div class="ss-cloud-help"><small id="ssCloudAudioHelp"></small>
-            <small id="ssCloudAudioInfo" hidden>Uploads full files under 90 MiB each. May retry twice if busy. Cancel stops retries.</small></div>
+            <small id="ssCloudAudioInfo" hidden>Uploads start only when you press the button.</small></div>
           </div>
           <div class="quick-presets-strip" id="audioSmartPresets">
             <span class="quick-presets-label">Quick:</span>
@@ -2439,7 +2439,7 @@ html[data-theme=dark] #bentoPdfCard .bento-icon{background:#285346!important;col
           <div id="ssCloudVideoChoice" hidden>
             <input id="ssCloudVideoToggle" class="ss-engine-state" type="checkbox" hidden autocomplete="off"/>
             <div class="ss-cloud-help"><small id="ssCloudVideoHelp"></small>
-            <small id="ssCloudVideoInfo" hidden>Uploads full files under 90 MiB each. May retry twice if busy. Cancel stops retries.</small></div>
+            <small id="ssCloudVideoInfo" hidden>Uploads start only when you press the button.</small></div>
           </div>
           <div id="largeVideoTip" class="smart-tip-banner hidden">
             <span>⚡ Large video detected — 480p Lite or trimming exports fastest on mobile.</span>
@@ -2802,7 +2802,7 @@ html[data-theme=dark] #bentoPdfCard .bento-icon{background:#285346!important;col
       <div id="htab-faq" class="faq-grid tab-pane-anim hidden">
         <div class="faq-item">
           <button type="button" class="faq-q">Are my files uploaded to any server? <span>+</span></button>
-          <div class="faq-a">Auto checks your device and connection. If the start button says Upload, starting sends your files to Oracle Cloud. Choose Local to process on this device. Photo color grading runs locally. Optional AI restyling, background removal and AI upscaling send a prepared image to Cloudflare for processing.</div>
+          <div class="faq-a">Auto checks your device and connection. If the start button says Upload, starting sends your files to Oracle Cloud. Files stay on this device when the button does not indicate an upload. Photo color grading runs locally. Optional AI restyling, background removal and AI upscaling send a prepared image to Cloudflare for processing.</div>
         </div>
         <div class="faq-item">
           <button type="button" class="faq-q">Can I trim directly on the audio waveform? <span>+</span></button>
@@ -2961,5 +2961,5 @@ html[data-theme=dark] #bentoPdfCard .bento-icon{background:#285346!important;col
 
 
 
-<script src="sonicshrink-app-v2.js?v=auto3" defer></script></body>
+<script src="sonicshrink-app-v2.js?v=auto4" defer></script></body>
 </html>

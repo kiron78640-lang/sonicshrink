@@ -1756,7 +1756,7 @@ html[data-theme=dark] :is(.btn-secondary,.select-box,.smart-chip,.chip-btn){colo
 .ss-range-companion{display:block;margin:8px 0 12px;min-width:0}.ss-range-companion input{width:100%;accent-color:#9064d0;min-height:30px}.ss-range-companion small{display:block;color:var(--text-muted);font-size:.75rem}.ss-time-band{height:9px;border-radius:99px;background:var(--border);position:relative;overflow:hidden;margin:10px 0}.ss-time-band i{position:absolute;height:100%;background:linear-gradient(90deg,#8a5bc7,#bc77c1);border-radius:99px}
 @media(max-width:779px){#ultimateLab[data-editor="video"] #ulPreview:not(:empty){grid-template-columns:1fr}#ultimateLab[data-editor="video"] #ulControls,#ultimateLab[data-editor="audio"] #ulControls{grid-template-columns:1fr!important}#ultimateLab[data-editor="video"] #ulPreview video,#ssVideoCanvas{max-height:230px}#ultimateLab[data-editor="video"] #ulPreview .ss-processed-preview{display:none}#ultimateLab[data-editor="video"] #ulPreview[data-show-edited="true"] .ss-processed-preview{display:block}#labToolTabs button{min-height:44px;font-size:.72rem}#ultimateLab[data-editor="video"] #labToolTabs{grid-template-columns:repeat(2,minmax(0,1fr))!important}.premium-nav,.topbar{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}.bento-card,.directory-card,.premium-tool{transition:none!important}.ss-tool-help{padding:12px}}
 @media(prefers-reduced-motion:reduce){.bento-card,.directory-card,.premium-tool{animation:none!important;transition:none!important}}
-</style><style>#ultimateLab[data-editor="audio"] .ss-video-actions,#ultimateLab[data-editor="photo"] #ssEditorSummary{display:none!important}</style><style>.ss-speed-companion{flex:0 1 48%;max-width:52%;margin:0;min-width:100px}.ss-speed-companion small{font-weight:700;text-align:center}.ss-editor-summary audio,.ss-editor-summary video{display:block;width:100%;max-height:320px;margin-top:10px}.ss-quick-details a{display:inline-block;margin-top:8px;text-decoration:none}#ssToggleEdited{display:none}@media(max-width:779px){#ssToggleEdited{display:inline-block}.ss-speed-companion{min-width:80px}}</style><style id="ss-performance-v2">#dropZone button.premium-hero-cta{font-family:inherit;cursor:pointer;border:0}#dropZone button.premium-hero-cta:focus-visible{outline:3px solid #7652d0;outline-offset:4px}@keyframes miniWavePulse{0%,100%{transform:scaleY(.27);opacity:.40}50%{transform:scaleY(1);opacity:.90}}@keyframes ssWaveDance{0%,100%{transform:scaleY(.22);opacity:.62}50%{transform:scaleY(1);opacity:1}}.mini-drop-bar,.ss-wave-bar{height:94%;transform-origin:center center}.ss-style img[data-ss-preview]{background:linear-gradient(135deg,#e6e1f5,#cbdcf2)}@media(prefers-reduced-motion:reduce){.mini-drop-bar,.ss-wave-bar{animation:none!important;transform:none}}</style><style id="ss-studio-auto3">
+</style><style>#ultimateLab[data-editor="audio"] .ss-video-actions,#ultimateLab[data-editor="photo"] #ssEditorSummary{display:none!important}</style><style>.ss-speed-companion{flex:0 1 48%;max-width:52%;margin:0;min-width:100px}.ss-speed-companion small{font-weight:700;text-align:center}.ss-editor-summary audio,.ss-editor-summary video{display:block;width:100%;max-height:320px;margin-top:10px}.ss-quick-details a{display:inline-block;margin-top:8px;text-decoration:none}#ssToggleEdited{display:none}@media(max-width:779px){#ssToggleEdited{display:inline-block}.ss-speed-companion{min-width:80px}}</style><style id="ss-performance-v2">#dropZone button.premium-hero-cta{font-family:inherit;cursor:pointer;border:0}#dropZone button.premium-hero-cta:focus-visible{outline:3px solid #7652d0;outline-offset:4px}@keyframes miniWavePulse{0%,100%{transform:scaleY(.27);opacity:.40}50%{transform:scaleY(1);opacity:.90}}@keyframes ssWaveDance{0%,100%{transform:scaleY(.22);opacity:.62}50%{transform:scaleY(1);opacity:1}}.mini-drop-bar,.ss-wave-bar{height:94%;transform-origin:center center}.ss-style img[data-ss-preview]{background:linear-gradient(135deg,#e6e1f5,#cbdcf2)}@media(prefers-reduced-motion:reduce){.mini-drop-bar,.ss-wave-bar{animation:none!important;transform:none}}</style><style id="ss-studio-auto4">
 /* Shared light and dark control surface. Blurs are kept to small static areas. */
 .ss-hybrid {
   --hb-ink:var(--text-main,var(--ink,#182035)); --hb-sub:var(--text-muted,var(--muted,#515974));
@@ -2204,7 +2204,7 @@ html[data-theme=dark] :is(.btn-secondary,.select-box,.smart-chip,.chip-btn){colo
           <div id="ssCloudAudioChoice" hidden>
             <input id="ssCloudAudioToggle" class="ss-engine-state" type="checkbox" hidden autocomplete="off"/>
             <div class="ss-cloud-help"><small id="ssCloudAudioHelp"></small>
-            <small id="ssCloudAudioInfo" hidden>Uploads full files under 90 MiB each. May retry twice if busy. Cancel stops retries.</small></div>
+            <small id="ssCloudAudioInfo" hidden>Uploads start only when you press the button.</small></div>
           </div>
           <div class="quick-presets-strip" id="audioSmartPresets">
             <span class="quick-presets-label">Quick:</span>
@@ -2401,7 +2401,7 @@ html[data-theme=dark] :is(.btn-secondary,.select-box,.smart-chip,.chip-btn){colo
           <div id="ssCloudVideoChoice" hidden>
             <input id="ssCloudVideoToggle" class="ss-engine-state" type="checkbox" hidden autocomplete="off"/>
             <div class="ss-cloud-help"><small id="ssCloudVideoHelp"></small>
-            <small id="ssCloudVideoInfo" hidden>Uploads full files under 90 MiB each. May retry twice if busy. Cancel stops retries.</small></div>
+            <small id="ssCloudVideoInfo" hidden>Uploads start only when you press the button.</small></div>
           </div>
           <div id="largeVideoTip" class="smart-tip-banner hidden">
             <span>⚡ Large video detected — 480p Lite or trimming exports fastest on mobile.</span>
@@ -2759,7 +2759,7 @@ html[data-theme=dark] :is(.btn-secondary,.select-box,.smart-chip,.chip-btn){colo
       <div id="htab-faq" class="faq-grid tab-pane-anim hidden">
         <div class="faq-item">
           <button type="button" class="faq-q">Are my files uploaded to any server? <span>+</span></button>
-          <div class="faq-a">Auto checks your device and connection. If the start button says Upload, starting sends your files to Oracle Cloud. Choose Local to process on this device. Photo color grading runs locally. Optional AI restyling, background removal and AI upscaling send a prepared image to Cloudflare for processing.</div>
+          <div class="faq-a">Auto checks your device and connection. If the start button says Upload, starting sends your files to Oracle Cloud. Files stay on this device when the button does not indicate an upload. Photo color grading runs locally. Optional AI restyling, background removal and AI upscaling send a prepared image to Cloudflare for processing.</div>
         </div>
         <div class="faq-item">
           <button type="button" class="faq-q">Can I trim directly on the audio waveform? <span>+</span></button>
@@ -2919,5 +2919,5 @@ html[data-theme=dark] :is(.btn-secondary,.select-box,.smart-chip,.chip-btn){colo
 
 
 
-<script src="sonicshrink-app-v2.js?v=auto3" defer></script></body>
+<script src="sonicshrink-app-v2.js?v=auto4" defer></script></body>
 </html>
