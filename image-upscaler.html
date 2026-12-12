@@ -2005,7 +2005,7 @@ html[data-theme=dark] :is(.btn-secondary,.select-box,.smart-chip,.chip-btn){colo
             <section id="ssLocalWorkspace" class="ss-local-workspace" aria-label="Local photo adjustments">
             <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:7px;">
               <h3 style="font-size:.88rem;">Instant Color Grades</h3>
-              <span style="font-size:0.68rem;color:var(--text-soft);">100% On-Device</span>
+              <span style="font-size:0.68rem;color:var(--text-soft);">Local by Default</span>
             </div>
             <details class="ss-adjust" open><summary>Manual adjustments · Local</summary><div class="ss-adjust-grid"><label>Brightness <output id="ss-val-brightness">100</output><input type="range" data-ss-filter="brightness" min="50" max="150" value="100" data-default="100"></label><label>Contrast <output id="ss-val-contrast">100</output><input type="range" data-ss-filter="contrast" min="50" max="150" value="100" data-default="100"></label><label>Saturation <output id="ss-val-saturate">100</output><input type="range" data-ss-filter="saturate" min="0" max="200" value="100" data-default="100"></label><label>Warm tone <output id="ss-val-sepia">0</output><input type="range" data-ss-filter="sepia" min="0" max="70" value="0" data-default="0"></label><label>Soft blur <output id="ss-val-blur">0</output><input type="range" data-ss-filter="blur" min="0" max="8" value="0" data-default="0"></label><label>Hue <output id="ss-val-hue-rotate">0</output><input type="range" data-ss-filter="hue-rotate" min="-180" max="180" value="0" data-default="0"></label></div><div class="ss-actions"><button type="button" class="btn-secondary" id="ssUndo">Undo</button><button type="button" class="btn-secondary" id="ssRedo">Redo</button><button type="button" class="btn-secondary" id="ssReset">Reset adjustments</button></div></details><div class="ai-style-grid" id="aiQuickEffects">
               <button class="ai-style-btn active" type="button" data-filter="none">
@@ -2101,6 +2101,12 @@ html[data-theme=dark] :is(.btn-secondary,.select-box,.smart-chip,.chip-btn){colo
 <button id="quickAdvanced" type="button" class="btn-secondary">Open advanced studio ↗</button></div>
         <!-- AUDIO CONTROLS -->
         <div id="audioControlsPanel">
+          <div id="ssCloudAudioChoice" hidden style="margin:0 0 12px;padding:10px 12px;border:1px solid var(--border);border-radius:14px;background:var(--accent-soft);">
+            <label class="toggle-item" style="margin:0;gap:10px;">
+              <span>☁️ Cloud Compression (optional)<small>Upload audio to our server for plain MP3 compression. Up to 90 MiB per file. Off = local/private mode.</small></span>
+              <span class="switch"><input id="ssCloudAudioToggle" type="checkbox"/><span class="slider"></span></span>
+            </label>
+          </div>
           <div class="quick-presets-strip" id="audioSmartPresets">
             <span class="quick-presets-label">Quick:</span>
             <button type="button" class="smart-chip" data-asmart="wa_voice">WhatsApp Voice</button>
@@ -2559,7 +2565,7 @@ html[data-theme=dark] :is(.btn-secondary,.select-box,.smart-chip,.chip-btn){colo
         </div>
 
         <div class="studio-note-pill" id="studioEngineNote">
-          <span>🔒 <strong>On-Device Engine</strong> • Zero server upload</span>
+          <span>🔒 <strong>On-Device Engine</strong> • No upload in local mode</span>
           <span id="studioOutFormatTag">MP3 Output</span>
         </div>
       </div>
@@ -2648,7 +2654,7 @@ html[data-theme=dark] :is(.btn-secondary,.select-box,.smart-chip,.chip-btn){colo
       <div id="htab-faq" class="faq-grid tab-pane-anim hidden">
         <div class="faq-item">
           <button type="button" class="faq-q">Are my files uploaded to any server? <span>+</span></button>
-          <div class="faq-a">Audio compression, video shrinking, MP3 extraction, and photo color grading run <strong>100% locally</strong> on your device. Optional AI restyling, background removal and AI upscaling send a prepared image to Cloudflare for processing.</div>
+          <div class="faq-a">Audio compression runs locally by default. Optional Cloud Compression uploads your audio to our Oracle server for MP3 processing. Video shrinking, MP3 extraction and photo color grading run locally. Optional AI restyling, background removal and AI upscaling send a prepared image to Cloudflare for processing.</div>
         </div>
         <div class="faq-item">
           <button type="button" class="faq-q">Can I trim directly on the audio waveform? <span>+</span></button>
@@ -2807,5 +2813,5 @@ html[data-theme=dark] :is(.btn-secondary,.select-box,.smart-chip,.chip-btn){colo
 
 
 
-<script src="sonicshrink-app-v2.js" defer></script></body>
+<script src="sonicshrink-app-v2.js?v=oracle-audio1" defer></script></body>
 </html>

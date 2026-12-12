@@ -637,7 +637,7 @@
       const title={audio:'Audio Compressor',cutter:'Music Cutter',video:'Video Studio',gif:'GIF Maker',extract:'Video to MP3',quickaudio:'Quick Audio Compress',quickvideo:'Quick Video Compress'}[r];
       $('studioKicker').textContent=({audio:'AUDIO STUDIO',cutter:'PRECISION TRIM',video:'VIDEO COMPRESSION',gif:'ANIMATION STUDIO',extract:'AUDIO EXTRACTION',quickaudio:'QUICK COMPRESS',quickvideo:'QUICK COMPRESS'})[r];
       $('studioHeading').textContent=title; $('routeIntro').textContent=({audio:'Reduce file size using bitrate presets or custom kbps.',cutter:'Select a clip on the timeline, preview and export MP3.',video:'Reduce video size with resolution, frame rate and target-size settings.',gif:'Choose a clip, frame rate and animation size.',extract:'Extract the soundtrack as MP3. Trim a single video if needed.',quickaudio:'Choose a simple quality profile and compress. Choose Target Size for a desired MB/KB limit, or open Audio Studio for advanced settings.',quickvideo:'Choose a simple quality profile and compress. For resolution and target-size settings, open Video Studio.'})[r];
-      const audio=['audio','cutter','quickaudio'].includes(r); $('audioControlsPanel').classList.toggle('hidden',!audio);$('videoControlsPanel').classList.toggle('hidden',audio);
+      const audio=['audio','cutter','quickaudio'].includes(r); if ($('ssCloudAudioChoice')) $('ssCloudAudioChoice').hidden = r !== 'audio'; $('audioControlsPanel').classList.toggle('hidden',!audio);$('videoControlsPanel').classList.toggle('hidden',audio);
       if(r==='audio')$('processBtnText').textContent=state.files.length>1?`Compress ${state.files.length} Audio Files Now`:'Compress Audio Now';
       if(r==='cutter'){$('audioTrimAccordion').classList.add('open');$('audioMasterAccordion').classList.add('open');$('processBtnText').textContent='Export selected MP3';requestAnimationFrame(drawRealWaveform);}
       if(r==='gif'||r==='extract'){$('videoFxRow').classList.add('open');$('videoFxRow').classList.remove('hidden');}
@@ -690,6 +690,7 @@
     }
     function ssScrollTop(){window.scrollTo({top:0,behavior:'instant'});}
     function resetWorkspace(updateHistory = false) {
+      if ($("ssCloudAudioToggle")) $("ssCloudAudioToggle").checked = false;
       ssDropWarmVideo();
       ssDropDirectLame();
       $("largeVideoTip")?.classList.add("hidden");
@@ -1787,6 +1788,61 @@
       });
     }
 
+    // Optional Oracle audio engine. Never upload without a deliberate opt-in.
+    const SS_ORACLE_AUDIO_URL = 'https://api.weartrendora.com/compress';
+    const SS_ORACLE_MAX_BYTES = 90 * 1024 * 1024;
+    const SS_ORACLE_BITRATES = [32,48,64,80,96,112,128,160,192,224,256,320];
+    function ssCloudAudioSelected() {
+      return document.body.dataset.route === 'audio' && $('ssCloudAudioToggle')?.checked === true;
+    }
+    function ssCloudAudioProblem() {
+      if (state.audioMode === 'target' || state.audioFx !== 'flat' || Number($('audioSpeedSelect').value) !== 1 ||
+          ['monoToggle','normalizeToggle','fadeToggle','trimSilenceToggle','voiceClarityToggle','turboSpeedToggle'].some(id => $(id)?.checked) ||
+          (state.activeDuration > 0 && (state.trimStart > .01 || (state.trimEnd > 0 && state.trimEnd < state.activeDuration - .05)))) {
+        return 'Cloud supports plain MP3 bitrate compression only. Turn off Cloud to use edits, target size or audio effects.';
+      }
+      if (!SS_ORACLE_BITRATES.includes(getEffectiveAudioKbps(60))) return 'Choose a supported cloud bitrate (32, 48, 64, 80, 96, 112, 128, 160, 192, 224, 256 or 320 kbps), or turn off Cloud.';
+      if (state.files.some(f => !f.size || f.size > SS_ORACLE_MAX_BYTES)) return 'Cloud accepts non-empty files up to 90 MiB each. Turn off Cloud for local processing.';
+      return '';
+    }
+    function ssCompressAudioOnServer(file, kbps, report) {
+      return new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        let done = false;
+        const finish = (err, value) => {
+          if (done) return;
+          done = true;
+          if (state.cancelEncoding === cancel) state.cancelEncoding = null;
+          err ? reject(err) : resolve(value);
+        };
+        const cancel = () => { finish(Error('CANCELLED')); xhr.abort(); };
+        try {
+          xhr.open('POST', SS_ORACLE_AUDIO_URL);
+          xhr.responseType = 'blob'; xhr.timeout = 180000;
+          xhr.upload.onprogress = e => { if (!done) report(e.lengthComputable ? Math.round(e.loaded / e.total * 40) : 0, 'Uploading to cloud…'); };
+          xhr.upload.onload = () => { if (!done) report(40, 'Server processing — waiting for result…'); };
+          xhr.onprogress = e => { if (!done) report(e.lengthComputable ? 80 + Math.round(e.loaded / e.total * 19) : 80, 'Receiving compressed MP3…'); };
+          xhr.onerror = () => finish(Error('Cloud connection failed. Turn off Cloud to retry locally.'));
+          xhr.ontimeout = () => finish(Error('Cloud request timed out. Retry or turn off Cloud.'));
+          xhr.onabort = () => finish(Error('CANCELLED'));
+          xhr.onload = () => {
+            if (state.jobCancelled) return finish(Error('CANCELLED'));
+            if (xhr.status !== 200) {
+              const message = ({400:'Cloud could not accept this audio or bitrate.',413:'File exceeds the cloud upload limit.',429:'Cloud request limit reached. Try again in a minute.',503:'Cloud is busy. Try again shortly.',504:'Cloud processing timed out.'})[xhr.status] || `Cloud processing failed (HTTP ${xhr.status}).`;
+              return finish(Error(message + ' Turn off Cloud to retry locally.'));
+            }
+            const blob = xhr.response;
+            if (!blob?.size || !/^audio\/mpeg(?:;|$)/i.test(xhr.getResponseHeader('Content-Type') || '')) return finish(Error('Cloud did not return an MP3. Turn off Cloud to retry locally.'));
+            report(99, 'Cloud MP3 received');
+            finish(null, {blob, filename:`${file.name.replace(/\.[^.]+$/, '')}_sonicshrink_${kbps}kbps.mp3`, originalSize:file.size, kbps, engine:'Oracle Cloud'});
+          };
+          const form = new FormData(); form.append('audio', file, file.name); form.append('bitrate', `${kbps}k`);
+          state.cancelEncoding = cancel;
+          report(0, 'Uploading to cloud…'); xhr.send(form);
+        } catch (err) { finish(err); }
+      });
+    }
+
     async function processSingleAudioFile(file, applyManualTrim, onProgress) {
       if (state.jobCancelled) throw new Error("CANCELLED");
       // Decode once with the browser and feed the independent WASM worker.
@@ -2033,6 +2089,8 @@
     $("processBtn").addEventListener("click", async () => {
       if (!state.files.length || $("processBtn").disabled) return;
       if(state.mediaType==="audio" && state.audioMode==="target" && (!Number.isFinite(Number($("audioTargetVal").value)) || Number($("audioTargetVal").value)<0.05)){showToast("Enter a valid target size.");$("audioTargetVal").focus();return;}
+      const useCloudAudio = state.mediaType === "audio" && ssCloudAudioSelected();
+      if (useCloudAudio) { const issue = ssCloudAudioProblem(); if (issue) { showToast(issue); return; } }
       stopSelectionPreview();
       document.querySelectorAll("video").forEach(v=>{try{v.pause();}catch(_){}});
       state.jobCancelled = false;
@@ -2084,7 +2142,13 @@
             $("liveCompressStage").textContent = `Decoding audio (${i + 1}/${state.files.length})…`;
             $("progressPct").textContent = "Decoding…";
 
-            const out = await processSingleAudioFile(state.files[i], i === state.activeIndex, (encPct) => {
+            const out = useCloudAudio ? await ssCompressAudioOnServer(state.files[i], getEffectiveAudioKbps(60), (pct, stage) => {
+              const overall = Math.round(((i + pct / 100) / state.files.length) * 100);
+              paintProgress(overall, stage);
+              $('liveCompressStage').textContent = stage;
+              $('progressLabel').textContent = `Cloud (${i+1}/${state.files.length}) — ${stage}`;
+              $('progressPct').textContent = pct === 40 ? 'Processing…' : `${overall}%`;
+            }) : await processSingleAudioFile(state.files[i], i === state.activeIndex, (encPct) => {
               const mapped = 25 + Math.round(encPct * 0.75);
               const overall = Math.round(((i + mapped / 100) / state.files.length) * 100);
               paintProgress(overall, `Encoding MP3 (${overall}%)…`);
@@ -2112,7 +2176,7 @@
           $("liveCompressStage").textContent = `Done in ${totalSec}s — Ready!`; $("liveCompressState").textContent = `${totalSec}s`;
           $("resultSizeSummary").textContent = `${formatBytes(totalOrig)} → ${formatBytes(totalNew)} • ${totalSec}s`;
           $("resultSavingBadge").textContent = totalNew <= totalOrig ? `${savedPct}% smaller` : `${Math.round((totalNew / totalOrig - 1)*100)}% larger`;
-          $("progressLabel").textContent="Audio ready — preview and download";
+          $("progressLabel").textContent=useCloudAudio?"Oracle Cloud • MP3 ready — preview and download":"Audio ready — preview and download";
           $("outVideoPlayer").classList.add("hidden");
           $("outAudioPlayer").src = url; $("outAudioPlayer").classList.remove("hidden");
           $("downloadSingleBtn").href = url;
@@ -2309,7 +2373,7 @@
 
     const INFO_COPY = {
       about: { title: "About SonicShrink Pro", body: "SonicShrink Pro is a browser-native audio compressor, touch waveform trimmer, video reducer, MP3 extractor, and AI Photo Studio built for speed and privacy across iOS, Android, Tablet & PC." },
-      privacy: { title: "Privacy Policy", body: "Audio, video, and local photo edits execute 100% on your device with zero server upload. Optional AI restyling, background removal and AI upscaling send a prepared image to Cloudflare for processing. Google sign-in is required for cloud AI. Local tools do not require sign-in. Google Analytics measures visits and tool usage, and may use cookies or device/browser information. Our custom usage events do not include file names, uploaded media, email addresses or AI prompts." },
+      privacy: { title: "Privacy Policy", body: "By default audio, video, and local photo edits run on your device. If you enable Cloud Compression, your audio is uploaded over HTTPS to our Oracle server for MP3 processing; temporary files are intended to be removed after processing or download. Use local mode for sensitive files. Optional AI restyling, background removal and AI upscaling send a prepared image to Cloudflare for processing. Google sign-in is required for cloud AI. Local tools do not require sign-in. Google Analytics measures visits and tool usage, and may use cookies or device/browser information. Our custom usage events do not include file names, uploaded media, email addresses or AI prompts." },
       terms: { title: "Terms of Use", body: "SonicShrink Pro is provided free for personal and commercial media workflows. Please ensure you own the rights to any files you process." },
       contact: { title: "Contact & Feedback", body: "Have a feature request or bug report? Leave a note in Creator Reviews or reach out via weartrendora.com." }
     };
