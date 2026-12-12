@@ -1,4 +1,4 @@
-/* SonicShrink auto11. Keep the processing engine and upload client in the same script as their callers. */
+/* SonicShrink auto12. Keep the processing engine and upload client in the same script as their callers. */
 // Privacy-first routing. Smart mode never uploads based on device hints alone.
 const ssHybrid = (() => {
   'use strict';
@@ -92,11 +92,12 @@ const ssHybrid = (() => {
       // to measure this preset. Prefer local on ties once both have been measured.
       const tolerance=phone&&!observedRemote ? (history?1.02:1.10) : .95;
       const budget=Math.min(localSecs*tolerance-compute-receive-2,120);
+      const possibleOverlap=phone?Math.min(82,sec*.99,localSecs-receive-4):0;
       if(compute>78)return local('Estimated Cloud encoding time is near the server timeout.');
-      if(budget<=0)return local('Estimated encoding and download time favor this device.');
+      if(budget<=0&&possibleOverlap<=0)return local('Estimated encoding and download time favor this device.');
       const prior=rate('video-link-'+net.key);
-      if(prior && bytes*8/1e6/prior>budget)return local('Recent upload '+prior.toFixed(1)+' Mbps favors this device.');
-      return {...offer,videoBudget:budget,note:'Start uploads video to Cloud. If the first chunks are slow, processing continues on this device.'};
+      if(prior && bytes*8/1e6/prior>Math.max(budget,possibleOverlap))return local('Recent upload '+prior.toFixed(1)+' Mbps favors this device.');
+      return {...offer,videoBudget:Math.max(1,budget),videoDuration:possibleOverlap>0?possibleOverlap/.99:0,note:'Start uploads video to Cloud. If the first chunks are slow, processing continues on this device.'};
     }
     // Consistent with the in-flight upload guard.
     if(transfer>(type==='audio'&&learned>.14?55:30))return local('On this device to avoid a long upload.');
@@ -159,7 +160,7 @@ const ssHybrid = (() => {
     root.prepend(header,info);
     function refresh(){
       const d=forced?{cloud:true,note:''}:recommendation();
-      badge.textContent=(label==='Video'?'V11 · ':'')+(d.cloud?'Automatic · Cloud':d.ready?'Automatic · On device':'Automatic');
+      badge.textContent=(label==='Video'?'V12 · ':'')+(d.cloud?'Automatic · Cloud':d.ready?'Automatic · On device':'Automatic');
       info.textContent=d.note;info.hidden=!d.note;
       root.dataset.engine=forced?'cloud':'smart';
       announce?.(d.cloud,forced);
@@ -324,7 +325,55 @@ function fileName(name, ext) {
 function notify(fn, ...args) {
   try { fn?.(...args); } catch (e) { console.warn('SonicShrink UI callback failed', e); }
 }
-async function transferFiles(endpoint,list,signal,progress,budget){
+// Only relocate a conventional single-mdat MP4 with bounded, self-contained sample tables.
+async function fastMovie(file){
+  if(typeof file.slice!=='function'||file.size>0xffffffff)return null;
+  try{
+    const atom=(v,p)=>String.fromCharCode(...new Uint8Array(v.buffer,v.byteOffset+p+4,4));
+    let mdat,moov,pos=0;
+    for(let n=0;pos<file.size&&n<32;n++){
+      const h=new DataView(await file.slice(pos,pos+8).arrayBuffer());
+      const type=atom(h,0),size=h.getUint32(0);
+      if(size<8||pos+size>file.size||(!pos&&type!=='ftyp'))return null;
+      if(type==='mdat'&&!mdat)mdat={pos,size};
+      else if(type==='moov'&&!moov)moov={pos,size};
+      else if(!['free','wide','skip','ftyp'].includes(type))return null;
+      pos+=size;
+    }
+    if(!mdat||!moov||pos!==file.size||moov.size>4194304)return null;
+    if(moov.pos<mdat.pos)return file;
+    if(moov.pos+moov.size!==file.size)return null;
+    const buf=await file.slice(moov.pos).arrayBuffer(),v=new DataView(buf);
+    let tables=0,boxes=0;
+    function walk(p,end,depth){
+      while(p<end){
+        const size=v.getUint32(p),type=atom(v,p);
+        if(++boxes>5000||size<8||p+size>end||depth>5)throw Error();
+        if(['trak','mdia','minf','stbl'].includes(type))walk(p+8,p+size,depth+1);
+        if(['mvex','saio','senc','cmov'].includes(type))throw Error();
+        if(type==='stco'||type==='co64'){
+          const step=type==='stco'?4:8,count=v.getUint32(p+12);
+          if(depth!==4||size!==16+step*count||!count)throw Error();
+          tables++;
+          for(let i=p+16;i<p+size;i+=step){
+            if(step===8&&v.getUint32(i)!==0)throw Error();
+            const k=i+step-4,value=v.getUint32(k);
+            if(value<mdat.pos+8||value>=mdat.pos+mdat.size)throw Error();
+            v.setUint32(k,value+moov.size);
+          }
+        }
+        p+=size;
+      }
+    }
+    walk(8,buf.byteLength,0);
+    if(!tables)return null;
+    return new Blob([file.slice(0,mdat.pos),buf,file.slice(mdat.pos,moov.pos)],{type:'video/mp4'});
+  }catch{return null;}
+}
+
+async function transferFiles(endpoint,list,signal,progress,budget,quality,duration){
+  const prepared=endpoint==='/compress-video'&&quality&&list.length===1?await fastMovie(list[0]):null;
+  let live=false;
   let token,finished=0;
   const total=list.reduce((n,f)=>n+f.size,0);
   async function send(path,body,headers={}){
@@ -340,15 +389,17 @@ async function transferFiles(endpoint,list,signal,progress,budget){
         signal:controller.signal,headers:{'Content-Type':token?'application/octet-stream':'application/json',
         ...(token?{'X-Sonic-Transfer':token}:{}),...headers},body});
       if(!r.ok)throw Object.assign(Error(r.status===507?'Cloud storage is busy. Try later.':r.status===404?'The server needs the large upload update.':'Cloud transfer unavailable. Try again later.'),{status:r.status});
+      if(path==='part')live=r.headers?.get?.('X-Sonic-Stream')==='1';
       return path==='start'?await r.json():null;
     }catch(e){checkAbort(signal);if(probing&&e.name==='AbortError')throw slow();if(probing&&e.name==='TypeError')throw Object.assign(Error('Cloud transfer unavailable'),{code:'NETWORK'});if(e.name==='AbortError')throw Error('Upload timed out. Try again.');throw e}
     finally{clearTimeout(timer);signal?.removeEventListener('abort',abort)}
   }
   try{
     notify(progress,{stage:'uploading',percent:0,attempt:1});
-    const init=await send('start',JSON.stringify({endpoint,sizes:list.map(f=>f.size)}));
+    const init=await send('start',JSON.stringify({endpoint,sizes:list.map(f=>f.size),streamQuality:prepared?quality:undefined}));
     if(!/^[a-f0-9]{64}$/.test(init.token)||init.block!==4194304)throw Error('Invalid transfer response');
     token=init.token;
+    if(init.stream&&prepared)list=[prepared];
     const began=Date.now();let firstPart=0;
     for(const [i,file] of list.entries())for(let off=0;off<file.size;off+=init.block){
       const part=file.slice(off,off+init.block);
@@ -360,10 +411,11 @@ async function transferFiles(endpoint,list,signal,progress,budget){
         // Include first-part startup only once. Use the second transfer for steady state.
         const steady=finished===init.block?elapsed:Math.max(.001,elapsed-firstPart);
         const projected=elapsed+steady*(total-finished)/init.block;
-        if(projected>budget*(finished===init.block?2.5:1))
+        const allowance=live&&duration?Math.max(budget,Math.min(82,duration*.99)):budget;
+        if(projected>allowance*(finished===init.block?2.5:1))
           throw Object.assign(Error('Slow video upload'),{code:'SLOW_UPLOAD',projected,mbps:init.block*8/1e6/steady});
       }
-      notify(progress,{stage:'uploading',percent:Math.min(99,Math.floor(finished*100/total)),attempt:1});
+      notify(progress,{stage:'uploading',percent:Math.min(99,Math.floor(finished*100/total)),attempt:1,live});
     }
     return token;
   }catch(e){releaseTransfer(token);throw e}
@@ -432,6 +484,8 @@ function transmit(endpoint, body, ext, attempt, {signal, onProgress, timeoutMs, 
           wait:(first-sent)/1000,download:(done-first)/1000,bytes:blob.size}:null;
         if(timing&&endpoint==='/compress-video'){
           const server=xhr.getResponseHeader('Server-Timing')||'';
+          const pipeline=/pipeline;dur=([0-9.]+)/i.exec(server);
+          if(pipeline)timing.overlap=true;
           const match=/ffmpeg;dur=([0-9.]+)/i.exec(server);
           if(match&&Number.isFinite(+match[1]))timing.ffmpeg=+match[1]/1000;
         }
@@ -467,7 +521,7 @@ async function processMedia(input = {}) {
   for (const [key,value] of Object.entries(options)) form.append(key,value);
   if(list.some(f=>f.size>=LIMITS[endpoint])){
     const transferStart=Date.now();
-    const token=await transferFiles(endpoint,list,signal,onProgress,endpoint==='/compress-video'&&input.autoUploadGuard?input.videoBudget:0);
+    const token=await transferFiles(endpoint,list,signal,onProgress,endpoint==='/compress-video'&&input.autoUploadGuard?input.videoBudget:0,options.quality,input.videoDuration);
     try{
       const result=await transmit(endpoint,form,ext,1,{signal,onProgress,timeoutMs,token,options,transferStart});
       checkAbort(signal);
@@ -2490,7 +2544,7 @@ return Object.freeze({LIMITS, validateFiles, validateRequest, processMedia, trig
           details.hidden=false;details.textContent=(first.cloudAttempt?'After Cloud attempt · ':'')+first.localStats;return;
         }
         details.hidden=!cloud||!timing||state.files.length!==1;
-        details.textContent=details.hidden?'':(kind==='video'?'V11 · ':'')+'Upload '+timing.upload.toFixed(1)+'s · Server wait '+timing.wait.toFixed(1)+'s'+(timing.ffmpeg!=null?' (encode '+timing.ffmpeg.toFixed(1)+'s)':'')+' · Download '+timing.download.toFixed(1)+'s';
+        details.textContent=details.hidden?'':(kind==='video'?'V12 · ':'')+'Upload '+timing.upload.toFixed(1)+(timing.overlap?'s · Streamed · Finish ':'s · Server wait ')+timing.wait.toFixed(1)+'s'+(timing.ffmpeg!=null?' (encode '+timing.ffmpeg.toFixed(1)+'s)':'')+' · Download '+timing.download.toFixed(1)+'s';
       }
     }
     function ssCloudSelected() {
@@ -2593,10 +2647,10 @@ return Object.freeze({LIMITS, validateFiles, validateRequest, processMedia, trig
         $('liveCompressStage').textContent = message;
       }
       const result = await client.processMedia({...plan,signal,maxRetries:0,autoUploadGuard:auto,
-        onProgress({stage,percent}) {
+        onProgress({stage,percent,live}) {
           if (signal.aborted) return;
           const uploading = stage === 'uploading', downloading = stage === 'downloading';
-          const tag = uploading?'Uploading':downloading?'Downloading':stage==='done'?'Ready':'Waiting for server';
+          const tag = uploading?(live?'Uploading + encoding':'Uploading'):downloading?'Downloading':stage==='done'?'Ready':'Waiting for server';
           const note=$('ssEngineNoteText');
           if(note)note.textContent=uploading?'Cloud · Uploading':downloading?'Cloud · Receiving file':stage==='done'?'Cloud · Received':'Cloud · Upload finished, waiting for response';
           $('outWaveTag').textContent = tag;
@@ -2957,7 +3011,7 @@ return Object.freeze({LIMITS, validateFiles, validateRequest, processMedia, trig
           client=ssBundledApi;
           try {
             plans=state.files.map(ssCloudPlan);
-            if(choice.videoBudget)plans[0].videoBudget=choice.videoBudget;
+            if(choice.videoBudget)Object.assign(plans[0],{videoBudget:choice.videoBudget,videoDuration:choice.videoDuration});
             plans.forEach(plan=>client.validateRequest(plan));
           } catch(e) {
             if(!smart||required)throw e;
@@ -2995,7 +3049,7 @@ return Object.freeze({LIMITS, validateFiles, validateRequest, processMedia, trig
           const out=await local();
           if(state.mediaType==='video'&&state.videoMode==='shrink'){
             out.localSeconds=(performance.now()-localStart)/1000;
-            out.localStats='V11 · '+decision+' Local processing '+out.localSeconds.toFixed(1)+'s';
+            out.localStats='V12 · '+decision+' Local processing '+out.localSeconds.toFixed(1)+'s';
             if(out.encodeSeconds>0)out.localStats+=' · Encode '+out.encodeSeconds.toFixed(1)+'s · '+(out.videoPath||'standard conversion');
           }
           if(attemptedUpload)out.cloudAttempt=true;
