@@ -1,4 +1,4 @@
-/* SonicShrink auto10. Keep the processing engine and upload client in the same script as their callers. */
+/* SonicShrink auto11. Keep the processing engine and upload client in the same script as their callers. */
 // Privacy-first routing. Smart mode never uploads based on device hints alone.
 const ssHybrid = (() => {
   'use strict';
@@ -59,7 +59,10 @@ const ssHybrid = (() => {
     if(cooldown>now())return local('Cloud temporarily paused after a previous attempt.');
     const linkInfo=navigator.connection||{};
     const probeVideo=kind==='video'&&job.standard&&files.length===1&&files[0].size>=90*MiB&&job.seconds>=30;
-    if(net.slow && (!probeVideo||navigator.onLine===false||linkInfo.saveData||/2g|3g/.test(linkInfo.effectiveType||'')||linkInfo.rtt>500))return local('Offline, Data Saver or slow connection.');
+    if(probeVideo){
+      if(navigator.onLine===false)return local('Offline.');
+      if(linkInfo.saveData)return local('Data Saver enabled.');
+    }else if(net.slow)return local('Offline, Data Saver or slow connection.');
     const cores=Number(navigator.hardwareConcurrency)||0, ram=Number(navigator.deviceMemory)||0;
     const small=(ram>0&&ram<=4)||(cores>0&&cores<=4);
     const tiny=(ram>0&&ram<=2)||(cores>0&&cores<=2);
@@ -70,7 +73,7 @@ const ssHybrid = (() => {
     const down=rate('down-'+net.key) || net.down || 6;
     const sec=Number.isFinite(job.seconds)?job.seconds:0;
     const type=job.extract?'extract':kind;
-    const history=rate('local-'+type);
+    const history=rate('local-'+(job.standard?'video-'+job.height:type));
     const phone=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent||'')||navigator.maxTouchPoints>1;
     const learned=type==='audio'?(probeRate&&history?probeRate*.65+history*.35:probeRate||history):history;
     const transfer=bytes*8/1e6/up;
@@ -81,13 +84,18 @@ const ssHybrid = (() => {
       // A browser network hint is not a speed test. Only use measured
       // download throughput as a hard cost for mobile video routing.
       const localSecs=sec*(history || (phone?(small?1.55:1.30):hardware?.35:1.12));
-      const compute=sec*(rate('remote-video')||.34*factor);
+      const observedRemote=rate('remote-video-'+job.height);
+      const compute=sec*(observedRemote||.34*factor);
       const measuredDown=rate('down-'+net.key);
       const receive=measuredDown?sec*(job.height===1080?4.8:job.height===480?1.4:2.6)/measuredDown:localSecs*.14;
-      const budget=Math.min(localSecs*.95-compute-receive-2,120);
+      // When cloud and phone estimates overlap, allow one mobile trial
+      // to measure this preset. Prefer local on ties once both have been measured.
+      const tolerance=phone&&!observedRemote ? (history?1.02:1.10) : .95;
+      const budget=Math.min(localSecs*tolerance-compute-receive-2,120);
       if(compute>78)return local('Estimated Cloud encoding time is near the server timeout.');
       if(budget<=0)return local('Estimated encoding and download time favor this device.');
-      if(rate('up-'+net.key)&&transfer>budget)return local('Recent upload speed favors this device.');
+      const prior=rate('video-link-'+net.key);
+      if(prior && bytes*8/1e6/prior>budget)return local('Recent upload '+prior.toFixed(1)+' Mbps favors this device.');
       return {...offer,videoBudget:budget,note:'Start uploads video to Cloud. If the first chunks are slow, processing continues on this device.'};
     }
     // Consistent with the in-flight upload guard.
@@ -119,6 +127,9 @@ const ssHybrid = (() => {
     if(cloudTime>95 || cloudTime+2>=localTime*.82)return here;
     return offer;
   }
+  function videoLink(speed){
+    if(Number.isFinite(speed)&&speed>0)learn('video-link-'+link().key,clamp(speed,.1,1000));
+  }
   function pauseCloud(){cooldown=now()+60000;}
   async function available(signal,probe=false) {
     if(signal?.aborted||(!probe&&link().slow)||navigator.onLine===false||navigator.connection?.saveData||cooldown>now()||typeof fetch!=='function')return false;
@@ -148,7 +159,7 @@ const ssHybrid = (() => {
     root.prepend(header,info);
     function refresh(){
       const d=forced?{cloud:true,note:''}:recommendation();
-      badge.textContent=(label==='Video'?'V10 · ':'')+(d.cloud?'Automatic · Cloud':d.ready?'Automatic · On device':'Automatic');
+      badge.textContent=(label==='Video'?'V11 · ':'')+(d.cloud?'Automatic · Cloud':d.ready?'Automatic · On device':'Automatic');
       info.textContent=d.note;info.hidden=!d.note;
       root.dataset.engine=forced?'cloud':'smart';
       announce?.(d.cloud,forced);
@@ -157,7 +168,7 @@ const ssHybrid = (() => {
     reset();
     return {reset,refresh,get mode(){return forced?'cloud':'smart'},candidate:()=>!forced&&recommendation().cloud};
   }
-  return Object.freeze({weak,measured,suggest,mount,remember,available,pauseCloud});
+  return Object.freeze({weak,measured,suggest,mount,remember,available,pauseCloud,videoLink});
 })();
 
 const ssBundledApi = (() => {
@@ -321,8 +332,8 @@ async function transferFiles(endpoint,list,signal,progress,budget){
     const controller=new AbortController();
     const abort=()=>controller.abort();
     const probing=budget>0 && (path==='start'||finished<8388608);
-    const slow=()=>Object.assign(Error('Slow video upload'),{code:'SLOW_UPLOAD'});
-    const timer=setTimeout(abort,probing?Math.max(3500,Math.min(9000,2500*budget*4194304/total)):90000);
+    const slow=()=>Object.assign(Error('Video transfer timeout'),{code:'SLOW_UPLOAD',step:path});
+    const timer=setTimeout(abort,probing?(path==='start'?5000:Math.max(5000,Math.min(10000,3000*budget*4194304/total))):90000);
     signal?.addEventListener('abort',abort,{once:true});
     try{
       const r=await fetch(API_BASE+'/transfer/'+path,{method:'POST',credentials:'omit',redirect:'error',
@@ -338,15 +349,19 @@ async function transferFiles(endpoint,list,signal,progress,budget){
     const init=await send('start',JSON.stringify({endpoint,sizes:list.map(f=>f.size)}));
     if(!/^[a-f0-9]{64}$/.test(init.token)||init.block!==4194304)throw Error('Invalid transfer response');
     token=init.token;
-    const began=Date.now();
+    const began=Date.now();let firstPart=0;
     for(const [i,file] of list.entries())for(let off=0;off<file.size;off+=init.block){
       const part=file.slice(off,off+init.block);
       await send('part',part,{'X-Sonic-Index':String(i),'X-Sonic-Offset':String(off)});
       finished+=part.size;
       if(budget>0 && finished<=8388608 && finished<total){
-        const projected=(Date.now()-began)/1000*total/finished;
-        if(projected>budget*(finished===4194304?2:1))
-          throw Object.assign(Error('Slow video upload'),{code:'SLOW_UPLOAD',projected});
+        const elapsed=Math.max(.001,(Date.now()-began)/1000);
+        if(!firstPart)firstPart=elapsed;
+        // Include first-part startup only once. Use the second transfer for steady state.
+        const steady=finished===init.block?elapsed:Math.max(.001,elapsed-firstPart);
+        const projected=elapsed+steady*(total-finished)/init.block;
+        if(projected>budget*(finished===init.block?2.5:1))
+          throw Object.assign(Error('Slow video upload'),{code:'SLOW_UPLOAD',projected,mbps:init.block*8/1e6/steady});
       }
       notify(progress,{stage:'uploading',percent:Math.min(99,Math.floor(finished*100/total)),attempt:1});
     }
@@ -415,6 +430,11 @@ function transmit(endpoint, body, ext, attempt, {signal, onProgress, timeoutMs, 
         const done=Date.now();
         const timing=sent&&first>=sent&&attempt===1?{upload:(sent-started)/1000,
           wait:(first-sent)/1000,download:(done-first)/1000,bytes:blob.size}:null;
+        if(timing&&endpoint==='/compress-video'){
+          const server=xhr.getResponseHeader('Server-Timing')||'';
+          const match=/ffmpeg;dur=([0-9.]+)/i.exec(server);
+          if(match&&Number.isFinite(+match[1]))timing.ffmpeg=+match[1]/1000;
+        }
         end(null, {blob, filename,timing});
       } catch (error) { end(error); }
     };
@@ -2017,7 +2037,7 @@ return Object.freeze({LIMITS, validateFiles, validateRequest, processMedia, trig
       // Check presentation order, including B-frames. Do not infer CFR from average FPS.
       async function matchesRate(M,track,fps,seconds){
         if(!M.EncodedPacketSink||!(fps>0&&seconds>0)||seconds*fps>24000)return false;
-        const deadline=performance.now()+220;
+        const deadline=performance.now()+600;
         const pts=[];
         try{
           const sink=new M.EncodedPacketSink(track);
@@ -2026,9 +2046,18 @@ return Object.freeze({LIMITS, validateFiles, validateRequest, processMedia, trig
             pts.push(p.timestamp);
           }
         }catch{return false;}
-        if(pts.length<2||Math.abs(pts.length-seconds*fps)>1.05)return false;
+        if(pts.length<2)return false;
         pts.sort((a,b)=>a-b);
-        return pts.every((t,i)=>Math.abs((t-pts[0])-i/fps)<.00012);
+        if(Math.abs(pts.length-seconds*fps)<=1.05 && pts.every((t,i)=>Math.abs((t-pts[0])-i/fps)<.00012))return fps;
+        // The standard 30 preset accepts camera cadence near 30, preserving original timestamps.
+        if(fps!==30||pts.length<60)return false;
+        const avg=(pts.length-1)/(pts[pts.length-1]-pts[0]);
+        if(!(avg>=29.5&&avg<=30.01)||Math.abs(pts.length-seconds*avg)>2)return false;
+        for(let i=1;i<pts.length;i++){
+          const delta=pts[i]-pts[i-1];
+          if(delta<.025||delta>.045)return false;
+        }
+        return +avg.toFixed(2);
       }
       async function streamline(M,track,video,opts){
         if(opts.ext!=='mp4'||!opts.full||opts.start!==0||opts.target)return '';
@@ -2040,9 +2069,10 @@ return Object.freeze({LIMITS, validateFiles, validateRequest, processMedia, trig
             hints.push('original dimensions');
           }
         }catch{}
-        if(await matchesRate(M,track,opts.fps,opts.end)){
+        const cadence=await matchesRate(M,track,opts.fps,opts.end);
+        if(cadence){
           delete video.frameRate;
-          hints.push('original '+opts.fps+' fps');
+          hints.push('original '+cadence+' fps');
         }
         return hints.join(' + ');
       }
@@ -2446,15 +2476,21 @@ return Object.freeze({LIMITS, validateFiles, validateRequest, processMedia, trig
       const label=$('ssEngineNoteText');
       if(label)label.textContent=cloud?'Oracle Cloud · Upload complete':wasCached?'Reused result · '+(first.engine||'On device'):first.cloudAttempt?'On device · After Cloud attempt':'On device · No upload';
       const kind=state.mediaType==='video'&&state.videoMode==='extract'?'extract':state.mediaType;
-      if(!wasCached&&!first.cloudAttempt&&state.files.length===1 && canLearn)
-        ssHybrid.remember(kind,state.activeDuration,state.files[0],+totalSec,cloud,timing);
+      const normalVideo=kind==='video'&&state.videoMode==='shrink'&&!!ssTrackKey();
+      if(!wasCached&&state.files.length===1&&canLearn){
+        if(normalVideo){
+          const quality=({lite:480,social:720,hd:1080})[state.videoPreset];
+          ssHybrid.remember('video-'+quality,state.activeDuration,state.files[0],first.localSeconds||+totalSec,cloud,timing);
+          if(cloud&&timing?.upload>.1)ssHybrid.videoLink(state.files[0].size*8/1e6/timing.upload);
+        }else if(!first.cloudAttempt&&kind!=='video')ssHybrid.remember(kind,state.activeDuration,state.files[0],+totalSec,cloud,timing);
+      }
       const details=$('ssStageTimes');
       if(details){
         if(!cloud && first.localStats && !wasCached && state.files.length===1){
           details.hidden=false;details.textContent=(first.cloudAttempt?'After Cloud attempt · ':'')+first.localStats;return;
         }
         details.hidden=!cloud||!timing||state.files.length!==1;
-        details.textContent=details.hidden?'':(kind==='video'?'V10 · ':'')+'Upload '+timing.upload.toFixed(1)+'s · Server wait '+timing.wait.toFixed(1)+'s · Download '+timing.download.toFixed(1)+'s';
+        details.textContent=details.hidden?'':(kind==='video'?'V11 · ':'')+'Upload '+timing.upload.toFixed(1)+'s · Server wait '+timing.wait.toFixed(1)+'s'+(timing.ffmpeg!=null?' (encode '+timing.ffmpeg.toFixed(1)+'s)':'')+' · Download '+timing.download.toFixed(1)+'s';
       }
     }
     function ssCloudSelected() {
@@ -2943,10 +2979,11 @@ return Object.freeze({LIMITS, validateFiles, validateRequest, processMedia, trig
             catch(err) {
               if(required||!smart||controller.signal.aborted||state.jobCancelled||err.name==='AbortError'||
                 !(err.status===503||err.status===429||err.status===502||err.code==='NETWORK'||err.code==='SLOW_UPLOAD'))throw err;
-              ssHybrid.pauseCloud();
+              if(err.mbps)ssHybrid.videoLink(err.mbps);
+              else ssHybrid.pauseCloud();
               cloud=false;
               attemptedUpload=true;
-              decision=err.code==='SLOW_UPLOAD'?(err.projected?'Estimated upload '+Math.round(err.projected)+'s exceeded '+Math.round(choice.videoBudget)+'s budget.':'Upload too slow.'):'Cloud interrupted.';
+              decision=err.code==='SLOW_UPLOAD'?(err.projected?err.mbps.toFixed(1)+' Mbps · upload estimate '+Math.round(err.projected)+'s.':err.step==='start'?'Upload setup timed out.':err.step==='part'?'Cloud chunk timed out.':'Upload too slow.'):'Cloud interrupted.';
               state.cancelEncoding=null;
               $('progressLabel').textContent=err.code==='SLOW_UPLOAD'?'Slow upload stopped. Processing here…':'Cloud unavailable. Continuing on this device…';
               $('progressPct').textContent='0%';
@@ -2957,7 +2994,8 @@ return Object.freeze({LIMITS, validateFiles, validateRequest, processMedia, trig
           const localStart=performance.now();
           const out=await local();
           if(state.mediaType==='video'&&state.videoMode==='shrink'){
-            out.localStats='V10 · '+decision+' Local processing '+((performance.now()-localStart)/1000).toFixed(1)+'s';
+            out.localSeconds=(performance.now()-localStart)/1000;
+            out.localStats='V11 · '+decision+' Local processing '+out.localSeconds.toFixed(1)+'s';
             if(out.encodeSeconds>0)out.localStats+=' · Encode '+out.encodeSeconds.toFixed(1)+'s · '+(out.videoPath||'standard conversion');
           }
           if(attemptedUpload)out.cloudAttempt=true;
