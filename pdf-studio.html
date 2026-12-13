@@ -1561,13 +1561,13 @@ body.ss-processing .card, body.ss-processing .mobile-sticky-cta-wrap { backdrop-
 .pdf-page .btn { display: inline-flex; justify-content: center; align-items: center; gap: 7px; border: 1px solid var(--edge); border-radius: 12px; background: var(--paper); color: var(--ink); font-weight: 650; text-decoration: none; padding: 10px 14px; min-height: 44px; }
 .pdf-page .primary { background: linear-gradient(120deg,#7650bc,#a05eb0); color: white; border: 0; }
 .pdf-page .wrap { max-width: 1180px; margin: auto; padding: 22px 20px 48px; }
-.pdf-page .hero { padding: 26px; border: 1px solid var(--edge); border-radius: 24px; background: linear-gradient(115deg,#f4dcea,#e4e1fa); color: #27213d; display: flex; gap: 17px; align-items: center; margin-bottom: 22px; box-shadow: var(--pdf-shadow); }
-.pdf-page [data-theme=dark] .hero { background: linear-gradient(115deg,#392a47,#2a304e); color: var(--ink); }
+.pdf-page .hero { padding: 26px; border: 1px solid var(--edge); border-radius: 24px; background: linear-gradient(115deg,#f4dcea,#e4e1fa); color: var(--ink); display: flex; gap: 17px; align-items: center; margin-bottom: 22px; box-shadow: var(--pdf-shadow); }
+.pdf-page[data-theme=dark] .hero, .pdf-page[data-theme=dark] .wrap .hero { background: linear-gradient(125deg,#392a47,#2a304e); color: var(--ink); }
 .pdf-page .hero-icon { width: 66px; height: 66px; flex: none; background: linear-gradient(145deg,#c15b9d,#7656d3); }
 .pdf-page .hero p { margin-top: 6px; color: inherit; opacity: .85; }
 .pdf-page .pills { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }
 .pdf-page .pill { font-size: 12px; border: 1px solid #a995c64d; padding: 3px 9px; border-radius: 99px; background: #ffffff69; font-weight: 650; }
-.pdf-page [data-theme=dark] .pill { background: #20243999; }
+.pdf-page[data-theme=dark] .pill { background: #202439cc; color: var(--ink); border-color: var(--edge); }
 .pdf-page .layout { display: grid; grid-template-columns: minmax(240px,330px) minmax(0,1fr); gap: 17px; align-items: start; }
 .pdf-page .panel { border: 1px solid var(--edge); background: var(--paper); border-radius: 22px; padding: 20px; box-shadow: var(--pdf-shadow); min-width: 0; }
 .pdf-page .tool-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
@@ -1599,7 +1599,7 @@ body.ss-processing .card, body.ss-processing .mobile-sticky-cta-wrap { backdrop-
 .pdf-page .progress { width: 100%; accent-color: var(--pdf-accent); height: 12px; margin: 14px 0 4px; }
 .pdf-page .status { font-size: 13px; color: var(--muted); margin-top: 12px; overflow-wrap: anywhere; }
 .pdf-page .status.error { color: #c03751; }
-.pdf-page [data-theme=dark] .status.error { color: #ff9cae; }
+.pdf-page[data-theme=dark] .status.error { color: #ff9cae; }
 .pdf-page .result { margin-top: 15px; border: 1px solid var(--edge); border-radius: 15px; padding: 14px; background: var(--pdf-soft); }
 .pdf-page .result p { margin: 5px 0 12px; }
 .pdf-page .preview { margin-top: 15px; text-align: center; }
@@ -1664,7 +1664,7 @@ body.ss-processing .card, body.ss-processing .mobile-sticky-cta-wrap { backdrop-
 @media(max-width:340px) {
 .pdf-page .page-tiles { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }
-.pdf-page #docSearch { padding: 12px 14px; width: 100%; margin: 10px 0; border-radius: 14px; font: inherit; font-size: 16px; border: 1px solid #9485b759; background: transparent; color: inherit; }
+.pdf-page #docSearch { padding: 12px 14px; width: 100%; margin: 10px 0; border-radius: 14px; font: inherit; font-size: 16px; border: 1px solid var(--edge); background: var(--paper); color: var(--ink); } .pdf-page body { padding-bottom: 24px; } .pdf-page.embedded body { padding-bottom: 0; }
 .pdf-page #workspace { scroll-margin: 72px; }
 .pdf-page #tools .tool[hidden], .pdf-page #extraTools .tool[hidden] { display: none!important; }
 .pdf-page #tools .tool, .pdf-page #extraTools .tool { min-width: 0; overflow-wrap: anywhere; white-space: normal; }
