@@ -219,7 +219,6 @@ function validateFiles(endpoint, files) {
     // Multipart fileSize can fire as soon as this boundary is reached.
 
     if (field.startsWith('pdf')) {
-      check(file.size < limit * MiB, 'Cloud PDF limit is ' + limit + ' MiB per file. Choose a smaller file or local processing.');
       check(file.type === 'application/pdf' || /\.pdf$/i.test(file.name || ''), 'Select PDF files only.');
     }
   }
@@ -1140,9 +1139,9 @@ return Object.freeze({LIMITS, validateFiles, validateRequest, processMedia, trig
  if(!files.length)return;
  if(files.some(f=>f.type==='application/pdf'||/\.pdf$/i.test(f.name))){
  if(!files.every(f=>f.type==='application/pdf'||/\.pdf$/i.test(f.name)))return showToast('Select PDFs separately.');
- const d=document.createElement('dialog');d.className='pdf14';d.innerHTML='<header class="pdf-head"><strong>PDF Studio</strong><button type="button" class="btn-secondary" aria-label="Close PDF Studio">Close ×</button></header><iframe title="PDF Studio" src="about:blank"></iframe>';
+ const d=document.createElement('dialog');d.className='pdf14';d.innerHTML='<header class="pdf-head"><strong>PDF Studio</strong><button type="button" class="btn-secondary" aria-label="Close PDF Studio">Close ×</button></header><iframe title="PDF Studio" src="/pdf-studio.html?v=23"></iframe>';
  const frame=d.querySelector('iframe');
- frame.onload=()=>{if(!d.open)return;try{if(typeof frame.contentWindow.ssImport14==='function'){frame.contentWindow.ssImport14(files);frame.onload=null;}}catch(e){showToast('Choose your file inside PDF Studio.')}};
+ frame.onload=()=>{try{frame.contentWindow.ssImport14(files)}catch(e){showToast('Choose your file inside PDF Studio.')}};
  const close=()=>{if(frame.contentWindow.ssPdfBusy14?.())return showToast('Cancel processing first.');d.close()};
  d.querySelector('button').onclick=close;d.oncancel=e=>{e.preventDefault();close()};let backed=false;
 const onback=e=>{
@@ -1150,10 +1149,9 @@ const onback=e=>{
  if(frame.contentWindow.ssPdfBusy14?.()){history.pushState({...history.state,pdfOpen15:true},'');showToast('Cancel processing first.');return}
  backed=true;d.close()
 };
-d.onclose=()=>{window.removeEventListener('popstate',onback);frame.onload=null;try{frame.contentWindow.ssPdfDispose24?.()}catch(_){}frame.remove();d.remove();if(!backed&&history.state?.pdfOpen15)history.back()};
+d.onclose=()=>{window.removeEventListener('popstate',onback);d.remove();if(!backed&&history.state?.pdfOpen15)history.back()};
 document.body.append(d);d.showModal();
 try{history.pushState({...history.state,pdfOpen15:true},'');window.addEventListener('popstate',onback)}catch(_){}
-try{frame.contentWindow.location.replace('/pdf-studio.html?v=24')}catch(_){frame.src='/pdf-studio.html?v=24'}
 return;
  }
  handleSelectedFiles(files);
@@ -2997,7 +2995,7 @@ function ssMeter(value,reset=false){
         ssEngines[state.mediaType].refresh();showToast('Cloud upload needed. Review the start button.');return;
       }
       const required=!!choice.required;
-      if(!choice.cloud && !ssReusable() && (ssHybrid.weak() || (navigator.deviceMemory>0&&navigator.deviceMemory<=3)) && (state.activeDuration>90||state.files.some(f=>f.size*8>(navigator.deviceMemory||1)*64*1048576))){
+      if(!choice.cloud && !ssReusable() && ssHybrid.weak() && (state.activeDuration>90||state.files.some(f=>f.size*8>(navigator.deviceMemory||1)*64*1048576))){
         showToast('These settings need more memory. Try a smaller file or a standard preset.');return;
       }
       let cloud=false;
