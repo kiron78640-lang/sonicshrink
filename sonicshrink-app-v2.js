@@ -715,6 +715,7 @@ return Object.freeze({LIMITS, validateFiles, validateRequest, processMedia, trig
         btn.innerHTML = user.photoURL
           ? `<img src="${user.photoURL}" class="user-avatar-sm" alt="" /><span>${escapeHtml(displayName)}</span>`
           : `<span>✓ ${escapeHtml(displayName)}</span>`;
+        try { localStorage.setItem("ss_auth_cache", JSON.stringify({ name: escapeHtml(displayName), photo: user.photoURL || "" })); } catch(e) {}
         $("signedOutView").classList.add("hidden");
         $("signedInView").classList.remove("hidden");
         $("profileName").textContent = displayName;
@@ -724,6 +725,7 @@ return Object.freeze({LIMITS, validateFiles, validateRequest, processMedia, trig
         if (!$("revName").value.trim()) $("revName").value = displayName;
       } else {
         btn.textContent = "Sign In";
+        try { localStorage.removeItem("ss_auth_cache"); } catch(e) {}
         $("signedOutView").classList.remove("hidden");
         $("signedInView").classList.add("hidden");
       }
@@ -4014,7 +4016,7 @@ qa('.ss-style').forEach(b=>{b.setAttribute('aria-pressed','false');b.addEventLis
 const svg=(name,size=24)=>`<svg width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#ico-${({cut:'cutter',music:'extract',erase:'background',expand:'upscale'})[name]||name}"></use></svg>`;
 const info={image:['Image Studio','Resize, crop, filter or compress on your device.'],audio:['Audio Studio','Compress, trim, master, record, clean or combine your audio.'],video:['Video Studio','Extract MP3, compress videos, make GIFs or combine clips. Choose a dedicated tool.'],photo:['AI Photo Studio','Transform a photo, remove the background or upscale with AI.'],more:['All quick tools','Choose a focused utility for one task. No duplicated mode selectors.']};
 const tools={audio:['Audio compressor','Bitrate presets, custom kbps and batch MP3','audio','audio'],cutter:['Music cutter','Precision trim and ringtone export','cut','cutter'],master:['Audio mastering','Equalizer, gain and normalization','adjust','audio','lab'],video:['Video compressor','Resolution and target size','video','video'],gif:['GIF maker','Frame rate, width and animated loops','gif','gif'],extract:['Video to MP3','Extract the soundtrack','music','extract'],photo:['AI styles','Restoration, product shots and creative styles','wand','photo'],photoedit:['Photo editor','Crop, rotate, adjust and export locally','adjust','photo','lab'],record:['Voice recorder','Record microphone audio','record','tool','record'],noise:['Noise reduction','Clean steady background noise','noise','tool','noise'],merge:['Merge audio','Join audio clips in order','merge','tool','merge'],split:['Split audio','Divide a recording into parts','split','tool','split'],mergevideo:['Merge video','Combine video clips','videomerge','tool','video'],background:['Remove background','Cloud AI cutout + manual erase / restore','cutout','tool','background'],upscale:['AI Upscaler','AI-enhanced 2× or 4× output','expand','tool','upscale'],compress:['Compress image','Choose format and quality','compress','tool','compress'],resize:['Resize image','Width, height and aspect ratio','crop','tool','resize']};
-tools.pdf=['PDF Studio','Merge, split, protect, repair and OCR documents','text','external'];
+tools.pdf=['PDF Studio','Merge, split, protect, repair and OCR documents','pdf','external'];
 tools.filters=['Photo filters','Color grades, light and contrast','filters','photo'];
 tools.erase14=['Magic Eraser','Brush over an object to remove it with AI','erase','photo'];
 tools.product14=['AI Product Photography','Catalogue shots and studio lighting','product','photo'];
