@@ -1756,7 +1756,7 @@ html[data-theme=dark] :is(.btn-secondary,.select-box,.smart-chip,.chip-btn){colo
 .ss-range-companion{display:block;margin:8px 0 12px;min-width:0}.ss-range-companion input{width:100%;accent-color:#9064d0;min-height:30px}.ss-range-companion small{display:block;color:var(--text-muted);font-size:.75rem}.ss-time-band{height:9px;border-radius:99px;background:var(--border);position:relative;overflow:hidden;margin:10px 0}.ss-time-band i{position:absolute;height:100%;background:linear-gradient(90deg,#8a5bc7,#bc77c1);border-radius:99px}
 @media(max-width:779px){#ultimateLab[data-editor="video"] #ulPreview:not(:empty){grid-template-columns:1fr}#ultimateLab[data-editor="video"] #ulControls,#ultimateLab[data-editor="audio"] #ulControls{grid-template-columns:1fr!important}#ultimateLab[data-editor="video"] #ulPreview video,#ssVideoCanvas{max-height:230px}#ultimateLab[data-editor="video"] #ulPreview .ss-processed-preview{display:none}#ultimateLab[data-editor="video"] #ulPreview[data-show-edited="true"] .ss-processed-preview{display:block}#labToolTabs button{min-height:44px;font-size:.72rem}#ultimateLab[data-editor="video"] #labToolTabs{grid-template-columns:repeat(2,minmax(0,1fr))!important}.premium-nav,.topbar{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}.bento-card,.directory-card,.premium-tool{transition:none!important}.ss-tool-help{padding:12px}}
 @media(prefers-reduced-motion:reduce){.bento-card,.directory-card,.premium-tool{animation:none!important;transition:none!important}}
-</style><style>#ultimateLab[data-editor="audio"] .ss-video-actions,#ultimateLab[data-editor="photo"] #ssEditorSummary{display:none!important}</style><style>.ss-speed-companion{flex:0 1 48%;max-width:52%;margin:0;min-width:100px}.ss-speed-companion small{font-weight:700;text-align:center}.ss-editor-summary audio,.ss-editor-summary video{display:block;width:100%;max-height:320px;margin-top:10px}.ss-quick-details a{display:inline-block;margin-top:8px;text-decoration:none}#ssToggleEdited{display:none}@media(max-width:779px){#ssToggleEdited{display:inline-block}.ss-speed-companion{min-width:80px}}</style><style id="ss-performance-v2">#dropZone button.premium-hero-cta{font-family:inherit;cursor:pointer;border:0}#dropZone button.premium-hero-cta:focus-visible{outline:3px solid #7652d0;outline-offset:4px}@keyframes miniWavePulse{0%,100%{transform:scaleY(.27);opacity:.40}50%{transform:scaleY(1);opacity:.90}}@keyframes ssWaveDance{0%,100%{transform:scaleY(.22);opacity:.62}50%{transform:scaleY(1);opacity:1}}.mini-drop-bar,.ss-wave-bar{height:94%;transform-origin:center center}.ss-style img[data-ss-preview]{background:linear-gradient(135deg,#e6e1f5,#cbdcf2)}@media(prefers-reduced-motion:reduce){.mini-drop-bar,.ss-wave-bar{animation:none!important;transform:none}}</style><style id="ss-studio-auto14">
+</style><style>#ultimateLab[data-editor="audio"] .ss-video-actions,#ultimateLab[data-editor="photo"] #ssEditorSummary{display:none!important}</style><style>.ss-speed-companion{flex:0 1 48%;max-width:52%;margin:0;min-width:100px}.ss-speed-companion small{font-weight:700;text-align:center}.ss-editor-summary audio,.ss-editor-summary video{display:block;width:100%;max-height:320px;margin-top:10px}.ss-quick-details a{display:inline-block;margin-top:8px;text-decoration:none}#ssToggleEdited{display:none}@media(max-width:779px){#ssToggleEdited{display:inline-block}.ss-speed-companion{min-width:80px}}</style><style id="ss-performance-v2">#dropZone button.premium-hero-cta{font-family:inherit;cursor:pointer;border:0}#dropZone button.premium-hero-cta:focus-visible{outline:3px solid #7652d0;outline-offset:4px}@keyframes miniWavePulse{0%,100%{transform:scaleY(.27);opacity:.40}50%{transform:scaleY(1);opacity:.90}}@keyframes ssWaveDance{0%,100%{transform:scaleY(.22);opacity:.62}50%{transform:scaleY(1);opacity:1}}.mini-drop-bar,.ss-wave-bar{height:94%;transform-origin:center center}.ss-style img[data-ss-preview]{background:linear-gradient(135deg,#e6e1f5,#cbdcf2)}@media(prefers-reduced-motion:reduce){.mini-drop-bar,.ss-wave-bar{animation:none!important;transform:none}}</style><style id="ss-studio-auto15">
 /* Shared light and dark control surface. Blurs are kept to small static areas. */
 .ss-hybrid {
   --hb-ink:var(--text-main,var(--ink,#182035)); --hb-sub:var(--text-muted,var(--muted,#515974));
@@ -2056,6 +2056,52 @@ html body #dropZone#dropZone{padding:30px 5%!important}
 }
 @media(max-width:360px){.orb14{width:18%;right:4%;top:12%}#dropZone .sub14{font-size:11.5px}body #idleOverview .bento-card h3{font-size:14px!important}.short14 button{font-size:12px}}
 @media(prefers-reduced-motion:reduce){#miniDropWave i{animation:none}}
+</style><style>body{--rgb:102,98,237;--a15:#5650d7;--b15:#9680ff;--wash15:.16;--paper15:#fafbff;--edge15:.21}
+body[data-tone=audio],#bentoAudioCompressCard{--rgb:244,95,167;--a15:#c93981;--b15:#ff91bd}
+body[data-tone=video],#premium-video-card{--rgb:123,95,249;--a15:#5942d7;--b15:#a792ff}
+body[data-tone=image],#studioImage13{--rgb:19,193,175;--a15:#05897f;--b15:#53d6c7}
+#bentoPdfCard{--rgb:253,103,102;--a15:#df4959;--b15:#ff9b7a}
+body[data-tone=photo]{--rgb:187,82,236;--a15:#8042c7;--b15:#e38ddd}
+html[data-theme=dark] body{--paper15:#101d33;--wash15:.115;--edge15:.24}
+html[data-theme=dark] body:before{filter:none;background:radial-gradient(ellipse 67% 28% at 15% 0,#7035a073,transparent),radial-gradient(ellipse 63% 60% at 95% 19%,#0d847e66,transparent),linear-gradient(148deg,#090f23 11%,#192b50 35%,#18515c 40%,#146458 43%,#153847 47%,#32204e 54%,#090f20 78%)}
+html body #resetHomeBtn{gap:8px;min-width:0;flex-shrink:0}
+#resetHomeBtn .brand-logo{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:linear-gradient(138deg,#39aeff,#4355f6 52%,#8f49ec);box-shadow:inset 0 1px 2px #ffffff90,0 4px 11px #443fc433;color:white}
+#resetHomeBtn .brand-logo svg{width:24px;height:24px}
+#resetHomeBtn .brand-name-text{font-size:clamp(17px,4.9vw,22px)!important;letter-spacing:-.045em;font-weight:800;color:var(--ink14)}
+#resetHomeBtn .brand-name-text span{color:var(--accent14)}
+#resetHomeBtn .brand-title{white-space:nowrap}
+body .nav-actions #themeToggleBtn,body .container .find14{display:grid!important;place-items:center!important;padding:0!important;box-sizing:border-box;line-height:1;margin:0!important;width:40px;height:40px;min-height:40px;background:var(--paper15)!important;border:1px solid var(--line14)!important;color:var(--accent14)!important;box-shadow:0 2px 6px #1c266309}
+body #themeToggleBtn #themeIcon,.sun15,html[data-theme=dark] .moon15{display:none!important}
+html[data-theme=dark] .sun15{display:block;color:#ffdc90}
+body .nav-actions #installAppBtn{display:inline-flex!important;align-items:center;justify-content:center;gap:4px;min-height:38px;height:38px;padding:0 11px!important;border-radius:20px;font-size:13px;font-weight:700;background:linear-gradient(120deg,#345ee6,#6540ce)!important;box-shadow:0 3px 9px #453fb822;border:0}
+html body .nav-actions #installAppBtn[hidden]{display:none!important}
+@media(display-mode:standalone),(display-mode:fullscreen){html body .nav-actions #installAppBtn{display:none!important}}
+@media(max-width:1000px){#resetHomeBtn .pro-badge{display:none!important}body .nav-actions #accountBtn{max-width:68px!important;font-size:12px;padding-inline:7px!important}body .nav-actions #accountBtn:has(img){padding:2px!important}body .topbar-inner{padding-inline:10px!important}body .nav-actions{gap:5px!important}}
+@media(max-width:410px),(min-width:760px) and (max-width:940px){body .nav-actions #installAppBtn{width:38px;padding:0!important}#installAppBtn span{display:none}}
+@media(max-width:350px){body #resetHomeBtn .brand-logo{width:28px;height:28px}body #resetHomeBtn .brand-name-text{font-size:15px!important}body .nav-actions{gap:3px!important}body .topbar-inner{padding-inline:6px!important}body .nav-actions #accountBtn{max-width:56px!important;padding-inline:4px!important}}
+body .container .premium-heading{align-items:center!important;line-height:1.15!important;padding:0!important;min-height:42px}
+body .container .premium-heading h2{margin:0!important;line-height:1.15}
+body .container .search13 label{align-items:center;height:48px;box-sizing:border-box;padding:0 13px!important;gap:9px}
+body .container .search13 svg,body .container .find14 svg{display:block;flex:none;margin:0;transform:none}
+body .container .search13 input[type=search]{padding:0!important;margin:0!important;line-height:24px;height:40px;min-height:0;border:0!important;box-shadow:none!important;background:transparent!important;appearance:none}
+html body #idleOverview#idleOverview#idleOverview#idleOverview>.bento-card:is(#bentoAudioCompressCard,#premium-video-card,#studioImage13,#bentoPdfCard),html body #studioDirectory#studioDirectory .directory-card{
+ background:linear-gradient(132deg,rgba(var(--rgb),var(--wash15)),rgba(var(--rgb),.055) 69%,rgba(var(--rgb),.11)),var(--paper15)!important;border:1px solid rgba(var(--rgb),var(--edge15))!important;box-shadow:0 4px 14px rgba(var(--rgb),.085)!important}
+html body #studioDirectory#studioDirectory .directory-head,html body :is(#workspaceGrid,#aiPhotoStudio)>.card,html body :is(#premium-work,#ultimateLab,#quickPage){
+ background:radial-gradient(ellipse 90% 175px at 8% 0,rgba(var(--rgb),.2),transparent),linear-gradient(145deg,rgba(var(--rgb),.045),transparent 50%,rgba(var(--rgb),.09)),var(--paper15)!important;border:1px solid rgba(var(--rgb),var(--edge15))!important;border-radius:22px!important;box-shadow:0 6px 20px rgba(var(--rgb),.08)!important}
+html body #studioDirectory#studioDirectory .directory-head{padding:18px!important;margin:8px 0 11px!important}
+#studioDirectory #directoryTitle{font-size:clamp(23px,5vw,31px);letter-spacing:-.035em;line-height:1.18}
+#studioDirectory #directoryDesc{font-size:14px;line-height:1.42;color:var(--t14)}
+html body #studioDirectory#studioDirectory .dir-icon{display:grid;place-items:center;background:linear-gradient(139deg,var(--b15),var(--a15))!important;color:white!important;box-shadow:inset 0 1px 1px #ffffff75,0 4px 10px rgba(var(--rgb),.22);border-radius:13px;width:40px;height:40px}
+#studioDirectory .dir-icon svg{color:white!important;stroke:currentColor}
+#studioDirectory .directory-card{position:relative;overflow-wrap:anywhere;border-radius:18px}
+#studioDirectory .directory-card:after{content:"↗";position:absolute;right:14px;top:15px;font-size:17px;color:var(--t14)}
+#studioDirectory .directory-card strong{line-height:1.22;color:var(--ink14);font-size:clamp(15px,3.9vw,18px)}
+#studioDirectory .directory-card small{color:var(--t14);line-height:1.38;font-size:13px}
+body :is(#workspaceGrid,#aiPhotoStudio,#premium-work,#ultimateLab) :is(.accordion,.ss-engine,.ai-upload,.ulUpload,.quick-upload,.upload-zone,.card-header,#routeUpload,.ss-choice,.quick-head){background-color:rgba(var(--rgb),.067)!important;border-color:rgba(var(--rgb),.23)!important;border-radius:15px}
+body :is(#workspaceGrid,#aiPhotoStudio,#premium-work,#ultimateLab) :is(.card-header,.quick-head){padding:10px!important}
+body :is(#workspaceGrid,#aiPhotoStudio,#premium-work,#ultimateLab) :is(.card-title,h2,h3){letter-spacing:-.022em}
+body #studioDirectory .directory-back{background:var(--paper15);border:1px solid rgba(var(--rgb),.22);border-radius:20px;min-height:40px;padding:7px 14px}
+@media(hover:hover){#studioDirectory .directory-card:hover{transform:translateY(-2px)}}
 </style></head>
 <body data-ss-page="video-to-gif.html" data-seo-loading="true">
   <!-- Top Bar -->
@@ -2068,17 +2114,17 @@ html body #dropZone#dropZone{padding:30px 5%!important}
           </svg>
         </div>
         <div class="brand-title">
-          <span class="brand-name-text">SonicShrink</span>
+          <span class="brand-name-text">Sonic<span>Shrink</span></span>
           <span class="pro-badge">PRO</span>
         </div>
       </a>
 
       <nav class="desktop-studio-nav" aria-label="Studio navigation"><button type="button" data-nav="home"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-7 9 7v11h-6v-7H9v7H3z"/></svg><span>Home</span></button><button type="button" data-nav="audio"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h2l3-7 4 14 4-14 3 7h2"/></svg><span>Audio</span></button><button type="button" data-nav="video"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h13v14H3z M16 10l5-4v12l-5-4"/></svg><span>Video</span></button><button type="button" data-nav="photo"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></svg><span>Photo</span></button><button type="button" data-nav="more"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z"/></svg><span>Tools</span></button></nav>
       <div class="nav-actions">
-        <button id="installAppBtn" class="pill-btn install" type="button" title="Install SonicShrink Pro App">Install</button>
+        <button id="installAppBtn" class="pill-btn install" type="button" title="Install SonicShrink Pro App"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></svg><span>Install</span></button>
         <button id="accountBtn" class="pill-btn" type="button">Sign In</button>
         <button id="themeToggleBtn" class="icon-btn" type="button" aria-label="Toggle Light or Dark Theme" title="Switch Light / Dark Theme">
-          <span id="themeIcon">🌙</span>
+          <span id="themeIcon" hidden></span><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="moon15" d="M20.6 14.2A9 9 0 0 1 9.8 3.4a9 9 0 1 0 10.8 10.8Z"/><g class="sun15"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></g></svg>
         </button>
       </div>
     </div>
@@ -3097,5 +3143,5 @@ html body #dropZone#dropZone{padding:30px 5%!important}
 
 
 
-<script src="sonicshrink-app-v2.js?v=auto14" defer></script></body>
+<script src="sonicshrink-app-v2.js?v=auto15" defer></script></body>
 </html>

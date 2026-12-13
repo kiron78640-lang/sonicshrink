@@ -1,4 +1,4 @@
-/* SonicShrink auto14. Keep the processing engine and upload client in the same script as their callers. */
+/* SonicShrink auto15. Keep the processing engine and upload client in the same script as their callers. */
 // Privacy-first routing. Smart mode never uploads based on device hints alone.
 const ssHybrid = (() => {
   'use strict';
@@ -676,7 +676,7 @@ return Object.freeze({LIMITS, validateFiles, validateRequest, processMedia, trig
       $("installAppBtn").classList.remove("hidden");
     });
     window.addEventListener("appinstalled", () => {
-      deferredPrompt = null; $("installAppBtn").textContent = "Installed ✓";
+      deferredPrompt = null; $("installAppBtn").hidden = true;
       trackGA("pwa_installed"); showToast("SonicShrink Pro installed!");
     });
     $("installAppBtn").addEventListener("click", async () => {
@@ -684,7 +684,7 @@ return Object.freeze({LIMITS, validateFiles, validateRequest, processMedia, trig
         deferredPrompt.prompt();
         const choice = await deferredPrompt.userChoice;
         if (choice && choice.outcome === "accepted") {
-          deferredPrompt = null; $("installAppBtn").textContent = "Installed ✓";
+          deferredPrompt = null; $("installAppBtn").hidden = true;
           trackGA("pwa_installed");
         }
         return;
@@ -1131,11 +1131,20 @@ return Object.freeze({LIMITS, validateFiles, validateRequest, processMedia, trig
  if(!files.length)return;
  if(files.some(f=>f.type==='application/pdf'||/\.pdf$/i.test(f.name))){
  if(!files.every(f=>f.type==='application/pdf'||/\.pdf$/i.test(f.name)))return showToast('Select PDFs separately.');
- const d=document.createElement('dialog');d.className='pdf14';d.innerHTML='<button type="button" class="btn-secondary">← Close PDF Studio</button><iframe title="PDF Studio" src="/pdf-studio.html?v=14"></iframe>';
+ const d=document.createElement('dialog');d.className='pdf14';d.innerHTML='<button type="button" class="btn-secondary">← Close PDF Studio</button><iframe title="PDF Studio" src="/pdf-studio.html?v=15"></iframe>';
  const frame=d.querySelector('iframe');
  frame.onload=()=>{try{frame.contentWindow.ssImport14(files)}catch(e){showToast('Choose your file inside PDF Studio.')}};
  const close=()=>{if(frame.contentWindow.ssPdfBusy14?.())return showToast('Cancel processing first.');d.close()};
- d.querySelector('button').onclick=close;d.oncancel=e=>{e.preventDefault();close()};d.onclose=()=>d.remove();document.body.append(d);d.showModal();return;
+ d.querySelector('button').onclick=close;d.oncancel=e=>{e.preventDefault();close()};let backed=false;
+const onback=e=>{
+ if(!d.open||e.state?.pdfOpen15)return;
+ if(frame.contentWindow.ssPdfBusy14?.()){history.pushState({...history.state,pdfOpen15:true},'');showToast('Cancel processing first.');return}
+ backed=true;d.close()
+};
+d.onclose=()=>{window.removeEventListener('popstate',onback);d.remove();if(!backed&&history.state?.pdfOpen15)history.back()};
+document.body.append(d);d.showModal();
+try{history.pushState({...history.state,pdfOpen15:true},'');window.addEventListener('popstate',onback)}catch(_){}
+return;
  }
  handleSelectedFiles(files);
 }
@@ -1181,7 +1190,7 @@ $("universalFileInput").addEventListener("change",e=>{routeFile14(e.target.files
       if (!$("aiPhotoStudio")?.classList.contains("hidden")) { $("aiPhotoBackBtn")?.click(); return; }
       resetWorkspace(true);
     });
-    window.addEventListener("popstate", () => { if (state.mediaType) resetWorkspace(false); });
+
 
     function cancelActiveJob() {
       state.jobCancelled = true;
@@ -3475,7 +3484,7 @@ async function merge14(img,base){
         if (updateHistory) { document.body.dataset.route="home"; markStudioNav("home"); }
         if(updateHistory)ssScrollTop();
       }
-      window.addEventListener("popstate", () => { if (!studio.classList.contains("hidden")) returnHome(false); });
+
       const versions13=[];
       function clearVersions13(){
         for(const item of versions13) URL.revokeObjectURL(item.url);
@@ -3963,7 +3972,7 @@ const uploads=[['quickAudioFiles','audio','Choose audio files'],['proAudio','noi
 const recHint=document.createElement('p');recHint.className='quick-record-hint';recHint.innerHTML=svg('record',24)+'Microphone access is required. Your recording stays on this device.';$('panel-record').prepend(recHint);
 function configureTool(b){delete document.body.dataset.quickImage;const m=b.dataset.panel==='image'?b.dataset.mode:b.dataset.panel==='merge'?(b.dataset.mode==='split'?'split':'merge'):b.dataset.panel;activeMode=m;document.body.dataset.analyticsTool=ssAnalyticsTool(m);trackGA('studio_opened',{tool:ssAnalyticsTool(m)});const n=names[m];$('quickPageTitle').textContent=n[0];$('premium-title').textContent=n[0];let old=q('#quickPage .quick-notice');if(old)old.remove();const note=document.createElement('p');note.className='quick-notice';note.textContent=n[1];work.insertBefore(note,work.children[1]);clearImage();$('quickAudioStatus').textContent='';if(m==='split'||m==='merge')$('quickAudioFiles').multiple=m==='merge';if(b.dataset.panel==='image'){$('proPhotoMode').value=m;$('resizeWidthLabel').hidden=m!=='resize';$('quickDimensions').hidden=m!=='resize';$('quickHeight').disabled=$('quickLockRatio').checked;$('quickScaleLabel').hidden=m!=='upscale';$('quickFormatLabel').hidden=m==='background';$('quickImageFormat').value=m==='compress'?'image/jpeg':'image/png';$('quickImageQuality').value=m==='compress'?75:95;$('quickQualityValue').value=$('quickImageQuality').value+'%';$('quickQualityLabel').hidden=$('quickImageFormat').value==='image/png'||m==='background';$('proPhotoRun').textContent={compress:'Compress image',resize:'Resize image',upscale:'AI upscale',background:'Remove background'}[m];}document.body.dataset.route='tool';page.hidden=false;work.hidden=false;qa('[data-nav]').forEach(x=>x.setAttribute('aria-current',String(x.dataset.nav==='more')));window.scrollTo({top:0,behavior:'instant'});}
 qa('.premium-tool').forEach(b=>b.addEventListener('click',()=>{if(!$('proCancel').disabled||$('quickMerge').disabled||$('quickSplit').disabled)return;configureTool(b);}));function closeTool(){if(window.ssRoute('home',false,true)){page.hidden=true;clearImage();$('extra-tools').scrollIntoView({block:'start',behavior:'smooth'});}}q('.quick-back',page).onclick=closeTool;$('premium-close').onclick=closeTool;
-window.ssQuickImage=f=>{if(!window.ssRoute('home',false,true))return;const b=q('.premium-tool[data-mode=compress]');b.click();document.body.dataset.route='tool';document.body.dataset.quickImage='true';$('quickPageTitle').textContent='Quick image compress';$('premium-title').textContent='Quick image compress';$('quickFormatLabel').hidden=true;$('quickImageFormat').value='image/jpeg';$('quickQualityLabel').hidden=false;try{const dt=new DataTransfer();dt.items.add(f);$('proPhoto').files=dt.files;$('proPhoto').dispatchEvent(new Event('change'));}catch(_){$('proStatus').textContent='Please choose the image again.';}};
+window.ssQuickImage=f=>{window.ssKey15?.('compress');if(!window.ssRoute('home',false,true))return;const b=q('.premium-tool[data-mode=compress]');b.click();document.body.dataset.route='tool';document.body.dataset.quickImage='true';$('quickPageTitle').textContent='Quick image compress';$('premium-title').textContent='Quick image compress';$('quickFormatLabel').hidden=true;$('quickImageFormat').value='image/jpeg';$('quickQualityLabel').hidden=false;try{const dt=new DataTransfer();dt.items.add(f);$('proPhoto').files=dt.files;$('proPhoto').dispatchEvent(new Event('change'));}catch(_){$('proStatus').textContent='Please choose the image again.';}};
 new MutationObserver(()=>{const r=document.body.dataset.route;if(r!=='tool'){page.hidden=true;clearImage();for(const [id] of uploads){$(id).value='';const small=q('small',$(id).parentElement);if(small)small.textContent='Tap to browse or drop a file';}}if(!r.startsWith('quick'))$('quickProfile').hidden=true;}).observe(document.body,{attributes:true,attributeFilter:['data-route']});
 // Selected AI style is always visible, even when custom prompt is used.
 qa('.ss-style').forEach(b=>{b.setAttribute('aria-pressed','false');b.addEventListener('click',()=>{qa('.ss-style').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));});});for(const id of ['aiEditResetBtn','aiPhotoClearBtn'])$(id)?.addEventListener('click',()=>qa('.ss-style').forEach(b=>b.setAttribute('aria-pressed','false')));
@@ -3984,7 +3993,7 @@ const dir=document.createElement('section');dir.id='studioDirectory';dir.hidden=
 function selectNav(k){qa('[data-nav]').forEach(b=>{if(b.dataset.nav===k)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current')});}
 function showDirectory(k){if(!window.ssRoute('home',false,true))return false;lastDirectory=k;document.body.dataset.route='directory-'+k;$('directoryTitle').textContent=info[k][0];$('directoryDesc').textContent=info[k][1];q('.directory-grid',dir).innerHTML=groups[k].map(key=>{const t=tools[key];return `<button type="button" class="directory-card" data-tool-key="${key}"><span class="dir-icon">${svg(t[2])}</span><strong>${t[0]}</strong><small>${t[1]}</small><span class="dir-link">Open tool ↗</span></button>`}).join('');dir.hidden=false;selectNav(k);window.scrollTo({top:0,behavior:'instant'});return true;}
 window.ssShowDirectory=showDirectory;
-const openTool=k=>{const t=tools[k];
+const openTool=k=>{const t=tools[k];window.ssKey15?.(k);
 if(k==='erase14'||k==='product14'){if(window.ssRoute('photo',true,true))window.ssPick14(k==='erase14'?'erase':'product');return;}
 if(k==='filters'||k==='photoedit'){if(!window.ssRoute('photo',true,true))return;document.body.classList.add('image-only');lastDirectory='image';selectNav('more');if(k==='photoedit')requestAnimationFrame(()=>{if(document.body.classList.contains('image-only'))window.ssImageLab()});return;}if(!t)return;if(k==='pdf'){location.href='/pdf-studio.html';return;}if(t[3]==='tool'){if(!window.ssRoute('home',false,true))return;const sel={record:'[data-panel=record]',noise:'[data-panel=noise]',merge:'[data-panel=merge][data-mode=""]',split:'[data-mode=split]',video:'[data-panel=video]',background:'[data-mode=background]',upscale:'[data-mode=upscale]',compress:'[data-mode=compress]',resize:'[data-mode=resize]'}[t[4]];q('.premium-tool'+sel)?.click();return;}if(window.ssRoute(t[3],true,true)&&t[4]==='lab'){requestAnimationFrame(()=>{if(k==='master')window.ssOpenMastering();else q('#routeTabs button:nth-child(2)')?.click();});}};
 window.ssFindTools={tools,openTool};q('.directory-back',dir).onclick=()=>{lastDirectory='';window.ssRoute('home');};dir.addEventListener('click',e=>{const b=e.target.closest('[data-tool-key]');if(b)openTool(b.dataset.toolKey);});
@@ -4387,7 +4396,7 @@ if(!window.ssFindTools)return;
 const {tools,openTool}=window.ssFindTools;
 const make=(tag,cls,html='')=>{const e=document.createElement(tag);e.className=cls;e.innerHTML=html;return e};
 const svg=p=>'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+p+'"/></svg>';
-const install=$('installAppBtn');$('faqSection').append(install);
+
 $('accountBtn').setAttribute('aria-label','Sign in or manage account');
 const search=make('div','search13 home-only-section','<label>'+svg('M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6')+'<input type="search" placeholder="Search tools, e.g. trim or OCR" aria-label="Search tools"></label><div hidden></div>');
 const title=q('.premium-heading'),find=make('button','find14',svg('M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6'));
@@ -4407,9 +4416,9 @@ input.oninput=()=>{
 };
 input.onkeydown=e=>{if(e.key==='Escape')clear();if(e.key==='Enter')results.querySelector('button')?.click()};
 document.addEventListener('click',e=>{if(!search.contains(e.target)&&!find.contains(e.target)&&!search.hidden){clear();search.hidden=true;find.setAttribute('aria-expanded','false')}});
-const image=make('div','bento-card','<div><div class="bento-top"><div class="bento-icon">'+svg('M4 3h16q1 0 1 2v14q0 2-2 2H5q-2 0-2-2V5q0-2 1-2Zm0 14 5-5 4 4 3-3 5 5M16 8a1 1 0 1 1-2 0 1 1 0 1 1 2 0')+'</div></div><h3>Image Studio</h3><p>Resize, crop & compress</p></div><button class="bento-cta">Open studio ↗</button>');
+const image=make('div','bento-card','<div><div class="bento-top"><div class="bento-icon">'+svg('M4 3h16q1 0 1 2v14q0 2-2 2H5q-2 0-2-2V5q0-2 1-2Zm0 14 5-5 4 4 3-3 5 5M16 8a1 1 0 1 1-2 0 1 1 0 1 1 2 0')+'</div></div><h3>Image Studio</h3><p>Resize & edit</p></div><button class="bento-cta">Open studio ↗</button>');
 image.id='studioImage13';image.onclick=()=>window.ssShowDirectory('image');$('idleOverview').append(image);
-const shortcuts=make('div','short14 home-only-section','<button>'+svg('M4 4l16 16M4 20 20 4M8 6a3 3 0 1 1-6 0 3 3 0 1 1 6 0M8 18a3 3 0 1 1-6 0 3 3 0 1 1 6 0')+'MP3 Cutter</button><button>'+svg('M3 4h18v16H3zM9 8l6 4-6 4Z')+'Video to GIF</button>');$('idleOverview').after(shortcuts);shortcuts.firstElementChild.onclick=()=>openTool('cutter');shortcuts.lastElementChild.onclick=()=>openTool('gif');
+
 const heading=q('#aiPhotoStudio .ai-studio-heading');
 const photoMode=()=>{if(heading.lastChild)heading.lastChild.textContent=document.body.classList.contains('image-only')?' Image Studio':' AI Photo Studio'};
 new MutationObserver(photoMode).observe(document.body,{attributes:true,attributeFilter:['class']});
@@ -4439,4 +4448,53 @@ $('ssStyleCategories').addEventListener('click',()=>styleGrid.scrollLeft=0);
 $('ssStyleMore').addEventListener('click',()=>styleGrid.classList.toggle('expanded13',$('ssStyleMore').getAttribute('aria-expanded')==='true'));
 $('ssStyleCategories').addEventListener('click',()=>styleGrid.classList.remove('expanded13'));
 const jump=make('button','jump13','↑ Settings');jump.type='button';jump.onclick=()=>$('studioHeading').scrollIntoView({block:'start',behavior:'auto'});result.append(jump);
+})();
+
+;(()=>{
+ const body=document.body,h=window.history;
+ let key='',current={r:'home',depth:0},pending=false;
+ const directory=r=>r.startsWith('directory-');
+ function tone(r,k){
+   const v=directory(r)?r.slice(10):k||r;
+   body.dataset.tone=/^(audio|cutter|master|record|noise|merge|split|quickaudio)$/.test(v)?'audio':/^(video|mergevideo|extract|gif|quickvideo)$/.test(v)?'video':/^(compress|resize|image|filters|photoedit)$/.test(v)||body.classList.contains('image-only')?'image':/^(photo|background|upscale|product14|erase14)$/.test(v)?'photo':'more';
+ }
+ function save(s,push=false){
+  current=s;
+  try{h[push?'pushState':'replaceState']({...h.state,sonic15:s},'')}catch(_){}
+ }
+ function sync(){
+  const r=body.dataset.route||'home';
+  if(r==='home'||directory(r))key='';
+  if(r==='tool'&&!key&&body.dataset.quickImage)key='compress';
+  tone(r,key);
+  if(!h?.pushState||pending||current.r===r&&key===current.key)return;
+  const depth=r==='home'?0:directory(r)?1:directory(current.r)||current.depth===2?2:1;
+  const next={r,depth,key};
+  if(depth<current.depth){
+    pending=true;h.go(depth-current.depth);return;
+  }
+  save(next,depth>current.depth);
+ }
+ window.ssKey15=k=>{key=k};
+ new MutationObserver(sync).observe(body,{attributes:true,attributeFilter:['data-route']});
+ if(!h?.pushState){sync();return}
+ const prior=h.state?.sonic15;
+ if(prior)current=prior;else save({r:'home',depth:0,key:''});
+ function restore(s){
+  key=s.key||'';
+  if(directory(s.r))return window.ssShowDirectory(s.r.slice(10));
+  if(key&&window.ssFindTools.tools[key]){window.ssFindTools.openTool(key);return body.dataset.route===s.r}
+  return window.ssRoute(s.r,true,true)
+ }
+ window.addEventListener('popstate',e=>{
+   const target=e.state?.sonic15;
+   if(pending){pending=false;save({r:body.dataset.route,depth:target?.depth||0,key});return}
+   if(!target)return;
+   const old=current;
+   if(target.r===old.r&&target.key===old.key)return;
+   if(!restore(target)){key=old.key;save(old,true);return}
+   current=target;tone(target.r,key);
+ });
+ if(prior&&prior.r!=='home'&&body.dataset.route==='home')restore(prior);
+ sync();
 })();
