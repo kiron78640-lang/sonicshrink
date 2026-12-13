@@ -1,4 +1,4 @@
-/* SonicShrink auto16. Keep the processing engine and upload client in the same script as their callers. */
+/* SonicShrink auto17. Keep the processing engine and upload client in the same script as their callers. */
 // Privacy-first routing. Smart mode never uploads based on device hints alone.
 const ssHybrid = (() => {
   'use strict';
@@ -1136,7 +1136,7 @@ return Object.freeze({LIMITS, validateFiles, validateRequest, processMedia, trig
  if(!files.length)return;
  if(files.some(f=>f.type==='application/pdf'||/\.pdf$/i.test(f.name))){
  if(!files.every(f=>f.type==='application/pdf'||/\.pdf$/i.test(f.name)))return showToast('Select PDFs separately.');
- const d=document.createElement('dialog');d.className='pdf14';d.innerHTML='<header class="pdf-head"><strong>PDF Studio</strong><button type="button" class="btn-secondary" aria-label="Close PDF Studio">Close ×</button></header><iframe title="PDF Studio" src="/pdf-studio.html?v=16"></iframe>';
+ const d=document.createElement('dialog');d.className='pdf14';d.innerHTML='<header class="pdf-head"><strong>PDF Studio</strong><button type="button" class="btn-secondary" aria-label="Close PDF Studio">Close ×</button></header><iframe title="PDF Studio" src="/pdf-studio.html?v=17"></iframe>';
  const frame=d.querySelector('iframe');
  frame.onload=()=>{try{frame.contentWindow.ssImport14(files)}catch(e){showToast('Choose your file inside PDF Studio.')}};
  const close=()=>{if(frame.contentWindow.ssPdfBusy14?.())return showToast('Cancel processing first.');d.close()};
