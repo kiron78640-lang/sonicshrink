@@ -1,4 +1,4 @@
-/* SonicShrink auto13. Keep the processing engine and upload client in the same script as their callers. */
+/* SonicShrink auto14. Keep the processing engine and upload client in the same script as their callers. */
 // Privacy-first routing. Smart mode never uploads based on device hints alone.
 const ssHybrid = (() => {
   'use strict';
@@ -160,7 +160,7 @@ const ssHybrid = (() => {
     root.prepend(header,info);
     function refresh(){
       const d=forced?{cloud:true,note:''}:recommendation();
-      badge.textContent=(label==='Video'?'V12 · ':'')+(d.cloud?'Automatic · Cloud':d.ready?'Automatic · On device':'Automatic');
+      badge.textContent=(d.cloud?'Automatic · Cloud':d.ready?'Automatic · On device':'Automatic');
       info.textContent=d.note;info.hidden=!d.note;
       root.dataset.engine=forced?'cloud':'smart';
       announce?.(d.cloud,forced);
@@ -1126,23 +1126,29 @@ return Object.freeze({LIMITS, validateFiles, validateRequest, processMedia, trig
     $("sourceAudioPlayer")?.addEventListener("pause", stopSelectionPreview);
 
     const dropZone = $("dropZone");
-    dropZone.addEventListener("click", () => $("audioOnlyInput").click());
-    dropZone.addEventListener("dragover", (e) => { e.preventDefault(); dropZone.classList.add("dragover"); });
-    dropZone.addEventListener("dragleave", () => dropZone.classList.remove("dragover"));
-    dropZone.addEventListener("drop", (e) => {
-      e.preventDefault(); dropZone.classList.remove("dragover");
-      if(e.dataTransfer.files?.length){
- if(Array.from(e.dataTransfer.files).some(x=>detectMediaType(x)!=='audio'))return showToast('Choose an audio file or open another studio below.');
- if(window.ssRoute('audio',false,true)){handleSelectedFiles(e.dataTransfer.files,'audio');applyStudioRoute()}
+    function routeFile14(list){
+ const files=Array.from(list);
+ if(!files.length)return;
+ if(files.some(f=>f.type==='application/pdf'||/\.pdf$/i.test(f.name))){
+ if(!files.every(f=>f.type==='application/pdf'||/\.pdf$/i.test(f.name)))return showToast('Select PDFs separately.');
+ const d=document.createElement('dialog');d.className='pdf14';d.innerHTML='<button type="button" class="btn-secondary">← Close PDF Studio</button><iframe title="PDF Studio" src="/pdf-studio.html?v=14"></iframe>';
+ const frame=d.querySelector('iframe');
+ frame.onload=()=>{try{frame.contentWindow.ssImport14(files)}catch(e){showToast('Choose your file inside PDF Studio.')}};
+ const close=()=>{if(frame.contentWindow.ssPdfBusy14?.())return showToast('Cancel processing first.');d.close()};
+ d.querySelector('button').onclick=close;d.oncancel=e=>{e.preventDefault();close()};d.onclose=()=>d.remove();document.body.append(d);d.showModal();return;
+ }
+ handleSelectedFiles(files);
 }
-    });
-    $("universalFileInput").addEventListener("change", (e) => { if (e.target.files?.length) handleSelectedFiles(e.target.files); e.target.value = ""; });
-
+dropZone.addEventListener("click", () => $("universalFileInput").click());
+dropZone.addEventListener("dragover", e=>{e.preventDefault();dropZone.classList.add('dragover')});
+dropZone.addEventListener("dragleave",()=>dropZone.classList.remove('dragover'));
+dropZone.addEventListener("drop",e=>{e.preventDefault();dropZone.classList.remove('dragover');routeFile14(e.dataTransfer.files)});
+$("universalFileInput").addEventListener("change",e=>{routeFile14(e.target.files);e.target.value=""});
     (function initWaveBars() {
       const wrap = $("ssOutWaveBars");
       if (wrap) for (let i = 0; i < 26; i++) { const b = document.createElement("span"); b.className = "ss-wave-bar"; b.style.setProperty("--w", i); wrap.appendChild(b); }
       const mini = $("miniDropWave");
-      if (mini) for (let i = 0; i < 22; i++) { const b = document.createElement("span"); b.className = "mini-drop-bar"; b.style.setProperty("--mw", i); mini.appendChild(b); }
+      if (mini && !mini.children.length) for (let i = 0; i < 22; i++) { const b = document.createElement("span"); b.className = "mini-drop-bar"; b.style.setProperty("--mw", i); mini.appendChild(b); }
     })();
 
     window.__ssAudioLaunch = "compress";
@@ -1305,7 +1311,7 @@ return Object.freeze({LIMITS, validateFiles, validateRequest, processMedia, trig
       if (!incoming.length || !$("cancelProcessBtn").classList.contains("hidden")) return;
       if (forcedType && incoming.some(f => detectMediaType(f) !== forcedType)) { showToast(`This tool accepts ${forcedType} files only.`); return; }
       const type = forcedType || detectMediaType(incoming[0]);if(type==='unknown'){showToast('Unsupported media file. Choose audio, video or JPG/PNG/WebP.');return;}
-      if(!forcedType && !incoming.some(f=>detectMediaType(f)!==type)){if(type==='image'){if(incoming.length!==1){showToast('Choose one image for quick compression.');return;}window.ssQuickImage?.(incoming[0]);return;} if(!window.ssRoute(type==='audio'?'audio':'quickvideo',false,true))return; if(type==='video')document.querySelector('[data-quick-profile=balanced]')?.click();}
+      if(!forcedType && !incoming.some(f=>detectMediaType(f)!==type)){if(type==='image'){if(incoming.length!==1){showToast('Choose one image for quick compression.');return;}window.ssQuickImage?.(incoming[0]);return;} if(!window.ssRoute(type,false,true))return;}
       if(incoming.some(f=>detectMediaType(f)!==type)){showToast("Choose files of the same media type for batch processing.");return;}
 
       if (type === "image") {
@@ -2548,7 +2554,7 @@ return Object.freeze({LIMITS, validateFiles, validateRequest, processMedia, trig
           details.hidden=false;details.textContent=(first.cloudAttempt?'After Cloud attempt · ':'')+first.localStats;return;
         }
         details.hidden=!cloud||!timing||state.files.length!==1;
-        details.textContent=details.hidden?'':(kind==='video'?'V13 · ':'')+'Upload '+timing.upload.toFixed(1)+(timing.overlap?'s · Streamed · Finish ':'s · Server wait ')+timing.wait.toFixed(1)+'s'+(timing.ffmpeg!=null?' (encode '+timing.ffmpeg.toFixed(1)+'s)':'')+' · Download '+timing.download.toFixed(1)+'s';
+        details.textContent=details.hidden?'':(kind==='video'?'':'')+'Upload '+timing.upload.toFixed(1)+(timing.overlap?'s · Streamed · Finish ':'s · Server wait ')+timing.wait.toFixed(1)+'s'+(timing.ffmpeg!=null?' (encode '+timing.ffmpeg.toFixed(1)+'s)':'')+' · Download '+timing.download.toFixed(1)+'s';
       }
     }
     function ssCloudSelected() {
@@ -3073,7 +3079,7 @@ function ssMeter(value,reset=false){
           const out=await local();
           if(state.mediaType==='video'&&state.videoMode==='shrink'){
             out.localSeconds=(performance.now()-localStart)/1000;
-            out.localStats='V13 · '+decision+' Local processing '+out.localSeconds.toFixed(1)+'s';
+            out.localStats=''+decision+' Local processing '+out.localSeconds.toFixed(1)+'s';
             if(out.encodeSeconds>0)out.localStats+=' · Encode '+out.encodeSeconds.toFixed(1)+'s · '+(out.videoPath||'standard conversion');
           }
           if(attemptedUpload)out.cloudAttempt=true;
@@ -3288,33 +3294,6 @@ function ssMeter(value,reset=false){
     $("bentoVideoExtractCard")?.addEventListener("click", (e) => { if (e.target.id !== "openVideoExtractBtn") { window.__ssVideoLaunch = "extract"; $("videoOnlyInput").click(); } });
     $("footerFaqBtn").addEventListener("click", () => { document.querySelector('[data-htab="faq"]')?.click(); $("faqSection").scrollIntoView({ behavior: "smooth" }); });
 
-    document.querySelectorAll(".amt-chip").forEach((chip) => {
-      chip.addEventListener("click", () => {
-        document.querySelectorAll(".amt-chip").forEach((c) => c.classList.remove("active"));
-        chip.classList.add("active"); $("customAmtInput").value = chip.dataset.amt;
-        $("donateNowBtn").textContent = `Donate ₹${chip.dataset.amt}`;
-      });
-    });
-    $("customAmtInput").addEventListener("input", () => { $("donateNowBtn").textContent = `Donate ₹${Math.max(1, Number($("customAmtInput").value) || 99)}`; });
-    $("donateNowBtn").addEventListener("click", () => {
-      const amt = Math.max(1, Number($("customAmtInput").value) || 99);
-      trackGA("donate_modal_opened", { amount_inr: amt });
-      const upiId = "sonicshrink@ybl", upiUrl = `upi://pay?pa=${upiId}&pn=SonicShrink%20Pro&am=${amt}&cu=INR`;
-      $("infoModalTitle").textContent = `Support SonicShrink Pro (₹${amt})`;
-      $("infoModalBody").innerHTML = `
-        <p style="margin-bottom:12px;">Thank you for supporting independent privacy-first web tools! Tap below on mobile to open any UPI app:</p>
-        <a href="${upiUrl}" class="btn-primary" style="text-decoration:none;margin-bottom:10px;">Pay ₹${amt} via UPI App</a>
-        <div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-top:6px;">
-          <span style="font-size:0.78rem;">UPI ID: <strong>${upiId}</strong></span>
-          <button type="button" id="copyUpiBtn" class="chip-btn" style="padding:3px 9px;">Copy</button>
-        </div>
-      `;
-      $("infoModal").classList.remove("hidden");
-      $("copyUpiBtn")?.addEventListener("click", async () => {
-        try { await navigator.clipboard.writeText(upiId); showToast("Copied: " + upiId); } catch (_) { showToast("UPI ID: " + upiId); }
-      });
-    });
-
     const INFO_COPY = {
       about: { title: "About SonicShrink Pro", body: "SonicShrink Pro is a browser-native audio compressor, touch waveform trimmer, video reducer, MP3 extractor, and AI Photo Studio built for speed and privacy across iOS, Android, Tablet & PC." },
       privacy: { title: "Privacy Policy", body: "Auto considers device capability, network estimates and recent speeds in this tab. It labels Cloud uploads on the start button. Starting a Cloud job sends full files over HTTPS to Oracle. The start button identifies an upload. Cancel before starting if you want to keep files on your device. PDF lock and unlock send the password for that operation and do not retry automatically. The API removes temporary files after processing or download. Use local mode for sensitive files. Optional AI restyling, background removal and AI upscaling send a prepared image to Cloudflare for processing. Google sign-in is required for cloud AI. Local tools do not require sign-in. Google Analytics measures visits and tool usage, and may use cookies or device/browser information. Our custom usage events do not include file names, uploaded media, email addresses or AI prompts." },
@@ -3407,6 +3386,51 @@ function ssMeter(value,reset=false){
       let activeFilter = "none", activeStudioFx = "clean", activeController = null, requestTimedOut = false;
       let viewMode = "side"; // "side" or "wipe"
       let wipePercent = 50;
+const modes14=byId('modes14'),eraser14=byId('eraser14'),pen14=byId('pen14'),products14=byId('products14');
+const mask14=document.createElement('canvas');
+let active14='style',strokes14=[],stroke14=null;
+function draw14(){
+ if(active14!=='erase'||!sourceImage)return;
+ const ctx=pen14.getContext('2d'),m=mask14.getContext('2d'),w=pen14.width,h=pen14.height;
+ m.clearRect(0,0,w,h);m.lineCap=m.lineJoin='round';m.strokeStyle='#ff00a6';
+ for(const {size,points} of strokes14){
+ m.lineWidth=size;m.beginPath();m.moveTo(...points[0]);for(const p of points)m.lineTo(...p);m.lineTo(points.at(-1)[0]+.01,points.at(-1)[1]);m.stroke()
+ }
+ ctx.clearRect(0,0,w,h);ctx.drawImage(sourceImage,0,0,w,h);ctx.globalAlpha=.65;ctx.drawImage(mask14,0,0);ctx.globalAlpha=1;
+}
+function reset14(){
+ strokes14=[];stroke14=null;
+ if(active14!=='erase'||!sourceImage){pen14.hidden=true;return}
+ const k=Math.min(1,1024/Math.max(sourceImage.width,sourceImage.height));
+ pen14.width=mask14.width=Math.max(1,Math.round(sourceImage.width*k));pen14.height=mask14.height=Math.max(1,Math.round(sourceImage.height*k));
+ pen14.hidden=false;draw14();
+}
+function choose14(mode){
+ if(activeController)return;
+ active14=mode;studio.dataset.edit=mode;eraser14.hidden=mode!=='erase';products14.hidden=mode!=='product';
+ modes14.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.pick===mode)));
+ reset14();
+}
+modes14.onclick=e=>{const b=e.target.closest('button');if(b)choose14(b.dataset.pick)};
+window.ssPick14=choose14;
+function point14(e){const r=pen14.getBoundingClientRect();return [(e.clientX-r.left)*pen14.width/r.width,(e.clientY-r.top)*pen14.height/r.height]}
+pen14.onpointerdown=e=>{
+ if(activeController||!e.isPrimary||stroke14)return;
+ pen14.setPointerCapture(e.pointerId);stroke14={points:[point14(e)],size:Number(byId('brush14').value)*pen14.width/pen14.getBoundingClientRect().width};strokes14.push(stroke14);draw14();
+};
+let paint14=0;
+pen14.onpointermove=e=>{if(!stroke14||!e.isPrimary)return;stroke14.points.push(point14(e));if(!paint14)paint14=requestAnimationFrame(()=>{paint14=0;draw14()})};
+pen14.onpointerup=pen14.onpointercancel=pen14.onlostpointercapture=()=>{stroke14=null;draw14()};
+byId('undo14').onclick=()=>{if(!activeController){strokes14.pop();draw14()}};
+byId('clear14').onclick=()=>{if(!activeController)reset14()};
+async function merge14(img,base){
+ const c=document.createElement('canvas'),w=c.width=mask14.width,h=c.height=mask14.height,g=c.getContext('2d');
+ g.drawImage(img,0,0,w,h);g.globalCompositeOperation='destination-in';g.drawImage(mask14,0,0);
+ g.globalCompositeOperation='destination-over';g.drawImage(base,0,0,w,h);
+ const blob=await new Promise(r=>c.toBlob(r,'image/png'));if(!blob)throw Error('Could not apply repair.');
+ return URL.createObjectURL(blob)
+}
+
       const REQUEST_TIMEOUT_MS = 90000;
       const filters = {
         none: "none",
@@ -3438,7 +3462,7 @@ function ssMeter(value,reset=false){
         document.querySelector(".container")?.classList.add("workspace-active");
         document.querySelectorAll(".home-only-section").forEach(el => el.classList.add("hidden"));
         byId("dropZone")?.classList.add("hidden"); byId("workspaceGrid")?.classList.add("hidden");
-        studio.classList.remove("hidden"); renderPreview();
+        studio.classList.remove("hidden");choose14("style");renderPreview();
         
         ssScrollTop();
       }
@@ -3462,7 +3486,7 @@ function ssMeter(value,reset=false){
         versions13.forEach(({url,image},index)=>{
           const b=document.createElement('button');b.type='button';b.textContent='Edit '+(index+1);
           b.setAttribute('aria-pressed',String(url===sourceUrl));
-          b.onclick=()=>{if(activeController)return;sourceUrl=url;sourceImage=image;resetManual();renderVersions13();renderPreview()};
+          b.onclick=()=>{if(activeController)return;sourceUrl=url;sourceImage=image;reset14();resetManual();renderVersions13();renderPreview()};
           rail.append(b);
         });
       }
@@ -3480,7 +3504,7 @@ function ssMeter(value,reset=false){
         }
       }
       function clearPhoto() {
-        currentPhotoFile=null; cancelRequest("Cleared.", false); originalImage = null; sourceImage = null; revokePhotoUrls(); activeFilter = "none";
+        currentPhotoFile=null; cancelRequest("Cleared.", false); originalImage = null; sourceImage = null;reset14(); revokePhotoUrls(); activeFilter = "none";
         viewMode = "side";
         document.querySelectorAll("[data-aiview]").forEach(b => b.classList.toggle("active", b.dataset.aiview === "side"));
         renderPreview();
@@ -3591,7 +3615,7 @@ studio.querySelectorAll('[data-prompt]').forEach(b=>b.onclick=()=>{byId('aiEditP
         cancelRequest("Restored.", false);
         if (!originalImage) return;
         clearVersions13();
-        sourceUrl = originalUrl; sourceImage = originalImage; activeFilter = "none"; activeStudioFx = "clean"; document.querySelectorAll("[data-aifx]").forEach(b=>b.classList.toggle("active",b.dataset.aifx==="clean")); byId("aiPhotoWidth").value = "";
+        sourceUrl = originalUrl; sourceImage = originalImage;reset14(); activeFilter = "none"; activeStudioFx = "clean"; document.querySelectorAll("[data-aifx]").forEach(b=>b.classList.toggle("active",b.dataset.aifx==="clean")); byId("aiPhotoWidth").value = "";
         document.querySelectorAll("[data-filter]").forEach(b => b.classList.toggle("active", b.dataset.filter === "none"));
         renderPreview(); byId("aiEditStatus").textContent = "Original photo restored.";
       }
@@ -3601,12 +3625,12 @@ studio.querySelectorAll('[data-prompt]').forEach(b=>b.onclick=()=>{byId('aiEditP
         cancelRequest("New photo selected.", false);
         if (!/^image\/(jpeg|png|webp)$/.test(file.type)) { showToast("Please choose a JPG, PNG or WebP image."); input.value = ""; return; }
         if (file.size > 25 * 1024 * 1024) { showToast("Image must be smaller than 25 MB."); input.value = ""; return; }
-        currentPhotoFile=file; revokePhotoUrls(); originalUrl = URL.createObjectURL(file); sourceUrl = originalUrl;
+        currentPhotoFile=file; revokePhotoUrls();originalImage=sourceImage=null;reset14();renderPreview(); originalUrl = URL.createObjectURL(file); sourceUrl = originalUrl;
         const loadingUrl=originalUrl;
         const img = new Image();
         img.onload = () => {
           if(loadingUrl!==originalUrl)return;
-          originalImage = img; sourceImage = img; activeFilter = "none"; activeStudioFx = "clean"; document.querySelectorAll("[data-aifx]").forEach(b=>b.classList.toggle("active",b.dataset.aifx==="clean"));
+          originalImage = img; sourceImage = img;reset14(); activeFilter = "none"; activeStudioFx = "clean"; document.querySelectorAll("[data-aifx]").forEach(b=>b.classList.toggle("active",b.dataset.aifx==="clean"));
           document.querySelectorAll("[data-filter]").forEach(b => b.classList.toggle("active", b.dataset.filter === "none"));
           renderPreview();
           byId("aiEditStatus").textContent = "Choose a style or describe your edit.";
@@ -3678,14 +3702,14 @@ studio.querySelectorAll('[data-prompt]').forEach(b=>b.onclick=()=>{byId('aiEditP
         return { width: longSide, height: longSide };
       }
 
-      async function makeSmallReference(image) {
+      async function makeSmallReference(image,mask) {
         const w = image.naturalWidth || image.width, h = image.naturalHeight || image.height;
         const scale = Math.min(1, 512 / Math.max(w, h));
         const canvas = document.createElement("canvas");
         canvas.width = Math.max(1, Math.round(w * scale)); canvas.height = Math.max(1, Math.round(h * scale));
         const ctx = canvas.getContext("2d", { alpha: false });
         ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
-        ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+        ctx.drawImage(image, 0, 0, canvas.width, canvas.height);if(mask)ctx.drawImage(mask,0,0,canvas.width,canvas.height);
         return await new Promise((res, rej) => canvas.toBlob(b => b ? res(b) : rej(new Error("Could not prepare image.")), "image/jpeg", 0.86));
       }
 
@@ -3734,7 +3758,10 @@ studio.querySelectorAll('[data-prompt]').forEach(b=>b.onclick=()=>{byId('aiEditP
 
       aiRunBtn?.addEventListener("click", async () => {
         if (!sourceImage) return showToast("Tap Upload above to choose a photo first.");
-        const prompt = (aiPrompt?.value || "").trim();
+        const erase=active14==='erase';
+        if(erase&&!strokes14.length)return showToast('Brush over the object first.');
+        if(erase)draw14();
+        const prompt = erase?'Remove all bright magenta paint and the object covered by the paint. Reconstruct the background in its place using adjacent textures. Keep the composition, camera and all other pixels aligned. No pink marks.':active14==='product'?'Create a commercial catalogue photograph of this exact product on '+byId('scene14').value+'. Preserve the size, label, text, proportions, material and color of the product. No added text.':(aiPrompt?.value || "").trim();
         const isPreset = [...studio.querySelectorAll("[data-prompt]")].some(b=>b.dataset.prompt===prompt);
         const referenceImage = isPreset && originalImage ? originalImage : sourceImage;
         if (prompt.length>1200) return showToast("Use a prompt of at most 1200 characters.");
@@ -3746,7 +3773,7 @@ studio.querySelectorAll('[data-prompt]').forEach(b=>b.onclick=()=>{byId('aiEditP
         setRequestBusy(true); aiStatus.textContent = "Optimizing reference image…";
         try {
           const token = await window.ssCloudToken();
-          const referenceBlob = await makeSmallReference(referenceImage);
+          const referenceBlob = await makeSmallReference(referenceImage,erase?mask14:null);
           if (controller.signal.aborted) throw new DOMException("Cancelled.", "AbortError");
           const form = new FormData();
           form.append("image", referenceBlob, "reference.jpg");
@@ -3763,13 +3790,18 @@ studio.querySelectorAll('[data-prompt]').forEach(b=>b.onclick=()=>{byId('aiEditP
           if (!payload.image) throw new Error("No image returned.");
           const binary = atob(payload.image), bytes = new Uint8Array(binary.length);
           for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-          const newUrl = URL.createObjectURL(new Blob([bytes], { type: payload.mimeType || "image/png" }));
+          let newUrl = URL.createObjectURL(new Blob([bytes], { type: payload.mimeType || "image/png" }));
           const generated = new Image();
           await new Promise((res, rej) => { generated.onload = res; generated.onerror = () => rej(new Error("Load error.")); generated.src = newUrl; });
           if (controller.signal.aborted) { URL.revokeObjectURL(newUrl); throw new DOMException("Cancelled.", "AbortError"); }
+          if(erase){
+            const raw=newUrl;
+            try{newUrl=await merge14(generated,referenceImage);generated.src=newUrl;await generated.decode()}finally{URL.revokeObjectURL(raw)}
+            if(controller.signal.aborted){URL.revokeObjectURL(newUrl);throw new DOMException('Cancelled.','AbortError')}
+          }
           versions13.push({url:newUrl,image:generated});
           if(versions13.length>3)URL.revokeObjectURL(versions13.shift().url);
-          sourceUrl = newUrl;renderVersions13(); sourceImage = generated; activeFilter = "none"; activeStudioFx = "clean";
+          sourceUrl = newUrl;renderVersions13(); sourceImage = generated;reset14(); activeFilter = "none"; activeStudioFx = "clean";
           resetManual();
           document.querySelectorAll("[data-aifx]").forEach(b=>b.classList.toggle("active",b.dataset.aifx==="clean"));
           document.querySelectorAll("[data-filter]").forEach(b => b.classList.toggle("active", b.dataset.filter === "none"));
@@ -3945,12 +3977,15 @@ const info={image:['Image Studio','Resize, crop, filter or compress on your devi
 const tools={audio:['Audio compressor','Bitrate presets, custom kbps and batch MP3','audio','audio'],cutter:['Music cutter','Precision trim and ringtone export','cut','cutter'],master:['Audio mastering','Equalizer, gain and normalization','adjust','audio','lab'],video:['Video compressor','Resolution and target size','video','video'],gif:['GIF maker','Frame rate, width and animated loops','gif','gif'],extract:['Video to MP3','Extract the soundtrack','music','extract'],photo:['AI styles','Restoration, product shots and creative styles','photo','photo'],photoedit:['Photo editor','Crop, rotate, adjust and export locally','adjust','photo','lab'],record:['Voice recorder','Record microphone audio','record','tool','record'],noise:['Noise reduction','Clean steady background noise','noise','tool','noise'],merge:['Merge audio','Join audio clips in order','merge','tool','merge'],split:['Split audio','Divide a recording into parts','cut','tool','split'],mergevideo:['Merge video','Combine video clips','video','tool','video'],background:['Remove background','Cloud AI cutout + manual erase / restore','erase','tool','background'],upscale:['AI Upscaler','AI-enhanced 2× or 4× output','expand','tool','upscale'],compress:['Compress image','Choose format and quality','compress','tool','compress'],resize:['Resize image','Width, height and aspect ratio','crop','tool','resize']};
 tools.pdf=['PDF Studio','Merge, split, protect, repair and OCR documents','text','external'];
 tools.filters=['Photo filters','Color grades, light and contrast','adjust','photo'];
-const groups={image:['compress','resize','photoedit','filters'],audio:['audio','cutter','noise','master','merge','split','record'],video:['extract','video','gif','mergevideo'],photo:['photo','background','upscale'],more:['pdf','photo','filters','record','noise','merge','split','mergevideo','background','upscale','compress','resize','photoedit']};
+tools.erase14=['Magic Eraser','Brush over an object to remove it with AI','erase','photo'];
+tools.product14=['AI Product Photography','Catalogue shots and studio lighting','photo','photo'];
+const groups={image:['compress','resize','photoedit','filters'],audio:['audio','cutter','noise','master','merge','split','record'],video:['extract','video','gif','mergevideo'],photo:['photo','erase14','product14','background','upscale'],more:['pdf','photo','filters','record','noise','merge','split','mergevideo','background','upscale','compress','resize','photoedit']};
 const dir=document.createElement('section');dir.id='studioDirectory';dir.hidden=true;dir.innerHTML='<button type="button" class="btn-secondary directory-back">← Home</button><header class="directory-head"><div class="directory-kicker">SONICSHRINK / WORKSPACE</div><h1 id="directoryTitle"></h1><p id="directoryDesc"></p></header><div class="directory-grid"></div>';$('dropZone').after(dir);let lastDirectory='';
 function selectNav(k){qa('[data-nav]').forEach(b=>{if(b.dataset.nav===k)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current')});}
 function showDirectory(k){if(!window.ssRoute('home',false,true))return false;lastDirectory=k;document.body.dataset.route='directory-'+k;$('directoryTitle').textContent=info[k][0];$('directoryDesc').textContent=info[k][1];q('.directory-grid',dir).innerHTML=groups[k].map(key=>{const t=tools[key];return `<button type="button" class="directory-card" data-tool-key="${key}"><span class="dir-icon">${svg(t[2])}</span><strong>${t[0]}</strong><small>${t[1]}</small><span class="dir-link">Open tool ↗</span></button>`}).join('');dir.hidden=false;selectNav(k);window.scrollTo({top:0,behavior:'instant'});return true;}
 window.ssShowDirectory=showDirectory;
 const openTool=k=>{const t=tools[k];
+if(k==='erase14'||k==='product14'){if(window.ssRoute('photo',true,true))window.ssPick14(k==='erase14'?'erase':'product');return;}
 if(k==='filters'||k==='photoedit'){if(!window.ssRoute('photo',true,true))return;document.body.classList.add('image-only');lastDirectory='image';selectNav('more');if(k==='photoedit')requestAnimationFrame(()=>{if(document.body.classList.contains('image-only'))window.ssImageLab()});return;}if(!t)return;if(k==='pdf'){location.href='/pdf-studio.html';return;}if(t[3]==='tool'){if(!window.ssRoute('home',false,true))return;const sel={record:'[data-panel=record]',noise:'[data-panel=noise]',merge:'[data-panel=merge][data-mode=""]',split:'[data-mode=split]',video:'[data-panel=video]',background:'[data-mode=background]',upscale:'[data-mode=upscale]',compress:'[data-mode=compress]',resize:'[data-mode=resize]'}[t[4]];q('.premium-tool'+sel)?.click();return;}if(window.ssRoute(t[3],true,true)&&t[4]==='lab'){requestAnimationFrame(()=>{if(k==='master')window.ssOpenMastering();else q('#routeTabs button:nth-child(2)')?.click();});}};
 window.ssFindTools={tools,openTool};q('.directory-back',dir).onclick=()=>{lastDirectory='';window.ssRoute('home');};dir.addEventListener('click',e=>{const b=e.target.closest('[data-tool-key]');if(b)openTool(b.dataset.toolKey);});
 // Window capture runs before the older document-level navigation handler.
@@ -3976,8 +4011,16 @@ const orig=window.ssOpenAdvanced;window.ssOpenAdvanced=()=>{lastDirectory='';ori
 
 ;
 
-(()=>{'use strict';const $=id=>document.getElementById(id);const panel=$('panel-image');const controls=document.createElement('div');controls.id='ssBgOptions';controls.hidden=true;controls.innerHTML=`<div class="bg-choice-grid"><label>AI engine<select class="select-box" id="ssBgModel"><option value="cloud">Cloudflare AI</option></select></label><label>Output size<select class="select-box" id="ssBgSize"><option value="768">768 px · Low memory</option><option selected value="1024">1024 px · Fast</option></select></label><label>Background<select class="select-box" id="ssBgMode"><option value="transparent">Transparent</option><option value="solid">Solid color</option><option value="custom">Custom image</option></select></label><label>Export format<select class="select-box" id="ssBgFormat"><option value="image/png">PNG</option><option value="image/webp">WebP</option><option value="image/jpeg">JPEG (solid only)</option></select></label></div><label id="ssBgColorRow" hidden>Background color<span class="bg-colors"><button type="button" data-bg="#ffffff" aria-label="White" style="background:#fff"></button><button type="button" data-bg="#000000" aria-label="Black" style="background:#000"></button><button type="button" data-bg="#e6d8fa" aria-label="Lavender" style="background:#e6d8fa"></button><button type="button" data-bg="#d9edff" aria-label="Blue" style="background:#d9edff"></button><input type="color" id="ssBgColor" value="#ffffff" aria-label="Custom background color"></span></label><label id="ssBgImageRow" hidden>Background image<input id="ssBgImageFile" type="file" accept="image/jpeg,image/png,image/webp"></label><label id="ssBgQualityRow" hidden>Export quality <input type="range" id="ssBgQuality" min="50" max="100" value="90" aria-label="Export quality"></label><p class="bg-help">Automatic removal uses Cloudflare (sign-in required). Reference max 1024 px / 1 MB; larger images are prepared locally. Manual brush runs on-device without AI or login.</p>`;panel.insertBefore(controls,$('proPhotoRun'));const progress=document.createElement('div');progress.id='ssBgProgress';progress.hidden=true;progress.innerHTML='<strong id="ssBgStage" role="status">Preparing image…</strong><progress id="ssBgBar" max="100" aria-label="Background removal progress"></progress><p id="ssBgDetail"></p>';panel.append(progress);
-const sync=()=>{const active=$('proPhotoMode').value==='background'&&document.body.dataset.route==='tool'&&!panel.hidden;controls.hidden=!active;if(!active&&$('proPhotoMode').value!=='upscale')progress.hidden=true;const solid=$('ssBgMode').value==='solid',custom=$('ssBgMode').value==='custom';$('ssBgImageRow').hidden=!custom;$('ssBgColorRow').hidden=!solid;const jpg=$('ssBgFormat').querySelector('[value="image/jpeg"]');jpg.disabled=!(solid||custom);if(!solid&&!custom&&$('ssBgFormat').value==='image/jpeg')$('ssBgFormat').value='image/png';$('ssBgQualityRow').hidden=$('ssBgFormat').value==='image/png';controls.querySelectorAll('[data-bg]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.bg===$('ssBgColor').value)));};const observer=new MutationObserver(sync);observer.observe(document.body,{attributes:true,attributeFilter:['data-route']});observer.observe(panel,{attributes:true,attributeFilter:['hidden']});document.querySelectorAll('.premium-tool').forEach(b=>b.addEventListener('click',sync));$('proPhotoMode').addEventListener('change',sync);controls.addEventListener('change',()=>{sync();if(!activeCancel){window.ssClearQuickImageResult?.();progress.hidden=true;}});controls.querySelectorAll('[data-bg]').forEach(b=>b.onclick=()=>{$('ssBgColor').value=b.dataset.bg;sync();window.ssClearQuickImageResult?.();progress.hidden=true});$('ssBgColor').addEventListener('input',sync);sync();
+(()=>{'use strict';const $=id=>document.getElementById(id);const panel=$('panel-image');const palette14={Aurora:['#071735','#38d9b4','#9661e5'],Peach:['#fff1db','#ffb0a8'],Sky:['#d9f6ff','#74a8ed'],Pearl:['#ffffff','#d2d6e0'],Mocha:['#f8e3c8','#916b54'],Lilac:['#fbe8ff','#a490ec'],Forest:['#a3ead3','#12564f'],Sunset:['#ffeab1','#ff8d79','#745ad0'],Ocean:['#092342','#186397','#81eded'],Slate:['#495560','#12141f'],Rose:['#fff5f3','#ed97b3'],Lemon:['#fffacd','#efc656']};
+const controls=document.createElement('div');controls.id='ssBgOptions';controls.hidden=true;controls.innerHTML=`<div class="bg-choice-grid"><label>AI engine<select class="select-box" id="ssBgModel"><option value="cloud">Cloudflare AI</option></select></label><label>Output size<select class="select-box" id="ssBgSize"><option value="768">768 px · Low memory</option><option selected value="1024">1024 px · Fast</option></select></label><label>Background<select class="select-box" id="ssBgMode"><option value="transparent">Transparent</option><option value="solid">Solid color</option><option value="custom">Custom image</option></select></label><label>Export format<select class="select-box" id="ssBgFormat"><option value="image/png">PNG</option><option value="image/webp">WebP</option><option value="image/jpeg">JPEG</option></select></label></div><label id="ssBgColorRow" hidden>Background color<span class="bg-colors"><button type="button" data-bg="#ffffff" aria-label="White" style="background:#fff"></button><button type="button" data-bg="#000000" aria-label="Black" style="background:#000"></button><button type="button" data-bg="#e6d8fa" aria-label="Lavender" style="background:#e6d8fa"></button><button type="button" data-bg="#d9edff" aria-label="Blue" style="background:#d9edff"></button><input type="color" id="ssBgColor" value="#ffffff" aria-label="Custom background color"></span></label><label id="ssBgImageRow" hidden>Background image<input id="ssBgImageFile" type="file" accept="image/jpeg,image/png,image/webp"></label><label id="ssBgQualityRow" hidden>Export quality <input type="range" id="ssBgQuality" min="50" max="100" value="90" aria-label="Export quality"></label><p class="bg-help">Automatic removal uses Cloudflare (sign-in required). Reference max 1024 px / 1 MB; larger images are prepared locally. Manual brush runs on-device without AI or login.</p>`;const rail14=document.createElement('div');rail14.className='bgRail14';rail14.setAttribute('aria-label','Studio backgrounds');
+for(const [name,colors] of Object.entries(palette14)){
+ const opt=document.createElement('option');opt.value=name;opt.textContent=name;controls.querySelector('#ssBgMode')?.append(opt);
+ const item=document.createElement('button');item.type='button';item.innerHTML='<span style="background:linear-gradient(135deg,'+colors.join(',')+')"><svg width="21" height="21" viewBox="0 0 24 24" stroke="white" stroke-width="1.7" fill="none"><circle cx="16" cy="7" r="2"/><path d="M2 19l7-10 5 7 3-4 5 7Z"/></svg></span>'+name;
+ item.onclick=()=>{if(!$('proCancel').disabled)return;$('ssBgMode').value=name;$('ssBgMode').dispatchEvent(new Event('change',{bubbles:true}));if(window.ssBgCut)document.querySelector('[data-bgcard="5"]')?.click()};
+ rail14.append(item)
+}
+controls.prepend(rail14);panel.insertBefore(controls,$('proPhotoRun'));const progress=document.createElement('div');progress.id='ssBgProgress';progress.hidden=true;progress.innerHTML='<strong id="ssBgStage" role="status">Preparing image…</strong><progress id="ssBgBar" max="100" aria-label="Background removal progress"></progress><p id="ssBgDetail"></p>';panel.append(progress);
+const sync=()=>{const active=$('proPhotoMode').value==='background'&&document.body.dataset.route==='tool'&&!panel.hidden;controls.hidden=!active;if(!active&&$('proPhotoMode').value!=='upscale')progress.hidden=true;const solid=$('ssBgMode').value==='solid',custom=$('ssBgMode').value==='custom';$('ssBgImageRow').hidden=!custom;$('ssBgColorRow').hidden=!solid;const jpg=$('ssBgFormat').querySelector('[value="image/jpeg"]');const gradient=!!palette14[$('ssBgMode').value];rail14.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.textContent===$('ssBgMode').value)));jpg.disabled=!(solid||custom||gradient);if(!solid&&!custom&&!gradient&&$('ssBgFormat').value==='image/jpeg')$('ssBgFormat').value='image/png';$('ssBgQualityRow').hidden=$('ssBgFormat').value==='image/png';controls.querySelectorAll('[data-bg]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.bg===$('ssBgColor').value)));};const observer=new MutationObserver(sync);observer.observe(document.body,{attributes:true,attributeFilter:['data-route']});observer.observe(panel,{attributes:true,attributeFilter:['hidden']});document.querySelectorAll('.premium-tool').forEach(b=>b.addEventListener('click',sync));$('proPhotoMode').addEventListener('change',sync);controls.addEventListener('change',()=>{sync();if(!activeCancel){window.ssClearQuickImageResult?.();progress.hidden=true;}});controls.querySelectorAll('[data-bg]').forEach(b=>b.onclick=()=>{$('ssBgColor').value=b.dataset.bg;sync();window.ssClearQuickImageResult?.();progress.hidden=true});$('ssBgColor').addEventListener('input',sync);sync();
 let activeCancel=null;window.ssCancelBackground=()=>{if(!activeCancel)return false;activeCancel();return true;};
 // Cloud image operations: keep cancellation, elapsed time and actual server messages.
 window.ssBgCut=null;
@@ -3985,6 +4028,7 @@ const decodeBlob=async b=>{const u=URL.createObjectURL(b);try{const im=new Image
 window.ssComposeBackground=async (image, format, quality)=>{
  const w=image.naturalWidth||image.width,h=image.naturalHeight||image.height,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');
  try{const mode=$('ssBgMode').value;if(mode==='solid'||format==='image/jpeg'){g.fillStyle=$('ssBgColor').value;g.fillRect(0,0,w,h);}
+ if(palette14[mode]){const grad=g.createLinearGradient(0,0,w,h),cs=palette14[mode];cs.forEach((c,i)=>grad.addColorStop(i/(cs.length-1),c));g.fillStyle=grad;g.fillRect(0,0,w,h)}
  if(mode==='custom'){const f=$('ssBgImageFile').files[0];if(!f)throw Error('Choose a custom background image first.');if(f.size>35*1024*1024)throw Error('Background image must be under 35 MB.');const bg=await decodeBlob(f);const k=Math.max(w/bg.naturalWidth,h/bg.naturalHeight);g.drawImage(bg,(w-bg.naturalWidth*k)/2,(h-bg.naturalHeight*k)/2,bg.naturalWidth*k,bg.naturalHeight*k);}
  g.drawImage(image,0,0,w,h);const b=await new Promise(r=>c.toBlob(r,format,quality));if(!b||b.type!==format)throw Error('Export format unavailable. Choose PNG.');return b;
  }finally{c.width=c.height=1;}
@@ -4015,7 +4059,7 @@ $('proPhoto').addEventListener('change',()=>{progress.hidden=true;window.ssBgCut
 
 (()=>{const $=id=>document.getElementById(id),opts=$('ssBgOptions');$('ssBgModel').parentElement.id='ssBgModelLabel';
 const cards=document.createElement('div');cards.id='ssBgCards';const items=[['✦','Cloud AI'],['◇','Erase Brush'],['↶','Restore Brush'],['◐','Custom Color'],['▧','Custom Image'],['↓','Re-export cutout']];cards.innerHTML=items.map(([icon,label],i)=>`<button type="button" data-bgcard="${i}"><span class="ss-card-glyph" aria-hidden="true">${icon}</span><span>${label}</span></button>`).join('');opts.prepend(cards);
-cards.onclick=async e=>{const b=e.target.closest('[data-bgcard]');if(!b||b.disabled||!$('proCancel').disabled)return;const mode=$('ssBgMode');switch(+b.dataset.bgcard){case 0:$('proPhotoRun').click();break;case 1:await window.ssOpenBgBrush(true);break;case 2:await window.ssOpenBgBrush(false);break;case 3:case 4:mode.value=b.dataset.bgcard==='3'?'solid':'custom';mode.dispatchEvent(new Event('change',{bubbles:true}));$(mode.value==='solid'?'ssBgColorRow':'ssBgImageRow').scrollIntoView({block:'nearest'});break;case 5:try{const prev=window.ssBgCut;if(!prev||prev.file!==$('proPhoto').files[0])throw Error('Remove a background first, or use the manual brush.');const u=URL.createObjectURL(prev.cut);try{const im=new Image();im.src=u;await im.decode();const fmt=$('ssBgFormat').value,b=await window.ssComposeBackground(im,fmt,Number($('ssBgQuality').value)/100);if(prev!==window.ssBgCut||!$('proCancel').disabled||$('proPhotoMode').value!=='background')return;window.ssQuickImageResult(b,prev.file,'background.'+(fmt==='image/jpeg'?'jpg':fmt.split('/')[1]));$('proStatus').textContent='Ready to download · no extra AI request.';}finally{URL.revokeObjectURL(u)}}catch(err){$('proStatus').textContent=err.message}break;}};
+cards.onclick=async e=>{const b=e.target.closest('[data-bgcard]');if(!b||b.disabled||!$('proCancel').disabled)return;const mode=$('ssBgMode');switch(+b.dataset.bgcard){case 0:$('proPhotoRun').click();break;case 1:await window.ssOpenBgBrush(true);break;case 2:await window.ssOpenBgBrush(false);break;case 3:case 4:mode.value=b.dataset.bgcard==='3'?'solid':'custom';mode.dispatchEvent(new Event('change',{bubbles:true}));$(mode.value==='solid'?'ssBgColorRow':'ssBgImageRow').scrollIntoView({block:'nearest'});break;case 5:try{const choice14=mode.value;const prev=window.ssBgCut;if(!prev||prev.file!==$('proPhoto').files[0])throw Error('Remove a background first, or use the manual brush.');const u=URL.createObjectURL(prev.cut);try{const im=new Image();im.src=u;await im.decode();const fmt=$('ssBgFormat').value,b=await window.ssComposeBackground(im,fmt,Number($('ssBgQuality').value)/100);if(prev!==window.ssBgCut||!$('proCancel').disabled||$('proPhotoMode').value!=='background')return;if(choice14!==mode.value||prev!==window.ssBgCut)return;window.ssQuickImageResult(b,prev.file,'background.'+(fmt==='image/jpeg'?'jpg':fmt.split('/')[1]));$('proStatus').textContent='Ready to download · no extra AI request.';}finally{URL.revokeObjectURL(u)}}catch(err){$('proStatus').textContent=err.message}break;}};
 })();
 (()=>{const $=id=>document.getElementById(id),panel=$('panel-image'),input=$('proPhoto'),width=$('resizeWidth'),height=$('quickHeight'),lock=$('quickLockRatio'),host=$('quickImageControls');const ws=document.createElement('section');ws.id='ssResizeWorkspace';ws.hidden=true;ws.innerHTML=`<div class="resize-head"><strong>Crop & resize</strong><small id="ssResizeDimensions">Choose an image</small></div><div id="ssResizePresets">${['Original','Free','1:1','4:5','16:9','9:16'].map((a,i)=>`<button type="button" data-ratio="${a}" aria-pressed="${i===0}">${a}</button>`).join('')}</div><div id="ssResizeStage" hidden><img id="ssResizeSource" alt="Crop source"><div id="ssResizeRect">${['nw','ne','sw','se'].map(a=>`<button type="button" data-rh="${a}" aria-label="Resize crop ${a}"></button>`).join('')}</div></div><small>Drag the crop frame or its corners. Use presets for a fixed starting ratio.</small><label>Resize <output id="ssResizePercent">100%</output><input type="range" id="ssResizeSlider" min="5" max="200" value="100"></label><div id="ssResizeOutputWrap" hidden><div class="resize-head"><strong>Live output preview</strong><small id="ssResizeOutputMeta"></small></div><canvas id="ssResizeOutput"></canvas></div>`;host.prepend(ws);const img=$('ssResizeSource'),stage=$('ssResizeStage'),rectEl=$('ssResizeRect'),out=$('ssResizeOutput'),slider=$('ssResizeSlider');let rect={x:0,y:0,w:1,h:1},ready=false,url=null,drag=null,raf=0,serial=0;const active=()=>document.body.dataset.route==='tool'&&!panel.hidden&&$('proPhotoMode').value==='resize';const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));const cropDims=()=>[Math.max(1,Math.round(img.naturalWidth*rect.w)),Math.max(1,Math.round(img.naturalHeight*rect.h))];function mark(name){ws.querySelectorAll('[data-ratio]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ratio===name)))}function clear(){serial++;ready=false;drag=null;cancelAnimationFrame(raf);if(url)URL.revokeObjectURL(url);url=null;img.removeAttribute('src');stage.hidden=true;$('ssResizeOutputWrap').hidden=true;out.width=out.height=1;rect={x:0,y:0,w:1,h:1};slider.value=100;$('ssResizePercent').textContent='100%';$('ssResizeDimensions').textContent='Choose an image';mark('Original')}function updateOverlay(){Object.assign(rectEl.style,{left:rect.x*100+'%',top:rect.y*100+'%',width:rect.w*100+'%',height:rect.h*100+'%'})}function dimsFromScale(){if(!ready)return;const [cw,ch]=cropDims(),f=Math.min(+slider.value/100,8192/Math.max(cw,ch),Math.sqrt(20000000/(cw*ch)));width.value=Math.max(1,Math.round(cw*f));height.value=Math.max(1,Math.round(ch*f));height.disabled=lock.checked;refresh()}function render(){if(!ready||!active())return;updateOverlay();const [cw,ch]=cropDims(),w=Math.max(1,+width.value||cw),h=lock.checked?Math.max(1,Math.round(w*img.naturalHeight*rect.h/(img.naturalWidth*rect.w))):Math.max(1,+height.value||ch);if(lock.checked)height.value=h;$('ssResizeDimensions').textContent='Crop '+cw+' × '+ch;$('ssResizeOutputMeta').textContent=w+' × '+h+' px';$('ssResizePercent').textContent=Math.round(w/cw*100)+'%';const k=Math.min(1,520/Math.max(w,h));out.width=Math.max(1,Math.round(w*k));out.height=Math.max(1,Math.round(h*k));const g=out.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(img,rect.x*img.naturalWidth,rect.y*img.naturalHeight,rect.w*img.naturalWidth,rect.h*img.naturalHeight,0,0,out.width,out.height);window.ssClearQuickImageResult?.()}function refresh(){cancelAnimationFrame(raf);raf=requestAnimationFrame(render)}function load(){clear();if(!active())return;const f=input.files[0];if(!f)return;const id=serial;url=URL.createObjectURL(f);img.onload=()=>{if(id!==serial||!active())return;ready=true;stage.hidden=false;$('ssResizeOutputWrap').hidden=false;mark('Original');dimsFromScale()};img.src=url}function sync(){const on=active();ws.hidden=!on;if(!on){if(ready||url)clear();return}if(!url&&input.files[0])load()}input.addEventListener('change',()=>{if(active())load();else clear()});new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['data-route']});new MutationObserver(sync).observe(panel,{attributes:true,attributeFilter:['hidden']});document.querySelectorAll('.premium-tool').forEach(b=>b.addEventListener('click',sync));$('proPhotoMode').addEventListener('change',sync);slider.oninput=dimsFromScale;for(const el of [width,height,lock])el.addEventListener('input',()=>{if(ready&&active()){const [cw]=cropDims();slider.value=clamp(Math.round(+width.value/cw*100),5,200);refresh()}});lock.addEventListener('change',()=>{if(ready&&active())refresh()});ws.querySelectorAll('[data-ratio]').forEach(b=>b.onclick=()=>{if(!ready)return;const a=b.dataset.ratio;mark(a);if(a==='Original')rect={x:0,y:0,w:1,h:1};else if(a!=='Free'){const [rw,rh]=a.split(':').map(Number),r=rw/rh,src=img.naturalWidth/img.naturalHeight,w=Math.min(1,r/src),h=Math.min(1,src/r);rect={x:(1-w)/2,y:(1-h)/2,w,h}}dimsFromScale()});rectEl.onpointerdown=e=>{if(!ready||!$('proCancel').disabled)return;e.preventDefault();const b=stage.getBoundingClientRect();drag={id:e.pointerId,handle:e.target.dataset.rh||'move',startX:e.clientX,startY:e.clientY,rect:{...rect},bw:b.width,bh:b.height};rectEl.setPointerCapture(e.pointerId)};rectEl.onpointermove=e=>{if(drag?.id!==e.pointerId)return;const r=drag.rect,dx=(e.clientX-drag.startX)/drag.bw,dy=(e.clientY-drag.startY)/drag.bh,m=.05,h=drag.handle;if(h==='move'){rect={...r,x:clamp(r.x+dx,0,1-r.w),y:clamp(r.y+dy,0,1-r.h)}}else{let x=r.x,y=r.y,right=r.x+r.w,bottom=r.y+r.h;if(h.includes('w'))x=clamp(r.x+dx,0,right-m);else right=clamp(right+dx,x+m,1);if(h.includes('n'))y=clamp(r.y+dy,0,bottom-m);else bottom=clamp(bottom+dy,y+m,1);rect={x,y,w:right-x,h:bottom-y};mark('Free')}dimsFromScale()};for(const ev of ['pointerup','pointercancel','lostpointercapture'])rectEl.addEventListener(ev,()=>drag=null);window.ssResizeCrop=()=>active()&&ready?{...rect}:null;sync();})();
 
@@ -4343,29 +4387,29 @@ if(!window.ssFindTools)return;
 const {tools,openTool}=window.ssFindTools;
 const make=(tag,cls,html='')=>{const e=document.createElement(tag);e.className=cls;e.innerHTML=html;return e};
 const svg=p=>'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+p+'"/></svg>';
-const menu=make('details','preferences13','<summary aria-label="Account, theme and install">'+svg('M5 12h.2m6.8 0h.2M19 12h.2')+'</summary><div></div>');
-const actions=q('.nav-actions');actions.append(menu);
-menu.lastElementChild.append($('accountBtn'),$('themeToggleBtn'),$('installAppBtn'));
-document.addEventListener('click',e=>{if(!menu.contains(e.target)||e.target.closest('button'))menu.open=false},true);
-document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.open=false});
+const install=$('installAppBtn');$('faqSection').append(install);
+$('accountBtn').setAttribute('aria-label','Sign in or manage account');
 const search=make('div','search13 home-only-section','<label>'+svg('M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6')+'<input type="search" placeholder="Search tools, e.g. trim or OCR" aria-label="Search tools"></label><div hidden></div>');
-$('dropZone').before(search);
+const title=q('.premium-heading'),find=make('button','find14',svg('M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6'));
+find.setAttribute('aria-label','Search tools');find.setAttribute('aria-expanded','false');title.append(find);title.after(search);search.hidden=true;
+find.onclick=()=>{search.hidden=!search.hidden;find.setAttribute('aria-expanded',String(!search.hidden));if(!search.hidden)input.focus();else clear()};
 const input=search.querySelector('input'),results=search.lastElementChild;
 const docs={merge:'Merge PDF',split:'Split PDF',compress:'Compress PDF',ocr:'Scanned PDF OCR',repair:'Repair PDF',unlock:'Unlock PDF',lock:'Lock PDF',batch:'Batch split PDF',watermark:'Watermark PDF',organize:'Organize PDF',number:'PDF page numbers',imgpdf:'Images to PDF',pdfimg:'PDF to images',rotate:'Rotate PDF',remove:'Remove PDF pages',blank:'Insert blank PDF page',text:'Extract PDF text',reverse:'Reverse PDF pages',odd:'Odd or even PDF pages',docx:'PDF to Word (text)'};
 function clear(){results.hidden=true;input.value='';results.replaceChildren()}
 input.oninput=()=>{
  const words=input.value.toLowerCase().trim().split(/\s+/);results.replaceChildren();results.hidden=!words[0];if(results.hidden)return;
  const add=(label,desc,run)=>{if(!words.every(w=>(label+' '+desc).toLowerCase().includes(w)))return;
- const b=make('button','',label+' ↗');b.type='button';b.onclick=()=>{clear();run()};results.append(b)};
+ const b=make('button','',label+' ↗');b.type='button';b.onclick=()=>{clear();search.hidden=true;find.setAttribute('aria-expanded','false');run()};results.append(b)};
  for(const [k,name] of [['audio','Audio Studio'],['video','Video Studio'],['photo','AI Photo Studio'],['image','Image Studio']])add(name,'',()=>window.ssShowDirectory(k));
  Object.entries(tools).forEach(([k,t])=>add(t[0],t[1],()=>openTool(k)));
  Object.entries(docs).forEach(([k,label])=>add(label,'document',()=>location.href='/pdf-studio.html#'+k));
  if(!results.childElementCount)results.textContent='No tools found. Try “video” or “PDF”.';
 };
 input.onkeydown=e=>{if(e.key==='Escape')clear();if(e.key==='Enter')results.querySelector('button')?.click()};
-document.addEventListener('click',e=>{if(!search.contains(e.target))clear()});
+document.addEventListener('click',e=>{if(!search.contains(e.target)&&!find.contains(e.target)&&!search.hidden){clear();search.hidden=true;find.setAttribute('aria-expanded','false')}});
 const image=make('div','bento-card','<div><div class="bento-top"><div class="bento-icon">'+svg('M4 3h16q1 0 1 2v14q0 2-2 2H5q-2 0-2-2V5q0-2 1-2Zm0 14 5-5 4 4 3-3 5 5M16 8a1 1 0 1 1-2 0 1 1 0 1 1 2 0')+'</div></div><h3>Image Studio</h3><p>Resize, crop & compress</p></div><button class="bento-cta">Open studio ↗</button>');
 image.id='studioImage13';image.onclick=()=>window.ssShowDirectory('image');$('idleOverview').append(image);
+const shortcuts=make('div','short14 home-only-section','<button>'+svg('M4 4l16 16M4 20 20 4M8 6a3 3 0 1 1-6 0 3 3 0 1 1 6 0M8 18a3 3 0 1 1-6 0 3 3 0 1 1 6 0')+'MP3 Cutter</button><button>'+svg('M3 4h18v16H3zM9 8l6 4-6 4Z')+'Video to GIF</button>');$('idleOverview').after(shortcuts);shortcuts.firstElementChild.onclick=()=>openTool('cutter');shortcuts.lastElementChild.onclick=()=>openTool('gif');
 const heading=q('#aiPhotoStudio .ai-studio-heading');
 const photoMode=()=>{if(heading.lastChild)heading.lastChild.textContent=document.body.classList.contains('image-only')?' Image Studio':' AI Photo Studio'};
 new MutationObserver(photoMode).observe(document.body,{attributes:true,attributeFilter:['class']});
