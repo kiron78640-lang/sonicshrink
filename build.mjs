@@ -1,3 +1,4 @@
+import {runInNewContext} from 'node:vm';
 import {readFileSync, writeFileSync, mkdirSync, cpSync, existsSync, readdirSync, renameSync, mkdtempSync, rmSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {dirname} from 'node:path';
@@ -35,10 +36,49 @@ const font='node_modules/@fontsource/noto-sans-bengali/';
 copy(font+'files/noto-sans-bengali-bengali-700-normal.woff2','bengali.woff2');
 copy(font+'LICENSE','bengali-license.txt');
 const origin='https://weartrendora.com/';
-const pages=['', 'audio-compressor.html', 'mp3-cutter.html', 'video-compressor.html', 'video-to-gif.html', 'video-to-mp3.html', 'remove-background.html', 'image-compressor.html', 'ai-photo-editor.html', 'image-resizer.html', 'pdf-studio.html', 'image-upscaler.html'];
-writeFileSync(stage+'/robots.txt','User-agent: *\nAllow: /\n\nSitemap: '+origin+'sitemap.xml\n');
-writeFileSync(stage+'/sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+
-    pages.map(slug=>'  <url><loc>'+origin+slug+'</loc></url>\n').join('')+'</urlset>\n');
+const locales=['en','bn','hi','ta','te','mr','es','gu','kn','ml','pa','ur','fr','de','pt','ar','ru','ja','ko','zh','id','tr','x-default'];
+const env={window:{},location:{search:''},URLSearchParams};
+runInNewContext(read('studio-catalog.js'),env);
+const {tools,groups,batches,docs,studioRoutes,studios}=env.window.ssCatalog;
+const pages=['',...Object.values(studioRoutes),'pdf-studio.html'];
+const routes={};
+for(const slug of pages){
+    const html=read(slug||'index.html');
+    routes[slug]=[html.match(/<title>(.*?)<\/title>/)[1],html.match(/name="description" content="([^"]+)"/)[1]].map(x=>x.replaceAll('&amp;','&'));
+}
+for(const [key,ids] of Object.entries(groups)){
+    const name={audio:'Audio Studio',video:'Video Studio',image:'Image Studio',photo:'AI Photo Studio',more:'All tools'}[key];
+    routes['?studio='+key]=[name+' | SonicShrink',name+' — '+ids.map(id=>tools[id][0]).join(', ')+'.'];
+}
+for(const [id,[title,desc]] of Object.entries(tools)){
+    if(!studioRoutes[id]&&id!=='pdf')routes['?action='+id]=[title+' | SonicShrink',desc+' with SonicShrink.'];
+}
+for(const [group,ops] of Object.entries(batches))for(const [id,label] of Object.entries(ops)){
+    routes['?action=batch-'+id]=[label+' – '+group+' | SonicShrink',label+' for up to eight files. Download individual results or a ZIP from SonicShrink.'];
+}
+for(const [id,label] of Object.entries(docs)){
+    routes['pdf-studio.html?tool='+id]=[label+' | SonicShrink PDF Studio',label+' in SonicShrink PDF Studio. Select your files, review the options and download the result.'];
+}
+writeFileSync(stage+'/studio-catalog.js',read('studio-catalog.js')+'\nwindow.ssCatalog.routes='+JSON.stringify(routes)+';');
+const robots='User-agent: *\nAllow: /\n\nSitemap: '+origin+'sitemap.xml\n';
+const sitemap='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'+
+    Object.keys(routes).map(slug=>{
+        const base=origin+slug;
+        const links=locales.map(code=>{
+            const href=base+(code==='x-default'?'':(slug.includes('?')?'&amp;':'?')+'lang='+code);
+            return '    <xhtml:link rel="alternate" hreflang="'+code+'" href="'+href+'"/>';
+        });
+        return '  <url><loc>'+base+'</loc>\n'+links.join('\n')+'\n  </url>';
+    }).join('\n')+'\n</urlset>\n';
+writeFileSync(stage+'/robots.txt',robots);
+writeFileSync(stage+'/sitemap.xml',sitemap);
+if(process.argv.includes('--publish-seo')){
+    mkdirSync('public',{recursive:true});
+    for(const dir of ['public/','']){
+        writeFileSync(dir+'robots.txt',robots);
+        writeFileSync(dir+'sitemap.xml',sitemap);
+    }
+}
 writeFileSync(stage+'/background.html','<!doctype html><html lang="en"><head><title>Background Remover | SonicShrink</title><meta name="robots" content="noindex,follow"><link rel="canonical" href="'+origin+'remove-background.html"><meta http-equiv="refresh" content="0; url=/remove-background.html"></head><body><a href="/remove-background.html">Remove background</a></body></html>');
 for (const slug of pages) {
     const file = slug || 'index.html';
@@ -48,7 +88,7 @@ for (const slug of pages) {
         writeFileSync(stage+'/'+hash+'.css',css);
         return '<link rel="stylesheet" href="/'+hash+'.css">';
     });
-    const alternatives=['en','bn','hi','ta','te','mr','es','gu','kn','ml','pa','ur','fr','de','pt','ar','ru','ja','ko','zh','id','tr','x-default'].map(lang=>
+    const alternatives=locales.map(lang=>
         '<link rel="alternate" hreflang="'+lang+'" href="'+origin+slug+(lang==='x-default'?'':'?lang='+lang)+'">').join('\n');
     const questions=[
         ['How can I find a tool?', 'Open Shrinky and type the tool name. Select a suggestion to open it.'],
@@ -58,9 +98,23 @@ for (const slug of pages) {
         '@type':'Question',name,acceptedAnswer:{'@type':'Answer',text}
     }))};
     const faq='<details class="help-faq"><summary>Frequently asked questions</summary>'+questions.map(([q,a])=>'<strong>'+q+'</strong><p>'+a+'</p>').join('')+'</details>';
-    const page=html.replace('</head>',alternatives+'<script type="application/ld+json">'+JSON.stringify(schema)+'</script></head>')
+    let page=html.replace('</head>',alternatives+'<script type="application/ld+json">'+JSON.stringify(schema)+'</script></head>')
         .replace('"@type": "WebApplication"', '"@type": ["SoftwareApplication","WebApplication"]')
-        .replace('<footer',faq+'<footer');
+        .replace('<footer',faq+'<footer')
+        .replace(/<img (?![^>]*loading=)(?![^>]*brand.svg)/g,'<img loading="lazy" ');
+    // Reserve the final grid before the editor modules initialize.
+    if(!slug){
+        page=page.replace('<body data-ss-page','<body data-route="home" data-ss-page')
+            .replace(/(<section [^>]*id="idleOverview">)(.*?)<\/section>/s,(_,start,cards)=>{
+                let n=0;
+                const escape=text=>text.replaceAll('&','&amp;');
+                const initial=cards.replace(/<p>.*?<\/p>/g,()=>'<p>'+escape(studios[n++][2])+'</p>');
+                const hrefs=['/remove-background.html','/?action=product14','/pdf-studio.html?tool=ocr'];
+                const extras=studios.slice(n).map(([id,title,desc],i)=>
+                    '<a href="'+hrefs[i]+'" class="bento-card"><div class="bento-icon"></div><h3>'+title+'</h3><p>'+escape(desc)+'</p></a>');
+                return start+initial+extras.join('')+'</section>';
+            });
+    }
     writeFileSync(stage+'/'+file,page.replaceAll('https://cdn.jsdelivr.net/npm/','/vendor/'));
 }
 const pdfScript=read('pdf-studio.js').replaceAll('https://cdn.jsdelivr.net/npm/','/vendor/')

@@ -42,16 +42,7 @@ function icon(key){
 function home(){
     if($('ssSeoHead'))$('ssSeoGuide').before($('ssSeoHead'));
     const grid=$('idleOverview');
-    const studios=[
-        ['audio','Audio Studio','Compress, trim & vocals'],
-        ['video','Video Studio','Compress, Reels & GIF'],
-        ['image','Image Studio','Target KB & Passport'],
-        ['pdf','PDF Studio','Lock, OCR & compress'],
-        ['photo','AI Photo Studio','Artistic styles & restore'],
-        ['background','Remove Background','HD cutout & backdrops'],
-        ['product14','Product Studio','E-commerce scenes & shadows'],
-        ['ocr','Smart OCR','Bengali, Hindi & English']
-    ];
+    const studios=window.ssCatalog.studios;
     studios.forEach(([id,title,desc],i)=>{
         let card=grid.children[i];
         if(!card){
@@ -65,10 +56,13 @@ function home(){
     });
     const directory=$('studioDirectory');
     q('.directory-back',directory).textContent='‹ Back';
-    const more=make('details','home-more home-only-section');
-    more.append(make('summary','','Quick Tools'));
-    $('extra-tools').before(more);
-    more.append($('extra-tools'));
+    const more=$('extra-tools');
+    for(const tool of more.querySelectorAll('.premium-tool')){
+        const mark=q('.tool-mark',tool);
+        if(!mark)continue;
+        mark.classList.add('glass-icon');
+        mark.dataset.icon=tool.dataset.panel==='image'?'image':tool.dataset.panel==='video'?'video':'audio';
+    }
     const cutout=q('[data-mode=background]',more);
     // Keep the editor's launch target for existing deep links.
     cutout.hidden=true;
@@ -76,19 +70,14 @@ function home(){
     compress.href='/pdf-studio.html#compress';
     compress.append(icon('pdf'),make('span','','Compress PDF'));
     cutout.after(compress);
-    if(!localStorage.getItem('shrinkyHint')){
-        const tip=make('aside','shrinky-tip home-only-section');
-        const dismiss=button('×',()=>{
-            tip.remove();
-            localStorage.setItem('shrinkyHint','dismissed');
-        });
-        dismiss.setAttribute('aria-label','Dismiss');
-        tip.append(make('span','','Need help? Ask Shrinky AI'),dismiss);
-        q('.premium-heading').after(tip);
-    }
-    // Retain links, help and reviews without adding a second tool grid to home.
+    const reviews=q('.reviews-section');
     const links=q('.ss-seo-links');
-    if(links)more.append(links);
+    more.after($('faqSection'));
+    if(reviews)$('faqSection').after(reviews);
+    if(links)(reviews||$('faqSection')).after(links);
+    document.querySelectorAll('#miniDropWave rect').forEach((bar,i)=>{
+        bar.style.setProperty('--phase',(-i*.11)+'s');
+    });
 
 }
 
@@ -343,7 +332,7 @@ function pdf(){
         b.append(copy);
     }
     const update=()=>{
-        const k=location.hash.slice(1);
+        const k=document.body.dataset.pdfTool||location.hash.slice(1);
         const id=paths[k]?k:'pdf';
         q('#drop svg')?.remove();
         q('#drop .glass-icon')?.remove();
@@ -357,7 +346,10 @@ function footer(openChat){
     const foot=q('footer');
     const faq=q('.help-faq');
     const brand=make('div','glass-footer-brand');
-    brand.append(make('strong','','SonicShrink Pro'),make('span','','·  Compress · Create · Transform'));
+    const homeLink=make('a','brand');
+    homeLink.href='/';
+    homeLink.innerHTML='<span class="brand-logo"><img src="/brand.svg" width="30" height="30" alt=""></span>SonicShrink<b>PRO</b>';
+    brand.append(homeLink,make('span','','Compress · Create · Transform'));
     q('.footer-brand',foot)?.remove();
     if(document.documentElement.classList.contains('pdf-page'))foot.firstElementChild?.remove();
     const note=make('p','','Batch files auto-delete in 15 mins · Offline help with Shrinky · © 2026 SonicShrink');
@@ -369,7 +361,7 @@ function footer(openChat){
         $('help-faq').classList.add('help-faq');
         $('help-faq').append(...faq.querySelectorAll('strong,p'));
         faq.remove();
-    }else if(faq)foot.append(faq);
+    }else if(faq)foot.before(faq);
 }
 
 export function mountGlass(pill,openChat){
@@ -400,4 +392,67 @@ export function mountGlass(pill,openChat){
     new MutationObserver(route).observe(document.body,{attributes:true,attributeFilter:['data-route','class']});
     route();
     segments();
+}
+
+// The build uses this same route table for canonical and alternate URLs.
+export function syncMetadata(){
+    const routes=window.ssCatalog.routes;
+    if(!routes)return;
+    const base='https://weartrendora.com/';
+    const drawer=q('.ss-drawer');
+    const data=[...document.querySelectorAll('script[type="application/ld+json"]')].map(el=>[el,JSON.parse(el.textContent)]);
+    const crumb=make('script','');
+    crumb.type='application/ld+json';
+    document.head.append(crumb);
+    const routeTitle=make('h1','accessible-route-title');
+    routeTitle.hidden=true;
+    q('main').prepend(routeTitle);
+    let last;
+    function update(){
+        const pdf=document.documentElement.classList.contains('pdf-page');
+        const batch=drawer.open&&drawer.classList.contains('focused')&&drawer.dataset.operation;
+        const slug=batch?'?action=batch-'+batch:pdf&&document.body.classList.contains('pdf-focus')?
+            'pdf-studio.html?tool='+document.body.dataset.pdfTool:
+            location.pathname.slice(1)+location.search.replace(/[?&]lang=[^&]+/,'').replace(/^&/,'?');
+        const key=Object.hasOwn(routes,slug)?slug:pdf?'pdf-studio.html':'';
+        if(last===key)return;
+        last=key;
+        const [title,description]=routes[key];
+        const url=base+key;
+        document.title=title;
+        routeTitle.hidden=!key.startsWith('?action=')||!!batch;
+        routeTitle.textContent=title.split(' | ')[0];
+        q('link[rel=canonical]').href=url;
+        for(const el of document.querySelectorAll('link[hreflang]')){
+            el.href=url+(el.hreflang==='x-default'?'':(key.includes('?')?'&':'?')+'lang='+el.hreflang);
+        }
+        for(const [selector,value] of [
+            ['meta[property="og:title"],meta[name="twitter:title"]',title],
+            ['meta[name=description],meta[property="og:description"],meta[name="twitter:description"]',description],
+            ['meta[property="og:url"]',url]
+        ])document.querySelectorAll(selector).forEach(el=>el.content=value);
+        let breadcrumb=false;
+        const trail={'@type':'BreadcrumbList',itemListElement:[
+            {'@type':'ListItem',position:1,name:'SonicShrink',item:base},
+            {'@type':'ListItem',position:2,name:title.split(' | ')[0],item:url}
+        ]};
+        for(const [el,template] of data){
+            const schema=JSON.parse(JSON.stringify(template));
+            for(const part of schema['@graph']||[schema]){
+                if(part['@type']==='BreadcrumbList'){Object.assign(part,trail);breadcrumb=true}
+                if(/Application|WebPage/.test(String(part['@type'])))Object.assign(part,{name:title,description,url});
+            }
+            el.textContent=JSON.stringify(schema);
+        }
+        if(!breadcrumb&&key){
+            crumb.textContent=JSON.stringify({'@context':'https://schema.org',...trail});
+            document.head.append(crumb);
+        }else crumb.remove();
+    }
+    const observer=new MutationObserver(update);
+    observer.observe(document.body,{attributes:true,attributeFilter:['data-route','data-pdf-tool','class']});
+    observer.observe(drawer,{attributes:true,attributeFilter:['open','class','data-operation']});
+    window.addEventListener('popstate',update);
+    window.addEventListener('hashchange',update);
+    update();
 }
