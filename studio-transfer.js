@@ -1,0 +1,83 @@
+// Share the same host selection as the local/cloud media router in processing.js.
+export const api = sonicApiOrigin + '/v1';
+export const chunkThreshold = 8 * 1024**2;
+export async function request(url, options={}, timeout=90000) {
+    const controller=new AbortController();
+    const timer=setTimeout(()=>controller.abort(),timeout);
+    try { return await fetch(url,{...options,signal:controller.signal}); }
+    finally { clearTimeout(timer); }
+}
+
+export async function submit(file,op,target,{progress,waitIfPaused}) {
+    if (file.size < chunkThreshold) {
+        const form = new FormData();
+        form.append('file',file);
+        form.append('op',op);
+        if (target) form.append('target',target);
+        return request(api+'/jobs',{method:'POST',body:form});
+    }
+    const transfer = api.replace(/\/v1$/, '/transfer/');
+    const json = {'Content-Type':'application/json'};
+    const block = 4*1024*1024;
+    const storageKey = 'upload:'+JSON.stringify([file.name,file.size,file.lastModified,op,target]);
+    const previous = JSON.parse(sessionStorage.getItem(storageKey) || 'null');
+    let token = previous?.token;
+    let offset = 0;
+    const hashes = previous?.hashes || [];
+    async function digest(chunk) {
+        const bytes = await crypto.subtle.digest('SHA-256',await chunk.arrayBuffer());
+        return Array.from(new Uint8Array(bytes)).join('.');
+    }
+    if (token) {
+        const status=await request(transfer+'status',{headers:{'X-Sonic-Transfer':token},cache:'no-store'});
+        if (status.ok) {
+            offset=file.size-(await status.json()).remaining;
+            // Reselecting another file with matching metadata must never mix two inputs.
+            for (let position=0;position<offset;position+=block) {
+                const actual=await digest(file.slice(position,position+block));
+                if (hashes[position/block] !== actual) {
+                    await request(transfer+'cancel',{method:'POST',headers:{'X-Sonic-Transfer':token}});
+                    token=null;
+                    break;
+                }
+            }
+        } else if (status.status===409) token=null;
+        else throw Error('Cannot resume transfer');
+    }
+    if (!token) {
+        offset=0;
+        hashes.length=0;
+        const init = await request(transfer+'start',{method:'POST',headers:json,
+            body:JSON.stringify({endpoint:'/v1/jobs',sizes:[file.size]})});
+        if (!init.ok) return init;
+        const session = await init.json();
+        if (session.block !== block || !/^[a-f0-9]{64}$/.test(session.token)) throw Error('Invalid session');
+        token=session.token;
+    }
+    const headers={'X-Sonic-Transfer':token};
+    for (;offset<file.size;offset+=block) {
+        await waitIfPaused();
+        const chunk=file.slice(offset,offset+block);
+        hashes[offset/block]=await digest(chunk);
+        sessionStorage.setItem(storageKey,JSON.stringify({token,hashes}));
+        for (let attempt=0;attempt<3;attempt++) {
+            try {
+                const part=await request(transfer+'part',{method:'POST',body:chunk,
+                    headers:{...headers,'Content-Type':'application/octet-stream','X-Sonic-Index':'0','X-Sonic-Offset':String(offset)}});
+                if (part.ok) break;
+            } catch { /* The server may have received the part even if the response was lost. */ }
+            await new Promise(resolve=>setTimeout(resolve,1000*(attempt+1)));
+            const status=await request(transfer+'status',{headers,cache:'no-store'}).catch(()=>null);
+            if (status?.ok) {
+                const {remaining}=await status.json();
+                if (remaining===file.size-offset-chunk.size) break;
+                if (remaining!==file.size-offset) throw Error('Offset mismatch');
+            }
+            if (attempt===2) throw Error('Upload interrupted');
+        }
+        progress((offset+chunk.size)/file.size);
+    }
+    const response=await request(api+'/jobs',{method:'POST',headers:{...headers,...json},body:JSON.stringify({op,target})});
+    if (response.ok) sessionStorage.removeItem(storageKey);
+    return response;
+}

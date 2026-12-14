@@ -1,6 +1,9 @@
 {
   "name":"SonicShrink Pro",
   "short_name":"SonicShrink",
+  "id":"/",
+  "scope":"/",
+  "description":"Audio, video, image, AI and PDF tools with local editing and optional cloud processing.",
   "start_url":"/",
   "display":"standalone",
   "background_color":"#f6f5fd",

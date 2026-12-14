@@ -1,5 +1,7 @@
 """Smoke test the built site using Playwright and installed Chromium."""
+import json
 import re
+from zipfile import ZipFile
 import shutil
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -7,6 +9,159 @@ from pathlib import Path
 from threading import Thread
 
 from playwright.sync_api import sync_playwright
+
+
+def check_pages(page, root, paths):
+    titles, descriptions = set(), set()
+    for path in paths:
+        assert page.goto(root + path, wait_until="domcontentloaded").ok
+        assert page.url == root + path
+        assert page.locator("h1:visible").count() == 1, path
+        assert page.locator(".ss-jobs").is_visible()
+        assert page.locator('link[rel=canonical]').get_attribute("href") == "https://weartrendora.com/" + path
+        assert page.locator('link[rel=manifest]').get_attribute('href') == "/manifest.json"
+        assert page.locator('link[rel=apple-touch-icon]').count() == 1
+        for key in ["description", "robots", "twitter:title", "twitter:description", "twitter:card"]:
+            assert page.locator(f'meta[name="{key}"]').get_attribute("content")
+        for key in ["title", "description", "image", "url", "type"]:
+            assert page.locator(f'meta[property="og:{key}"]').get_attribute("content")
+        data = page.locator('script[type="application/ld+json"]').all_text_contents()
+        assert any(json.loads(item).get("@type") == "WebApplication" for item in data)
+        titles.add(page.title())
+        descriptions.add(page.locator('meta[name=description]').get_attribute('content'))
+        if path and path != "pdf-studio.html":
+            assert page.locator('.batch-shortcuts button').first.is_visible(), path
+    assert len(titles) == len(descriptions) == len(paths)
+    assert Path("site-dist/sitemap.xml").read_bytes() == Path("sitemap.xml").read_bytes()
+    assert "Sitemap: https://weartrendora.com/sitemap.xml" in Path("site-dist/robots.txt").read_text()
+    for icon in json.loads(Path("site-dist/manifest.json").read_text())["icons"]:
+        assert (Path("site-dist") / icon["src"].lstrip("/")).is_file()
+
+
+def check_layout(page, root):
+    for path in ["", "pdf-studio.html"]:
+        page.goto(root + path)
+        for width in [320, 375, 412, 768, 820, 1024, 1280]:
+            page.set_viewport_size({"width": width, "height": 844})
+            assert page.evaluate("""() => {
+                const controls = document.querySelector('.nav-actions,.top-links');
+                const nav = document.querySelector('.premium-nav');
+                return controls.getBoundingClientRect().right <= innerWidth &&
+                    document.documentElement.scrollWidth <= innerWidth &&
+                    (innerWidth > 768 || nav.offsetHeight >= 44 &&
+                     nav.innerText.trim().split(/\\s+/).join(' ') === 'Home Audio Video Photo More');
+            }"""), (path, width)
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.locator(".pdf-mnav a").nth(1).click()
+    page.wait_for_url(root + "?studio=audio")
+    page.locator("[data-tool-key=audio]").click()
+    page.wait_for_url(root + "audio-compressor.html")
+    page.locator("#backHomeBtn").click()
+    page.wait_for_url(root + "?studio=audio")
+
+
+def check_batches(page, root):
+    studios = {
+        "audio": "mp3 wav m4a flac ogg voice podcast boost bass silence",
+        "video": "mp4 mute square rotate thumbnail portrait target",
+        "image": "jpg png avif webp passport signature scan",
+        "photo": "cutout txt srt jpg png avif webp passport signature scan",
+    }
+    requests = []
+    catalogue = [op for ops in studios.values() for op in ops.split() if op != 'srt']
+    uploads = []
+    offsets = []
+
+    def server(route):
+        req = route.request
+        path = req.url.split(":3100/")[1]
+        requests.append(path)
+        if path == "v1/tools":
+            if requests.count(path) == 1:
+                return route.abort()
+            return route.fulfill(json=catalogue)
+        if path == "transfer/status":
+            return route.fulfill(json={"remaining": 4194304})
+        if path == "transfer/part":
+            offsets.append(req.headers["x-sonic-offset"])
+            return route.fulfill(status=204)
+        if path == "v1/jobs":
+            uploads.append(req.post_data_buffer)
+            if len(uploads) == 2:
+                return route.fulfill(status=503)
+            return route.fulfill(json={"id":str(len(uploads))*64, "state":"queued", "position":1})
+        if path.endswith("/download"):
+            return route.fulfill(body=b"converted", headers={"Content-Length":"9"})
+        if req.method == "DELETE":
+            return route.fulfill(status=204)
+        return route.fulfill(json={"state":"done", "filename":"sonicshrink.jpg", "percent":100})
+
+    page.route("http://127.0.0.1:3100/**", server)
+    for name, ops in studios.items():
+        page.goto(root + "?studio=" + name)
+        actual = page.locator('[data-operation]').evaluate_all('els=>els.map(e=>e.dataset.operation)')
+        assert sorted(actual) == sorted(ops.split()), name
+    page.locator('[data-operation=srt]').click()
+    page.locator("#batch-retry").click()
+    page.locator("#batch-notice").wait_for()
+    assert page.locator("#batch-source").is_disabled()
+    page.keyboard.press("Escape")
+    page.goto(root + "?studio=video")
+    page.locator("[data-operation=target]").click()
+    page.locator("#batch-target").wait_for()
+    assert page.locator("#batch-target").evaluate("e=>e.required && !e.validity.valid")
+    page.goto(root + "studio.html")
+    page.wait_for_url(root + "?studio=image")
+    page.locator("[data-operation=jpg]").click()
+    page.locator("#batch-target").fill("75")
+    file = {"name": "demo.png", "mimeType":"image/png", "buffer":Path("icon-192.png").read_bytes()}
+    page.locator("#batch-source").set_input_files([file]*9)
+    assert page.locator("#batch-run").is_disabled()
+    page.locator("#batch-source").set_input_files([file])
+    page.locator("#batch-drop").evaluate("""el=>{
+        const data = new DataTransfer();
+        data.items.add(new File(['sample'],'second.png',{type:'image/png'}));
+        el.dispatchEvent(new DragEvent('drop',{dataTransfer:data}));
+    }""")
+    assert page.locator("#batch-files .batch-row").count() == 2
+    page.locator("#batch-run").click()
+    page.locator("#batch-notice").wait_for()
+    assert page.locator("#batch-files .batch-row").count() == 1
+    page.locator("#batch-run").click()
+    page.locator("#batch-bundle").wait_for()
+    assert len(uploads) == 3 and b'75' in uploads[0] and b'second.png' in uploads[2]
+    with page.expect_download() as download:
+        page.locator("#batch-bundle").click()
+    with ZipFile(download.value.path()) as archive:
+        assert len(archive.namelist()) == 2
+        assert all(archive.read(item) == b'converted' for item in archive.namelist())
+    page.goto(root + "pdf-studio.html")
+    page.locator(".ss-jobs").click()
+    page.locator("#batch-bundle").wait_for()
+    page.goto(root + "?studio=audio")
+    page.locator("[data-operation=mp3]").click()
+    page.locator("#batch-source").wait_for(state="attached")
+    page.locator("#batch-form").wait_for()
+    # Resume a previously acknowledged 4 MiB block. File hashes must match.
+    page.evaluate("""async () => {
+        const block = new Uint8Array(4194304);
+        const digest = new Uint8Array(await crypto.subtle.digest('SHA-256',block));
+        const file = new File([block,block],'voice.wav',{type:'audio/wav',lastModified:1});
+        const key = 'upload:'+JSON.stringify([file.name,file.size,file.lastModified,'mp3','']);
+        sessionStorage.setItem(key,JSON.stringify({token:'a'.repeat(64),hashes:[Array.from(digest).join('.')]}));
+        const data = new DataTransfer();
+        data.items.add(file);
+        const input = document.getElementById('batch-source');
+        input.files = data.files;
+        input.dispatchEvent(new Event('change'));
+    }""")
+    page.locator("#batch-run").click()
+    page.locator("#batch-jobs button").first.wait_for()
+    assert offsets == ["4194304"]
+    page.locator("#batch-jobs button").first.click()
+    page.locator("#batch-jobs button").first.wait_for(state="detached")
+    assert page.locator("#batch-jobs article").count() == 2
+    page.evaluate("sessionStorage.clear()")
 
 
 def run():
@@ -22,9 +177,9 @@ def run():
         page.route("https://**", lambda route: route.abort())
         paths = re.findall(r"<loc>https://weartrendora.com/(.*?)</loc>", Path("sitemap.xml").read_text())
         assert paths
-        for path in paths:
-            assert page.goto(root + path, wait_until="domcontentloaded").ok
-            assert page.url == root + path
+        check_pages(page, root, paths)
+        check_layout(page, root)
+        check_batches(page, root)
         page.goto(root + "audio-compressor.html")
         page.locator("#backHomeBtn").click()
         page.wait_for_url(root)
@@ -38,12 +193,25 @@ def run():
         page.context.set_offline(True)
         page.reload()
         assert page.locator("#resizeWidth").is_visible()
+        # Verify the packaged fonts can actually be decoded without network access.
+        assert page.evaluate("""async () => {
+            const faces = await Promise.all([
+                document.fonts.load('400 16px Inter', 'Audio'),
+                document.fonts.load('700 16px "Plus Jakarta Sans"', 'Studio'),
+                document.fonts.load('700 16px "Noto Sans Bengali"', 'বাংলা')
+            ]);
+            return faces.every(group => group.length && group.every(face => face.status === 'loaded'));
+        }""")
         decision = page.evaluate("ssHybrid.suggest([{size:1000}], 'audio', 90, true, {seconds:10000})")
         assert not decision["cloud"]
+        page.goto(root + "?studio=video")
+        assert page.locator("[data-operation=portrait]").is_visible()
+        page.goto(root + "pdf-studio.html")
+        assert page.locator("#run").is_visible()
         assert not errors, errors
         browser.close()
     server.shutdown()
-    print(f"Passed {len(paths)} routes, home navigation, PDF hash, offline cache and routing.")
+    print(f"Passed {len(paths)} routes, SEO, responsive navigation, batch retry, resume, ZIP, PDF and offline cache.")
 
 
 if __name__ == "__main__":

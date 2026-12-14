@@ -1,7 +1,5 @@
-'use strict';
-const api = location.hostname === '127.0.0.1' || location.hostname === 'localhost'
-    ? 'http://127.0.0.1:3100/v1' : 'https://api.weartrendora.com/v1';
-const el = id => document.getElementById(id);
+import {api, request, submit, chunkThreshold} from './studio-transfer.js';
+
 const groups = {
     Image:{jpg:'JPEG · target KB',png:'PNG',webp:'WebP',avif:'AVIF',
         passport:'Passport crop · 413 × 531', signature:'Signature · 600 × 200',scan:'Document cleanup'},
@@ -11,97 +9,392 @@ const groups = {
         portrait:'Shorts · 9:16',rotate:'Rotate 90°',thumbnail:'Thumbnail · JPG'},
     AI:{srt:'Auto subtitles · SRT',txt:'Transcription · TXT',cutout:'Remove background'}
 };
-let group = 'Image';
+
+const el = id => document.getElementById('batch-'+id);
+function node(tag, text, cls) {
+    const item = document.createElement(tag);
+    if (text) item.textContent = text;
+    if (cls) item.className = cls;
+    return item;
+}
+function button(text, handler, cls) {
+    const item = node('button', text, cls);
+    item.type = 'button';
+    item.onclick = handler;
+    return item;
+}
+const jobsButton = document.querySelector('.ss-jobs');
+const drawer = node('dialog', '', 'ss-drawer');
+drawer.setAttribute('aria-labelledby','batch-heading');
+drawer.innerHTML = `
+    <div class="batch-top">
+        <h2 id="batch-heading"></h2>
+        <button id="batch-language" type="button"></button>
+        <button id="batch-close" aria-label="Close drawer" type="button">×</button>
+    </div>
+    <div class="batch-tabs">
+        <button type="button" id="batch-edit"></button>
+        <button type="button" id="batch-history"></button>
+    </div>
+    <div id="batch-loading" role="status" aria-label="Checking tools" hidden><i></i><i></i><i></i></div>
+    <div id="batch-network" class="batch-alert" hidden>
+        <p role="alert" id="batch-problem"></p><button type="button" id="batch-retry"></button>
+    </div>
+    <form id="batch-form" hidden>
+        <label for="batch-tool" id="batch-toolLabel"></label>
+        <select id="batch-tool"></select>
+        <label id="batch-targetLabel" for="batch-target"></label>
+        <input id="batch-target" type="number" min="1" max="512" step="1" inputmode="numeric" placeholder="1–512">
+        <label id="batch-drop">
+            <input id="batch-source" multiple type="file">
+            <svg width="29" height="29" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></svg>
+            <strong id="batch-choose"></strong><small id="batch-types"></small>
+        </label>
+        <div id="batch-files"></div>
+        <p id="batch-info"></p>
+        <div id="batch-notice" class="batch-alert" role="alert"></div>
+        <div id="batch-progress" hidden><p role="status"></p><div class="batch-track"><i></i></div></div>
+        <button type="button" id="batch-pause" hidden></button>
+        <button type="submit" class="batch-primary" id="batch-run"></button>
+    </form>
+    <section id="batch-results" hidden>
+        <p id="batch-expiry"></p>
+        <div id="batch-jobs"></div>
+        <p id="batch-empty"></p>
+        <p class="batch-alert" role="alert" id="batch-zipError"></p>
+        <button type="button" id="batch-bundle" class="batch-primary" hidden></button>
+    </section>`;
+document.body.append(drawer);
+const toast = node('div','','batch-toast');
+toast.setAttribute('role','status');
+let toastTimer;
+function announce(message) {
+    (drawer.open ? drawer : document.body).append(toast);
+    toast.textContent = message;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(()=>toast.remove(),4000);
+}
+
 let bn = localStorage.getItem('studioLanguage') === 'bn';
 const t = (en, bengali) => bn ? bengali : en;
+let group, op, available, loading=false, uploading=false, paused=false, failed=false;
+let files=[];
+const previewURLs = new Set();
 const completed = new Map();
-const saved = JSON.parse(sessionStorage.getItem('studioJobs') || '[]');
-function describe() {
-    const op = el('tool').value;
-    const size = op==='target';
-    const jpeg = ['jpg','signature','passport','scan'].includes(op);
-    el('targetLabel').hidden = el('target').hidden = !(size || jpeg);
-    el('targetLabel').textContent = size ? t('Approximate size (MiB)','আনুমানিক সাইজ (MiB)') : t('Maximum size (KiB, optional)','সর্বোচ্চ সাইজ (KiB, ঐচ্ছিক)');
-    el('target').max = 512;
-    el('target').required = size;
-    el('source').accept = group==='Image'||op==='cutout' ? 'image/jpeg,image/png,image/webp,image/avif' :
-        group==='Video' ? 'video/*' : 'audio/*,video/*';
-    el('info').textContent = t('Each file is uploaded to SonicShrink. Up to 8 files, up to 512 MiB each. Results expire after 15 minutes.',
-        'প্রতিটি ফাইল SonicShrink সার্ভারে যাবে। সর্বোচ্চ ৮টি ফাইল, প্রতিটি সর্বোচ্চ ৫১২ MiB। ফলাফল ১৫ মিনিট থাকবে।');
-    el('run').disabled = !el('source').files.length;
+const records = new Map();
+const form=el('form'), source=el('source'), target=el('target'), tools=el('tool');
+
+function showJobs(history) {
+    el('edit').hidden=!group;
+    el('edit').setAttribute('aria-pressed',String(!history));
+    el('history').setAttribute('aria-pressed',String(history));
+    el('history').parentElement.hidden=!group;
+    el('results').hidden=!history;
+    form.hidden=history || !available;
+    el('loading').hidden=history || !loading;
+    el('network').hidden=history || loading || !!available;
+    el('heading').textContent=history ? t('My jobs','আমার কাজ') : group+t(' tools',' টুল');
+    if (!drawer.open) drawer.showModal();
+    drawer.scrollTop=0;
 }
-function render() {
-    document.documentElement.lang = bn ? 'bn' : 'en';
-    el('language').textContent = t('বাংলা','English');
-    el('title').textContent = t('Conversion Studio','কনভার্সন স্টুডিও');
+function labels() {
+    drawer.lang=bn?'bn':'en';
+    el('language').textContent=t('বাংলা','English');
+    el('close').ariaLabel=t('Close drawer','বন্ধ করুন');
+    el('edit').textContent=t('Batch','ব্যাচ');
+    el('history').textContent=t('My jobs','আমার কাজ');
+    el('expiry').textContent=t('Results stay available for 15 minutes in this tab.','এই ট্যাবে ফলাফল ১৫ মিনিট থাকবে।');
+    el('empty').textContent=t('No jobs yet. Choose a batch tool in a studio to get started.','কোনো কাজ নেই। স্টুডিও থেকে একটি ব্যাচ টুল বেছে নিন।');
     el('bundle').textContent=t('Download ZIP','ZIP ডাউনলোড');
-    el('history').textContent = t('My jobs','আমার কাজ');
-    el('toolLabel').textContent = t('Tool','টুল');
-    el('sourceLabel').textContent = t('Choose files','ফাইল বাছুন');
-    el('run').textContent = t('Upload & process','আপলোড করে শুরু করুন');
-    el('tabs').replaceChildren();
-    for (const name of Object.keys(groups)) {
-        const button = document.createElement('button');
-        button.textContent = t(name,{Audio:'অডিও',Video:'ভিডিও',Image:'ছবি',AI:'এআই'}[name]);
-        button.setAttribute('aria-pressed',name===group);
-        button.onclick = () => {
-            group=name;
-            el('source').value='';
-            el('notice').textContent='';
-            render();
-        };
-        el('tabs').append(button);
+    el('problem').textContent=t('Couldn’t reach the tools server. Check your connection.','সার্ভারের সাথে সংযোগ হয়নি। ইন্টারনেট দেখুন।');
+    el('retry').textContent=t('Retry','আবার চেষ্টা করুন');
+    el('toolLabel').textContent=t('Tool','টুল');
+    el('choose').textContent=t('Choose files or drop here','ফাইল বাছুন বা এখানে ফেলুন');
+    el('info').textContent=t('SonicShrink processes these files on the server. Up to 8 files, 512 MiB each. Results expire in 15 minutes.','ফাইল সার্ভারে যাবে। সর্বোচ্চ ৮টি, প্রতিটি ৫১২ MiB পর্যন্ত। ফলাফল ১৫ মিনিট থাকবে।');
+    el('pause').textContent=paused?t('Resume within 3 min','৩ মিনিটের মধ্যে চালু করুন'):t('Pause','বিরতি');
+    el('run').textContent=uploading?t('Uploading…','আপলোড হচ্ছে…'):failed?t('Retry remaining files','বাকি ফাইলে আবার চেষ্টা করুন'):t('Upload & process','আপলোড করে শুরু করুন');
+}
+function configure() {
+    const image=group==='Image'||op==='cutout';
+    const video=group==='Video';
+    const required=op==='target';
+    const sized=required||['jpg','passport','signature','scan'].includes(op);
+    target.hidden=el('targetLabel').hidden=!sized;
+    target.required=required;
+    target.disabled=!sized || uploading;
+    el('targetLabel').textContent=required?t('Approximate size per file (MiB)','প্রতি ফাইলের আনুমানিক সাইজ (MiB)'):t('Maximum per file (KiB, optional)','প্রতি ফাইলের সর্বোচ্চ সাইজ (KiB, ঐচ্ছিক)');
+    source.accept=image?'image/jpeg,image/png,image/webp,image/avif':video?'video/*':'audio/*,video/*';
+    el('types').textContent=image?'JPG · PNG · WebP · AVIF':video?t('Video files','ভিডিও ফাইল'):t('Audio or video','অডিও বা ভিডিও');
+    const enabled=available?.includes(op);
+    if (!enabled) el('notice').textContent=t('This tool is unavailable on the server. Choose another tool.','টুলটি এখন সার্ভারে নেই। অন্য টুল বাছুন।');
+    tools.disabled=uploading;
+    source.disabled=uploading || !enabled;
+    el('run').disabled=source.disabled || !files.length;
+    el('progress').hidden=!uploading;
+    labels();
+}
+function choose(next) {
+    if (next!==op) {
+        op=next;
+        target.value='';
+        files=[];
+        failed=false;
+        el('notice').textContent='';
     }
-    const selected = el('tool').value;
-    el('tool').replaceChildren(...Object.entries(groups[group]).map(([id,label]) => new Option(label,id)));
-    if (Object.hasOwn(groups[group],selected)) el('tool').value=selected;
-    describe();
+    tools.replaceChildren(...Object.entries(groups[group]).map(([id,label])=>{
+        const enabled=available.includes(id);
+        const option=new Option(label+(enabled?'':t(' · offline',' · অনুপলব্ধ')),id);
+        option.disabled=!enabled;
+        return option;
+    }));
+    tools.value=op;
+    previews();
 }
+async function loadTools() {
+    loading=true;
+    available=null;
+    showJobs(false);
+    try {
+        const response=await request(api+'/tools',{cache:'no-store'},12000);
+        if (!response.ok) throw Error();
+        const ids=await response.json();
+        if (!Array.isArray(ids)) throw Error();
+        available=ids;
+        el('notice').textContent='';
+        choose(op);
+    } catch {
+        available=null;
+    } finally {
+        loading=false;
+        if (drawer.open && el('results').hidden) showJobs(false);
+    }
+}
+function openTool(name,id) {
+    if (uploading) return showJobs(false);
+    group=name;
+    if (op!==id) {
+        files=[];
+        target.value='';
+        failed=false;
+        op=id;
+        previews();
+    }
+    if (loading) return showJobs(false);
+    loadTools();
+}
+tools.onchange=()=>choose(tools.value);
+el('retry').onclick=loadTools;
+el('close').onclick=()=>drawer.close();
+jobsButton.onclick=el('history').onclick=()=>showJobs(true);
+el('edit').onclick=()=>showJobs(false);
+el('language').onclick=()=>{
+    bn=!bn;
+    localStorage.setItem('studioLanguage',bn?'bn':'en');
+    labels();
+    if (available) choose(op);
+    showJobs(!el('results').hidden);
+};
+labels();
+
+function previews() {
+    const list=el('files');
+    list.replaceChildren();
+    previewURLs.forEach(url=>URL.revokeObjectURL(url));
+    previewURLs.clear();
+    files.forEach((file,i)=>{
+        const row=node('div','','batch-row');
+        const name=node('strong',file.name);
+        const ext=file.name.split('.').pop().slice(0,8).toUpperCase();
+        const size=file.size>=1048576?(file.size/1048576).toFixed(1)+' MiB':Math.ceil(file.size/1024)+' KiB';
+        if (file.type.startsWith('image/') && file.size<=8*1024**2) {
+            const thumb=node('img');
+            thumb.width=thumb.height=44;
+            thumb.alt='';
+            thumb.decoding='async';
+            thumb.src=URL.createObjectURL(file);
+            thumb.onerror=()=>thumb.remove();
+            previewURLs.add(thumb.src);
+            row.append(thumb);
+        }
+        const details=node('div');
+        details.append(name,node('small',ext+' · '+size,'batch-tag'));
+        row.append(details);
+        if (!uploading) {
+            const remove=button('×',()=>{files.splice(i,1);previews();});
+            remove.setAttribute('aria-label',t('Remove ','সরান ')+file.name);
+            row.append(remove);
+        }
+        list.append(row);
+    });
+    configure();
+}
+function addFiles(selection) {
+    if (source.disabled || !selection.length) return;
+    const next=files.concat(Array.from(selection));
+    source.value='';
+    if (next.length>8 || next.some(f=>!f.size || f.size>512*1024**2)) {
+        el('notice').textContent=t('Choose up to eight non-empty files, at most 512 MiB each.','৮টি পর্যন্ত ফাইল বাছুন। খালি ফাইল বা ৫১২ MiB-এর বেশি নয়।');
+        return;
+    }
+    const accepted=source.accept.split(',');
+    if (next.some(f=>f.type && !accepted.some(a=>a.endsWith('/*')?f.type.startsWith(a.slice(0,-1)):f.type===a))) {
+        el('notice').textContent=t('Unsupported file type. Choose ','ফাইলের ধরন মিলছে না। বাছুন ')+el('types').textContent;
+        return;
+    }
+    el('notice').textContent='';
+    files=next;
+    previews();
+}
+source.onchange=()=>addFiles(source.files);
+const drop=el('drop');
+drop.ondragover=event=>{event.preventDefault();drop.classList.add('over');};
+drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=event=>{
+    event.preventDefault();
+    drop.classList.remove('over');
+    addFiles(event.dataTransfer.files);
+};
+
+el('pause').onclick=()=>{paused=!paused;labels();};
+form.onsubmit=async event=>{
+    event.preventDefault();
+    if (el('run').disabled) return;
+    uploading=true;
+    failed=false;
+    el('notice').textContent='';
+    const total=files.length;
+    previews();
+    try {
+        // Remove an input only after receiving its job ID. Retry never repeats accepted jobs.
+        while (files.length) {
+            const file=files[0], index=total-files.length;
+            const large=file.size>=chunkThreshold;
+            el('pause').hidden=!large;
+            const progress=fraction=>{
+                el('progress').querySelector('p').textContent=(index+1)+' / '+total+' · '+file.name+' · '+Math.round(100*fraction)+'%';
+                el('progress').querySelector('i').style.transform='scaleX('+((index+fraction)/total)+')';
+            };
+            progress(0);
+            const response=await submit(file,op,target.hidden?'':target.value,{
+                progress, async waitIfPaused() {
+                    while (paused) await new Promise(resolve=>setTimeout(resolve,250));
+                }
+            });
+            if (!response.ok) throw Error('HTTP '+response.status);
+            const job=await response.json();
+            if (!validId(job.id)) throw Error();
+            files.shift();
+            track({id:job.id,name:file.name,op},job);
+            previews();
+        }
+        showJobs(true);
+    } catch (error) {
+        failed=true;
+        const reason=/^HTTP \d+$/.test(error.message)?' ('+error.message+')':'';
+        el('notice').textContent=t('Upload interrupted. Check My jobs before retrying.','আপলোড থেমেছে। আবার চেষ্টা করার আগে আমার কাজ দেখুন।')+reason;
+        showJobs(false);
+    } finally {
+        uploading=paused=false;
+        el('pause').hidden=true;
+        previews();
+    }
+};
+
+// Keep opaque job IDs and display names in this tab only. Never cache uploaded bytes.
+const validId=id=>typeof id==='string' && /^[a-f0-9]{64}$/.test(id);
 function remember() {
-    sessionStorage.setItem('studioJobs',JSON.stringify(saved.slice(-30)));
+    el('empty').hidden=!!records.size;
+    el('bundle').hidden=completed.size<2;
+    jobsButton.classList.toggle('has-jobs',!!records.size);
+    try { sessionStorage.setItem('studioJobs',JSON.stringify([...records.values()].slice(-30))); }
+    catch { /* Downloads still work in memory if storage is restricted. */ }
 }
-async function monitor(record) {
-    const row=document.createElement('article');
-    const status=document.createElement('span');
-    const cancel=document.createElement('button');
-    const url=api+'/jobs/'+record.id;
-    row.append(status,cancel);
+function track(record,initial) {
+    const {id,name}=record;
+    if (!validId(id)||records.has(id)) return;
+    const url=api+'/jobs/'+id;
+    const row=node('article','','batch-row');
+    const detail=node('div'), status=node('small'), meter=node('div','','batch-track');
+    const fill=node('i');
+    meter.append(fill);
+    detail.append(node('strong',name),status,meter);
+    const action=button(t('Cancel','বাতিল'),cancel);
+    action.setAttribute('aria-label',action.textContent+' '+name);
+    row.append(detail,action);
     el('jobs').prepend(row);
-    cancel.textContent=t('Cancel','বাতিল');
-    cancel.onclick=async()=>{
+    records.set(id,record);
+    remember();
+    let timer, failures=0;
+    function forget() {
+        clearTimeout(timer);
+        row.remove();
+        records.delete(id);
+        completed.delete(id);
+        remember();
+    }
+    async function cancel() {
+        action.disabled=true;
         try {
-            const response=await fetch(url,{method:'DELETE'});
-            if (response.ok || response.status===404) row.remove();
-        } catch { status.textContent=t('Cancel failed. Retry.','বাতিল করা যায়নি। আবার চেষ্টা করুন।'); }
-    };
-    while (row.isConnected) {
+            const response=await request(url,{method:'DELETE'},12000);
+            if (!response.ok && response.status!==404) throw Error();
+            forget();
+        } catch {
+            action.disabled=false;
+            announce(t('Could not cancel. Try again.','বাতিল হয়নি। আবার চেষ্টা করুন।'));
+        }
+    }
+    function render(job) {
+        const percent=job.state==='done'?100:Math.min(100,Math.max(0,Number(job.percent)||0));
+        fill.style.transform='scaleX('+percent/100+')';
+        const prefix=record.op?record.op.toUpperCase()+' · ':'';
+        if (job.state==='done') {
+            const ext=job.filename.split('.').pop().toLowerCase();
+            const link=node('a',t('Download','ডাউনলোড')+' '+ext.toUpperCase());
+            link.href=url+'/download';
+            link.setAttribute('aria-label',link.textContent+' '+name);
+            action.replaceWith(link);
+            completed.set(id,{url:link.href,name,ext});
+            status.textContent=prefix+t('Ready','প্রস্তুত');
+            remember();
+            if (initial) announce(name+t(' is ready',' প্রস্তুত'));
+            timer=setTimeout(forget,15*60000);
+            return;
+        }
+        if (job.state==='failed') {
+            status.textContent=job.error||t('Processing failed','কাজটি ব্যর্থ হয়েছে');
+            meter.remove();
+            action.textContent=t('Dismiss','সরান');
+            action.removeAttribute('aria-label');
+            action.onclick=forget;
+            return;
+        }
+        status.textContent=prefix+(job.position?t('Queue ','অপেক্ষায় ')+job.position:t('Processing ','চলছে ')+percent+'%');
+        timer=setTimeout(poll,document.hidden?6000:1800);
+    }
+    async function poll() {
+        if (!row.isConnected) return;
         try {
-            const response=await fetch(url,{cache:'no-store'});
-            if (response.status===404) {
-                row.remove();
-                return;
-            }
+            const response=await request(url,{cache:'no-store'},12000);
+            if (response.status===404) return forget();
             if (!response.ok) throw Error();
             const job=await response.json();
-            status.textContent=record.name+' · '+(job.error || (job.position ? t('Queue ','অপেক্ষায় ')+job.position :
-                job.state==='done' ? t('Ready','প্রস্তুত') : t('Processing','চলছে')+(job.percent?' '+job.percent+'%':'')));
-            if (job.state==='done') {
-                const link=document.createElement('a');
-                link.href=url+'/download';
-                link.textContent=t('Download','ডাউনলোড')+' '+job.filename.split('.').pop().toUpperCase();
-                cancel.replaceWith(link);
-                completed.set(record.id,{url:link.href,name:record.name,ext:job.filename.split('.').pop()});
-                el('bundle').hidden=completed.size<2;
-                return;
-            }
-            if (job.state==='failed') { cancel.remove();return; }
+            if (row.isConnected) render(job);
+            failures=0;
         } catch {
-            status.textContent=record.name+' · '+t('Reconnecting…','সংযোগের চেষ্টা চলছে…');
+            status.textContent=t('Connection lost. Retrying…','সংযোগ বিচ্ছিন্ন। আবার চেষ্টা চলছে…');
+            timer=setTimeout(poll,Math.min(30000,1500*2**failures++));
         }
-        await new Promise(resolve=>setTimeout(resolve,1500));
     }
+    if (initial) render(initial);
+    else poll();
 }
+try {
+    const saved=JSON.parse(sessionStorage.getItem('studioJobs')||'[]');
+    if (Array.isArray(saved)) saved.slice(-30).forEach(record=>track(record));
+} catch { /* Ignore invalid history from older versions. */ }
+
 el('bundle').onclick = async () => {
+    el('zipError').textContent='';
     el('bundle').disabled=true;
     try {
         if (!window.JSZip) {
@@ -115,13 +408,13 @@ el('bundle').onclick = async () => {
         }
         const archive=new JSZip();
         let total=0, index=0;
-        for (const file of completed.values()) {
-            const result=await fetch(file.url);
-            if (!result.ok) continue;
+        for (const file of [...completed.values()]) {
+            const result=await request(file.url);
+            if (!result.ok) throw Error('Expired');
             total+=Number(result.headers.get('Content-Length') || Infinity);
             if (total>100*1024**2) {
-                await result.body.cancel();
-                el('notice').textContent=t('ZIP exceeds 100 MiB. Download files individually.','১০০ MiB-এর বেশি। আলাদাভাবে ডাউনলোড করুন।');
+                await result.body?.cancel();
+                el('zipError').textContent=t('ZIP exceeds 100 MiB. Download files individually.','১০০ MiB-এর বেশি। আলাদাভাবে ডাউনলোড করুন।');
                 return;
             }
             const name=file.name.replace(/\.[^.]*$/,'').replace(/[^\p{L}\p{M}0-9 -]/gu,'_');
@@ -131,140 +424,89 @@ el('bundle').onclick = async () => {
         const link=document.createElement('a');
         link.href=URL.createObjectURL(await archive.generateAsync({type:'blob'}));
         link.download='sonicshrink.zip';
+        drawer.append(link);
         link.click();
+        link.remove();
+        announce(t('ZIP ready','ZIP প্রস্তুত'));
         setTimeout(()=>URL.revokeObjectURL(link.href),60000);
     } catch {
-        el('notice').textContent=t('ZIP unavailable. Check job expiry.','ZIP তৈরি হয়নি। ফাইলের মেয়াদ দেখুন।');
+        el('zipError').textContent=t('ZIP unavailable. Check your connection and job expiry, then try again.','ZIP তৈরি হয়নি। ফাইলের মেয়াদ দেখুন।');
     } finally { el('bundle').disabled=false; }
 };
 
-async function submit(file,op,target) {
-    if (file.size < 8*1024**2) {
-        const form = new FormData();
-        form.append('file',file);
-        form.append('op',op);
-        if (target) form.append('target',target);
-        return fetch(api+'/jobs',{method:'POST',body:form});
-    }
-    const transfer = api.replace(/\/v1$/, '/transfer/');
-    const json = {'Content-Type':'application/json'};
-    const block = 4*1024*1024;
-    const storageKey = 'upload:'+JSON.stringify([file.name,file.size,file.lastModified,op,target]);
-    const previous = JSON.parse(sessionStorage.getItem(storageKey) || 'null');
-    let token = previous?.token;
-    let offset = 0;
-    const hashes = previous?.hashes || [];
-    async function digest(chunk) {
-        const bytes = await crypto.subtle.digest('SHA-256',await chunk.arrayBuffer());
-        return Array.from(new Uint8Array(bytes)).join('.');
-    }
-    if (token) {
-        const status=await fetch(transfer+'status',{headers:{'X-Sonic-Transfer':token},cache:'no-store'});
-        if (status.ok) {
-            offset=file.size-(await status.json()).remaining;
-            // Reselecting another file with matching metadata must never mix two inputs.
-            for (let position=0;position<offset;position+=block) {
-                const actual=await digest(file.slice(position,position+block));
-                if (hashes[position/block] !== actual) {
-                    await fetch(transfer+'cancel',{method:'POST',headers:{'X-Sonic-Transfer':token}});
-                    token=null;
-                    break;
-                }
+// Directory cards, focused editors and site search open the same batch form.
+const directory=document.getElementById('studioDirectory');
+if (directory) {
+    const install=document.getElementById('installAppBtn');
+    document.querySelector('.footer-links').append(button('Install app',()=>install.click(),'small-install'));
+    const catalog=Object.entries(groups).flatMap(([group,items])=>
+        Object.entries(items).map(([id,label])=>({id,label,group,open:()=>openTool(group,id)})));
+    window.ssBatchTools=catalog;
+    const section=node('section','','ss-batches');
+    directory.append(section);
+    const shortcut=node('div','','batch-shortcuts');
+    const groupNames={audio:['Audio'],video:['Video'],image:['Image'],photo:['AI','Image']};
+    function renderDirectory(key) {
+        section.replaceChildren();
+        const names=groupNames[key]||[];
+        section.hidden=!names.length;
+        for (const name of names) {
+            const heading=node('h2',name+' batch tools');
+            heading.append(node('small','Up to 8 files'));
+            const grid=node('div','','batch-grid');
+            for (const tool of catalog.filter(item=>item.group===name)) {
+                const entry=button(tool.label,tool.open);
+                entry.dataset.operation=tool.id;
+                entry.setAttribute('aria-haspopup','dialog');
+                grid.append(entry);
             }
-        } else if (status.status===409) token=null;
-        else throw Error('Cannot resume transfer');
-    }
-    if (!token) {
-        offset=0;
-        hashes.length=0;
-        const init = await fetch(transfer+'start',{method:'POST',headers:json,
-            body:JSON.stringify({endpoint:'/v1/jobs',sizes:[file.size]})});
-        if (!init.ok) return init;
-        const session = await init.json();
-        if (session.block !== block || !/^[a-f0-9]{64}$/.test(session.token)) throw Error('Invalid session');
-        token=session.token;
-    }
-    const headers={'X-Sonic-Transfer':token};
-    const control=el('pause');
-    control.hidden=false;
-    control.title=t('Reselect the same file within 3 minutes to resume after a reload.',
-        'রিলোডের পর ৩ মিনিটের মধ্যে একই ফাইল বেছে নিলে আপলোড চলবে।');
-    let paused=false;
-    const label=()=>control.textContent=paused?t('Resume within 3 min','৩ মিনিটের মধ্যে আবার শুরু করুন'):t('Pause','বিরতি');
-    label();
-    control.onclick=()=>{paused=!paused;label();};
-    try {
-        for (;offset<file.size;offset+=block) {
-            while (paused) await new Promise(resolve=>setTimeout(resolve,250));
-            const chunk=file.slice(offset,offset+block);
-            hashes[offset/block]=await digest(chunk);
-            sessionStorage.setItem(storageKey,JSON.stringify({token,hashes}));
-            for (let attempt=0;attempt<3;attempt++) {
-                try {
-                    const part=await fetch(transfer+'part',{method:'POST',body:chunk,signal:AbortSignal.timeout(90000),
-                        headers:{...headers,'Content-Type':'application/octet-stream','X-Sonic-Index':'0','X-Sonic-Offset':String(offset)}});
-                    if (part.ok) break;
-                } catch { /* The server may have received the part even if the response was lost. */ }
-                await new Promise(resolve=>setTimeout(resolve,1000*(attempt+1)));
-                const status=await fetch(transfer+'status',{headers,cache:'no-store'}).catch(()=>null);
-                if (status?.ok) {
-                    const {remaining}=await status.json();
-                    if (remaining===file.size-offset-chunk.size) break;
-                    if (remaining!==file.size-offset) throw Error('Offset mismatch');
-                }
-                if (attempt===2) throw Error('Upload interrupted');
-            }
-            el('notice').textContent=file.name+' · '+Math.round((offset+chunk.size)*100/file.size)+'%';
+            section.append(heading,grid);
         }
-        const response=await fetch(api+'/jobs',{method:'POST',headers:{...headers,...json},body:JSON.stringify({op,target})});
-        if (response.ok) sessionStorage.removeItem(storageKey);
-        return response;
-    } finally {
-        control.hidden=true;
     }
+    let last;
+    function sync() {
+        const {route,analyticsTool}=document.body.dataset;
+        const imageOnly=document.body.classList.contains('image-only');
+        const key=[route,analyticsTool,imageOnly].join('/');
+        if (key===last) return;
+        last=key;
+        shortcut.remove();
+        if (route.startsWith('directory-')) return renderDirectory(route.slice(10));
+        const quick=route==='tool';
+        const ai=route==='photo';
+        const anchor=quick?document.querySelector('.quick-page-head'):
+            ai?document.querySelector('#aiPhotoStudio .card-header'):
+            ['audio','video','cutter','gif','extract'].includes(route)?document.getElementById('routeIntro'):null;
+        if (!anchor) return;
+        const names=ai?(imageOnly?['Image']:['AI','Image']):
+            quick && ['background','upscale'].includes(analyticsTool)?['AI','Image']:
+            quick && ['resize','compress'].includes(analyticsTool)?['Image']:
+            ['video','gif','extract'].includes(route)||quick&&!document.getElementById('panel-video').hidden?['Video']:['Audio'];
+        shortcut.replaceChildren(...names.map(name=>{
+            const id=name==='AI'?'cutout':Object.keys(groups[name])[0];
+            const entry=button(name+' batch tools',()=>openTool(name,id));
+            entry.setAttribute('aria-haspopup','dialog');
+            return entry;
+        }));
+        anchor.after(shortcut);
+        // Client-side navigation may enter an editor without its static SEO heading.
+        const title=ai?document.querySelector('.ai-studio-heading'):document.getElementById(quick?'quickPageTitle':'studioHeading');
+        const head=document.getElementById('ssSeoHead');
+        title.setAttribute('aria-level',head&&!head.hidden?'2':'1');
+    }
+    new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['data-route','data-analytics-tool','class']});
+    sync();
 }
-el('language').onclick=()=>{bn=!bn;localStorage.setItem('studioLanguage',bn?'bn':'en');render();};
-el('source').onchange=describe;
-el('tool').onchange=()=>{el('source').value='';describe();};
-el('run').onclick=async()=>{
-    const files=Array.from(el('source').files);
-    if (files.length>8 || files.some(f=>!f.size||f.size>512*1024**2)) {
-        el('notice').textContent=t('Check file count and sizes.','ফাইলের সংখ্যা ও সাইজ দেখুন।');
-        return;
-    }
-    if (!el('target').hidden && !el('target').reportValidity()) return;
-    const op=el('tool').value;
-    const target=el('target').hidden?'':el('target').value;
-    const controls=[...document.querySelectorAll('header button,nav button,section button,input,select')];
-    controls.forEach(c=>c.disabled=true);
-    el('pause').disabled=false;
-    try {
-        const tools=await (await fetch(api+'/tools')).json();
-        if (!tools.includes(op)) {
-            el('notice').textContent=t('This model is unavailable on this server.','সার্ভারে এই মডেলটি এখন উপলব্ধ নেই।');
-            return;
-        }
-        for (const file of files) {
-            el('notice').textContent=t('Uploading ','আপলোড হচ্ছে ')+file.name;
-            const response=await submit(file,op,target);
-            if (!response.ok) {
-                el('notice').textContent=t('Upload stopped at ','আপলোড থেমেছে ')+file.name+' (HTTP '+response.status+')';
-                return;
-            }
-            const {id}=await response.json();
-            const record={id,name:file.name};
-            saved.push(record);
-            remember();
-            monitor(record);
-        }
-        el('source').value='';
-        el('notice').textContent='';
-    } catch {
-        el('notice').textContent=t('Upload stopped. Check submitted jobs before retrying.','আপলোড থেমেছে। আবার চেষ্টা করার আগে জমা হওয়া কাজগুলো দেখুন।');
-    } finally {
-        controls.forEach(c=>c.disabled=false);
-        describe();
-    }
-};
-render();
-saved.forEach(monitor);
+
+// Keep native indeterminate bars until the editor has a measurable fraction.
+for (const meter of document.querySelectorAll('#progress, #ssBgBar')) {
+    const track=node('span','','batch-track');
+    const fill=node('i');
+    track.setAttribute('aria-hidden','true');
+    track.append(fill);
+    meter.after(track);
+    meter.classList.add('ss-meter');
+    const update=()=>{fill.style.transform='scaleX('+meter.value/meter.max+')';};
+    new MutationObserver(update).observe(meter,{attributes:true,attributeFilter:['value','max']});
+    update();
+}
