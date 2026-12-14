@@ -743,6 +743,12 @@ $("universalFileInput").addEventListener("change",e=>{routeFile14(e.target.files
     }
     if('scrollRestoration' in history)history.scrollRestoration='manual';
     function ssScrollTop(){window.ssScrollStart({top:0,behavior:'instant'});}
+    function focusOutput(id){
+      requestAnimationFrame(()=>{
+        const panel=$(id);
+        if(panel.offsetHeight)panel.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'nearest'});
+      });
+    }
     function restoreHomeTop(){
       if(document.body.dataset.route==='home')requestAnimationFrame(()=>{
         if(document.body.dataset.route==='home'&&!location.hash)ssScrollTop();
@@ -2255,7 +2261,7 @@ function ssMeter(value,reset=false){
       $("progressCancelBtn").classList.remove("hidden");
       $("resultBox").classList.add("hidden");
       $("progressWrap").classList.remove("hidden");
-      requestAnimationFrame(() => { if(document.body.classList.contains("ss-processing")) $("progressWrap").scrollIntoView({block:"center"}); });
+      focusOutput("progressWrap");
       const videoCompression=state.mediaType==='video'&&['shrink','vtarget'].includes(state.videoMode);
       const sourcePreview=$('sourceVideoPlayer');
       const suspendedPreview=videoCompression?ssSuspendVideoPreview(sourcePreview):null;
@@ -2379,7 +2385,7 @@ function ssMeter(value,reset=false){
           $("downloadZipBatchBtn").classList.toggle("hidden", state.batchOutputs.length <= 1);
           setupShareButton(first.blob, first.filename);
           $("resultBox").classList.remove("hidden");
-          requestAnimationFrame(ssScrollTop);
+          focusOutput("finishBar");
 
           // V3.1: wait for the user to press Download.
           
@@ -2451,7 +2457,7 @@ function ssMeter(value,reset=false){
           $("downloadZipBatchBtn").classList.toggle("hidden", state.batchOutputs.length <= 1);
           setupShareButton(first.blob, first.filename);
           $("resultBox").classList.remove("hidden");
-          requestAnimationFrame(ssScrollTop);
+          focusOutput("finishBar");
           // V3.1: wait for the user to press Download.
           
         }
@@ -3379,18 +3385,7 @@ cards.forEach(b=>b.addEventListener('click',selected));prompt.addEventListener('
 
 ;
 // One mapping for initial studio selection and history URLs.
-const studioRoutes = {
-  'photo':'ai-photo-editor.html',
-  'audio':'audio-compressor.html',
-  'compress':'image-compressor.html',
-  'resize':'image-resizer.html',
-  'upscale':'image-upscaler.html',
-  'cutter':'mp3-cutter.html',
-  'background':'remove-background.html',
-  'video':'video-compressor.html',
-  'gif':'video-to-gif.html',
-  'extract':'video-to-mp3.html',
-};
+const studioRoutes=window.ssCatalog.studioRoutes;
 (()=>{
  const entry=Object.keys(studioRoutes).find(key=>studioRoutes[key]===document.body.dataset.ssPage);
  if(!entry)return;
@@ -3536,8 +3531,9 @@ const jump=make('button','jump13','↑ Settings');jump.type='button';jump.onclic
  }
  function save(s,push=false){
   current=s;
-  const slug = studioRoutes[s.r === 'tool' ? s.key || body.dataset.analyticsTool : s.r];
-  const url = slug ? '/' + slug : directory(s.r) ? '/?studio='+s.r.slice(10) : '/';
+  const action=s.key==='video'&&s.r==='tool'?'mergevideo':s.key;
+  const slug = studioRoutes[action] || (!action && studioRoutes[s.r]);
+  const url = slug ? '/' + slug : directory(s.r) ? '/?studio='+s.r.slice(10) : action && Object.hasOwn(window.ssCatalog.tools,action) ? '/?action='+action : '/';
   try{h[push?'pushState':'replaceState']({...h.state,sonic15:s},'',url)}catch(_){}
  }
  function sync(){

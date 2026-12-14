@@ -22,6 +22,7 @@ def check_pages(page, root, paths):
         assert page.locator(".ss-jobs").is_visible()
         assert page.locator("link[hreflang]").count() == 23
         assert page.locator(".help-faq").count() == 1
+        assert not page.locator("footer .help-faq").count()
         assert page.locator('link[rel=canonical]').get_attribute("href") == "https://weartrendora.com/" + path
         assert page.locator('link[rel=manifest]').get_attribute('href') == "/manifest.json"
         assert page.locator('link[rel=apple-touch-icon]').count() == 1
@@ -133,8 +134,8 @@ def check_slim(page, root):
 def check_automatic(page, root):
     page.goto(root)
     assert page.locator('.topbar').bounding_box()['height']==52
-    assert page.locator('.shrinky-tip').is_visible()
-    page.locator('.shrinky-tip button').click()
+    assert not page.locator('.shrinky-tip').count()
+    assert page.locator('#extra-tools').is_visible()
     page.locator('#bentoAudioCompressCard').click()
     page.evaluate('scrollTo(0,300)')
     page.go_back()
@@ -174,7 +175,22 @@ def check_automatic(page, root):
         }finally{worker.terminate()}
     }""")
     page.goto(root+"pdf-studio.html")
-    assert not page.locator('#docSearch,.ss-hybrid select').count()
+    assert not page.locator('#docSearch,#moreTools,.ss-hybrid select').count()
+    assert page.locator('#tools .tool:visible').count()==len(page.evaluate('Object.keys(ssPDFTools)'))
+    page.locator('#tools [data-tool=lock]').click()
+    page.wait_for_function("document.querySelector('link[rel=canonical]').href.endsWith('?tool=lock')")
+    assert page.locator('h1:visible').count()==1
+    assert 'Lock PDF' in page.title()
+    page.goto(root+'?action=product14')
+    assert 'Product Studio' in page.title()
+    assert page.locator('h1:visible').count()==1
+    page.goto(root)
+    assert page.locator('#miniDropWave rect').first.evaluate('el=>getComputedStyle(el).animationName')=='heroPulse'
+    assert page.evaluate('''() => {
+        const ids=['#extra-tools','#faqSection','.reviews-section','.ss-seo-links','footer'];
+        return ids.every((id,i)=>!i||document.querySelector(id).getBoundingClientRect().top >
+            document.querySelector(ids[i-1]).getBoundingClientRect().top);
+    }''')
 
 
 def check_batches(page, root):
@@ -219,6 +235,8 @@ def check_batches(page, root):
         actual = page.locator('[data-operation]').evaluate_all('els=>els.map(e=>e.dataset.operation)')
         assert sorted(actual) == sorted(ops.split()), name
     page.locator('[data-operation=srt]').click()
+    assert page.locator('.topbar').is_visible()
+    assert page.locator('.ss-drawer').bounding_box()['y']>=52
     page.locator("#batch-retry").click()
     page.locator("#batch-notice").wait_for()
     assert page.locator("#batch-source").is_disabled()
@@ -391,7 +409,9 @@ def run():
         page.on("pageerror", lambda error: errors.append(str(error)))
         page.route("https://**", lambda route: route.abort())
         paths = re.findall(r"<loc>https://weartrendora.com/(.*?)</loc>", Path("sitemap.xml").read_text())
-        assert paths
+        assert "pdf-studio.html?tool=lock" in paths and "?action=batch-txt" in paths
+        paths=[path for path in paths if '?' not in path]
+        assert len(paths)==12
         check_pages(page, root, paths)
         check_layout(page, root)
         check_glass(page, root)

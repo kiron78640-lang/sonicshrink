@@ -1,14 +1,6 @@
 import {api, request, submit, chunkThreshold} from './studio-transfer.js';
 
-export const groups = {
-    Image:{jpg:'Target Size (KB)',png:'Convert to PNG',webp:'Convert to WebP',avif:'Convert to AVIF',
-        passport:'Passport Photo', signature:'Signature',scan:'Clean Scan'},
-    Audio:{mp3:'Convert to MP3',wav:'Convert to WAV',flac:'Convert to FLAC',ogg:'Convert to OGG',m4a:'Convert to M4A',voice:'Voice cleanup',
-        podcast:'Podcast Sound',boost:'Volume boost',bass:'Bass boost',silence:'Remove silence'},
-    Video:{mp4:'Convert to MP4',target:'Target Size (MB)',mute:'Remove audio',square:'Square Video',
-        portrait:'Vertical Video',rotate:'Rotate 90°',thumbnail:'Video Thumbnail'},
-    AI:{srt:'Subtitles',txt:'Transcription',cutout:'Batch Cutout'}
-};
+export const groups=window.ssCatalog.batches;
 
 const descriptions = {
     jpg:'Reduce a photo to a size limit', passport:'Crop an ID portrait', signature:'Prepare a signature for forms',
@@ -94,6 +86,13 @@ const completed = new Map();
 const records = new Map();
 const form=el('form'), source=el('source'), target=el('target'), tools=el('tool');
 
+drawer.addEventListener('close',()=>{document.querySelector('main').inert=false;});
+document.addEventListener('click',event=>{
+    if(drawer.open&&drawer.classList.contains('ai-work')&&event.target.closest('.premium-nav,.desktop-studio-nav,#resetHomeBtn'))drawer.close();
+},true);
+document.addEventListener('keydown',event=>{
+    if(event.key==='Escape'&&drawer.open&&drawer.classList.contains('ai-work')&&!document.querySelector('.language-menu:not([hidden])'))drawer.close();
+});
 function showJobs(history) {
     drawer.classList.toggle('focused',!history);
     el('edit').hidden=!group;
@@ -105,7 +104,14 @@ function showJobs(history) {
     el('loading').hidden=history || !loading;
     el('network').hidden=history || loading || !!available;
     el('heading').textContent=history ? t('My jobs','আমার কাজ') : groups[group][op];
-    if (!drawer.open) drawer.showModal();
+    if (!drawer.open){
+        drawer.classList.toggle('ai-work',group==='AI'&&!history);
+        if(drawer.classList.contains('ai-work')){
+            drawer.show();
+            document.querySelector('main').inert=true;
+            el('back').focus();
+        }else drawer.showModal();
+    }
     drawer.scrollTop=0;
 }
 function labels() {
@@ -137,7 +143,12 @@ function configure() {
     source.accept=image?'image/jpeg,image/png,image/webp,image/avif':video?'video/*':'audio/*,video/*';
     el('types').textContent=image?'JPG · PNG · WebP · AVIF':video?t('Video files','ভিডিও ফাইল'):t('Audio or video','অডিও বা ভিডিও');
     const enabled=available?.includes(op);
-    if (!enabled) el('notice').textContent=t('This tool is unavailable on the server. Go back to choose another tool.','টুলটি এখন সার্ভারে নেই। অন্য টুল বাছুন।');
+    if (!enabled && available){
+        const notice=el('notice');
+        notice.textContent=t('The processing engine isn’t ready yet. Your files stay on this device. ','ইঞ্জিন এখনও প্রস্তুত নয়। ফাইল আপনার ডিভাইসেই আছে। ');
+        notice.append(button(t('Check again','আবার দেখুন'),loadTools));
+        if(op==='cutout')notice.append(button('Remove background',()=>location.assign('/remove-background.html')));
+    }
     tools.disabled=uploading;
     source.disabled=uploading || !enabled;
     el('run').disabled=source.disabled || !files.length;
@@ -161,7 +172,7 @@ function choose(next) {
     tools.value=op;
     previews();
 }
-async function loadTools() {
+async function loadTools(recheck=true) {
     loading=true;
     available=null;
     showJobs(false);
@@ -171,6 +182,12 @@ async function loadTools() {
         const ids=await response.json();
         if (!Array.isArray(ids)) throw Error();
         available=ids;
+        clearTimeout(retry);
+        if(recheck&&group==='AI'&&!ids.includes(op)&&drawer.open){
+            retry=setTimeout(()=>{
+                if(drawer.open&&!loading&&!uploading&&!available?.includes(op))loadTools(false);
+            },15000);
+        }
         el('notice').textContent='';
         choose(op);
     } catch {
@@ -183,6 +200,7 @@ async function loadTools() {
 function openTool(name,id) {
     if (uploading) return showJobs(false);
     group=name;
+    drawer.dataset.operation=id;
     if (op!==id) {
         files=[];
         target.value='';
@@ -194,6 +212,11 @@ function openTool(name,id) {
     loadTools();
 }
 tools.onchange=()=>choose(tools.value);
+let retry;
+drawer.addEventListener('close',()=>clearTimeout(retry));
+window.addEventListener('online',()=>{
+    if(drawer.open&&!loading&&!uploading&&group==='AI'&&!available?.includes(op))loadTools();
+});
 el('retry').onclick=loadTools;
 el('close').onclick=()=>drawer.close();
 jobsButton.onclick=el('history').onclick=()=>showJobs(true);

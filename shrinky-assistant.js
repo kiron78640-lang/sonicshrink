@@ -1,4 +1,4 @@
-import {mountGlass} from './glass.js';
+import {mountGlass,syncMetadata} from './glass.js';
 import {groups as batches} from './studio.js';
 
 const {tools,docs,params}=window.ssCatalog;
@@ -180,6 +180,7 @@ function translateControls(root=document){
     }
 }
 function switchLanguage(code){
+    const previousLanguage=lang;
     lang=code;
     messagesByKey=dictionary(lang);
     useInstalledModel(lang);
@@ -195,7 +196,7 @@ function switchLanguage(code){
     language.textContent=lang.toUpperCase();
     for(const item of menu.querySelectorAll("button"))item.setAttribute('aria-pressed',String(item.lang===code));
     window.dispatchEvent(new Event('studio-language'));
-    translateControls();
+    if(lang!=='en'||previousLanguage!=='en')translateControls();
     closeMenu();
 }
 for(const [code,name] of Object.entries(languages)){
@@ -394,6 +395,7 @@ if(scene){
 }
 
 mountGlass(pill,openChat);
-translateControls();
+syncMetadata();
+if(lang!=='en')translateControls();
 const requested=params.get('action');
 if(requested&&window.ssFindTools)catalog.find(item=>item.id===requested)?.open();
