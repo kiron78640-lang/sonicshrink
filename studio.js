@@ -44,6 +44,19 @@ drawer.innerHTML = `
     <form id="batch-form" hidden>
         <label for="batch-tool" id="batch-toolLabel"></label>
         <select id="batch-tool"></select>
+        <div id="batch-speech" hidden>
+            <label>Output format
+                <select id="batch-format"><option value="txt">TXT</option><option value="srt">SRT</option><option value="vtt">VTT</option></select>
+            </label>
+            <label>Spoken language
+                <select id="batch-language">
+                    <option value="">Auto detect</option>
+                    <option value="en">English</option><option value="bn">বাংলা</option>
+                    <option value="hi">हिन्दी</option><option value="ta">தமிழ்</option>
+                    <option value="te">తెలుగు</option><option value="mr">मराठी</option><option value="es">Español</option>
+                </select>
+            </label>
+        </div>
         <label id="batch-targetLabel" for="batch-target"></label>
         <input id="batch-target" type="number" min="1" max="512" step="1" inputmode="numeric" placeholder="1–512">
         <label id="batch-drop">
@@ -142,6 +155,12 @@ function configure() {
     el('targetLabel').textContent=required?t('Approximate size per file (MiB)','প্রতি ফাইলের আনুমানিক সাইজ (MiB)'):t('Maximum per file (KiB, optional)','প্রতি ফাইলের সর্বোচ্চ সাইজ (KiB, ঐচ্ছিক)');
     source.accept=image?'image/jpeg,image/png,image/webp,image/avif':video?'video/*':'audio/*,video/*';
     el('types').textContent=image?'JPG · PNG · WebP · AVIF':video?t('Video files','ভিডিও ফাইল'):t('Audio or video','অডিও বা ভিডিও');
+    el('speech').hidden=!['txt','srt'].includes(op);
+    const format=el('format');
+    for(const option of format.options) option.disabled=!available?.includes(option.value);
+    if(available && !available.includes(format.value)) format.value=op;
+    format.disabled=uploading;
+    el('language').disabled=uploading || !available?.includes('vtt');
     const enabled=available?.includes(op);
     if (!enabled && available){
         const notice=el('notice');
@@ -158,6 +177,7 @@ function configure() {
 function choose(next) {
     if (next!==op) {
         op=next;
+        if(['txt','srt'].includes(next)) el('format').value=next;
         target.value='';
         files=[];
         failed=false;
@@ -206,6 +226,7 @@ function openTool(name,id) {
         target.value='';
         failed=false;
         op=id;
+        if(['txt','srt'].includes(id)) el('format').value=id;
         previews();
     }
     if (loading) return showJobs(false);
@@ -291,6 +312,9 @@ el('pause').onclick=()=>{paused=!paused;labels();};
 form.onsubmit=async event=>{
     event.preventDefault();
     if (el('run').disabled) return;
+    const speech=!el('speech').hidden && matchMedia('(min-width:1024px)').matches;
+    const format=speech?el('format').value:op;
+    const language=speech && !el('language').disabled ? el('language').value || undefined : undefined;
     uploading=true;
     failed=false;
     el('notice').textContent='';
@@ -307,8 +331,8 @@ form.onsubmit=async event=>{
                 el('progress').querySelector('i').style.transform='scaleX('+((index+fraction)/total)+')';
             };
             progress(0);
-            const response=await submit(file,op,target.hidden?'':target.value,{
-                progress, async waitIfPaused() {
+            const response=await submit(file,format,target.hidden?'':target.value,{
+                language, progress, async waitIfPaused() {
                     while (paused) await new Promise(resolve=>setTimeout(resolve,250));
                 }
             });
@@ -316,7 +340,7 @@ form.onsubmit=async event=>{
             const job=await response.json();
             if (!validId(job.id)) throw Error();
             files.shift();
-            track({id:job.id,name:file.name,op},job);
+            track({id:job.id,name:file.name,op:format},job);
             previews();
         }
         showJobs(true);
@@ -384,7 +408,7 @@ function track(record,initial) {
             const link=node('a',t('Download','ডাউনলোড')+' '+ext.toUpperCase());
             link.href=url+'/download';
             link.setAttribute('aria-label',link.textContent+' '+name);
-            if (['srt','txt'].includes(ext)) {
+            if (['srt','txt','vtt'].includes(ext)) {
                 const actions=node('div','','text-output');
                 const copy=button(t('Copy Text','লেখা কপি করুন'),async()=>{
                     copy.disabled=true;

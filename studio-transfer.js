@@ -8,18 +8,19 @@ export async function request(url, options={}, timeout=90000) {
     finally { clearTimeout(timer); }
 }
 
-export async function submit(file,op,target,{progress,waitIfPaused}) {
+export async function submit(file,op,target,{progress,waitIfPaused,language}) {
     if (file.size < chunkThreshold) {
         const form = new FormData();
         form.append('file',file);
         form.append('op',op);
+        if (language) form.append('language',language);
         if (target) form.append('target',target);
         return request(api+'/jobs',{method:'POST',body:form});
     }
     const transfer = api.replace(/\/v1$/, '/transfer/');
     const json = {'Content-Type':'application/json'};
     const block = 4*1024*1024;
-    const storageKey = 'upload:'+JSON.stringify([file.name,file.size,file.lastModified,op,target]);
+    const storageKey = 'upload:'+JSON.stringify([file.name,file.size,file.lastModified,op,target,...(language?[language]:[])]);
     const previous = JSON.parse(sessionStorage.getItem(storageKey) || 'null');
     let token = previous?.token;
     let offset = 0;
@@ -77,7 +78,7 @@ export async function submit(file,op,target,{progress,waitIfPaused}) {
         }
         progress((offset+chunk.size)/file.size);
     }
-    const response=await request(api+'/jobs',{method:'POST',headers:{...headers,...json},body:JSON.stringify({op,target})});
+    const response=await request(api+'/jobs',{method:'POST',headers:{...headers,...json},body:JSON.stringify({op,target,language})});
     if (response.ok) sessionStorage.removeItem(storageKey);
     return response;
 }
