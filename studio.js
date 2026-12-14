@@ -1,13 +1,13 @@
 import {api, request, submit, chunkThreshold} from './studio-transfer.js';
 
-const groups = {
-    Image:{jpg:'JPEG · target KB',png:'PNG',webp:'WebP',avif:'AVIF',
-        passport:'Passport crop · 413 × 531', signature:'Signature · 600 × 200',scan:'Document cleanup'},
-    Audio:{mp3:'MP3',wav:'WAV',flac:'FLAC',ogg:'OGG',m4a:'M4A',voice:'Voice cleanup',
-        podcast:'Podcast · −16 LUFS',boost:'Volume boost',bass:'Bass boost',silence:'Remove silence'},
-    Video:{mp4:'MP4 · H.264 + AAC',target:'Target size · MP4',mute:'Remove audio',square:'Square · 1:1',
-        portrait:'Shorts · 9:16',rotate:'Rotate 90°',thumbnail:'Thumbnail · JPG'},
-    AI:{srt:'Auto subtitles · SRT',txt:'Transcription · TXT',cutout:'Remove background'}
+export const groups = {
+    Image:{jpg:'Target Size (KB)',png:'Convert to PNG',webp:'Convert to WebP',avif:'Convert to AVIF',
+        passport:'Passport Photo', signature:'Signature',scan:'Clean Scan'},
+    Audio:{mp3:'Convert to MP3',wav:'Convert to WAV',flac:'Convert to FLAC',ogg:'Convert to OGG',m4a:'Convert to M4A',voice:'Voice cleanup',
+        podcast:'Podcast Sound',boost:'Volume boost',bass:'Bass boost',silence:'Remove silence'},
+    Video:{mp4:'Convert to MP4',target:'Target Size (MB)',mute:'Remove audio',square:'Square Video',
+        portrait:'Vertical Video',rotate:'Rotate 90°',thumbnail:'Video Thumbnail'},
+    AI:{srt:'Subtitles',txt:'Transcription',cutout:'Batch Cutout'}
 };
 
 const el = id => document.getElementById('batch-'+id);
@@ -29,7 +29,7 @@ drawer.setAttribute('aria-labelledby','batch-heading');
 drawer.innerHTML = `
     <div class="batch-top">
         <h2 id="batch-heading"></h2>
-        <button id="batch-language" type="button"></button>
+        <button id="batch-back" type="button"></button>
         <button id="batch-close" aria-label="Close drawer" type="button">×</button>
     </div>
     <div class="batch-tabs">
@@ -75,7 +75,8 @@ function announce(message) {
     toastTimer = setTimeout(()=>toast.remove(),4000);
 }
 
-let bn = localStorage.getItem('studioLanguage') === 'bn';
+let bn = document.documentElement.lang === 'bn';
+window.addEventListener('studio-language',()=>{bn=document.documentElement.lang==='bn';labels();});
 const t = (en, bengali) => bn ? bengali : en;
 let group, op, available, loading=false, uploading=false, paused=false, failed=false;
 let files=[];
@@ -85,6 +86,7 @@ const records = new Map();
 const form=el('form'), source=el('source'), target=el('target'), tools=el('tool');
 
 function showJobs(history) {
+    drawer.classList.toggle('focused',!history);
     el('edit').hidden=!group;
     el('edit').setAttribute('aria-pressed',String(!history));
     el('history').setAttribute('aria-pressed',String(history));
@@ -93,13 +95,13 @@ function showJobs(history) {
     form.hidden=history || !available;
     el('loading').hidden=history || !loading;
     el('network').hidden=history || loading || !!available;
-    el('heading').textContent=history ? t('My jobs','আমার কাজ') : group+t(' tools',' টুল');
+    el('heading').textContent=history ? t('My jobs','আমার কাজ') : groups[group][op];
     if (!drawer.open) drawer.showModal();
     drawer.scrollTop=0;
 }
 function labels() {
-    drawer.lang=bn?'bn':'en';
-    el('language').textContent=t('বাংলা','English');
+    drawer.lang=document.documentElement.lang;
+    el('back').textContent=t('‹ Back','‹ ফিরে যান');
     el('close').ariaLabel=t('Close drawer','বন্ধ করুন');
     el('edit').textContent=t('Batch','ব্যাচ');
     el('history').textContent=t('My jobs','আমার কাজ');
@@ -126,7 +128,7 @@ function configure() {
     source.accept=image?'image/jpeg,image/png,image/webp,image/avif':video?'video/*':'audio/*,video/*';
     el('types').textContent=image?'JPG · PNG · WebP · AVIF':video?t('Video files','ভিডিও ফাইল'):t('Audio or video','অডিও বা ভিডিও');
     const enabled=available?.includes(op);
-    if (!enabled) el('notice').textContent=t('This tool is unavailable on the server. Choose another tool.','টুলটি এখন সার্ভারে নেই। অন্য টুল বাছুন।');
+    if (!enabled) el('notice').textContent=t('This tool is unavailable on the server. Go back to choose another tool.','টুলটি এখন সার্ভারে নেই। অন্য টুল বাছুন।');
     tools.disabled=uploading;
     source.disabled=uploading || !enabled;
     el('run').disabled=source.disabled || !files.length;
@@ -187,13 +189,7 @@ el('retry').onclick=loadTools;
 el('close').onclick=()=>drawer.close();
 jobsButton.onclick=el('history').onclick=()=>showJobs(true);
 el('edit').onclick=()=>showJobs(false);
-el('language').onclick=()=>{
-    bn=!bn;
-    localStorage.setItem('studioLanguage',bn?'bn':'en');
-    labels();
-    if (available) choose(op);
-    showJobs(!el('results').hidden);
-};
+el('back').onclick=()=>drawer.close();
 labels();
 
 function previews() {
@@ -352,7 +348,22 @@ function track(record,initial) {
             const link=node('a',t('Download','ডাউনলোড')+' '+ext.toUpperCase());
             link.href=url+'/download';
             link.setAttribute('aria-label',link.textContent+' '+name);
-            action.replaceWith(link);
+            if (['srt','txt'].includes(ext)) {
+                const actions=node('div','','text-output');
+                const copy=button(t('Copy Text','লেখা কপি করুন'),async()=>{
+                    copy.disabled=true;
+                    try {
+                        const response=await request(link.href);
+                        if (!response.ok) throw Error();
+                        await navigator.clipboard.writeText(await response.text());
+                        announce(t('Text copied','লেখা কপি হয়েছে'));
+                    } catch {
+                        announce(t('Could not copy. Download the file instead.','কপি হয়নি। ফাইলটি ডাউনলোড করুন।'));
+                    } finally { copy.disabled=false; }
+                });
+                actions.append(link,copy);
+                action.replaceWith(actions);
+            } else action.replaceWith(link);
             completed.set(id,{url:link.href,name,ext});
             status.textContent=prefix+t('Ready','প্রস্তুত');
             remember();
@@ -444,8 +455,8 @@ if (directory) {
     window.ssBatchTools=catalog;
     const section=node('section','','ss-batches');
     directory.append(section);
-    const shortcut=node('div','','batch-shortcuts');
-    const groupNames={audio:['Audio'],video:['Video'],image:['Image'],photo:['AI','Image']};
+
+    const groupNames={audio:['Audio'],video:['Video'],image:['Image'],photo:['AI']};
     function renderDirectory(key) {
         section.replaceChildren();
         const names=groupNames[key]||[];
@@ -457,6 +468,11 @@ if (directory) {
             for (const tool of catalog.filter(item=>item.group===name)) {
                 const entry=button(tool.label,tool.open);
                 entry.dataset.operation=tool.id;
+                const icons={passport:'camera',signature:'adjust',scan:'pdf',jpg:'compress',voice:'record',bass:'audio',silence:'cutter',thumbnail:'image',target:'compress',rotate:'adjust',square:'crop',portrait:'resize',cutout:'cutout',srt:'text',txt:'text'};
+                const icon=icons[tool.id]||({Audio:'audio',Image:'image',Video:'video',AI:'spark'})[name];
+                const tile=node('span','','dir-icon');
+                tile.innerHTML='<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round"><use href="#ico-'+icon+'"></use></svg>';
+                entry.prepend(tile);
                 entry.setAttribute('aria-haspopup','dialog');
                 grid.append(entry);
             }
@@ -470,7 +486,7 @@ if (directory) {
         const key=[route,analyticsTool,imageOnly].join('/');
         if (key===last) return;
         last=key;
-        shortcut.remove();
+
         if (route.startsWith('directory-')) return renderDirectory(route.slice(10));
         const quick=route==='tool';
         const ai=route==='photo';
@@ -478,17 +494,6 @@ if (directory) {
             ai?document.querySelector('#aiPhotoStudio .card-header'):
             ['audio','video','cutter','gif','extract'].includes(route)?document.getElementById('routeIntro'):null;
         if (!anchor) return;
-        const names=ai?(imageOnly?['Image']:['AI','Image']):
-            quick && ['background','upscale'].includes(analyticsTool)?['AI','Image']:
-            quick && ['resize','compress'].includes(analyticsTool)?['Image']:
-            ['video','gif','extract'].includes(route)||quick&&!document.getElementById('panel-video').hidden?['Video']:['Audio'];
-        shortcut.replaceChildren(...names.map(name=>{
-            const id=name==='AI'?'cutout':Object.keys(groups[name])[0];
-            const entry=button(name+' batch tools',()=>openTool(name,id));
-            entry.setAttribute('aria-haspopup','dialog');
-            return entry;
-        }));
-        anchor.after(shortcut);
         // Client-side navigation may enter an editor without its static SEO heading.
         const title=ai?document.querySelector('.ai-studio-heading'):document.getElementById(quick?'quickPageTitle':'studioHeading');
         const head=document.getElementById('ssSeoHead');
