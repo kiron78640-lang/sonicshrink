@@ -62,6 +62,25 @@ def check_layout(page, root):
     page.wait_for_url(root + "?studio=audio")
 
 
+def check_glass(page, root):
+    for path in ["", "audio-compressor.html", "ai-photo-editor.html", "remove-background.html", "pdf-studio.html", "pdf-studio.html#ocr"]:
+        page.goto(root + path)
+        for width, height in [(390,844),(768,1024),(960,768),(1440,900)]:
+            page.set_viewport_size({"width":width,"height":height})
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (path,width)
+            assert not page.locator("select:visible").count(), (path,width)
+            assert page.locator(".shrinky-pill:visible").count() == 1, (path,width)
+            if not path:
+                assert page.locator("#idleOverview").evaluate("e=>getComputedStyle(e).gridTemplateColumns.split(' ').length") == (2 if width<960 else 4)
+            else:
+                assert not page.locator("#idleOverview").is_visible()
+            if path == "ai-photo-editor.html":
+                page.wait_for_function("() => !!document.querySelector('.ai-photo-layout>div:first-child .glass-gallery') === (innerWidth>=960)")
+            if path == "remove-background.html" and width >= 960:
+                assert page.locator(".backdrop-shelf").bounding_box()["x"] < page.locator("#ssBgOptions").bounding_box()["x"]
+    page.set_viewport_size({"width":390,"height":844})
+
+
 def check_batches(page, root):
     studios = {
         "audio": "mp3 wav m4a flac ogg voice podcast boost bass silence",
@@ -179,18 +198,53 @@ def check_guide(page, root):
     page.goto(root + "background.html")
     page.wait_for_url(root + "remove-background.html")
     assert page.locator("#ssBgOptions").is_visible()
+    slider = page.locator(".compare-cutout input")
+    assert not slider.is_visible()
+    page.locator("#proPhoto").set_input_files("icon-192.png")
+    page.locator("#quickOriginalImg").wait_for()
+    assert not slider.is_visible()
+    page.evaluate("() => {const f=document.getElementById('proPhoto').files[0]; ssQuickImageResult(f,f,'edited.png')}")
+    slider.wait_for()
+    slider.press("ArrowRight")
+    assert slider.input_value() == "51"
+    page.locator(".backdrop-shelf button").nth(1).click()
+    assert page.locator("#ssBgMode").input_value() == "solid"
+    assert not slider.is_visible()
     page.goto(root + "ai-photo-editor.html")
-    page.locator('[data-pick="product"]').click()
+    assert not page.locator('[data-pick="product"]').is_visible()
+    assert not page.locator("#aiCompareStage").is_visible()
+    page.locator("#aiPhotoInput").set_input_files("icon-192.png")
+    page.locator("#aiPhotoStudio.has-photo").wait_for()
+    assert not page.locator("#aiCompareStage").is_visible()
+    page.locator("[data-ss-filter]").first.evaluate("e=>{e.value='120';e.dispatchEvent(new Event('input',{bubbles:true}))}")
+    page.locator("#aiCompareStage").wait_for()
+    page.goto(root + "?action=product14")
     page.locator(".scene-pills button").nth(1).click()
     assert page.locator("#scene14").evaluate("el=>el.selectedIndex") == 1
     assert not page.locator(".ss-cloud-launch").count()
-    assert page.locator(".shrinky-pill").bounding_box()["y"] >= page.evaluate("document.body.clientHeight")
+    page.goto(root)
+    assert page.locator("#idleOverview .bento-card:visible").count() == 8
+    pill = page.locator(".premium-heading .shrinky-pill").bounding_box()
+    assert pill["y"] + pill["height"] <= page.locator("#idleOverview").bounding_box()["y"]
+    page.locator(".search13 input").fill("passport")
+    page.keyboard.press("Enter")
+    page.locator(".ss-drawer[open]").wait_for()
+    assert page.locator("#batch-heading").inner_text() == "Passport Photo"
+    page.keyboard.press("Escape")
     page.goto(root + "audio-compressor.html")
     assert page.locator("#ssOutWaveBars span").first.evaluate("e=>getComputedStyle(e).animationName") == "none"
+    assert not page.locator("#idleOverview").is_visible()
+    page.locator(".media-setup .glass-segments button").nth(1).click()
+    assert page.locator("#ssCloudAudioChoice select").input_value() == "local"
     page.locator(".shrinky-pill").click()
     for query, op in [("passport photo","passport"), ("subtitles","srt"), ("transcription","txt"), ("thumbnail","thumbnail")]:
         page.locator(".shrinky-sheet input").fill(query)
-        assert page.locator(".shrinky-results button").first.get_attribute("data-action") == "batch-"+op
+        page.keyboard.press("Enter")
+        assert page.locator(".shrinky-results").last.locator("button").first.get_attribute("data-action") == "batch-"+op
+    assert page.locator(".user-bubble").count() == 4
+    page.locator(".composer input").fill("repair pdf")
+    page.locator(".composer button").click()
+    assert page.locator(".shrinky-results").last.locator("button").first.get_attribute("data-action") == "pdf-repair"
     page.keyboard.press("Escape")
 
 
@@ -205,8 +259,9 @@ def check_ocr(page, root):
     page.goto(root + "pdf-studio.html#ocr")
     assert not page.locator("#tools").is_visible()
     page.locator("#file").set_input_files({"name":"scan.pdf","mimeType":"application/pdf","buffer":pdf})
-    for code in ["eng","ben","hin"]:
-        page.locator("#cloudLang").select_option(code)
+    for i, code in enumerate(["eng","ben","hin"]):
+        page.locator("#cloudLang + .glass-segments button").nth(i).click()
+        assert page.locator("#cloudLang").input_value() == code
     page.locator("#pdfConsent").check()
     page.locator("#run").click()
     text = page.locator("#result a[download='recognized.txt']")
@@ -238,6 +293,7 @@ def run():
         assert paths
         check_pages(page, root, paths)
         check_layout(page, root)
+        check_glass(page, root)
         check_guide(page, root)
         check_batches(page, root)
         check_ocr(page, root)
@@ -268,9 +324,11 @@ def run():
         page.goto(root + "?studio=video")
         assert page.locator("[data-operation=portrait]").is_visible()
         page.goto(root + "pdf-studio.html")
+        page.locator('#tools [data-tool="compress"]').click()
         assert page.locator("#run").is_visible()
         page.locator(".shrinky-pill").click()
         page.locator(".shrinky-sheet input").fill("passport")
+        page.locator(".composer button").click()
         page.locator(".shrinky-results button").first.click()
         page.wait_for_url(root)
         page.locator(".ss-drawer[open]").wait_for()

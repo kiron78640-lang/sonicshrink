@@ -16,14 +16,19 @@ async function renderDoc(f){const m=await renderer();stop();const task=m.getDocu
 const ocrActions=document.createElement('div');
 ocrActions.className='actions';
 ocrActions.hidden=true;
+const transcript=document.createElement('textarea');
+transcript.readOnly=true;
+transcript.setAttribute('aria-label','Extracted OCR text');
+transcript.rows=6;
 ocrActions.innerHTML='<button class="btn" type="button" disabled>Copy Text</button><a class="btn" hidden download="recognized.txt">Download .TXT</a><small role="status"></small>';
 $('result').append(ocrActions);
 const [copyText,txtLink,ocrStatus]=ocrActions.children;
+ocrActions.append(transcript);
 let recognized='';
 function resetOCR(){
     if(txtLink.href)URL.revokeObjectURL(txtLink.href);
     txtLink.removeAttribute('href');
-    recognized='';
+    recognized=transcript.value='';
     txtLink.hidden=copyText.disabled=ocrActions.hidden=true;
 }
 copyText.onclick=async()=>{
@@ -44,7 +49,7 @@ async function prepareOCR(blob,url){
             pages.push(await readPageText(await doc.getPage(i)));
         }
         if(url!==resultUrl)return;
-        recognized=pages.join('\n\n').trim();
+        recognized=transcript.value=pages.join('\n\n').trim();
         if(!recognized)throw Error();
         txtLink.href=URL.createObjectURL(new Blob([recognized],{type:'text/plain;charset=utf-8'}));
         txtLink.hidden=copyText.disabled=false;
@@ -417,9 +422,9 @@ back.onclick=()=>{
     document.querySelector('[data-tool="'+mode+'"]')?.focus();
 };
 window.ssPDFTools=defs;
-const core=['compress','merge','split','imgpdf','pdfimg','organize'];const order=[...core,...Object.keys(defs).filter(k=>!core.includes(k))];function toolVisibility(){for(const b of $('tools').children)b.hidden=!expanded&&!core.includes(b.dataset.tool)&&b.dataset.tool!==mode;$('moreTools').textContent=expanded?'Show fewer tools':'More PDF tools';$('moreTools').setAttribute('aria-expanded',String(expanded))}$('moreTools').onclick=()=>{expanded=!expanded;toolVisibility()};for(const k of order){const v=defs[k];const b=document.createElement('button');b.type='button';b.className='tool';b.dataset.tool=k;b.innerHTML='<span class="ico">'+icon(v[2])+'</span><span>'+v[0]+'</span>';b.onclick=()=>{if(busy)return;focusPDF(true);history.replaceState(history.state,'','#'+k);if(k!==mode)setMode(k,true);else if(k==='organize'&&files.length&&!originalOrder.length&&!orderLoading)prepareOrder();toolVisibility();if(matchMedia('(max-width:760px)').matches)$('workspace').scrollIntoView({block:'start',behavior:'auto'})};$(cloudOnly.has(k)?'extraTools':'tools').append(b)}setMode('compress');toolVisibility();
+const core=['lock','unlock','repair','ocr','compress','merge','split','imgpdf','pdfimg','organize'];const order=[...core,...Object.keys(defs).filter(k=>!core.includes(k))];function toolVisibility(){for(const b of $('tools').children)b.hidden=!expanded&&!core.includes(b.dataset.tool)&&b.dataset.tool!==mode;$('moreTools').textContent=expanded?'Show fewer tools':'More PDF tools';$('moreTools').setAttribute('aria-expanded',String(expanded))}$('moreTools').onclick=()=>{expanded=!expanded;toolVisibility()};for(const k of order){const v=defs[k];const b=document.createElement('button');b.type='button';b.className='tool';b.dataset.tool=k;b.innerHTML='<span class="ico">'+icon(v[2])+'</span><span>'+v[0]+'</span>';b.onclick=()=>{if(busy)return;focusPDF(true);history.replaceState(history.state,'','#'+k);if(k!==mode)setMode(k,true);else if(k==='organize'&&files.length&&!originalOrder.length&&!orderLoading)prepareOrder();toolVisibility();if(matchMedia('(max-width:760px)').matches)$('workspace').scrollIntoView({block:'start',behavior:'auto'})};$(cloudOnly.has(k)?'extraTools':'tools').append(b)}setMode('compress');toolVisibility();
 window.ssPdfBusy14=()=>busy;
-window.ssImport14=list=>{if(busy)return;setMode(list.length>1?'merge':'compress');add(list);toolVisibility();$('workspace').scrollIntoView({block:'start'})};
+window.ssImport14=list=>{if(busy)return;focusPDF(true);setMode(list.length>1?'merge':'compress');add(list);toolVisibility();$('workspace').scrollIntoView({block:'start'})};
 if(window.parent&&window.parent!==window){document.querySelectorAll('header a').forEach(a=>a.onclick=e=>{e.preventDefault();if(!busy)window.frameElement?.closest('dialog')?.close()})}
 
 window.addEventListener('hashchange', () => {

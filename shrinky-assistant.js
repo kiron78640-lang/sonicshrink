@@ -1,3 +1,4 @@
+import {mountGlass} from './glass.js';
 import {groups as batches} from './studio.js';
 
 const {tools,docs,params}=window.ssCatalog;
@@ -12,10 +13,17 @@ const words=[
     'Resize image|ছবির মাপ বদলান|आकार बदलें|அளவை மாற்று|పరిమాణం మార్చు|आकार बदला|Cambiar tamaño',
     'Remove background|ব্যাকগ্রাউন্ড সরান|पृष्ठभूमि हटाएँ|பின்னணி நீக்கு|నేపథ్యం తొలగించు|पार्श्वभूमी काढा|Quitar fondo',
     'Scanned PDF OCR|স্ক্যান থেকে লেখা|स्कैन से पाठ|ஸ்கேன் உரை|స్కాన్ వచనం|स्कॅन मजकूर|Reconocer texto',
+    'Lock PDF|PDF লক করুন|PDF लॉक करें|PDF பூட்டு|PDF లాక్ చేయండి|PDF लॉक करा|Bloquear PDF',
+    'Unlock PDF|PDF আনলক করুন|PDF अनलॉक करें|PDF திற|PDF అన్‌లాక్ చేయండి|PDF अनलॉक करा|Desbloquear PDF',
+    'Repair PDF|PDF মেরামত|PDF ठीक करें|PDF பழுதுபார்|PDF మరమ్మతు|PDF दुरुस्ती|Reparar PDF',
+    'Magic Eraser|ম্যাজিক ইরেজার|मैजिक इरेज़र|மேஜிக் அழிப்பான்|మ్యాజిక్ ఎరేజర్|मॅजिक इरेजर|Borrador mágico',
+    'AI styles|AI স্টাইল|AI शैलियाँ|AI பாணிகள்|AI శైలులు|AI शैली|Estilos de IA',
     'Merge PDF|PDF একত্র করুন|PDF जोड़ें|PDF இணை|PDF కలపండి|PDF जोडा|Unir PDF',
     'Compress PDF|PDF কম্প্রেস|PDF छोटा करें|PDF சுருக்கு|PDF కుదింపు|PDF लहान करा|Comprimir PDF',
     'Target Size (KB)|লক্ষ্য সাইজ (KB)|आकार (KB)|அளவு (KB)|పరిమాణం (KB)|आकार (KB)|Tamaño (KB)',
     'Target Size (MB)|লক্ষ্য সাইজ (MB)|आकार (MB)|அளவு (MB)|పరిమాణం (MB)|आकार (MB)|Tamaño (MB)',
+    'Product Studio|প্রোডাক্ট স্টুডিও|उत्पाद स्टूडियो|தயாரிப்பு அறை|ఉత్పత్తి స్టూడియో|उत्पादन स्टुडिओ|Estudio de producto',
+    'Smart OCR|স্মার্ট OCR|स्मार्ट OCR|ஸ்மார்ட் OCR|స్మార్ట్ OCR|स्मार्ट OCR|OCR inteligente',
     'Home|হোম|होम|முகப்பு|హోమ్|मुख्य|Inicio',
     'Audio|অডিও|ऑडियो|ஒலி|ఆడియో|ऑडिओ|Audio',
     'Video|ভিডিও|वीडियो|காணொளி|వీడియో|व्हिडिओ|Vídeo',
@@ -49,7 +57,7 @@ function translate(text){
         const fmt=text.slice(11);
         return local([text,fmt+' করুন',fmt+' में बदलें',fmt+' ஆக மாற்று',fmt+' మార్చు',fmt+' मध्ये बदला','Convertir a '+fmt]);
     }
-    return local(words.find(row=>row[0]===text)||[])||text;
+    return local(words.find(row=>row[0].toLowerCase()===text.toLowerCase())||[])||text;
 }
 const prompt='Find a tool or ask about limits|টুল খুঁজুন বা সীমা জানুন|टूल या सीमा खोजें|கருவி அல்லது வரம்பைத் தேடு|సాధనం లేదా పరిమితి వెతకండి|साधन किंवा मर्यादा शोधा|Busca herramientas o límites'.split('|');
 const guide='Choose a tool, add your files and review the settings before starting.|টুল বেছে ফাইল দিন। শুরু করার আগে সেটিংস দেখুন।|टूल और फ़ाइल चुनें, फिर सेटिंग जाँचें।|கருவி மற்றும் கோப்பைத் தேர்ந்து அமைப்புகளைச் சரிபார்க்கவும்.|సాధనం, ఫైల్ ఎంచుకుని సెట్టింగులు చూడండి.|साधन व फाइल निवडून सेटिंग तपासा.|Elige una herramienta y tus archivos. Revisa los ajustes antes de empezar.'.split('|');
@@ -153,22 +161,48 @@ head.lastChild.setAttribute('aria-label','Close Shrinky');
 const input=make('input','');
 input.type='search';
 input.maxLength=100;
-const answer=make('p','');
-answer.setAttribute('role','status');
-const list=make('div','shrinky-results');
-sheet.append(head,input,answer,list);
-function suggest(){
-    const q=input.value.trim().toLowerCase();
-    const tokens=q.split(/[^\p{L}\p{N}\p{M}]+/u).filter(w=>w.length>1);
+const messages=make('div','conversation');
+messages.setAttribute('role','log');
+messages.setAttribute('aria-live','polite');
+const composer=make('form','composer');
+const send=make('button','','➤');
+send.type='submit';
+composer.append(input,send);
+sheet.append(head,messages,composer);
+const welcome='Hi! What would you like to make?|হ্যালো! কী তৈরি করতে চান?|नमस्ते! आप क्या बनाना चाहते हैं?|வணக்கம்! என்ன உருவாக்க விரும்புகிறீர்கள்?|నమస్కారం! ఏం చేయాలనుకుంటున్నారు?|नमस्कार! काय तयार करायचे आहे?|¡Hola! ¿Qué quieres crear?'.split('|');
+const unknown='Try a tool name like Passport, OCR or MP3.|পাসপোর্ট, OCR বা MP3 লিখুন।|पासपोर्ट, OCR या MP3 लिखें।|பாஸ்போர்ட், OCR அல்லது MP3 என எழுதவும்.|పాస్‌పోర్ట్, OCR లేదా MP3 రాయండి.|पासपोर्ट, OCR किंवा MP3 लिहा.|Prueba con pasaporte, OCR o MP3.'.split('|');
+let previous;
+function bubble(text,user=false){
+    const row=make('div',user?'user-bubble':'reply-bubble',text);
+    messages.append(row);
+    return row;
+}
+function reply(value){
+    const q=value.toLowerCase().normalize('NFC');
+    const answer=bubble('');
+    const list=make('div','shrinky-results');
+    const stop=new Set(['to','the','is','in','my','it','can','how','do','me','want','file','please','make','for','and','with','of','you','open','what','are','on','from','use']);
+
+    const tokens=q.split(/[^\p{L}\p{N}\p{M}]+/u).filter(w=>w.length>1&&!stop.has(w));
     const ranked=catalog.map(item=>{
         const label=(item.label+' '+translate(item.label)).toLowerCase();
         const extra=(item.keywords+' '+item.id+' '+item.hint).toLowerCase();
-        const score=tokens.reduce((n,w)=>n+(label.includes(w)?4:extra.includes(w)?2:0),0);
+        const split=/[^\p{L}\p{N}\p{M}]+/u;
+        const terms=label.normalize('NFC').split(split);
+        const keys=extra.split(split);
+        const score=tokens.reduce((n,w)=>n+(terms.includes(w)?10:keys.includes(w)?6:
+            w.length>=3&&terms.some(t=>t.startsWith(w))?4:w.length>=3&&extra.includes(w)?2:0),0);
         return {...item,score};
     }).sort((a,b)=>b.score-a.score);
+    const followUp=previous && /^(how|what about|its|and|limit|size|কিভাবে|কীভাবে|সীমা|कैसे|cómo|எப்படி|ఎలా|कसे)/i.test(q);
+    if (!ranked[0].score && followUp)ranked.unshift(previous);
     const best=ranked[0];
+    if(best.score)previous=best;
     const batch=best.score&&best.id.startsWith('batch-');
     const how={
+        'pdf-lock':'Add a PDF, choose a password and keep a copy of it. Approve the upload to protect the file.',
+        'pdf-unlock':'Add a protected PDF and enter its current password to export an unlocked copy.',
+        'pdf-repair':'Add the damaged PDF and approve the upload. Check the repaired document before replacing your original.',
         'batch-passport':'Choose a portrait. The center crop is 413 × 531 pixels. Set a maximum size if your form requires it.',
         'batch-jpg':'Choose an image and enter 1–512 KiB. If compression fails, try a larger target.',
         'batch-target':'Choose a video and enter an approximate size of 1–512 MiB.',
@@ -186,28 +220,41 @@ function suggest(){
         const mb=path=>caps[path]/1048576+' MiB';
         answer.textContent+=' Standard cloud limits for audio and video are '+mb('/compress')+', PDF '+mb('/process-pdf')+' and PDF merge '+mb('/merge-pdf')+'.';
     }
-    list.replaceChildren();
-    for(const item of ranked){
-        if(best.score && !item.score)continue;
+    if(!best.score&&!limitQuery)answer.textContent=/^(hi|hello|hey|হাই|হ্যালো|नमस्ते|hola|வணக்கம்|నమస్కారం|नमस्कार)(?:$|[\s!?.,])/iu.test(q)?local(welcome):local(unknown);
+    if(lang!=='en'&&best.score)answer.textContent=translate(best.label)+' · '+answer.textContent;
+    for(const item of ranked.slice(0,3)){
+        if(!item.score || item.score<best.score*.65)continue;
         const action=button(translate('Open')+' '+translate(item.label)+' →',()=>{sheet.close();item.open()});
         action.dataset.action=item.id;
         list.append(action);
     }
+    if(list.childElementCount)answer.append(list);
 }
-input.oninput=suggest;
-const pill=button('✦ Shrinky',()=>{
+composer.onsubmit=event=>{
+    event.preventDefault();
+    const text=input.value.trim();
+    if(!text)return;
+    input.value='';
+    bubble(text,true);
+    reply(text);
+    messages.scrollTop=messages.scrollHeight;
+    input.focus();
+};
+function openChat(){
     input.placeholder=local(prompt);
     input.setAttribute('aria-label',local(prompt));
-    input.value='';
-    suggest();
+    send.setAttribute('aria-label',local(['Send','পাঠান','भेजें','அனுப்பு','పంపు','पाठवा','Enviar']));
+    if(!messages.childElementCount||messages.lang!==lang)bubble(local(welcome));
+    messages.lang=lang;
     sheet.showModal();
+    messages.scrollTop=messages.scrollHeight;
     input.focus();
-});
+}
+const pill=button('✦ Shrinky',openChat);
 pill.className='shrinky-pill';
 pill.setAttribute('aria-haspopup','dialog');
-document.body.append(pill,sheet);
-const requested=params.get('action');
-if(requested&&window.ssFindTools)catalog.find(item=>item.id===requested)?.open();
+document.body.append(sheet);
+
 
 // Preserve the product scene values used by the existing AI prompt builder.
 const scene=document.getElementById('scene14');
@@ -226,3 +273,8 @@ if(scene){
     scene.after(chips);
     update();
 }
+
+mountGlass(pill,openChat);
+translateControls();
+const requested=params.get('action');
+if(requested&&window.ssFindTools)catalog.find(item=>item.id===requested)?.open();

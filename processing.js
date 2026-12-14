@@ -175,7 +175,7 @@ const ssHybrid = (() => {
       if (forced) return {cloud:true,note:''};
       if (mode.value === 'local') {
         if (result.memoryRisk) return {cloud:false, ready:true, blocked:true, note:'These settings exceed the local memory estimate. Choose a smaller file or Cloud.'};
-        return {cloud:false, ready:true, note:'On device · No upload'};
+        return {cloud:false, ready:true, note:''};
       }
       if (mode.value === 'cloud' && result.supported && navigator.onLine !== false)
         return {cloud:true, required:true, note:'Cloud · Starting uploads the full file.'};

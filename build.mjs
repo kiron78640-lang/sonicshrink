@@ -24,7 +24,7 @@ for (const [name,files] of Object.entries(vendor)) {
     for (const file of [...files,...licenses]) copy(dir+'/'+file,'vendor/'+name+'@'+version+'/'+file);
 }
 copy('manifest.webmanifest','manifest.json');
-for (const file of ['studio-catalog.js','shrinky-assistant.js','studio-transfer.js','share.jpg','manifest.webmanifest','icon-192.png','icon-512.png','.well-known/security.txt','studio.html','studio.css','studio.js',
+for (const file of ['glass.js','glass.css','studio-catalog.js','shrinky-assistant.js','studio-transfer.js','share.jpg','manifest.webmanifest','icon-192.png','icon-512.png','.well-known/security.txt','studio.html','studio.css','studio.js',
     'processing.js','sonicshrink-previews-v2.js']) copy(file);
 for (const family of ['inter','plus-jakarta-sans']) {
     const dir='node_modules/@fontsource-variable/'+family;
@@ -57,7 +57,7 @@ for (const slug of pages) {
     const schema={'@context':'https://schema.org','@type':'FAQPage',mainEntity:questions.map(([name,text])=>({
         '@type':'Question',name,acceptedAnswer:{'@type':'Answer',text}
     }))};
-    const faq='<details class="help-faq"><summary>Tool help</summary>'+questions.map(([q,a])=>'<strong>'+q+'</strong><p>'+a+'</p>').join('')+'</details>';
+    const faq='<details class="help-faq"><summary>Frequently asked questions</summary>'+questions.map(([q,a])=>'<strong>'+q+'</strong><p>'+a+'</p>').join('')+'</details>';
     const page=html.replace('</head>',alternatives+'<script type="application/ld+json">'+JSON.stringify(schema)+'</script></head>')
         .replace('"@type": "WebApplication"', '"@type": ["SoftwareApplication","WebApplication"]')
         .replace('<footer',faq+'<footer');
@@ -72,7 +72,7 @@ const script=read('sonicshrink-app-v2.js').replaceAll('https://cdn.jsdelivr.net/
     .replace("importScripts('/vendor/lamejs","importScripts(self.location.origin+'/vendor/lamejs");
 writeFileSync(stage+'/sonicshrink-app-v2.js',script);
 writeFileSync(stage+'/_headers','/vendor/*\n  Cache-Control: public, max-age=31536000, immutable\n/vendor/mediabunny@1.59.0/dist/bundles/mediabunny.min.cjs\n  Content-Type: application/javascript\n');
-const shell = ['/','/studio-catalog.js','/shrinky-assistant.js','/background.html','/studio.html','/studio.js','/studio-transfer.js','/pdf-studio.js','/manifest.json',
+const shell = ['/','/glass.js','/studio-catalog.js','/shrinky-assistant.js','/background.html','/studio.html','/studio.js','/studio-transfer.js','/pdf-studio.js','/manifest.json',
     ...pages.map(slug=>'/'+(slug||'index.html')),'/processing.js','/sonicshrink-app-v2.js','/manifest.webmanifest','/icon-192.png','/icon-512.png'];
 const hash = createHash('sha256');
 const paths = ['/'];
