@@ -1,3 +1,5 @@
+import {build,transform} from 'esbuild-wasm';
+import {renderHead} from './route-meta.mjs';
 import {runInNewContext} from 'node:vm';
 import {readFileSync, writeFileSync, mkdirSync, cpSync, existsSync, readdirSync, renameSync, mkdtempSync, rmSync} from 'node:fs';
 import {createHash} from 'node:crypto';
@@ -25,7 +27,7 @@ for (const [name,files] of Object.entries(vendor)) {
     for (const file of [...files,...licenses]) copy(dir+'/'+file,'vendor/'+name+'@'+version+'/'+file);
 }
 copy('manifest.webmanifest','manifest.json');
-for (const file of ['media-worker.js','languages.js','brand.svg','glass.js','glass.css','studio-catalog.js','shrinky-assistant.js','studio-transfer.js','share.jpg','manifest.webmanifest','icon-192.png','icon-512.png','.well-known/security.txt','studio.html','studio.css','studio.js',
+for (const file of ['media-worker.js','brand.svg','studio-catalog.js','share.jpg','manifest.webmanifest','icon-192.png','icon-512.png','.well-known/security.txt','studio.html',
     'processing.js','sonicshrink-previews-v2.js']) copy(file);
 for (const family of ['inter','plus-jakarta-sans']) {
     const dir='node_modules/@fontsource-variable/'+family;
@@ -59,6 +61,7 @@ for(const [group,ops] of Object.entries(batches))for(const [id,label] of Object.
 for(const [id,label] of Object.entries(docs)){
     routes['pdf-studio.html?tool='+id]=[label+' | SonicShrink PDF Studio',label+' in SonicShrink PDF Studio. Select your files, review the options and download the result.'];
 }
+writeFileSync(stage+'/routes.json',JSON.stringify(routes));
 writeFileSync(stage+'/studio-catalog.js',read('studio-catalog.js')+'\nwindow.ssCatalog.routes='+JSON.stringify(routes)+';');
 const robots='User-agent: *\nAllow: /\n\nSitemap: '+origin+'sitemap.xml\n';
 const sitemap='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'+
@@ -80,14 +83,21 @@ if(process.argv.includes('--publish-seo')){
     }
 }
 writeFileSync(stage+'/background.html','<!doctype html><html lang="en"><head><title>Background Remover | SonicShrink</title><meta name="robots" content="noindex,follow"><link rel="canonical" href="'+origin+'remove-background.html"><meta http-equiv="refresh" content="0; url=/remove-background.html"></head><body><a href="/remove-background.html">Remove background</a></body></html>');
+const sharedCSS=read('studio.css')+'\n'+read('glass.css');
 for (const slug of pages) {
     const file = slug || 'index.html';
-    const html=read(file).replace(/<style[^>]*>([\s\S]*?)<\/style>/g,(tag,css)=>{
-        if (css.length<1500) return tag;
-        const hash=createHash('sha256').update(css).digest('hex').slice(0,16);
-        writeFileSync(stage+'/'+hash+'.css',css);
-        return '<link rel="stylesheet" href="/'+hash+'.css">';
-    });
+    // Keep the original cascade, but load one cacheable stylesheet before fonts.
+    let css='';
+    const markup=read(file).replace(/<style[^>]*>([\s\S]*?)<\/style>/g,(tag,style)=>{
+        if(style.length<1500)return tag;
+        css+=style+'\n';
+        return '';
+    }).replace(/<link rel="stylesheet" href="\/(glass|studio)\.css">/g,'');
+    css+=sharedCSS;
+    const hash=createHash('sha256').update(css).digest('hex').slice(0,16);
+    writeFileSync(stage+'/'+hash+'.css',css);
+    const html=markup.replace('<meta name="theme-color"', '<link rel="stylesheet" href="/'+hash+'.css"><meta name="theme-color"')
+        .replace(/src="sonicshrink-app-v2.js\?v=\d+"/,'src="/sonicshrink-app-v2.js"');
     const alternatives=locales.map(lang=>
         '<link rel="alternate" hreflang="'+lang+'" href="'+origin+slug+(lang==='x-default'?'':'?lang='+lang)+'">').join('\n');
     const questions=[
@@ -112,10 +122,17 @@ for (const slug of pages) {
                 const hrefs=['/remove-background.html','/?action=product14','/pdf-studio.html?tool=ocr'];
                 const extras=studios.slice(n).map(([id,title,desc],i)=>
                     '<a href="'+hrefs[i]+'" class="bento-card"><div class="bento-icon"></div><h3>'+title+'</h3><p>'+escape(desc)+'</p></a>');
-                return start+initial+extras.join('')+'</section>';
+                let i=0;
+                const complete=(initial+extras.join('')).replaceAll('class="bento-card"',()=>
+                    'class="bento-card" data-studio="'+studios[i++][0]+'"');
+                // Native links remain navigable by keyboard and by crawlers.
+                const links=complete.replace(/<div class="bento-card" data-studio="(\w+)"([^>]*)>(.*?)<button class="bento-cta" type="button"([^>]*)><\/button><\/div>/gs,
+                    (_,id,attrs,content,action)=>'<a href="/?studio='+id+'" class="bento-card" data-studio="'+id+'"'+attrs+'>'+content+
+                        '<span class="bento-cta"'+action+'></span></a>');
+                return start+links+'</section>';
             });
     }
-    writeFileSync(stage+'/'+file,page.replaceAll('https://cdn.jsdelivr.net/npm/','/vendor/'));
+    writeFileSync(stage+'/'+file,renderHead(page,slug,routes[slug]).replaceAll('https://cdn.jsdelivr.net/npm/','/vendor/'));
 }
 const pdfScript=read('pdf-studio.js').replaceAll('https://cdn.jsdelivr.net/npm/','/vendor/')
     .replace("const base='/vendor/',fallback=", "const base=self.location.origin+'/vendor/',fallback=");
@@ -126,7 +143,19 @@ const script=read('sonicshrink-app-v2.js').replaceAll('https://cdn.jsdelivr.net/
     .replace("importScripts('/vendor/lamejs","importScripts(self.location.origin+'/vendor/lamejs");
 writeFileSync(stage+'/sonicshrink-app-v2.js',script);
 writeFileSync(stage+'/_headers','/sw.js\n  Cache-Control: no-cache\n/offline.js\n  Cache-Control: no-cache\n/vendor/*\n  Cache-Control: public, max-age=31536000, immutable\n/vendor/mediabunny@1.59.0/dist/bundles/mediabunny.min.cjs\n  Content-Type: application/javascript\n');
-const shell = ['/','/media-worker.js','/languages.js','/brand.svg','/glass.js','/studio-catalog.js','/shrinky-assistant.js','/background.html','/studio.html','/studio.js','/studio-transfer.js','/pdf-studio.js','/manifest.json',
+// Collapse the assistant's module waterfall, keeping the classic editor
+// scripts separate and deferred. Their worker sources rely on function names.
+await build({entryPoints:['shrinky-assistant.js'],bundle:true,format:'esm',target:'es2022',
+    minify:true,outfile:stage+'/shrinky-assistant.js'});
+for(const file of readdirSync(stage)){
+    const css=file.endsWith('.css');
+    if(!css && !['sonicshrink-app-v2.js','processing.js','pdf-studio.js','studio-catalog.js','media-worker.js'].includes(file))continue;
+    const path=stage+'/'+file;
+    const {code}=await transform(read(path),{loader:css?'css':'js',minifyWhitespace:true,
+        minifySyntax:!css,target:css?['safari16','chrome110']:'es2022'});
+    writeFileSync(path,code);
+}
+const shell = ['/','/media-worker.js','/brand.svg','/studio-catalog.js','/shrinky-assistant.js','/background.html','/studio.html','/pdf-studio.js','/manifest.json',
     ...pages.map(slug=>'/'+(slug||'index.html')),'/processing.js','/sonicshrink-app-v2.js','/manifest.webmanifest','/icon-192.png','/icon-512.png'];
 const hash = createHash('sha256');
 const paths = ['/'];

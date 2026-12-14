@@ -432,7 +432,11 @@ html body #workspaceGrid #outputWaveformBox,html body #workspaceGrid #ssOutWaveB
 }
 html body #workspaceGrid #ssOutWaveBars {display:flex; align-items:center; height:38px; max-width:200px}
 html body #workspaceGrid #progressWrap .progress-top {margin:0; background:var(--tray); padding:7px 12px; border-radius:22px}
-#progressWrap .progress-bar {position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%)}
+#progressWrap.meter-sample .progress-bar {display:none}
+html body.ss-processing #workspaceGrid #progressWrap .progress-bar {
+  display:block!important; grid-column:1/-1; width:100%; height:5px; overflow:hidden; border-radius:10px; background:var(--tray)
+}
+#progressWrap #progressFill {background:var(--brand); transform-origin:left; height:100%}
 #progressWrap #progressCancelBtn {grid-column:1/-1}
 #progressWrap #progressLabel {display:none}
 body.ss-processing #progressWrap #liveCompressStage {display:block!important; grid-column:1/-1; grid-row:2; font-size:13px; overflow-wrap:anywhere}
@@ -689,7 +693,8 @@ html body .language-menu button::after {display:none!important}
 html body .language-menu button[hidden],html body .language-menu[hidden] {display:none!important}
 html body[data-route=home] #idleOverview .bento-card:nth-child(n) {
   display:grid!important; grid-template-columns:42px minmax(0,1fr) 12px; gap:3px 12px!important;
-  padding:14px 18px!important; text-align:start; align-content:center; background:var(--ice)!important;
+  padding:14px 18px!important; text-align:start; align-content:center;
+  background:linear-gradient(118deg,color-mix(in srgb,var(--tint) 17%,var(--ice)),color-mix(in srgb,var(--tint) 5%,var(--ice)))!important;
   border:1px solid var(--ice-edge)!important; box-shadow:var(--ice-shadow)!important;
 }
 html body[data-route=home] #idleOverview .bento-card .glass-icon {grid-area:1/1/3/2; width:42px!important;height:42px!important}
@@ -712,7 +717,7 @@ html body #extra-tools {margin-top:20px}
 html body .glass-footer-brand .brand {display:flex;align-items:center;gap:7px;color:var(--ink);text-decoration:none;font-weight:800;font-size:18px}
 html body footer,html.pdf-page body footer.footer {border-top:1px solid var(--ice-edge);background:var(--chrome);gap:5px}
 html body .glass-footer-brand {gap:12px}
-html body:has(#panel-image.is-cutout) :is(#quickPage,#ssBgOptions,.backdrop-shelf,.bgRail14 button,.bgRail14 button span,#ssBgCards,#panel-image,.bg-extras) {
+html body:has(#panel-image.is-cutout) :is(#quickPage,#ssBgOptions,.backdrop-shelf,.bgRail14 button,.bgRail14 button span:not(.white),#ssBgCards,#panel-image,.bg-extras) {
   border:none!important; box-shadow:none!important; background-color:transparent!important
 }
 html body #panel-image.is-cutout .bgRail14 button {background:none!important; padding:5px!important; color:var(--ink)}
@@ -733,7 +738,6 @@ html body.ss-processing #workspaceGrid>.card:first-child .card-header>div:has(#c
   html body #dropZone #miniDropWave rect {transform-origin:center; transform-box:fill-box; animation:heroPulse 1.9s ease-in-out var(--phase,0s) infinite alternate!important}
 }
 @keyframes heroPulse {from{transform:scaleY(.42)}to{transform:scaleY(1)}}
-html body #panel-image.is-cutout .bgRail14 button span.white {background:#fff!important}
 html body[data-route=home] #idleOverview .bento-card p {text-wrap:balance}
 html:not(.embedded) body:has(footer) {padding-bottom:0!important}
 html body footer .glass-footer-brand .brand-logo {display:grid!important; width:30px; height:30px; background:none!important}
@@ -751,3 +755,99 @@ body[data-route=home] .premium-heading:not(:has(+ .search13)) {margin-bottom:81p
   body[data-route=home] .premium-heading:not(:has(+ .search13)) {margin-bottom:66px}
 }
 html body #dropZone .hero-title {font-family:system-ui,-apple-system,sans-serif;font-weight:800}
+
+/* Leave studio directories intact. Only the open editor loses its frame. */
+html body main :is(#quickPage, #premium-work, #aiPhotoStudio>.card, #workspaceGrid>.card,
+  #ssSeoHead, #ssSeoGuide, #ultimateLab),
+html.pdf-page body.pdf-focus .layout #workspace {
+  background:none!important; border:0!important; border-radius:0!important; box-shadow:none!important;
+  backdrop-filter:none!important; padding-inline:0!important; overflow:visible!important
+}
+html body main :is(#quickPage, #aiPhotoStudio>.card, #workspaceGrid>.card, #ssSeoHead, #ssSeoGuide)::before,
+html.pdf-page body.pdf-focus .layout #workspace::before {content:none!important}
+html body #aiPhotoStudio .ss-size-line {grid-template-columns:1fr; gap:7px}
+html body #quickPage #quickImageControls .quick-control-grid:has(#quickScaleLabel:not([hidden])) {
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))
+}
+html body #aiEditSize+.glass-segments,html body #quickImageControls :is(#quickScale,#quickImageFormat)+.glass-segments {
+  flex-wrap:nowrap; border-radius:24px; padding:4px; background:var(--tray)
+}
+html body #aiEditSize+.glass-segments button,html body #quickPage #premium-work #quickImageControls .glass-segments button {
+  flex:1 1 0; min-width:0; font-size:14px; border-radius:22px; white-space:nowrap
+}
+html body #panel-image.is-cutout .bgRail14 button span.white {
+  background:white!important; border:1px solid rgba(0,0,0,.12)!important; box-shadow:0 2px 6px #11182718!important
+}
+html[data-theme=dark] body #panel-image.is-cutout .bgRail14 button span.white {border-color:rgba(255,255,255,.2)!important}
+html body #panel-image.is-cutout .bgRail14 button[aria-pressed=true] span {outline:2px solid var(--highlight);outline-offset:2px}
+html body .premium-nav :is(a,button) svg {color:inherit!important; width:22px; height:22px}
+html.pdf-page body .pdf-mnav {color:var(--muted)}
+html.pdf-page:not(.embedded) body main.wrap:has(footer.footer) {padding-bottom:0!important}
+html.pdf-page body main.wrap footer.footer {
+  width:100vw!important; margin-inline:calc(50% - 50vw)!important
+}
+html body :is(footer,footer.footer) {text-align:start}
+html body footer :is(.footer-links,.glass-footer-brand) {align-items:center}
+html body footer .footer-links {gap:8px 18px}
+html[data-theme=dark] body :is(.hero-line,.tool-intro,.quick-notice,.footer-links button) {color:#c3cde3!important}
+html[data-theme=dark] body #idleOverview .bento-card p {color:#cbd5e1!important}
+
+/* The sticky action row gets its own space outside the scroll port. */
+html:has(body.media-actions) {overflow:hidden!important}
+html body.media-actions {
+  --dock-size:calc(68px + max(0px,env(safe-area-inset-bottom) - var(--bottom-space)));
+  height:calc(100dvh - var(--bottom-space) - var(--dock-size)); min-height:0!important;
+  overflow-y:auto!important; scroll-padding-bottom:12px!important
+}
+html body.media-actions #workspaceGrid>.card:first-child {transform:none!important; filter:none!important; contain:none}
+html body.media-actions main.container #workspaceGrid #processBtnDock {
+  box-sizing:border-box; position:fixed!important; inset:auto 0 var(--bottom-space)!important;
+  height:var(--dock-size); z-index:1050; margin:0!important; border-radius:0!important;
+  border:none!important; border-top:1px solid var(--ice-edge)!important;
+  padding:10px 16px!important; background:var(--chrome)!important; box-shadow:0 -5px 22px #1519330c!important;
+  width:100%!important; max-width:none!important; transform:none!important
+}
+html body.media-actions #processBtnDock .cta-action-row {max-width:640px;margin:auto}
+html body.media-actions #processBtnDock #processBtn {height:46px; min-height:46px; width:100%}
+html body.media-actions main.container {padding-bottom:16px!important}
+html body.media-actions :is(#audioControlsPanel,#videoControlsPanel){scroll-margin-top:12px}
+html body[data-route=home] #idleOverview a {text-decoration:none}
+@media(prefers-reduced-motion:no-preference){
+  html body.ss-processing #workspaceGrid #progressWrap #ssOutWaveBars.pulse-burst:not(.at-zero) .ss-wave-bar {
+    animation:ssLiveEncodeWave .94s ease-in-out calc(var(--w)*-.073s) infinite!important; transform-origin:center
+  }
+}
+
+#idleOverview [data-studio=audio] {--tint:#ff477a}
+#idleOverview [data-studio=video] {--tint:#5163ff}
+#idleOverview [data-studio=image] {--tint:#08bc82}
+#idleOverview [data-studio=pdf] {--tint:#ff7928}
+#idleOverview [data-studio=photo] {--tint:#b840fa}
+#idleOverview [data-studio=background] {--tint:#00beda}
+#idleOverview [data-studio=product14] {--tint:#ffac05}
+#idleOverview [data-studio=ocr] {--tint:#844bff}
+@media(min-width:1024px){
+  html body[data-route=home] main.container,html body[data-route=home] .topbar-inner {
+    width:min(1320px,calc(100% - 64px))!important;max-width:1320px!important
+  }
+  html body[data-route=home] #idleOverview .bento-card:nth-child(n) {
+    min-height:110px!important; grid-template-columns:52px minmax(0,1fr) 10px;
+    padding:20px clamp(14px,1.4vw,22px)!important;gap:4px 14px!important; border-radius:23px
+  }
+  html body[data-route=home] #idleOverview .bento-card :is(.glass-icon,.bento-icon) {
+    width:52px!important;height:52px!important; border-radius:17px!important
+  }
+  html body[data-route=home] #idleOverview .bento-card .glass-icon svg {width:27px!important;height:27px!important}
+  html body[data-route=home] #idleOverview .bento-card h3 {font-size:clamp(17px,1.33vw,20px)!important}
+  html body[data-route=home] #idleOverview .bento-card p {font-size:14px}
+  html body footer,html.pdf-page body footer.footer {
+    padding-inline:max(32px,50vw - 660px);display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px 20px
+  }
+  html body footer p {grid-column:1;grid-row:2}
+  html body footer :is(.footer-links,span) {justify-content:flex-end}
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference) {
+  html body[data-route=home] #idleOverview .bento-card:nth-child(n):hover {
+    transform:translateY(-3px);box-shadow:0 8px 24px color-mix(in srgb,var(--tint) 19%,transparent),var(--ice-shadow)!important
+  }
+}
