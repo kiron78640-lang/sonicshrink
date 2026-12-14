@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Conversion Studio · SonicShrink</title>
+<link rel="stylesheet" href="studio.css">
+<script defer src="studio.js"></script>
+</head>
+<body>
+<header><a href="/">← SonicShrink</a><button id="language">বাংলা</button></header>
+<main>
+<h1 id="title">Conversion Studio</h1>
+<nav id="tabs"></nav>
+<section>
+<label id="toolLabel" for="tool">Tool</label><select id="tool"></select>
+<label id="targetLabel" for="target"></label><input id="target" type="number" min="1" step="1" value="50">
+<label id="sourceLabel" for="source">Choose files</label><input id="source" type="file" multiple>
+<p id="info"></p>
+<button id="run" disabled>Convert</button>
+<button id="pause" hidden>Pause</button><output id="notice" role="status"></output>
+</section>
+<h2 id="history">My jobs</h2>
+<button id="bundle" hidden>Download ZIP</button>
+<div id="jobs" aria-live="polite"></div>
+</main>
+</body></html>
