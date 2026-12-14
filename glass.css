@@ -149,8 +149,7 @@ body #routeUpload strong,body #quickPage #premium-work .quick-filebox strong,.pd
 #workspaceGrid .meter-sample {display:flex; align-items:center; justify-content:space-between; gap:10px; background:var(--ice); box-shadow:var(--ice-shadow); padding:18px; border-radius:18px; margin:16px 0}
 #routeUpload.hidden+.meter-sample {display:none}
 .meter-sample strong {background:var(--tray); padding:7px 12px; border-radius:24px; font-size:13px}
-.meter-bars {display:flex; align-items:center; gap:5px}
-.meter-bars i {width:4px; border-radius:5px; background:linear-gradient(#625aff,#ff3980)}
+
 body .media-setup:not([hidden]) {display:grid; gap:11px; margin-top:20px; padding:18px}
 body #workspaceGrid .media-setup .ss-hybrid:not([hidden]) {display:block!important; background:transparent!important; border:0!important; padding:0!important}
 body #workspaceGrid .media-setup .btn-primary {width:100%; margin:8px 0 0; background:linear-gradient(110deg,#4c42ef,#8036f6)}
@@ -348,3 +347,134 @@ body #aiPhotoStudio .glass-icon[data-icon=upload] {--s1:#9c90ff; --s2:#4d38f5}
   :is(.bento-card,.directory-card,.shrinky-pill,.glass-segments button) {transition:transform .16s ease,box-shadow .2s ease}
   :is(.bento-card,.directory-card,.shrinky-pill,.glass-segments button):active {transform:scale(.975)}
 }
+
+/* The viewport owns both bars. Only the bars themselves use glass effects. */
+html:not(.embedded),html:not(.embedded) body {
+  transform:none!important; filter:none!important; backdrop-filter:none!important;
+  --top-space:calc(64px + env(safe-area-inset-top,0px));
+  --bottom-space:0px;
+  scroll-padding-block:var(--top-space) var(--bottom-space);
+}
+html:not(.embedded) body :is(header.topbar,header.top,.premium-nav) {
+  position:fixed!important; left:0!important; right:0!important; width:100%!important;
+  max-width:none!important; margin:0!important; z-index:1100!important; transform:none!important;
+  box-sizing:border-box; border-radius:0!important;
+}
+html:not(.embedded) body :is(header.topbar,header.top) {
+  top:0!important; height:var(--top-space); padding:env(safe-area-inset-top,0px) 0 0!important;
+}
+html body :is(.topbar-inner,.top-inner) {max-width:1160px; margin:auto; height:62px; min-height:0; padding-block:6px}
+html:not(.embedded) body .premium-nav {
+  bottom:0!important; top:auto!important; height:var(--bottom-space)!important;
+  padding:4px 10px calc(4px + env(safe-area-inset-bottom,0px))!important;
+}
+html:not(.embedded) body main:is(.container,.wrap) {
+  padding-block:calc(var(--top-space) + 12px) calc(var(--bottom-space) + 14px)!important;
+}
+html:not(.embedded) body {padding-top:0!important}
+html body :is(#resetHomeBtn .brand-logo,.brand .logo) {width:34px; height:34px; flex:none; background:none!important; animation:none}
+body .brand img {display:block}
+@media(max-width:959px) {
+  html:not(.embedded),html:not(.embedded) body {--bottom-space:calc(62px + env(safe-area-inset-bottom,0px))}
+}
+@media(min-width:386px) {
+  html body #resetHomeBtn .brand-logo {display:grid!important; width:34px; height:34px}
+  html body #resetHomeBtn .pro-badge {display:inline-flex!important}
+}
+
+/* One compact rhythm for directories, batches and home. */
+html body #studioDirectory :is(.directory-card,.batch-grid button),
+html.pdf-page body .layout .panel .tool-grid .tool:not([hidden]),
+html body #idleOverview .bento-card:nth-child(n) {
+  display:flex!important; flex-direction:row!important; align-items:center!important; justify-content:flex-start!important;
+  gap:10px!important; padding:10px 14px!important; min-height:54px!important; height:auto!important;
+  aspect-ratio:auto!important; border-radius:17px!important; line-height:1.25; box-sizing:border-box;
+}
+html body #idleOverview .bento-card:nth-child(n) {padding:10px 12px!important; gap:8px!important}
+html body #idleOverview .bento-card p,html body #studioDirectory .directory-card small,html.pdf-page .tool-copy small {display:none!important}
+html body #idleOverview .bento-card h3,html body #studioDirectory .directory-card strong,html.pdf-page body .tool-copy {
+  font-size:15px!important; margin:0!important; align-self:center!important; line-height:1.25!important;
+}
+html body #idleOverview .glass-icon,html body #studioDirectory :is(.dir-icon,.batch-grid .dir-icon),html.pdf-page .tool .glass-icon {
+  width:34px!important; height:34px!important; min-width:34px!important; border-radius:11px!important; margin:0!important;
+}
+html body :is(#idleOverview,#studioDirectory,.tool-grid) :is(.glass-icon,.dir-icon) svg {width:16px!important;height:16px!important}
+html body #studioDirectory :is(.directory-grid,.batch-grid),html body[data-route=home] #idleOverview:not(.hidden),html.pdf-page .layout .tool-grid {gap:10px}
+@media(max-width:550px) {
+  html body #idleOverview .bento-card h3 {font-size:14px!important}
+  html body .premium-heading {margin-block:10px 6px}
+  body .container .search13 {margin-bottom:12px}
+}
+
+/* Compact file pickers retain the original buttons and drop handlers. */
+html body :is(#workspaceGrid #routeUpload,#quickPage #premium-work .quick-filebox,#workspace #drop,#aiPhotoStudio #aiPhotoPreview.is-single-upload .ai-photo-preview-pane.is-upload-trigger,#batch-drop,#ultimateLab .ulUpload):not([hidden]):not(.hidden) {
+  min-height:96px!important; height:auto!important; padding:12px 14px!important; gap:4px!important;
+}
+html body :is(#workspaceGrid #routeUpload,#quickPage #premium-work .quick-filebox,#workspace #drop,#batch-drop,#ultimateLab .ulUpload)>svg,
+html body :is(#workspace #drop,#aiPhotoPreview,#panel-image .quick-filebox) .glass-icon {
+  width:34px!important; height:34px!important; min-width:34px; padding:7px!important; border-radius:11px!important; box-sizing:border-box;
+}
+html body :is(#workspace #drop,#aiPhotoPreview,#panel-image .quick-filebox) .glass-icon svg {width:18px; height:18px}
+html body #aiPhotoStudio #aiPhotoPreview.is-single-upload,html body #aiPhotoPreview .ai-empty-content {height:auto!important; min-height:0!important; padding:4px!important; gap:4px}
+html body:not(.ss-lab-mode) #workspaceGrid #routeUpload:not(.hidden) {display:grid!important; grid-template-columns:auto minmax(0,1fr) auto; text-align:left; column-gap:9px!important}
+html body #workspaceGrid #routeUpload.hidden {display:none!important}
+#workspaceGrid #routeUpload>svg {grid-row:1/3}
+#workspaceGrid #routeChoose {grid-area:1/3/3/4}
+html body #workspaceGrid #routeUpload strong {font-size:15px}
+html body #workspaceGrid #routeChoose {padding:8px!important; font-size:13px!important; white-space:normal; max-width:105px; margin:0}
+html body #workspaceGrid #routeChoose svg {display:none}
+html body #workspaceGrid #progressWrap:is(.meter-sample,:not(.hidden)) {
+  display:grid!important; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:10px;
+  background:var(--ice); border:0; padding:14px; border-radius:18px; box-shadow:var(--ice-shadow)
+}
+html body #workspaceGrid #outputWaveformBox,html body #workspaceGrid #ssOutWaveBars {
+  padding:0!important; margin:0!important; border:none!important; background:none!important; box-shadow:none!important;
+}
+html body #workspaceGrid #ssOutWaveBars {display:flex; align-items:center; height:38px; max-width:200px}
+html body #workspaceGrid #progressWrap .progress-top {margin:0; background:var(--tray); padding:7px 12px; border-radius:22px}
+#progressWrap .progress-bar {position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%)}
+#progressWrap #progressCancelBtn {grid-column:1/-1}
+#progressWrap #progressLabel {display:none}
+body.ss-processing #progressWrap #liveCompressStage {display:block!important; grid-column:1/-1; grid-row:2; font-size:13px; overflow-wrap:anywhere}
+#progressWrap.meter-sample #progressPct::before {content:none!important}
+#progressWrap.meter-sample #progressPct::after {content:" · Ready"}
+html body.ss-processing #workspaceGrid #progressWrap #ssOutWaveBars.at-zero .ss-wave-bar {animation:none!important}
+html body #workspaceGrid.complete13 #progressWrap {display:none!important}
+
+html body #workspaceGrid #ssOutWaveBars .ss-wave-bar {
+  background:linear-gradient(#6944ff,#ff458b)!important; border-radius:6px; transform-origin:center;
+}
+html body #workspaceGrid #ssOutWaveBars .ss-wave-bar:nth-child(3n) {height:54%}
+html body #workspaceGrid #ssOutWaveBars .ss-wave-bar:nth-child(4n+1) {height:72%}
+html body #workspaceGrid #ssOutWaveBars .ss-wave-bar:nth-child(5n) {height:100%}
+html body.ss-lab-mode #workspaceGrid :is(.media-setup,.meter-sample,#routeUpload) {display:none!important}
+html body #workspaceGrid #routeUpload small {font-size:12px; line-height:1.25}
+html body #workspaceGrid #routeUpload strong {align-self:end}
+html body #workspaceGrid #routeUpload small {align-self:start}
+html.pdf-page body #workspace #drop {display:grid!important; grid-template-columns:34px minmax(0,1fr); text-align:left; column-gap:12px!important; margin-block:6px}
+#workspace #drop .glass-icon {grid-row:1/3}
+#workspace #choose {align-self:end}
+#workspace #choose+span {align-self:start}
+html.pdf-page body #workspace .head-row {margin:0 0 6px; align-items:center}
+html.pdf-page body #workspace #tool-title {font-size:20px; line-height:1.25}
+html.pdf-page body #workspace #tool-desc {font-size:13px; line-height:1.3}
+html.pdf-page body #workspace #pdfCloudChoice {margin-block:8px; padding:8px}
+html.pdf-page body #workspace #pdfCloudLimit {margin:4px 0 0; line-height:1.3}
+html.pdf-page body #workspace :is(.notice,#consentRow) {margin-block:6px; padding:7px 10px; line-height:1.35}
+html.pdf-page body #workspace #cloudOptions {gap:6px; margin-block:6px}
+html.pdf-page body #workspace>.btn:first-child {margin-bottom:4px}
+html.pdf-page body #workspace .actions {margin-top:6px}
+html.pdf-page body #workspace #drop:has(~ #files:not(:empty)) {min-height:64px!important; padding-block:6px!important}
+html body #workspaceGrid.complete13 #backHomeBtn {display:none!important}
+html body #workspaceGrid #finishBar {position:static}
+html body #workspaceGrid #progressWrap:not(.meter-sample) #progressLabel {display:block; overflow-wrap:anywhere; font-size:13px}
+html body #workspaceGrid #progressWrap:not(.meter-sample) .progress-top {display:flex; gap:8px; align-items:center; max-width:42vw}
+html body.ss-processing #workspaceGrid #progressWrap .progress-top #progressLabel {display:none}
+html body #workspaceGrid #progressWrap #liveCompressStage:not(:empty) {display:block!important; grid-area:2/1/3/-1; overflow-wrap:anywhere; font-size:13px}
+html.pdf-page #workspace:has(#pdfPass) #files:has(>:only-child)+#fileSummary {display:none}
+html.pdf-page body #workspace #drop:has(~ #files:not(:empty)) #choose+span {display:none}
+html.pdf-page body #workspace #drop:has(~ #files:not(:empty)) #choose {align-self:center; grid-row:1/3}
+html.pdf-page #workspace #drop #choose {text-align:left}
+html.pdf-page #workspace #files:not(:empty) {margin-block:5px}
+html.pdf-page #workspace:has(#pdfPass) #tool-desc {display:none}
+html body #workspaceGrid #routeUpload>strong,html body #workspaceGrid #routeUpload>small {text-align:left}

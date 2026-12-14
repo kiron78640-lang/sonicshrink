@@ -24,7 +24,7 @@ for (const [name,files] of Object.entries(vendor)) {
     for (const file of [...files,...licenses]) copy(dir+'/'+file,'vendor/'+name+'@'+version+'/'+file);
 }
 copy('manifest.webmanifest','manifest.json');
-for (const file of ['glass.js','glass.css','studio-catalog.js','shrinky-assistant.js','studio-transfer.js','share.jpg','manifest.webmanifest','icon-192.png','icon-512.png','.well-known/security.txt','studio.html','studio.css','studio.js',
+for (const file of ['brand.svg','glass.js','glass.css','studio-catalog.js','shrinky-assistant.js','studio-transfer.js','share.jpg','manifest.webmanifest','icon-192.png','icon-512.png','.well-known/security.txt','studio.html','studio.css','studio.js',
     'processing.js','sonicshrink-previews-v2.js']) copy(file);
 for (const family of ['inter','plus-jakarta-sans']) {
     const dir='node_modules/@fontsource-variable/'+family;
@@ -71,8 +71,8 @@ const script=read('sonicshrink-app-v2.js').replaceAll('https://cdn.jsdelivr.net/
     .replace("const base='/vendor/wasm-", "const base=self.location.origin+'/vendor/wasm-")
     .replace("importScripts('/vendor/lamejs","importScripts(self.location.origin+'/vendor/lamejs");
 writeFileSync(stage+'/sonicshrink-app-v2.js',script);
-writeFileSync(stage+'/_headers','/vendor/*\n  Cache-Control: public, max-age=31536000, immutable\n/vendor/mediabunny@1.59.0/dist/bundles/mediabunny.min.cjs\n  Content-Type: application/javascript\n');
-const shell = ['/','/glass.js','/studio-catalog.js','/shrinky-assistant.js','/background.html','/studio.html','/studio.js','/studio-transfer.js','/pdf-studio.js','/manifest.json',
+writeFileSync(stage+'/_headers','/sw.js\n  Cache-Control: no-cache\n/offline.js\n  Cache-Control: no-cache\n/vendor/*\n  Cache-Control: public, max-age=31536000, immutable\n/vendor/mediabunny@1.59.0/dist/bundles/mediabunny.min.cjs\n  Content-Type: application/javascript\n');
+const shell = ['/','/brand.svg','/glass.js','/studio-catalog.js','/shrinky-assistant.js','/background.html','/studio.html','/studio.js','/studio-transfer.js','/pdf-studio.js','/manifest.json',
     ...pages.map(slug=>'/'+(slug||'index.html')),'/processing.js','/sonicshrink-app-v2.js','/manifest.webmanifest','/icon-192.png','/icon-512.png'];
 const hash = createHash('sha256');
 const paths = ['/'];
@@ -91,10 +91,11 @@ for (const file of readdirSync(stage,{recursive:true,withFileTypes:true})) {
 copy('register.js');
 shell.push('/register.js');
 paths.push('/register.js');
-hash.update(read('register.js')).update(read('offline.js'));
+hash.update(read('register.js')).update(read('sw.js'));
 const config = 'const BUILD_VERSION='+JSON.stringify(hash.digest('hex').slice(0,16))+
     ', SHELL='+JSON.stringify(shell)+', PUBLIC_FILES='+JSON.stringify(paths)+';\n';
-writeFileSync(stage+'/offline.js',config+read('offline.js'));
+// Keep the original worker URL for existing registrations.
+for(const file of ['sw.js','offline.js'])writeFileSync(stage+'/'+file,config+read('sw.js'));
 if (existsSync('site-dist')) {
     if (!existsSync('site-dist/_headers')) throw Error('Refusing to replace unrecognized site-dist');
     const previous=stage+'-old';
