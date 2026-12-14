@@ -24,7 +24,7 @@ for (const [name,files] of Object.entries(vendor)) {
     for (const file of [...files,...licenses]) copy(dir+'/'+file,'vendor/'+name+'@'+version+'/'+file);
 }
 copy('manifest.webmanifest','manifest.json');
-for (const file of ['studio-transfer.js','share.jpg','manifest.webmanifest','icon-192.png','icon-512.png','robots.txt','sitemap.xml','.well-known/security.txt','studio.html','studio.css','studio.js',
+for (const file of ['studio-catalog.js','shrinky-assistant.js','studio-transfer.js','share.jpg','manifest.webmanifest','icon-192.png','icon-512.png','.well-known/security.txt','studio.html','studio.css','studio.js',
     'processing.js','sonicshrink-previews-v2.js']) copy(file);
 for (const family of ['inter','plus-jakarta-sans']) {
     const dir='node_modules/@fontsource-variable/'+family;
@@ -34,8 +34,13 @@ for (const family of ['inter','plus-jakarta-sans']) {
 const font='node_modules/@fontsource/noto-sans-bengali/';
 copy(font+'files/noto-sans-bengali-bengali-700-normal.woff2','bengali.woff2');
 copy(font+'LICENSE','bengali-license.txt');
-const pages = [...read('sitemap.xml').matchAll(/<loc>https:\/\/weartrendora.com\/([^<]*)<\/loc>/g)];
-for (const [,slug] of pages) {
+const origin='https://weartrendora.com/';
+const pages=['', 'audio-compressor.html', 'mp3-cutter.html', 'video-compressor.html', 'video-to-gif.html', 'video-to-mp3.html', 'remove-background.html', 'image-compressor.html', 'ai-photo-editor.html', 'image-resizer.html', 'pdf-studio.html', 'image-upscaler.html'];
+writeFileSync(stage+'/robots.txt','User-agent: *\nAllow: /\n\nSitemap: '+origin+'sitemap.xml\n');
+writeFileSync(stage+'/sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+
+    pages.map(slug=>'  <url><loc>'+origin+slug+'</loc></url>\n').join('')+'</urlset>\n');
+writeFileSync(stage+'/background.html','<!doctype html><html lang="en"><head><title>Background Remover | SonicShrink</title><meta name="robots" content="noindex,follow"><link rel="canonical" href="'+origin+'remove-background.html"><meta http-equiv="refresh" content="0; url=/remove-background.html"></head><body><a href="/remove-background.html">Remove background</a></body></html>');
+for (const slug of pages) {
     const file = slug || 'index.html';
     const html=read(file).replace(/<style[^>]*>([\s\S]*?)<\/style>/g,(tag,css)=>{
         if (css.length<1500) return tag;
@@ -43,7 +48,20 @@ for (const [,slug] of pages) {
         writeFileSync(stage+'/'+hash+'.css',css);
         return '<link rel="stylesheet" href="/'+hash+'.css">';
     });
-    writeFileSync(stage+'/'+file,html.replaceAll('https://cdn.jsdelivr.net/npm/','/vendor/'));
+    const alternatives=['en','bn','hi','ta','te','mr','es','x-default'].map(lang=>
+        '<link rel="alternate" hreflang="'+lang+'" href="'+origin+slug+(lang==='x-default'?'':'?lang='+lang)+'">').join('\n');
+    const questions=[
+        ['How can I find a tool?', 'Open Shrinky and type the tool name. Select a suggestion to open it.'],
+        ['Does Shrinky need an account?', 'No. Its help and tool directory work offline after the site is cached. Cloud processing needs an internet connection.']
+    ];
+    const schema={'@context':'https://schema.org','@type':'FAQPage',mainEntity:questions.map(([name,text])=>({
+        '@type':'Question',name,acceptedAnswer:{'@type':'Answer',text}
+    }))};
+    const faq='<details class="help-faq"><summary>Tool help</summary>'+questions.map(([q,a])=>'<strong>'+q+'</strong><p>'+a+'</p>').join('')+'</details>';
+    const page=html.replace('</head>',alternatives+'<script type="application/ld+json">'+JSON.stringify(schema)+'</script></head>')
+        .replace('"@type": "WebApplication"', '"@type": ["SoftwareApplication","WebApplication"]')
+        .replace('<footer',faq+'<footer');
+    writeFileSync(stage+'/'+file,page.replaceAll('https://cdn.jsdelivr.net/npm/','/vendor/'));
 }
 const pdfScript=read('pdf-studio.js').replaceAll('https://cdn.jsdelivr.net/npm/','/vendor/')
     .replace("const base='/vendor/',fallback=", "const base=self.location.origin+'/vendor/',fallback=");
@@ -54,8 +72,8 @@ const script=read('sonicshrink-app-v2.js').replaceAll('https://cdn.jsdelivr.net/
     .replace("importScripts('/vendor/lamejs","importScripts(self.location.origin+'/vendor/lamejs");
 writeFileSync(stage+'/sonicshrink-app-v2.js',script);
 writeFileSync(stage+'/_headers','/vendor/*\n  Cache-Control: public, max-age=31536000, immutable\n/vendor/mediabunny@1.59.0/dist/bundles/mediabunny.min.cjs\n  Content-Type: application/javascript\n');
-const shell = ['/','/studio.html','/studio.js','/studio-transfer.js','/pdf-studio.js','/manifest.json',
-    ...pages.map(([,slug])=>'/'+(slug||'index.html')),'/processing.js','/sonicshrink-app-v2.js','/manifest.webmanifest','/icon-192.png','/icon-512.png'];
+const shell = ['/','/studio-catalog.js','/shrinky-assistant.js','/background.html','/studio.html','/studio.js','/studio-transfer.js','/pdf-studio.js','/manifest.json',
+    ...pages.map(slug=>'/'+(slug||'index.html')),'/processing.js','/sonicshrink-app-v2.js','/manifest.webmanifest','/icon-192.png','/icon-512.png'];
 const hash = createHash('sha256');
 const paths = ['/'];
 for (const file of readdirSync(stage,{recursive:true,withFileTypes:true})) {

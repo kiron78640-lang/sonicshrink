@@ -69,7 +69,7 @@ const ssHybrid = (() => {
     const small=(ram>0&&ram<=4)||(cores>0&&cores<=4);
     const tiny=(ram>0&&ram<=2)||(cores>0&&cores<=2);
     const bytes=files.reduce((s,f)=>s+f.size,0), mib=bytes/MiB;
-    const offer={cloud:true,note:'Auto selected Oracle Cloud. Starting uploads the full file'+(files.length>1?'s':'')+'.'};
+    const offer={cloud:true,note:'Fast Cloud selected. Starting uploads the full file'+(files.length>1?'s':'')+'.'};
     const here=local('On this device. No upload needed.');
     const up=rate('up-'+net.key) || (net.down?clamp(net.down*.38,1.2,8):3);
     const down=rate('down-'+net.key) || net.down || 6;
@@ -185,7 +185,7 @@ const ssHybrid = (() => {
     root.prepend(header,info);
     function refresh(){
       const d=choose();
-      badge.textContent=mode.value!=='smart'?(d.cloud?'Cloud':'On device'):(d.cloud?'Automatic · Cloud':d.ready?'Automatic · On device':'Automatic');
+      badge.textContent=mode.value!=='smart'?(d.cloud?'Cloud':'On device'):(d.cloud?'Fast Cloud':d.ready?'Automatic · On device':'Automatic');
       info.textContent=d.note;info.hidden=!d.note;
       root.dataset.engine=forced?'cloud':'smart';
       announce?.(d.cloud,forced);

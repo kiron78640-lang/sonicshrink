@@ -18,6 +18,8 @@ def check_pages(page, root, paths):
         assert page.url == root + path
         assert page.locator("h1:visible").count() == 1, path
         assert page.locator(".ss-jobs").is_visible()
+        assert page.locator("link[hreflang]").count() == 8
+        assert page.locator(".help-faq").count() == 1
         assert page.locator('link[rel=canonical]').get_attribute("href") == "https://weartrendora.com/" + path
         assert page.locator('link[rel=manifest]').get_attribute('href') == "/manifest.json"
         assert page.locator('link[rel=apple-touch-icon]').count() == 1
@@ -26,11 +28,11 @@ def check_pages(page, root, paths):
         for key in ["title", "description", "image", "url", "type"]:
             assert page.locator(f'meta[property="og:{key}"]').get_attribute("content")
         data = page.locator('script[type="application/ld+json"]').all_text_contents()
-        assert any(json.loads(item).get("@type") == "WebApplication" for item in data)
+        assert any("WebApplication" in json.loads(item).get("@type", []) for item in data)
         titles.add(page.title())
         descriptions.add(page.locator('meta[name=description]').get_attribute('content'))
         if path and path != "pdf-studio.html":
-            assert page.locator('.batch-shortcuts button').first.is_visible(), path
+            assert not page.locator('#studioDirectory').is_visible(), path
     assert len(titles) == len(descriptions) == len(paths)
     assert Path("site-dist/sitemap.xml").read_bytes() == Path("sitemap.xml").read_bytes()
     assert "Sitemap: https://weartrendora.com/sitemap.xml" in Path("site-dist/robots.txt").read_text()
@@ -65,7 +67,7 @@ def check_batches(page, root):
         "audio": "mp3 wav m4a flac ogg voice podcast boost bass silence",
         "video": "mp4 mute square rotate thumbnail portrait target",
         "image": "jpg png avif webp passport signature scan",
-        "photo": "cutout txt srt jpg png avif webp passport signature scan",
+        "photo": "cutout txt srt",
     }
     requests = []
     catalogue = [op for ops in studios.values() for op in ops.split() if op != 'srt']
@@ -164,13 +166,70 @@ def check_batches(page, root):
     page.evaluate("sessionStorage.clear()")
 
 
+def check_guide(page, root):
+    page.goto(root + "?lang=bn")
+    assert page.locator(".premium-nav").inner_text().startswith("হোম")
+    page.locator(".language-trigger").click()
+    assert page.locator(".language-menu button").count() == 7
+    page.locator(".language-menu [lang=es]").click()
+    page.goto(root + "pdf-studio.html")
+    assert page.locator("html").get_attribute("lang") == "es"
+    page.locator(".language-trigger").click()
+    page.locator(".language-menu [lang=en]").click()
+    page.goto(root + "background.html")
+    page.wait_for_url(root + "remove-background.html")
+    assert page.locator("#ssBgOptions").is_visible()
+    page.goto(root + "ai-photo-editor.html")
+    page.locator('[data-pick="product"]').click()
+    page.locator(".scene-pills button").nth(1).click()
+    assert page.locator("#scene14").evaluate("el=>el.selectedIndex") == 1
+    assert not page.locator(".ss-cloud-launch").count()
+    assert page.locator(".shrinky-pill").bounding_box()["y"] >= page.evaluate("document.body.clientHeight")
+    page.goto(root + "audio-compressor.html")
+    assert page.locator("#ssOutWaveBars span").first.evaluate("e=>getComputedStyle(e).animationName") == "none"
+    page.locator(".shrinky-pill").click()
+    for query, op in [("passport photo","passport"), ("subtitles","srt"), ("transcription","txt"), ("thumbnail","thumbnail")]:
+        page.locator(".shrinky-sheet input").fill(query)
+        assert page.locator(".shrinky-results button").first.get_attribute("data-action") == "batch-"+op
+    page.keyboard.press("Escape")
+
+
+def check_ocr(page, root):
+    # Exercise the export against a generated PDF with a known text layer.
+    sample = page.context.new_page()
+    sample.set_content("<p>Recognized text</p>")
+    pdf = sample.pdf()
+    sample.close()
+    endpoint = "http://127.0.0.1:3100/process-pdf"
+    page.route(endpoint, lambda route: route.fulfill(body=pdf, content_type="application/pdf"))
+    page.goto(root + "pdf-studio.html#ocr")
+    assert not page.locator("#tools").is_visible()
+    page.locator("#file").set_input_files({"name":"scan.pdf","mimeType":"application/pdf","buffer":pdf})
+    for code in ["eng","ben","hin"]:
+        page.locator("#cloudLang").select_option(code)
+    page.locator("#pdfConsent").check()
+    page.locator("#run").click()
+    text = page.locator("#result a[download='recognized.txt']")
+    text.wait_for()
+    assert page.locator("#download").inner_text() == "Export PDF"
+    with page.expect_download() as exported:
+        text.click()
+    assert "Recognized text" in exported.value.path().read_text()
+    page.context.grant_permissions(["clipboard-read","clipboard-write"])
+    page.locator("#result .actions button").click()
+    page.wait_for_function("async()=> (await navigator.clipboard.readText()).includes('Recognized text')")
+    page.locator("#workspace>button").first.click()
+    assert page.locator("#tools").is_visible()
+    page.unroute(endpoint)
+
+
 def run():
     server = ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, directory="site-dist"))
     Thread(target=server.serve_forever, daemon=True).start()
     root = f"http://127.0.0.1:{server.server_port}/"
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(executable_path=shutil.which("chromium"))
-        page = browser.new_page()
+        page = browser.new_context().new_page()
         page.set_default_timeout(8000)
         errors = []
         page.on("pageerror", lambda error: errors.append(str(error)))
@@ -179,7 +238,9 @@ def run():
         assert paths
         check_pages(page, root, paths)
         check_layout(page, root)
+        check_guide(page, root)
         check_batches(page, root)
+        check_ocr(page, root)
         page.goto(root + "audio-compressor.html")
         page.locator("#backHomeBtn").click()
         page.wait_for_url(root)
@@ -208,10 +269,16 @@ def run():
         assert page.locator("[data-operation=portrait]").is_visible()
         page.goto(root + "pdf-studio.html")
         assert page.locator("#run").is_visible()
+        page.locator(".shrinky-pill").click()
+        page.locator(".shrinky-sheet input").fill("passport")
+        page.locator(".shrinky-results button").first.click()
+        page.wait_for_url(root)
+        page.locator(".ss-drawer[open]").wait_for()
+        assert page.locator("#batch-heading").inner_text() == "Passport Photo"
         assert not errors, errors
         browser.close()
     server.shutdown()
-    print(f"Passed {len(paths)} routes, SEO, responsive navigation, batch retry, resume, ZIP, PDF and offline cache.")
+    print(f"Passed {len(paths)} routes, SEO, responsive navigation, batch retry, resume, ZIP, Shrinky, languages, OCR exports, PDF and offline cache.")
 
 
 if __name__ == "__main__":
