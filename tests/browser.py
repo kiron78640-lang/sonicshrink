@@ -1,4 +1,6 @@
 """Smoke test the built site using Playwright and installed Chromium."""
+import io
+import wave
 import json
 import re
 from zipfile import ZipFile
@@ -79,6 +81,51 @@ def check_glass(page, root):
             if path == "remove-background.html" and width >= 960:
                 assert page.locator(".backdrop-shelf").bounding_box()["x"] < page.locator("#ssBgOptions").bounding_box()["x"]
     page.set_viewport_size({"width":390,"height":844})
+
+
+def check_slim(page, root):
+    for width, height in [(390,844),(768,1024),(1440,900)]:
+        page.set_viewport_size({"width":width,"height":height})
+        page.goto(root)
+        assert page.locator("#resetHomeBtn .brand-logo img").evaluate("e=>e.naturalWidth>0")
+        assert page.locator("#resetHomeBtn .pro-badge").is_visible()
+        assert page.evaluate("""() => {
+            const bar = document.querySelector('.premium-nav');
+            return document.querySelector('#idleOverview').getBoundingClientRect().bottom <=
+                (bar.offsetHeight ? bar.getBoundingClientRect().top : innerHeight);
+        }""")
+        page.evaluate("scrollTo(0, document.body.scrollHeight)")
+        page.wait_for_function("scrollY>0")
+        assert page.evaluate("""() => {
+            const nav=document.querySelector('.premium-nav');
+            return document.querySelector('.topbar').getBoundingClientRect().top===0 &&
+                (!nav.offsetHeight || nav.getBoundingClientRect().bottom===innerHeight);
+        }""")
+    page.set_viewport_size({"width":390,"height":844})
+    page.goto(root+"pdf-studio.html#lock")
+    page.locator("#file").set_input_files({"name":"demo.pdf","mimeType":"application/pdf","buffer":page.pdf()})
+    assert page.locator("#run").evaluate("e=>e.getBoundingClientRect().bottom <= document.querySelector('.pdf-mnav').getBoundingClientRect().top")
+    page.goto(root+"?studio=audio")
+    page.locator("[data-tool-key=audio]").click()
+    assert page.locator("#routeUpload").bounding_box()["height"] <= 110
+    assert not page.locator(".media-setup .btn-primary").count()
+    sample=io.BytesIO()
+    with wave.open(sample,"wb") as output:
+        output.setparams((1,1,8000,0,"NONE","NONE"))
+        output.writeframes(bytes([128])*8000)
+    page.locator(".media-setup .glass-segments button").nth(1).click()
+    page.locator("#audioOnlyInput").set_input_files({"name":"sample.wav","mimeType":"audio/wav","buffer":sample.getvalue()})
+    page.wait_for_function("document.querySelector('#sourceAudioPlayer').duration===1")
+    page.locator("[data-kbps='128']").click()
+    assert page.locator("#metricSaveVal").inner_text()=="0%"
+    assert page.locator("#metricEstVal").inner_text().lstrip("~")==page.locator("#metricOrigVal").inner_text()
+    page.locator("#processBtn").click()
+    page.locator("#resultBox").wait_for()
+    page.locator("#finishBack").click()
+    page.locator("[data-tool-key=cutter]").click()
+    assert page.locator("#progressPct").text_content()=="0%"
+    assert page.locator("#progressWrap:visible").count()==1
+    assert not page.locator("#ssOutWaveBars.pulse-burst,#finishBar:visible").count()
 
 
 def check_batches(page, root):
@@ -294,6 +341,7 @@ def run():
         check_pages(page, root, paths)
         check_layout(page, root)
         check_glass(page, root)
+        check_slim(page, root)
         check_guide(page, root)
         check_batches(page, root)
         check_ocr(page, root)

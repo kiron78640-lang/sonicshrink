@@ -742,7 +742,17 @@ $("universalFileInput").addEventListener("change",e=>{routeFile14(e.target.files
       player.src=saved.url;player.classList.remove('hidden');
     }
     function ssScrollTop(){window.ssScrollStart({top:0,behavior:'instant'});}
+    let ssFrame=0, ssGoal=0, ssShown=0;
     function resetWorkspace(updateHistory = false) {
+      ssMeter(0,true);
+      $('ssOutWaveBars').classList.remove('pulse-burst');
+      $('progressLabel').textContent='Ready';
+      $('liveCompressStage').textContent='';
+      $('outWaveTag').textContent='Ready';
+      $('ssStageTimes').hidden=true;
+      $('workspaceGrid').classList.remove('complete13');
+      $('finishBar').hidden=true;
+      delete document.body.dataset.encoding;
       ssLastTrack=null;
       ssEngines.audio.reset(); ssEngines.video.reset();
       ssCloudView();
@@ -1067,7 +1077,7 @@ $("universalFileInput").addEventListener("change",e=>{routeFile14(e.target.files
       if ($("metricSaveVal")) {
         if (origBytes > 0 && estBytes > 0) {
           const pct = Math.round((1 - estBytes / origBytes) * 100);
-          $("metricSaveVal").textContent = pct > 0 ? `-${pct}% (${formatBytes(Math.max(0, origBytes - estBytes))})` : "Optimized";
+          $("metricSaveVal").textContent = pct > 0 ? `-${pct}%` : "0%";
         } else $("metricSaveVal").textContent = "—";
       }
       if ($("studioOutFormatTag") && formatLabel) $("studioOutFormatTag").textContent = formatLabel;
@@ -1082,12 +1092,18 @@ $("universalFileInput").addEventListener("change",e=>{routeFile14(e.target.files
       const aSpeed = Number($("audioSpeedSelect")?.value || 1);
       const dur = rawDur / aSpeed;
       const warnEl = $("audioTargetWarn");
+      function compressionEstimate(bytes,format) {
+        // A capped estimate is not a promise that re-encoding will shrink a file.
+        const predicted=Math.round(bytes*state.files.length);
+        const estimate=Math.min(totalOrig,predicted);
+        $("estBadge").textContent=predicted>=totalOrig ? "May not shrink" : "Est. ~"+formatBytes(estimate);
+        updateStudioMetrics(totalOrig,estimate,format);
+      }
 
       if (state.mediaType === "audio") {
         const kbps = getEffectiveAudioKbps(dur);
         const estBytes = (kbps * 1000 / 8) * dur;
-        $("estBadge").textContent = `Est. ~${formatBytes(estBytes)} (${kbps} kbps)`;
-        updateStudioMetrics(totalOrig || activeOrig, estBytes * Math.max(1, state.files.length), `MP3 • ${kbps} kbps`);
+        compressionEstimate(estBytes, `MP3 • ${kbps} kbps`);
         if (warnEl && state.audioMode === "target") {
           const val = Math.max(0.05, Number($("audioTargetVal").value) || 2);
           const targetBytes = $("audioTargetUnit").value === "MB" ? val * 1024 * 1024 : val * 1024;
@@ -1125,8 +1141,7 @@ $("universalFileInput").addEventListener("change",e=>{routeFile14(e.target.files
           resTag = `Target ${val}${$("videoTargetUnit").value} ${bestCodec.label}`;
         }
         const estBytes = ((vKbps + (muted ? 0 : 96)) * 1000 / 8) * outDur;
-        $("estBadge").textContent = `Est. ~${formatBytes(estBytes)}`;
-        updateStudioMetrics(totalOrig || activeOrig, estBytes * Math.max(1, state.files.length), resTag);
+        compressionEstimate(estBytes, resTag);
       }
     }
 
@@ -2120,11 +2135,11 @@ $("universalFileInput").addEventListener("change",e=>{routeFile14(e.target.files
           +$('videoFpsSelect').value !== 30) local('Video editing');
       return {endpoint:'/compress-video', files:file, params:{quality:({lite:'480',social:'720',hd:'1080'})[state.videoPreset]}};
     }
-    let ssFrame=0, ssGoal=0, ssShown=0;
+
 function ssMeterStop(){if(ssFrame)cancelAnimationFrame(ssFrame);ssFrame=0;$('progressFill').classList.remove('waiting')}
 function ssMeter(value,reset=false){
  const fill=$('progressFill'),label=$('progressPct');
- function draw(x){fill.style.transform='scaleX('+(x/100)+')';const text=Math.floor(x)+'%';if(label.textContent!==text){label.textContent=text;fill.setAttribute("aria-valuenow",Math.floor(x))}}
+ function draw(x){fill.style.transform='scaleX('+(x/100)+')';const text=Math.floor(x)+'%';$('ssOutWaveBars').classList.toggle('at-zero',x<1);if(label.textContent!==text){label.textContent=text;fill.setAttribute("aria-valuenow",Math.floor(x))}}
  if(reset||value===100){ssMeterStop();ssGoal=ssShown=value;draw(value);return}
  if(!Number.isFinite(value))return;
  ssGoal=Math.max(ssGoal,Math.min(value,99));
@@ -2155,7 +2170,7 @@ function ssMeter(value,reset=false){
           if(note)note.textContent=uploading?'Cloud · Uploading':downloading?'Cloud · Receiving file':stage==='done'?'Cloud · Received':'Cloud · Upload finished, waiting for response';
           $('outWaveTag').textContent = tag;
           const share=uploading?(percent||0)*.48:downloading?75+(percent||0)*.24:stage==='done'?99:48;
-          $('ssOutWaveBars').classList.toggle('pulse-burst',uploading && percent>0);
+          $('ssOutWaveBars').classList.toggle('pulse-burst',(uploading || stage==='processing') && percent>0);
           ssMeter((100*i+share)/state.files.length);
           $('progressFill').classList.toggle('waiting',stage==='processing'||percent==null);
           status(tag+'…');
@@ -2484,7 +2499,7 @@ function ssMeter(value,reset=false){
       $("progressCancelBtn").classList.remove("hidden");
       $("resultBox").classList.add("hidden");
       $("progressWrap").classList.remove("hidden");
-      requestAnimationFrame(() => ($("outputWaveformBox") || $("progressWrap")).scrollIntoView({ behavior: "smooth", block: "center" }));
+      requestAnimationFrame(() => { if(document.body.classList.contains("ss-processing")) $("progressWrap").scrollIntoView({block:"center"}); });
       const videoCompression=state.mediaType==='video'&&['shrink','vtarget'].includes(state.videoMode);
       const sourcePreview=$('sourceVideoPlayer');
       const suspendedPreview=videoCompression?ssSuspendVideoPreview(sourcePreview):null;
@@ -2513,7 +2528,6 @@ function ssMeter(value,reset=false){
         ssMeter(overall);
         $("liveCompressStage").textContent=label;
       };
-      const timerId = setInterval(() => { $("liveCompressState").textContent = `${((performance.now() - tStart) / 1000).toFixed(1)}s`; }, 250);
 
       try {
         let client, plans;
@@ -2580,7 +2594,6 @@ function ssMeter(value,reset=false){
           }
 
           const totalSec = ((performance.now() - tStart) / 1000).toFixed(2);
-          clearInterval(timerId);
 
           const first = state.batchOutputs[0];
           ssResultStats(first,cloud,totalSec,!!cached,canLearn);
@@ -2598,7 +2611,7 @@ function ssMeter(value,reset=false){
 
           ssMeter(100);
           $("outWaveTag").textContent = `Done in ${totalSec}s`; $("ssOutWaveBars").classList.remove("pulse-burst");
-          $("liveCompressStage").textContent = `Done in ${totalSec}s — Ready!`; $("liveCompressState").textContent = `${totalSec}s`;
+          $("liveCompressStage").textContent = `Done in ${totalSec}s — Ready!`;
           $("resultSizeSummary").textContent = `${formatBytes(totalOrig)} → ${formatBytes(totalNew)} • ${totalSec}s`;
           $("resultSavingBadge").classList.toggle("larger",totalNew>totalOrig);$("resultSavingBadge").textContent = totalNew <= totalOrig ? `${savedPct}% smaller` : `${Math.round((totalNew / totalOrig - 1)*100)}% larger`;
           $("progressLabel").textContent=cloud?"Oracle Cloud • MP3 ready — preview and download":cached?"Last result ready • No new upload":"On device • Audio ready — preview and download";
@@ -2634,7 +2647,6 @@ function ssMeter(value,reset=false){
           }
 
           const totalSec = ((performance.now() - tStart) / 1000).toFixed(2);
-          clearInterval(timerId);
 
           const first = state.batchOutputs[0];
           ssResultStats(first,cloud,totalSec,!!cached,canLearn);
@@ -2648,7 +2660,7 @@ function ssMeter(value,reset=false){
 
           ssMeter(100);
           $("outWaveTag").textContent = `Done in ${totalSec}s`; $("ssOutWaveBars").classList.remove("pulse-burst");
-          $("liveCompressStage").textContent = `Done in ${totalSec}s — Ready!`; $("liveCompressState").textContent = `${totalSec}s`;
+          $("liveCompressStage").textContent = `Done in ${totalSec}s — Ready!`;
           $("resultSizeSummary").textContent = `${formatBytes(totalOrig)} → ${formatBytes(totalNew)} • ${totalSec}s`;
           $("resultSavingBadge").classList.toggle("larger",totalNew>totalOrig);$("resultSavingBadge").textContent = totalNew <= totalOrig ? `${savedPct}% smaller` : `${Math.round((totalNew / totalOrig - 1)*100)}% larger`;
 
@@ -2688,7 +2700,6 @@ function ssMeter(value,reset=false){
           
         }
       } catch (err) {
-        clearInterval(timerId);
         $("ssOutWaveBars").classList.remove("pulse-burst");
         if (state.jobCancelled || err?.name === "AbortError" || (err && err.message === "CANCELLED")) {
           state.batchOutputs = [];

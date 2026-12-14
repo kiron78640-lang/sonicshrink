@@ -72,8 +72,7 @@ function home(){
     // Retain links, help and reviews without adding a second tool grid to home.
     const links=q('.ss-seo-links');
     if(links)more.append(links);
-    const brand=q('.brand-logo');
-    brand.replaceChildren(icon('audio'));
+
 }
 
 function preparePhoto(){
@@ -207,18 +206,11 @@ function prepareBackground(){
 
 function prepareMedia(){
     const box=$('routeUpload');
-    const row=make('div','meter-sample');
-    const wave=make('span','meter-bars');
-    wave.setAttribute('aria-hidden','true');
-    for(const height of [13,30,38,17,33,22,42,20,29,13,24]){
-        const bar=make('i','');
-        bar.style.height=height+'px';
-        wave.append(bar);
-    }
-    row.append(wave,make('strong','','0% · Ready (Idle)'));
-    box.after(row);
+    const row=$('progressWrap');
+    const anchor=document.createComment('Media progress');
+    row.before(anchor);
     const setup=make('section','media-setup');
-    row.after(setup);
+    box.after(setup);
     function sync(){
         const kind=box.dataset.kind;
         const video=['video','gif','extract'].includes(kind);
@@ -228,7 +220,12 @@ function prepareMedia(){
             if(old!==choice||box.classList.contains('hidden'))$(old.id.includes('Video')?'videoControlsPanel':'audioControlsPanel').prepend(old);
         }
         setup.hidden=box.classList.contains('hidden')||!['audio','video','cutter','gif','extract'].includes(kind);
-        if(setup.hidden)return;
+        row.classList.toggle('meter-sample',!setup.hidden);
+        if(setup.hidden){
+            if(anchor.nextSibling!==row)anchor.after(row);
+            return;
+        }
+        if(box.nextSibling!==row)box.after(row);
         setup.replaceChildren(choice);
         if(!['video','audio'].includes(kind))return;
         const presets=Array.from(panel.querySelectorAll(video?'[data-vpreset]':'[data-kbps]'));
@@ -240,9 +237,6 @@ function prepareMedia(){
         buttons.forEach((preset,i)=>list.append(button(['Compact','Balanced','Studio HQ'][i],()=>{preset.click();mark()})));
         mark();
         setup.append(make('strong','','Quality Preset'),list);
-        const start=button('Choose a file',()=>$('routeChoose').click());
-        start.className='btn-primary';
-        setup.append(start);
     }
     new MutationObserver(sync).observe(box,{attributes:true,attributeFilter:['class','data-kind']});
     sync();
