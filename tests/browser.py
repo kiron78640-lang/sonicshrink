@@ -20,7 +20,7 @@ def check_pages(page, root, paths):
         assert page.url == root + path
         assert page.locator("h1:visible").count() == 1, path
         assert page.locator(".ss-jobs").is_visible()
-        assert page.locator("link[hreflang]").count() == 8
+        assert page.locator("link[hreflang]").count() == 23
         assert page.locator(".help-faq").count() == 1
         assert page.locator('link[rel=canonical]').get_attribute("href") == "https://weartrendora.com/" + path
         assert page.locator('link[rel=manifest]').get_attribute('href') == "/manifest.json"
@@ -73,11 +73,11 @@ def check_glass(page, root):
             assert not page.locator("select:visible").count(), (path,width)
             assert page.locator(".shrinky-pill:visible").count() == 1, (path,width)
             if not path:
-                assert page.locator("#idleOverview").evaluate("e=>getComputedStyle(e).gridTemplateColumns.split(' ').length") == (2 if width<960 else 4)
+                assert page.locator("#idleOverview").evaluate("e=>getComputedStyle(e).gridTemplateColumns.split(' ').length") == 2
             else:
                 assert not page.locator("#idleOverview").is_visible()
             if path == "ai-photo-editor.html":
-                page.wait_for_function("() => !!document.querySelector('.ai-photo-layout>div:first-child .glass-gallery') === (innerWidth>=960)")
+                page.wait_for_function("() => !!document.querySelector('.ai-photo-layout>div:first-child .glass-gallery') === true")
             if path == "remove-background.html" and width >= 960:
                 assert page.locator(".backdrop-shelf").bounding_box()["x"] < page.locator("#ssBgOptions").bounding_box()["x"]
     page.set_viewport_size({"width":390,"height":844})
@@ -113,7 +113,6 @@ def check_slim(page, root):
     with wave.open(sample,"wb") as output:
         output.setparams((1,1,8000,0,"NONE","NONE"))
         output.writeframes(bytes([128])*8000)
-    page.locator(".media-setup .glass-segments button").nth(1).click()
     page.locator("#audioOnlyInput").set_input_files({"name":"sample.wav","mimeType":"audio/wav","buffer":sample.getvalue()})
     page.wait_for_function("document.querySelector('#sourceAudioPlayer').duration===1")
     page.locator("[data-kbps='128']").click()
@@ -121,11 +120,61 @@ def check_slim(page, root):
     assert page.locator("#metricEstVal").inner_text().lstrip("~")==page.locator("#metricOrigVal").inner_text()
     page.locator("#processBtn").click()
     page.locator("#resultBox").wait_for()
+    assert not page.locator('#workspaceGrid>.card:first-child').is_visible()
+    assert page.locator('#resultBox .jump13').is_visible()
+    page.wait_for_function("document.querySelector('#finishBar').getBoundingClientRect().top>=52")
     page.locator("#finishBack").click()
     page.locator("[data-tool-key=cutter]").click()
     assert page.locator("#progressPct").text_content()=="0%"
     assert page.locator("#progressWrap:visible").count()==1
     assert not page.locator("#ssOutWaveBars.pulse-burst,#finishBar:visible").count()
+
+
+def check_automatic(page, root):
+    page.goto(root)
+    assert page.locator('.topbar').bounding_box()['height']==52
+    assert page.locator('.shrinky-tip').is_visible()
+    page.locator('.shrinky-tip button').click()
+    page.locator('#bentoAudioCompressCard').click()
+    page.evaluate('scrollTo(0,300)')
+    page.go_back()
+    page.wait_for_function("document.body.dataset.route==='home' && scrollY===0")
+    assert page.locator('#dropZone').bounding_box()['y']>=64
+    page.reload()
+    assert not page.locator('.shrinky-tip').count()
+    assert page.evaluate("""() => {
+        const fake=(prop,value)=>Object.defineProperty(navigator,prop,{configurable:true,value});
+        fake('maxTouchPoints',1);
+        fake('connection',{downlink:15});
+        fake('hardwareConcurrency',8);
+        fake('deviceMemory',4);
+        const route=(size=1024,complex=false)=>ssHybrid.suggest([{size}], 'video',90,true,{seconds:12,complex});
+        const mid=route();
+        fake('deviceMemory',8);
+        const flagship=route(),large=route(21*1048576),complex=route(1024,true);
+        fake('connection',{downlink:1});
+        const slow=route(21*1048576);
+        fake('connection',{saveData:true});
+        return mid.required && !flagship.cloud && large.required && complex.required &&
+            slow.note.includes('Slow') && !route(21*1048576).cloud;
+    }""")
+    assert page.evaluate("""async () => {
+        const worker=new Worker('/media-worker.js');
+        const run=data=>new Promise((ok,fail)=>{
+            worker.onmessage=e=>ok(e.data);
+            worker.onerror=fail;
+            worker.postMessage(data);
+        });
+        try{
+            const [pcm]=await run({kind:'audio',options:{speed:1,audioFx:'reverse_clip'},
+                channels:[new Float32Array([0,1,0.5])],sr:44100});
+            const gif=await run({kind:'gif',args:[[new Uint8ClampedArray([255,0,0,255])],1,1,10]});
+            const frame=await createImageBitmap(gif);
+            return pcm[0]===0.5 && pcm[2]===0 && frame.width===1;
+        }finally{worker.terminate()}
+    }""")
+    page.goto(root+"pdf-studio.html")
+    assert not page.locator('#docSearch,.ss-hybrid select').count()
 
 
 def check_batches(page, root):
@@ -236,7 +285,13 @@ def check_guide(page, root):
     page.goto(root + "?lang=bn")
     assert page.locator(".premium-nav").inner_text().startswith("হোম")
     page.locator(".language-trigger").click()
-    assert page.locator(".language-menu button").count() == 7
+    assert page.locator(".language-menu button").count() == 22
+    page.locator(".language-menu input").fill("Arabic")
+    assert page.locator(".language-menu button:visible").count()==1
+    page.locator(".language-menu [lang=ar]").click()
+    assert page.locator("html").get_attribute("dir")=="rtl"
+    assert "اختر" in page.locator(".premium-hero-cta").inner_text()
+    page.locator(".language-trigger").click()
     page.locator(".language-menu [lang=es]").click()
     page.goto(root + "pdf-studio.html")
     assert page.locator("html").get_attribute("lang") == "es"
@@ -281,8 +336,7 @@ def check_guide(page, root):
     page.goto(root + "audio-compressor.html")
     assert page.locator("#ssOutWaveBars span").first.evaluate("e=>getComputedStyle(e).animationName") == "none"
     assert not page.locator("#idleOverview").is_visible()
-    page.locator(".media-setup .glass-segments button").nth(1).click()
-    assert page.locator("#ssCloudAudioChoice select").input_value() == "local"
+    assert not page.locator(".ss-hybrid select").count()
     page.locator(".shrinky-pill").click()
     for query, op in [("passport photo","passport"), ("subtitles","srt"), ("transcription","txt"), ("thumbnail","thumbnail")]:
         page.locator(".shrinky-sheet input").fill(query)
@@ -342,6 +396,7 @@ def run():
         check_layout(page, root)
         check_glass(page, root)
         check_slim(page, root)
+        check_automatic(page, root)
         check_guide(page, root)
         check_batches(page, root)
         check_ocr(page, root)

@@ -54,10 +54,21 @@ const ssHybrid = (() => {
 
     if (navigator.onLine === false) return local('Offline · Processing on this device.');
     if (navigator.connection?.saveData) return local('Data Saver · No upload.');
-    const protectedJob=weak() || (kind==='audio' && job.seconds*.37>Math.max(180,(navigator.deviceMemory||4)*100));
-    if(protectedJob)return {cloud:true,required:true,note:'Automatic · Upload starts only when you press the button.'};
-    if(kind!=='pdf'&&files.length>1)return local('On this device to avoid repeated batch uploads.');
     const net=link();
+    const phone=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent||'') || navigator.maxTouchPoints>0;
+    const cores=Number(navigator.hardwareConcurrency)||0, ram=Number(navigator.deviceMemory)||0;
+    const bytes=files.reduce((sum,f)=>sum+f.size,0);
+    const powerful=cores>=8 && ram>=8 && typeof Worker==='function';
+    const smallJob=files.length===1 && bytes<Math.min(limit,kind==='pdf'?6:kind==='video'?20:10)*MiB &&
+      (job.seconds||0)<=(kind==='video'?90:240) && !job.complex;
+    const pressure=kind==='audio' && job.seconds*.37>Math.max(180,(ram||4)*100);
+    if(weak() || pressure || (phone && (!powerful || !smallJob))) {
+      const upload=rate('up-'+net.key) || net.down*.38;
+      const slow=net.slow || (upload>0 && bytes*8/1e6/upload>30);
+      return {cloud:true,required:true,note:slow?'Slow connection. Starting will upload your file.':'Starting will upload your file for processing.'};
+    }
+    if(phone)return local('On this device. No upload needed.');
+    if(kind!=='pdf'&&files.length>1)return local('On this device to avoid repeated batch uploads.');
     if(cooldown>now())return local('Cloud temporarily paused after a previous attempt.');
     const linkInfo=navigator.connection||{};
     const probeVideo=kind==='video'&&job.standard&&files.length===1&&files[0].size>=90*MiB&&job.seconds>=30;
@@ -65,10 +76,9 @@ const ssHybrid = (() => {
       if(navigator.onLine===false)return local('Offline.');
       if(linkInfo.saveData)return local('Data Saver enabled.');
     }else if(net.slow)return local('Offline, Data Saver or slow connection.');
-    const cores=Number(navigator.hardwareConcurrency)||0, ram=Number(navigator.deviceMemory)||0;
     const small=(ram>0&&ram<=4)||(cores>0&&cores<=4);
     const tiny=(ram>0&&ram<=2)||(cores>0&&cores<=2);
-    const bytes=files.reduce((s,f)=>s+f.size,0), mib=bytes/MiB;
+    const mib=bytes/MiB;
     const offer={cloud:true,note:'Fast Cloud selected. Starting uploads the full file'+(files.length>1?'s':'')+'.'};
     const here=local('On this device. No upload needed.');
     const up=rate('up-'+net.key) || (net.down?clamp(net.down*.38,1.2,8):3);
@@ -76,7 +86,6 @@ const ssHybrid = (() => {
     const sec=Number.isFinite(job.seconds)?job.seconds:0;
     const type=job.extract?'extract':kind;
     const history=rate('local-'+(job.standard?'video-'+job.height:type));
-    const phone=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent||'')||navigator.maxTouchPoints>1;
     const learned=type==='audio'?(probeRate&&history?probeRate*.65+history*.35:probeRate||history):history;
     const transfer=bytes*8/1e6/up;
     // Large standard videos use the actual first two chunks as an upload estimate.
@@ -84,22 +93,18 @@ const ssHybrid = (() => {
       const hardware=!!(window.VideoEncoder&&window.VideoDecoder&&window.Worker);
       const factor=job.height===1080?1.65:job.height===480?.65:1;
       // A browser network hint is not a speed test. Only use measured
-      // download throughput as a hard cost for mobile video routing.
-      const localSecs=sec*(history || (phone?(small?1.55:1.30):hardware?.35:1.12));
+      // download throughput as a hard cost for video routing.
+      const localSecs=sec*(history || (hardware ? .35 : 1.12));
       const observedRemote=rate('remote-video-'+job.height);
       const compute=sec*(observedRemote||.34*factor);
       const measuredDown=rate('down-'+net.key);
       const receive=measuredDown?sec*(job.height===1080?4.8:job.height===480?1.4:2.6)/measuredDown:localSecs*.14;
-      // When cloud and phone estimates overlap, allow one mobile trial
-      // to measure this preset. Prefer local on ties once both have been measured.
-      const tolerance=phone&&!observedRemote ? (history?1.02:1.10) : .95;
-      const budget=Math.min(localSecs*tolerance-compute-receive-2,120);
-      const possibleOverlap=phone?Math.min(82,sec*.99,localSecs-receive-4):0;
+      const budget=Math.min(localSecs*.95-compute-receive-2,120);
       if(compute>78)return local('Estimated Cloud encoding time is near the server timeout.');
-      if(budget<=0&&possibleOverlap<=0)return local('Estimated encoding and download time favor this device.');
+      if(budget<=0)return local('Estimated encoding and download time favor this device.');
       const prior=rate('video-link-'+net.key);
-      if(prior && bytes*8/1e6/prior>Math.max(budget,possibleOverlap))return local('Recent upload '+prior.toFixed(1)+' Mbps favors this device.');
-      return {...offer,videoBudget:Math.max(1,budget),videoDuration:possibleOverlap>0?possibleOverlap/.99:0,note:'Start uploads video to Cloud. If the first chunks are slow, processing continues on this device.'};
+      if(prior && bytes*8/1e6/prior>budget)return local('Recent upload '+prior.toFixed(1)+' Mbps favors this device.');
+      return {...offer,videoBudget:Math.max(1,budget),videoDuration:0,note:'Start uploads video to Cloud. If the first chunks are slow, processing continues on this device.'};
     }
     // Consistent with the in-flight upload guard.
     if(transfer>(type==='audio'&&learned>.14?55:30))return local('On this device to avoid a long upload.');
@@ -112,8 +117,8 @@ const ssHybrid = (() => {
     let localTime,remoteTime,returnMbit;
     if(kind==='audio'||job.extract){
       if(sec<45)return here;
-      // Before a local measurement, be conservative on mobile. Never infer upload from 5G alone.
-      const initial=phone ? (small ? .205 : .15) : (small ? .115 : .055);
+      // Use measured times once this tab has finished a similar encode.
+      const initial=small ? .115 : .055;
       const pressure=sec*(job.extract?0.16:0.37)>(tiny?145:small?265:530);
       localTime=sec*(learned||initial)*(pressure?1.6:1);
       remoteTime=sec*(rate('remote-'+type)||.038);
@@ -163,36 +168,21 @@ const ssHybrid = (() => {
     const badge=header.lastElementChild;
     const info=document.createElement('div');info.className='ss-decision';info.setAttribute('aria-live','polite');
     let forced=false;
-    const mode = document.createElement('select');
-    mode.setAttribute('aria-label', label + ' processing mode');
-    mode.add(new Option('Auto', 'smart'));
-    mode.add(new Option('On device', 'local'));
-    mode.add(new Option('Cloud', 'cloud'));
-    header.append(mode);
-    mode.onchange = refresh;
     function choose() {
-      const result = recommendation();
-      if (forced) return {cloud:true,note:''};
-      if (mode.value === 'local') {
-        if (result.memoryRisk) return {cloud:false, ready:true, blocked:true, note:'These settings exceed the local memory estimate. Choose a smaller file or Cloud.'};
-        return {cloud:false, ready:true, note:''};
-      }
-      if (mode.value === 'cloud' && result.supported && navigator.onLine !== false)
-        return {cloud:true, required:true, note:'Cloud · Starting uploads the full file.'};
-      return result;
+      return forced ? {cloud:true,required:true,note:''} : recommendation();
     }
     root.classList.add('ss-hybrid');
     root.prepend(header,info);
     function refresh(){
       const d=choose();
-      badge.textContent=mode.value!=='smart'?(d.cloud?'Cloud':'On device'):(d.cloud?'Fast Cloud':d.ready?'Automatic · On device':'Automatic');
+      badge.textContent=d.cloud?'Cloud':d.ready?'On device':'';
       info.textContent=d.note;info.hidden=!d.note;
       root.dataset.engine=forced?'cloud':'smart';
       announce?.(d.cloud,forced);
     }
-    function reset(only=false){forced=only;mode.hidden=only;mode.value='smart';toggle.checked=forced;refresh();}
+    function reset(only=false){forced=only;toggle.checked=forced;refresh();}
     reset();
-    return {reset,refresh,choose,get mode(){return forced?'cloud':mode.value},candidate:()=>!forced&&choose().cloud};
+    return {reset,refresh,choose,get mode(){return forced?'cloud':'smart'},candidate:()=>!forced&&choose().cloud};
   }
   return Object.freeze({weak,measured,suggest,mount,remember,available,pauseCloud,videoLink});
 })();
@@ -496,8 +486,8 @@ function transmit(endpoint, body, ext, attempt, {signal, onProgress, timeoutMs, 
       if (xhr.status === 200) emit('downloading',e.lengthComputable&&e.total?Math.floor(100*e.loaded/e.total):null);
     };
     xhr.onabort = () => end(abortError());
-    xhr.onerror = () => end(Object.assign(new Error('Cannot reach Cloud. Check your connection or use local mode.'),{code:'NETWORK'}));
-    xhr.ontimeout = () => end(Object.assign(new Error('Cloud timed out. Try a smaller file or use local mode.'),{code:'TIMEOUT'}));
+    xhr.onerror = () => end(Object.assign(new Error('Cannot reach Cloud. Check your connection later.'),{code:'NETWORK'}));
+    xhr.ontimeout = () => end(Object.assign(new Error('Cloud timed out. Try a smaller file later.'),{code:'TIMEOUT'}));
     xhr.onload = async () => {
       try {
         const blob = xhr.response;

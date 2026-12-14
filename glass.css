@@ -351,7 +351,7 @@ body #aiPhotoStudio .glass-icon[data-icon=upload] {--s1:#9c90ff; --s2:#4d38f5}
 /* The viewport owns both bars. Only the bars themselves use glass effects. */
 html:not(.embedded),html:not(.embedded) body {
   transform:none!important; filter:none!important; backdrop-filter:none!important;
-  --top-space:calc(64px + env(safe-area-inset-top,0px));
+  --top-space:calc(52px + env(safe-area-inset-top,0px));
   --bottom-space:0px;
   scroll-padding-block:var(--top-space) var(--bottom-space);
 }
@@ -363,7 +363,7 @@ html:not(.embedded) body :is(header.topbar,header.top,.premium-nav) {
 html:not(.embedded) body :is(header.topbar,header.top) {
   top:0!important; height:var(--top-space); padding:env(safe-area-inset-top,0px) 0 0!important;
 }
-html body :is(.topbar-inner,.top-inner) {max-width:1160px; margin:auto; height:62px; min-height:0; padding-block:6px}
+html body :is(.topbar-inner,.top-inner) {max-width:1160px; margin:auto; height:52px; min-height:0; padding-block:4px}
 html:not(.embedded) body .premium-nav {
   bottom:0!important; top:auto!important; height:var(--bottom-space)!important;
   padding:4px 10px calc(4px + env(safe-area-inset-bottom,0px))!important;
@@ -478,3 +478,177 @@ html.pdf-page #workspace #drop #choose {text-align:left}
 html.pdf-page #workspace #files:not(:empty) {margin-block:5px}
 html.pdf-page #workspace:has(#pdfPass) #tool-desc {display:none}
 html body #workspaceGrid #routeUpload>strong,html body #workspaceGrid #routeUpload>small {text-align:left}
+
+/* Studio palette shared by the directory and its workspaces. */
+html:not(.embedded),html:not(.embedded) body {scroll-behavior:auto!important; overflow-anchor:none}
+body {--start:#8865ff; --end:#404cf1; --canvas:#f3f6ff; --glow:#70dbfa52; --north:#efacff4d}
+html[data-theme=dark] body {--canvas:#070d21; --glow:#0ccdc653; --north:#ad3aff58; --ice:#18223ed9}
+body:is([data-route=directory-audio],[data-tone=audio]) {--start:#fb5497;--end:#cf123b}
+body:is([data-route=directory-video],[data-tone=video]) {--start:#5797ff;--end:#104ee1}
+body:is([data-route=directory-image],[data-tone=image]) {--start:#0bc283;--end:#007568}
+html.pdf-page body {--start:#ff7e13;--end:#d62f1c}
+body:is([data-route=directory-photo],[data-tone=photo]) {--start:#b65cff;--end:#8122cb}
+body[data-tone=background],body:has(#panel-image.is-cutout) {--start:#00c5db;--end:#006dac}
+body[data-tone=product],body[data-route=photo]:has(#aiPhotoStudio[data-edit=product]) {--start:#ffad00;--end:#c84e00}
+html.pdf-page body[data-pdf-tool=ocr],.glass-icon[data-icon=ocr] {--start:#867bff;--end:#4237c5;--s1:var(--start);--s2:var(--end)}
+html:root body {
+  --brand:linear-gradient(120deg,var(--start),var(--end)); --highlight:var(--end);
+  background:radial-gradient(ellipse 68% 540px at 8% 0,color-mix(in srgb,var(--start) 32%,transparent),transparent),
+    radial-gradient(ellipse 64% 540px at 96% 15%,var(--glow),transparent),
+    radial-gradient(ellipse 80% 52% at 25% 66%,var(--north),transparent),var(--canvas)!important;
+}
+html[data-theme=dark] body {--highlight:color-mix(in srgb,var(--start),white 42%)}
+html body :is(#processBtn,#proPhotoRun,#batch-run,#workspace #run,.btn-primary,#aiPhotoUploadBtn),
+html body #studioDirectory :is(.directory-card,.batch-grid button) .dir-icon,
+html.pdf-page body :is(.tool-grid,#drop) .glass-icon,
+html body :is(#aiPhotoStudio,#panel-image) .glass-icon,
+html body #workspaceGrid #routeUpload>svg {background:var(--brand)!important; color:white!important}
+html body :is(.glass-segments,.scene-pills) [aria-pressed=true],html body .premium-nav [aria-current=true] {color:var(--highlight)!important}
+html body :is(#resetHomeBtn .brand-logo,.brand .logo) {display:grid!important; width:32px; height:32px; place-items:center; box-shadow:0 3px 12px #524eff54}
+html body .brand img {width:100%;height:100%}
+html body :is(#resetHomeBtn .pro-badge,.brand>b) {
+  display:inline-flex!important; position:relative; overflow:hidden; flex:none; background:linear-gradient(120deg,#9244eb,#425aff 46%,#d63eab)!important;
+  border-radius:12px; padding:4px 7px; font-size:10px; font-weight:800; line-height:1; color:white!important; box-shadow:0 2px 8px #8035dc40
+}
+@media(prefers-reduced-motion:no-preference) {
+  .brand :is(.pro-badge,b)::after {content:""; position:absolute; inset:0; background:linear-gradient(115deg,transparent,#ffffff87,transparent); animation:gleam 6s infinite}
+  .brand img {animation:breathe 4s ease-in-out infinite alternate}
+}
+@keyframes gleam {0%,65%{transform:translateX(-110%)}100%{transform:translateX(110%)}}
+@keyframes breathe {from{opacity:.88}to{opacity:1}}
+html body #dropZone {padding:16px 26px; min-height:0; gap:7px; margin:0 0 12px}
+body #dropZone .hero-title {font-size:clamp(28px,3.1vw,41px)}
+body #dropZone .hero-line {font-size:clamp(13px,1.5vw,16px)}
+body #dropZone .premium-hero-cta {min-height:40px; font-size:15px; padding:10px 18px; margin:3px 0 0}
+body #miniDropWave rect {animation:none!important}
+body .container .search13 input[type=search]:focus {outline:none!important; box-shadow:none!important}
+body .container .search13 label:focus-within {box-shadow:0 0 0 3px #7363ff55}
+html body[data-route=home] #idleOverview:not(.hidden) {grid-template-columns:repeat(2,minmax(0,1fr))!important; gap:9px}
+html body[data-route=home] #idleOverview .bento-card:nth-child(n) {
+  flex-direction:column!important; padding:11px 5px!important; justify-content:center!important; text-align:center; gap:6px!important
+}
+html body[data-route=home] #idleOverview .bento-card h3 {text-align:center; font-size:clamp(13px,3.5vw,16px)!important; overflow-wrap:anywhere}
+html body #idleOverview .glass-icon svg {width:21px!important; height:21px!important}
+html body :is(.home-more,#faqSection,.ss-seo-links,.glass-gallery,.generation13,#workspaceGrid .card-header,#aiPhotoStudio .card-header,#quickPage #premium-work,#extra-tools) {
+  border:none!important; box-shadow:none!important; background:none!important; padding:0!important
+}
+body #extra-tools [hidden] {display:none!important}
+body #extra-tools a.premium-tool {text-decoration:none}
+html body .home-more summary {padding:12px 0}
+html body[data-route=home] main.container:has(#faqSection) {padding-bottom:0!important}
+html body footer,html.pdf-page body footer.footer {
+  box-sizing:border-box; width:100%!important; max-width:none; margin:0!important; border:0; border-radius:0!important;
+  padding:20px max(16px,50vw - 580px) calc(20px + var(--bottom-space)); background:var(--ice)
+}
+html body .glass-footer-brand {flex-wrap:wrap; gap:6px}
+html body #faqSection {margin-bottom:0!important}
+html body #studioDirectory:not([hidden]),html.pdf-page body .wrap .hero:has(.shrinky-pill),
+html body :is(.quick-page-head,#workspaceGrid .card-header,#aiPhotoStudio .card-header):has(.shrinky-pill) {
+  display:grid!important; grid-template-columns:minmax(0,1fr) auto!important; gap:12px; align-items:center
+}
+html body :is(#studioDirectory,.hero,.quick-page-head,.card-header)>.shrinky-pill {grid-area:1/2!important; justify-self:end}
+html body :is(#workspaceGrid,#aiPhotoStudio) .card-header:has(.shrinky-pill)>div:first-child {display:contents!important}
+html body :is(#studioDirectory .directory-back,.quick-back,#backHomeBtn,#aiPhotoBackBtn,.pdf-home-pill) {grid-area:1/1; justify-self:start}
+html body #studioDirectory .directory-head,html.pdf-page body .hero:has(.shrinky-pill)>div:first-of-type,
+html body :is(.quick-page-head>div,.card-header>div>div:has(#studioHeading,.ai-studio-heading)) {grid-area:2/1/3/-1; text-align:start}
+html body .ai-header-actions,html body #workspaceGrid .card-header>div:has(#clearWorkspaceBtn) {grid-column:1/-1}
+html body .card-header>div>div:has(.ai-studio-heading) {display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+.style-balance {position:relative; z-index:5}
+.style-balance summary {cursor:pointer; list-style:none; padding:6px 10px; border-radius:18px; background:var(--tray); font-weight:700; font-size:13px}
+.style-balance #ssStyleCredit {position:absolute; width:min(270px,78vw); inset-inline-end:0; background:var(--selected); z-index:5}
+html body #aiPhotoStudio .generation13>div:first-child {display:none!important}
+html.pdf-page body.pdf-focus #workspace>.shrinky-pill {float:right}
+html.pdf-page body.pdf-focus #workspace>.head-row {clear:both; padding-top:7px}
+html body #studioDirectory :is(.directory-card,.batch-grid button),html.pdf-page body .layout .tool-grid .tool:not([hidden]) {
+  display:grid!important; grid-template-columns:auto minmax(0,1fr) auto!important; grid-template-rows:auto auto; padding:14px 15px!important;
+  min-height:78px!important; gap:3px 12px!important; text-align:start; align-content:center; background:var(--ice)!important
+}
+html body #studioDirectory :is(.directory-card,.batch-grid button) .dir-icon,html.pdf-page body .tool-grid .tool .glass-icon {
+  grid-area:1/1/3/2; width:44px!important; height:44px!important; border-radius:14px!important; align-self:center
+}
+html body #studioDirectory .dir-icon svg,html.pdf-page body .tool-grid .glass-icon svg {width:23px!important; height:23px!important}
+html body #studioDirectory :is(.directory-card,.batch-grid button) strong {grid-area:1/2; align-self:end!important; font-size:16px!important; color:var(--ink); white-space:normal}
+html.pdf-page body .layout .tool-grid .tool-copy {grid-area:1/2/3/3; display:block; min-width:0; text-align:start}
+html body #studioDirectory :is(.directory-card,.batch-grid button) small,html.pdf-page body .layout .tool-copy small {
+  display:block!important; grid-area:2/2; min-width:0; white-space:nowrap; text-overflow:ellipsis; overflow:hidden;
+  font-size:13px!important; font-weight:450; color:var(--muted)!important; align-self:start
+}
+html body #studioDirectory :is(.directory-card,.batch-grid button)::after,html.pdf-page .tool-grid .tool::after {
+  content:"›"!important; display:block!important; position:static; grid-area:1/3/3/4; color:var(--muted); font:24px/1 sans-serif; opacity:.68
+}
+html body #workspaceGrid.complete13 {grid-template-columns:minmax(0,1fr)!important; max-width:720px; margin-inline:auto}
+html body #workspaceGrid.complete13>.card:first-child,html body #workspaceGrid.complete13>.card:nth-child(2)>:not(#finishBar,#resultBox),
+html body:has(#workspaceGrid.complete13:not(.hidden)) :is(#ssSeoHead,#ssSeoGuide) {display:none!important}
+html body #workspaceGrid.complete13 #resultBox {border:none; background:none; padding:0; box-shadow:none}
+html body #studioDirectory .directory-card::after {background:none!important; border:none!important; transform:none!important; width:auto; height:auto}
+html body #aiPhotoPreview.is-single-upload {background:none!important; border:none!important; box-shadow:none}
+html body #aiPhotoStudio .ai-photo-layout #products14 {border:none; background:none; padding:0; box-shadow:none}
+html body .shrinky-pill {
+  background:linear-gradient(115deg,#7441ea,#285ce0); color:white; border:0; border-radius:23px; gap:8px;
+  box-shadow:0 4px 12px #4737d136,inset 0 1px 2px #fff6; font-size:13px; font-weight:650
+}
+.bot-mark {position:relative; display:inline-flex; vertical-align:middle}
+.bot-mark::after {content:""; position:absolute; bottom:-2px; right:-2px; background:#38ec98; border:1.5px solid #3434ab; width:7px; height:7px; border-radius:50%}
+.shrinky-tip {display:flex; align-items:center; width:fit-content; margin:-2px 0 7px auto; border-radius:15px 3px 15px 15px; padding-inline:11px 0; color:var(--ink); background:var(--ice); font-size:12px}
+body .shrinky-tip button {font:17px/1 sans-serif; min-height:30px; background:none; border:0; color:inherit; cursor:pointer}
+html body:not([data-route=home]) .shrinky-tip {display:none}
+body .shrinky-sheet[open] {background:var(--canvas); color:var(--ink)}
+body:has(.shrinky-sheet[open]) {overflow:hidden}
+body .shrinky-sheet .conversation {min-height:0; overscroll-behavior:contain}
+html body .language-menu {
+  position:fixed; top:calc(var(--top-space) + 5px); right:max(12px,50vw - 575px)!important; left:auto!important;
+  width:min(280px,94vw); max-height:min(60dvh,470px); overflow:auto; overscroll-behavior:contain; background:var(--canvas);
+}
+.language-menu input {display:block; position:sticky; z-index:1; top:0; background:var(--selected); color:var(--ink); font:inherit; font-size:16px; width:100%; padding:10px; border-radius:14px; border:1px solid var(--ice-edge)}
+body .language-menu button {text-align:start; color:var(--ink)}
+body .language-menu button[hidden] {display:none!important}
+html[dir=rtl] :is(.brand,.hero-art,.style-balance,.topbar-inner,.top-inner,.premium-nav) {direction:ltr}
+html[dir=rtl] :is(.language-menu,.directory-card,.quick-page-head,.tool-grid) {direction:rtl}
+@media(max-width:959px),(pointer:coarse) {
+  html body :is(main,main *,footer,.premium-nav,.topbar,.top,.shrinky-sheet,.language-menu) {backdrop-filter:none!important; -webkit-backdrop-filter:none!important}
+  html body :is(header.topbar,header.top,.premium-nav) {background:color-mix(in srgb,var(--canvas) 96%,transparent)!important}
+  html body :is(.bento-card,.directory-card,.batch-grid button,.tool-grid .tool):active {transform:translateZ(0) scale(.98)}
+  html body .shrinky-sheet[open] {position:fixed; inset:var(--chat-y,0px) 0 auto; height:var(--chat-h,85dvh); max-height:none; margin:0 auto; box-sizing:border-box; padding:14px 14px max(14px,env(safe-area-inset-bottom))}
+}
+@media(max-width:779px) {
+  html body #dropZone {grid-template-areas:"title orb" "line line" "action wave"; padding:14px 17px; gap:6px; grid-template-columns:auto minmax(0,1fr)}
+  html body #dropZone #miniDropWave {height:40px}
+  html body #dropZone .hero-orb {width:56px}
+  html body #dropZone .premium-hero-cta {font-size:14px; padding:8px 12px; max-width:54vw; white-space:normal}
+  html body #studioDirectory:not([hidden]) {gap:12px}
+  html body .premium-heading {font-size:20px}
+  html body #idleOverview .bento-card:nth-child(n) {padding:9px 5px!important}
+  html body #studioDirectory :is(.directory-grid,.batch-grid) {grid-template-columns:1fr!important}
+}
+@media(max-width:385px){
+  html body #resetHomeBtn :is(.pro-badge,.brand-logo) {display:inline-grid!important}
+  html body #resetHomeBtn .brand-name-text {font-size:14px!important}
+  html body :is(.topbar-inner,.top-inner,.nav-actions,.top-links,.brand) {gap:2px!important}
+  html body :is(.nav-actions,.top-links) button {min-width:32px!important; width:32px!important; padding:0!important}
+  html body :is(#resetHomeBtn .brand-logo,.brand .logo) {width:26px;height:26px}
+}
+html body #studioDirectory .batch-grid button::after {border:none; width:auto; height:auto; transform:none}
+html body #faqSection #help-faq {width:100%; margin:0; padding:0}
+#faqSection #help-faq summary::before {display:none}
+html body #workspaceGrid .media-setup .ss-hybrid:has(.ss-route-status:empty) {display:none!important}
+html body #aiPhotoStudio .style-balance {position:static}
+html body #aiPhotoStudio .card-header:has(.style-balance) {position:relative; overflow:visible}
+html body #aiPhotoStudio #ssStyleCredit {inset-inline-end:4px; box-shadow:var(--ice-shadow)}
+html body #workspaceGrid #ssOutWaveBars .ss-wave-bar {background:linear-gradient(var(--start),var(--end))!important}
+html body #studioDirectory .ss-batches .batch-grid button {box-shadow:var(--ice-shadow)}
+html body #studioDirectory .ss-batches h2 small {color:var(--highlight)}
+html body .tool-intro {flex-basis:100%; font-size:13px; color:var(--muted); margin:4px 0 0; line-height:1.35}
+.tool-intro:empty {display:none}
+html body:has(#workspaceGrid.complete13:not(.hidden)) footer {display:none!important}
+html.pdf-page body:not(.pdf-focus) .hero h1 {margin-bottom:3px}
+html.pdf-page body .layout .tool-grid .tool:not([hidden]) {min-height:78px!important; padding:14px 15px!important}
+@media(max-width:959px){
+  html body :is(main,main *)::before,html body :is(main,main *)::after {backdrop-filter:none!important; -webkit-backdrop-filter:none!important}
+}
+html body #aiPhotoStudio:not(.has-photo) .ai-header-actions {display:none!important}
+html body #studioDirectory .directory-head {margin-bottom:0!important}
+html body :is(#quickPage .quick-notice,#panel-image .backdrop-shelf) {background:none!important; border:0!important; box-shadow:none!important; padding-inline:0!important}
+html body #aiPhotoStudio .style-balance>summary {white-space:nowrap}
+@media(prefers-reduced-motion:reduce){
+  html body :is(.bento-card,.directory-card,.batch-grid button,.tool-grid .tool):active {transform:none!important}
+}
