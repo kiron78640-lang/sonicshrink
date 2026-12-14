@@ -78,7 +78,8 @@ def check_glass(page, root):
             else:
                 assert not page.locator("#idleOverview").is_visible()
             if path == "ai-photo-editor.html":
-                page.wait_for_function("() => !!document.querySelector('.ai-photo-layout>div:first-child .glass-gallery') === true")
+                column = 2 if width >= 1024 else 1
+                page.locator(f".ai-photo-layout>div:nth-child({column}) .glass-gallery").wait_for()
             if path == "remove-background.html" and width >= 960:
                 assert page.locator(".backdrop-shelf").bounding_box()["x"] < page.locator("#ssBgOptions").bounding_box()["x"]
     page.set_viewport_size({"width":390,"height":844})
@@ -124,6 +125,12 @@ def check_slim(page, root):
     assert not page.locator('#workspaceGrid>.card:first-child').is_visible()
     assert page.locator('#resultBox .jump13').is_visible()
     page.wait_for_function("document.querySelector('#finishBar').getBoundingClientRect().top>=52")
+    page.set_viewport_size({"width":1440,"height":900})
+    page.locator("#workspaceGrid.inline-output #resultBox").wait_for()
+    assert page.locator("#processBtn").is_visible()
+    assert not page.locator("#finishBar").is_visible()
+    assert not page.locator("#faqSection").is_visible()
+    page.set_viewport_size({"width":390,"height":844})
     page.locator("#finishBack").click()
     page.locator("[data-tool-key=cutter]").click()
     assert page.locator("#progressPct").text_content()=="0%"
@@ -296,6 +303,18 @@ def check_batches(page, root):
     page.locator("#batch-jobs button").first.click()
     page.locator("#batch-jobs button").first.wait_for(state="detached")
     assert page.locator("#batch-jobs article").count() == 2
+    catalogue.extend(["srt","vtt"])
+    page.set_viewport_size({"width":1023,"height":844})
+    page.goto(root + "?action=batch-txt")
+    page.locator("#batch-form").wait_for()
+    assert not page.locator("#batch-format").is_visible()
+    page.set_viewport_size({"width":1024,"height":844})
+    page.select_option("#batch-format","vtt")
+    page.select_option("#batch-language","bn")
+    page.locator("#batch-source").set_input_files({"name":"sample.wav","mimeType":"audio/wav","buffer":b"sample"})
+    page.locator("#batch-run").click()
+    page.locator("#batch-jobs article").nth(2).wait_for()
+    assert b'vtt' in uploads[-1] and b'bn' in uploads[-1]
     page.evaluate("sessionStorage.clear()")
 
 
@@ -404,11 +423,12 @@ def check_workspace_flow(page, root):
         assert page.locator("#idleOverview .bento-card").evaluate_all(
             "els=>new Set(els.map(e=>getComputedStyle(e).backgroundImage)).size") == 8
         if width==1440:
-            assert page.locator("main").bounding_box()["width"] >= 1280
+            assert 1120 <= page.locator("main").bounding_box()["width"] <= 1180
         for path, fields in [("?action=erase14", ["aiEditSize"]), ("image-upscaler.html", ["quickScale","quickImageFormat"])]:
             page.goto(root+path)
             if "upscaler" in path:
-                assert not page.locator("#ssImageCredit").is_visible()
+                assert page.locator("#ssImageCredit .ss-wallet-count").is_visible()
+                assert not page.locator("#ssImageCredit .ss-wallet-state").is_visible()
             for field in fields:
                 controls=page.locator("#"+field+" + .glass-segments button")
                 assert controls.evaluate_all("els=>els.length>=2 && new Set(els.map(e=>e.offsetTop)).size===1")

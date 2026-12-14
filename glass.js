@@ -82,6 +82,7 @@ function home(){
 
 }
 
+const desktopView=matchMedia('(min-width:1024px)');
 function preparePhoto(){
     const studio=$('aiPhotoStudio');
     const left=q('.ai-photo-layout>div',studio);
@@ -90,7 +91,13 @@ function preparePhoto(){
     categories.before(gallery);
     gallery.append(make('h3','','Style Presets'),categories,q('.ss-style-grid',studio),$('ssStyleMore'),$('ssSelectedPreset'));
     const scenes=$('products14');
-    left.append(gallery,scenes);
+    left.append(scenes);
+    function placeGallery(){
+        if(desktopView.matches) q('.generation13',studio).before(gallery);
+        else scenes.before(gallery);
+    }
+    placeGallery();
+    desktopView.addEventListener('change',placeGallery);
     const wallet=$('ssStyleCredit');
     const credits=make('details','style-balance');
     const summary=make('summary','');
@@ -140,16 +147,20 @@ function prepareBackground(){
     const update=()=>{
         const active=!controls.hidden&&!panel.hidden;
         panel.classList.toggle('is-cutout',active);
-        if(active&&!left.isConnected){
+        const upscale=!panel.hidden && $('proPhotoMode').value==='upscale';
+        panel.classList.toggle('is-upscale',upscale);
+        backdrop.hidden=!active;
+        if((active||upscale)&&!left.isConnected){
             upload.before(left);
             left.append(upload,preview,backdrop);
-            q('strong',upload).textContent='Upload Photo to Cut Out';
-        }else if(!active&&left.isConnected){
+        }else if(!active&&!upscale&&left.isConnected){
             left.replaceWith(upload);
             placeholder.after(preview);
-            q('strong',upload).textContent='Choose an image';
         }
+        q('strong',upload).textContent=active?'Upload Photo to Cut Out':upscale?'Choose a photo to upscale':'Choose an image';
     };
+    $('proPhotoMode').addEventListener('change',update);
+    new MutationObserver(update).observe($('quickPageTitle'),{attributeFilter:['data-mode']});
     new MutationObserver(update).observe(controls,{attributes:true,attributeFilter:['hidden']});
     new MutationObserver(update).observe(panel,{attributes:true,attributeFilter:['hidden']});
     update();
@@ -221,12 +232,13 @@ function prepareMedia(){
     const grid=$('workspaceGrid');
     const syncActionBar=()=>{
         const body=document.body;
-        const ready=['audio','video'].includes(body.dataset.route) && box.classList.contains('hidden')
+        const ready=!desktopView.matches && ['audio','video'].includes(body.dataset.route) && box.classList.contains('hidden')
             && !body.matches('.ss-processing,.ss-lab-mode') && !grid.matches('.complete13,.hidden');
         body.classList.toggle('media-actions',ready);
     };
     const actions=new MutationObserver(syncActionBar);
     for(const el of [box,grid,document.body])actions.observe(el,{attributeFilter:['class','data-route']});
+    desktopView.addEventListener('change',syncActionBar);
     syncActionBar();
     const anchor=document.createComment('Media progress');
     row.before(anchor);
@@ -269,7 +281,7 @@ function prepareMedia(){
 function segments(){
     const mounted=new WeakMap();
     function render(select){
-        if(!select.isConnected||select.multiple||['proPhotoMode','scene14','batch-tool','ssBgModel'].includes(select.id))return;
+        if(!select.isConnected||select.multiple||['proPhotoMode','scene14','batch-tool','batch-format','batch-language','ssBgModel'].includes(select.id))return;
         let group=mounted.get(select);
         if(!group){
             group=make('span','glass-segments');

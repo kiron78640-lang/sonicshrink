@@ -726,7 +726,7 @@ $("universalFileInput").addEventListener("change",e=>{routeFile14(e.target.files
     function ssScrollTop(){window.ssScrollStart({top:0,behavior:'instant'});}
     function focusOutput(id){
       requestAnimationFrame(()=>{
-        const panel=$(id);
+        const panel=$(id==='finishBar' && $('workspaceGrid').classList.contains('inline-output')?'resultBox':id);
         if(panel.offsetHeight)panel.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'nearest'});
       });
     }
@@ -3361,7 +3361,7 @@ cards.onclick=async e=>{const b=e.target.closest('[data-bgcard]');if(!b||b.disab
 
 ;
 
-(()=>{const $=id=>document.getElementById(id);const imageCredit=document.createElement('div');imageCredit.id='ssImageCredit';imageCredit.className='ss-wallet';imageCredit.hidden=true;$('panel-image').prepend(imageCredit);const sync=()=>{const m=$('proPhotoMode').value;imageCredit.hidden=m!=='background';if(m==='upscale')$('proPhotoRun').textContent='AI upscale '+$('quickScale').value+'×';};new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['data-route']});$('quickScale').addEventListener('change',sync);$('proPhotoMode').addEventListener('change',sync);sync();
+(()=>{const $=id=>document.getElementById(id);const imageCredit=document.createElement('div');imageCredit.id='ssImageCredit';imageCredit.className='ss-wallet';imageCredit.hidden=true;$('quickPageTitle').after(imageCredit);const sync=()=>{const m=$('proPhotoMode').value;imageCredit.hidden=!['background','upscale'].includes(m) || $('panel-image').hidden;if(m==='upscale')$('proPhotoRun').textContent='AI upscale '+$('quickScale').value+'×';};new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['data-route']});$('quickScale').addEventListener('change',sync);$('proPhotoMode').addEventListener('change',sync);sync();
 const dialog=document.createElement('dialog');dialog.className='ss-image-zoom';dialog.innerHTML='<button type="button" class="btn-secondary">Close preview ×</button><img alt="Full image preview">';document.body.append(dialog);dialog.querySelector('button').onclick=()=>dialog.close();dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});function zoom(im){const v=dialog.querySelector('img');v.src=im.src;v.style.filter=im.style.filter||'';dialog.showModal();}dialog.addEventListener('close',()=>dialog.querySelector('img').removeAttribute('src'));$('quickResultImg').addEventListener('click',e=>zoom(e.currentTarget));$('quickOriginalImg').addEventListener('click',e=>zoom(e.currentTarget));$('aiPhotoPreview').addEventListener('click',e=>{if(e.target.matches('img')&&e.target.closest('.ai-photo-preview-pane')?.querySelector('.after-tag'))zoom(e.target);});const z=document.createElement('button');z.type='button';z.className='btn-secondary';z.textContent='⤢ Zoom result';$('aiExportDock').append(z);z.onclick=()=>{const im=document.querySelector('#aiCompareStage > img')||document.querySelector('#aiPhotoPreview .ai-photo-preview-pane:last-child img');if(im)zoom(im);};
 })();
 
@@ -3530,7 +3530,15 @@ const result=$('resultBox'),progress=$('progressWrap');
 $('finishBack').onclick=()=>$('backHomeBtn').click();
 $('finishNew').onclick=()=>{const r=document.body.dataset.route;if(window.ssRoute(r,true,true))$('routeChoose').click()};
 $('photoHint').onclick=()=>$('aiPhotoInput').click();
-function update(){const done=!result.classList.contains('hidden');$('finishBar').hidden=!done;$('workspaceGrid').classList.toggle('complete13',done);details.hidden=timings.hidden||!timings.textContent;if(!done)details.open=false}
+const wide=matchMedia('(min-width:1024px)');
+wide.addEventListener('change',update);
+function update(){
+ const done=!result.classList.contains('hidden');
+ const inline=wide.matches && ['audio','video'].includes(document.body.dataset.route);
+ $('finishBar').hidden=!done||inline;
+ $('workspaceGrid').classList.toggle('complete13',done&&!inline);
+ $('workspaceGrid').classList.toggle('inline-output',done&&inline);
+ details.hidden=timings.hidden||!timings.textContent;if(!done)details.open=false}
 const observer=new MutationObserver(update);observer.observe(result,{attributes:true,attributeFilter:['class']});observer.observe(timings,{attributes:true,childList:true});update();
 const help=$('faqSection'),reviews=grid.closest('.reviews-section');if(help&&reviews)help.before(reviews);
 const exportDock=$('aiExportDock'),advanced=make('details','export13','<summary>Export settings</summary>');
