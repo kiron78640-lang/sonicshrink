@@ -1,0 +1,375 @@
+// Presentation adapters for the existing editors. The underlying controls
+// remain the source of truth for validation, engine selection and exports.
+const $=id=>document.getElementById(id);
+const q=(selector,root=document)=>root.querySelector(selector);
+function make(tag,cls,text){
+    const el=document.createElement(tag);
+    el.className=cls;
+    if(text)el.textContent=text;
+    return el;
+}
+function button(text,run){
+    const b=make('button','',text);
+    b.type='button';
+    b.onclick=run;
+    return b;
+}
+
+const paths={
+    audio:'M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4',
+    video:'M5 6h9q2 0 2 2v8q0 2-2 2H5q-2 0-2-2V8q0-2 2-2Zm11 4 5-3v10l-5-3',
+    image:'M7 3h10q4 0 4 4v10q0 4-4 4H7q-4 0-4-4V7q0-4 4-4ZM4 18l8-8 8 8M9 8a1 1 0 1 1-2 0 1 1 0 1 1 2 0',
+    pdf:'M5 2h9l5 5v15H5ZM14 2v6h5M8 12h8M8 16h5',
+    photo:'M12 3l2.4 6.6L21 12l-6.6 2.4L12 21l-2.4-6.6L3 12l6.6-2.4Z',
+    product14:'M12 2l9 5v10l-9 5-9-5V7ZM3 7l9 5 9-5M12 12v10',
+    background:'M7 7h10v10H7ZM5 2v5M2 5h5m12 12v5m-2-3h5',
+    ocr:'M3 8V5q0-2 2-2h3m8 0h3q2 0 2 2v3M3 16v3q0 2 2 2h3m8 0h3q2 0 2-2v-3M7 12h10',
+    lock:'M6 10h12q2 0 2 2v7q0 2-2 2H6q-2 0-2-2v-7q0-2 2-2ZM7 10V8a5 5 0 0 1 10 0v2M12 15v2',
+    unlock:'M6 10h12q2 0 2 2v7q0 2-2 2H6q-2 0-2-2v-7q0-2 2-2ZM7 10V7a5 5 0 0 1 9-3M12 15v2',
+    repair:'M14 4a6 6 0 0 0-3 7L3 18a2 2 0 0 0 3 3l7-8a6 6 0 0 0 8-7l-4 4-3-3 4-4q-2-1-4 1Z',
+    upload:'M10 4H5Q3 4 3 6v13q0 2 2 2h14q2 0 2-2v-7M4 19l9-9 8 8M18 2v6m-3-3h6M9 9a1 1 0 1 1-2 0 1 1 0 1 1 2 0',
+    erase:'M3 13 13 3l8 8-10 10H9l-6-6ZM8 9l8 7M10 21h11',
+    restore:'M4 4v7h7M4 11a8 8 0 1 1 2 7',
+    record:'M9 6a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0ZM5 11a7 7 0 0 0 14 0M12 18v4'
+};
+function icon(key){
+    const tile=make('span','glass-icon');
+    tile.dataset.icon=key;
+    tile.setAttribute('aria-hidden','true');
+    tile.innerHTML='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="'+(paths[key]||paths.pdf)+'"/></svg>';
+    return tile;
+}
+function home(){
+    if($('ssSeoHead'))$('ssSeoGuide').before($('ssSeoHead'));
+    const grid=$('idleOverview');
+    const studios=[
+        ['audio','Audio Studio','Compress, trim & vocals'],
+        ['video','Video Studio','Compress, Reels & GIF'],
+        ['image','Image Studio','Target KB & Passport'],
+        ['pdf','PDF Studio','Lock, OCR & compress'],
+        ['photo','AI Photo Studio','Artistic styles & restore'],
+        ['background','Remove Background','HD cutout & backdrops'],
+        ['product14','Product Studio','E-commerce scenes & shadows'],
+        ['ocr','Smart OCR','Bengali, Hindi & English']
+    ];
+    studios.forEach(([id,title,desc],i)=>{
+        let card=grid.children[i];
+        if(!card){
+            card=make('a','bento-card');
+            card.href=id==='ocr'?'/pdf-studio.html#ocr':id==='background'?'/remove-background.html':'/?action=product14';
+            card.append(make('div','bento-icon'),make('h3','',title),make('p',''));
+            grid.append(card);
+        }
+        q('.bento-icon',card).replaceWith(icon(id));
+        q('p',card).textContent=desc;
+    });
+    const directory=$('studioDirectory');
+    q('.directory-back',directory).textContent='‹ Back';
+    const more=make('details','home-more home-only-section');
+    more.append(make('summary','','Quick Tools'));
+    $('extra-tools').before(more);
+    more.append($('extra-tools'));
+    // Retain links, help and reviews without adding a second tool grid to home.
+    const links=q('.ss-seo-links');
+    if(links)more.append(links);
+    const brand=q('.brand-logo');
+    brand.replaceChildren(icon('audio'));
+}
+
+function preparePhoto(){
+    const studio=$('aiPhotoStudio');
+    const left=q('.ai-photo-layout>div',studio);
+    const gallery=make('section','glass-gallery');
+    const categories=$('ssStyleCategories');
+    categories.before(gallery);
+    gallery.append(make('h3','','Style Presets'),categories,q('.ss-style-grid',studio),$('ssStyleMore'),$('ssSelectedPreset'));
+    const scenes=$('products14');
+    const marker=document.createComment('Preset location');
+    gallery.before(marker);
+    const wide=matchMedia('(min-width:960px)');
+    function position(){
+        if(wide.matches)left.append(gallery,scenes);
+        else {
+            marker.after(gallery);
+            left.append(scenes);
+        }
+    }
+    position();
+    wide.addEventListener('change',position);
+    q('label',scenes).textContent='Studio Scenes & Lighting';
+    const heading=q('.ai-studio-heading',studio);
+    function refresh(){
+        const mode=studio.dataset.edit;
+        const title=mode==='product'?'Product Studio':mode==='erase'?'Magic Eraser':'AI Styles';
+        if(!document.body.classList.contains('image-only'))heading.lastChild.textContent=title;
+        const controls=q('.generation13>div:first-child strong',studio);
+        if(controls)controls.textContent=mode==='product'?'Product Studio Controls':mode==='erase'?'Eraser Controls':'AI Image Transformation';
+        const empty=q('.ai-empty-title',studio);
+        if(empty)empty.textContent=mode==='product'?'Upload Product Photo':'Upload Photo';
+        const mark=q('.ai-empty-icon',studio);
+        if(mark)mark.replaceWith(icon('upload'));
+    }
+    new MutationObserver(refresh).observe(studio,{attributes:true,attributeFilter:['data-edit']});
+    new MutationObserver(refresh).observe($('aiPhotoPreview'),{childList:true});
+    refresh();
+}
+
+function prepareBackground(){
+    const panel=$('panel-image'),controls=$('ssBgOptions'),mode=$('ssBgMode');
+    const rail=q('.bgRail14',controls);
+    const backdrop=make('section','backdrop-shelf');
+    const title=make('h3','','Studio Backdrop');
+    const selected=make('small','');
+    title.append(selected);
+    backdrop.append(title,rail);
+    const left=make('div','cutout-left');
+    const upload=q('.quick-filebox',panel);
+    const preview=$('quickPhotoPreview');
+    const photoIcon=icon('upload');
+    q('svg',upload)?.replaceWith(photoIcon);
+    const placeholder=document.createComment('Image preview');
+    preview.before(placeholder);
+    const update=()=>{
+        const active=!controls.hidden&&!panel.hidden;
+        panel.classList.toggle('is-cutout',active);
+        if(active&&!left.isConnected){
+            upload.before(left);
+            left.append(upload,preview,backdrop);
+            q('strong',upload).textContent='Upload Photo to Cut Out';
+        }else if(!active&&left.isConnected){
+            left.replaceWith(upload);
+            placeholder.after(preview);
+            q('strong',upload).textContent='Choose an image';
+        }
+    };
+    new MutationObserver(update).observe(controls,{attributes:true,attributeFilter:['hidden']});
+    new MutationObserver(update).observe(panel,{attributes:true,attributeFilter:['hidden']});
+    update();
+    const cards=$('ssBgCards');
+    cards.before(make('strong','precision-label','Precision Tool Mode'));
+    ['Auto AI','Erase','Restore'].forEach((name,i)=>{
+        cards.children[i].replaceChildren(icon(['photo','erase','restore'][i]),make('span','',name));
+    });
+    const extra=make('div','bg-extras');
+    extra.append(...Array.from(cards.children).slice(3));
+    controls.append(extra);
+    extra.addEventListener('click',e=>cards.onclick(e));
+    const first=button('Transparent',()=>choose('transparent'));
+    const white=button('Pure White',()=>choose('solid','#ffffff'));
+    first.prepend(make('span','checker'));
+    white.prepend(make('span','white'));
+    rail.prepend(first,white);
+    function choose(value,color){
+        if(!$('proCancel').disabled)return;
+        if(color)$('ssBgColor').value=color;
+        mode.value=value;
+        mode.dispatchEvent(new Event('change',{bubbles:true}));
+        if(window.ssBgCut)q('[data-bgcard="5"]').click();
+    }
+    function sync(){
+        const choice=mode.value==='solid'&&$('ssBgColor').value==='#ffffff'?'Pure White':mode.selectedOptions[0].text;
+        selected.textContent=choice;
+        for(const item of backdrop.querySelectorAll('.bgRail14 button'))item.setAttribute('aria-pressed',String(item.textContent===choice));
+    }
+    controls.addEventListener('change',sync);
+    controls.addEventListener('click',sync);
+    mode.addEventListener('change',sync);
+    sync();
+    const more=make('details','more-backdrops');
+    more.append(make('summary','','More backdrops'));
+    const extraRail=make('div','bgRail14');
+    const keep=['Transparent','Pure White','Aurora','Peach','Sky','Forest'];
+    for(const item of [...rail.children])if(!keep.includes(item.textContent))extraRail.append(item);
+    more.append(extraRail);
+    backdrop.append(more);
+
+    // Keep both original image elements, including their zoom handlers and metadata.
+    const compare=make('div','compare-cutout');
+    const handle=make('input','');
+    handle.type='range';
+    handle.setAttribute('aria-label','Before and after');
+    handle.oninput=()=>preview.style.setProperty('--split',handle.value+'%');
+    compare.append(handle);
+    preview.append(compare);
+    function compareResult(){
+        const ready=!$('quickResultFigure').hidden && !!$('quickOriginalImg').getAttribute('src');
+        compare.hidden=!ready;
+        preview.classList.toggle('comparing',ready);
+        if(ready){
+            handle.value='50';
+            handle.oninput();
+        }
+    }
+    new MutationObserver(compareResult).observe($('quickResultFigure'),{attributes:true,attributeFilter:['hidden']});
+    compareResult();
+
+}
+
+function prepareMedia(){
+    const box=$('routeUpload');
+    const row=make('div','meter-sample');
+    const wave=make('span','meter-bars');
+    wave.setAttribute('aria-hidden','true');
+    for(const height of [13,30,38,17,33,22,42,20,29,13,24]){
+        const bar=make('i','');
+        bar.style.height=height+'px';
+        wave.append(bar);
+    }
+    row.append(wave,make('strong','','0% · Ready (Idle)'));
+    box.after(row);
+    const setup=make('section','media-setup');
+    row.after(setup);
+    function sync(){
+        const kind=box.dataset.kind;
+        const video=['video','gif','extract'].includes(kind);
+        const choice=$(video?'ssCloudVideoChoice':'ssCloudAudioChoice');
+        const panel=$(video?'videoControlsPanel':'audioControlsPanel');
+        for(const old of setup.querySelectorAll('.ss-hybrid')){
+            if(old!==choice||box.classList.contains('hidden'))$(old.id.includes('Video')?'videoControlsPanel':'audioControlsPanel').prepend(old);
+        }
+        setup.hidden=box.classList.contains('hidden')||!['audio','video','cutter','gif','extract'].includes(kind);
+        if(setup.hidden)return;
+        setup.replaceChildren(choice);
+        if(!['video','audio'].includes(kind))return;
+        const presets=Array.from(panel.querySelectorAll(video?'[data-vpreset]':'[data-kbps]'));
+        const options=video?['lite','social','hd']:['48','96','128'];
+        const list=make('div','glass-segments');
+        const buttons=options.map(key=>presets.find(b=>(video?b.dataset.vpreset:b.dataset.kbps)===key));
+        if(buttons.some(b=>!b))return;
+        const mark=()=>[...list.children].forEach((el,i)=>el.setAttribute('aria-pressed',String(buttons[i].classList.contains('active'))));
+        buttons.forEach((preset,i)=>list.append(button(['Compact','Balanced','Studio HQ'][i],()=>{preset.click();mark()})));
+        mark();
+        setup.append(make('strong','','Quality Preset'),list);
+        const start=button('Choose a file',()=>$('routeChoose').click());
+        start.className='btn-primary';
+        setup.append(start);
+    }
+    new MutationObserver(sync).observe(box,{attributes:true,attributeFilter:['class','data-kind']});
+    sync();
+}
+
+// Buttons proxy native values and dispatch the same events as a user selection.
+// Observe dynamic PDF fields and option availability without replacing form state.
+function segments(){
+    const mounted=new WeakMap();
+    function render(select){
+        if(!select.isConnected||select.multiple||['proPhotoMode','scene14','batch-tool','ssBgModel'].includes(select.id))return;
+        let group=mounted.get(select);
+        if(!group){
+            group=make('span','glass-segments');
+            group.setAttribute('role','group');
+            const label=select.getAttribute('aria-label')||select.labels?.[0]?.firstChild?.textContent||select.id;
+            if(label)group.setAttribute('aria-label',label.trim());
+            select.classList.add('glass-source');
+            select.after(group);
+            mounted.set(select,group);
+            select.addEventListener('change',()=>render(select));
+            new MutationObserver(()=>render(select)).observe(select,{childList:true,subtree:true,attributes:true,attributeFilter:['disabled','hidden','selected']});
+        }
+        const options=[...select.options].filter(o=>!o.hidden&&(select.id!=='ssBgMode'||o.index<3));
+        group.hidden=select.hidden||!options.length;
+        if(group.hidden)return;
+        if(group.children.length!==options.length){
+            group.replaceChildren(...options.map(()=>button('',null)));
+        }
+        const labels={smart:'Smart Auto',local:'On Device',cloud:'Pro Cloud'};
+        options.forEach((option,i)=>{
+            const item=group.children[i];
+            const label=select.closest('.ss-hybrid-head')?labels[option.value]:option.text.split(' · ')[0];
+            if(item.textContent!==label)item.textContent=label;
+            item.disabled=select.disabled||option.disabled;
+            item.setAttribute('aria-pressed',String(option.selected));
+            item.onclick=e=>{
+                e.preventDefault();
+                if(select.disabled||option.disabled||option.selected)return;
+                select.selectedIndex=option.index;
+                for(const name of ['input','change'])select.dispatchEvent(new Event(name,{bubbles:true}));
+                render(select);
+            };
+        });
+    }
+    document.querySelectorAll('select').forEach(render);
+    const scan=new MutationObserver(entries=>{
+        for(const entry of entries)for(const node of entry.addedNodes){
+            if(node.nodeType!==1)continue;
+            if(node.matches('select'))render(node);
+            node.querySelectorAll('select').forEach(render);
+        }
+    });
+    scan.observe(document.body,{childList:true,subtree:true});
+    // Some existing presets assign .value without firing a change event.
+    const refresh=()=>document.querySelectorAll('select.glass-source').forEach(s=>{
+        if(s.parentElement.offsetWidth)render(s);
+    });
+    document.addEventListener('click',()=>requestAnimationFrame(refresh));
+}
+
+function pdf(){
+    const home=q('.pdf-home-pill');
+    home.textContent='‹ Back';
+    q('.hero').prepend(home);
+    q('.hero p').textContent='Edit, protect & scan';
+    q('#workspace>button').after($('clear'));
+    const descriptions={lock:'Protect a document with a password',unlock:'Remove known password protection',repair:'Fix damaged PDF structure',ocr:'Extract Bengali, Hindi & English text'};
+    for(const b of document.querySelectorAll('.tool-grid [data-tool]')){
+        const id=b.dataset.tool;
+        const tile=icon(paths[id]?id:'pdf');
+        if(!paths[id])tile.replaceChildren(q('svg',b));
+        q('.ico',b).replaceWith(tile);
+        const copy=make('span','tool-copy');
+        copy.append(b.lastElementChild,make('small','',descriptions[id]||window.ssPDFTools[id][1]));
+        b.append(copy);
+    }
+    const update=()=>{
+        const k=location.hash.slice(1);
+        const id=paths[k]?k:'pdf';
+        q('#drop svg')?.remove();
+        q('#drop .glass-icon')?.remove();
+        $('drop').prepend(icon(id));
+    };
+    new MutationObserver(update).observe($('tool-title'),{childList:true});
+    update();
+}
+
+function footer(openChat){
+    const foot=q('footer');
+    const faq=q('.help-faq');
+    const brand=make('div','glass-footer-brand');
+    brand.append(make('strong','','SonicShrink Pro'),make('span','','·  Compress · Create · Transform'));
+    q('.footer-brand',foot)?.remove();
+    if(document.documentElement.classList.contains('pdf-page'))foot.firstElementChild?.remove();
+    const note=make('p','','Batch files auto-delete in 15 mins · Offline help with Shrinky · © 2026 SonicShrink');
+    const ask=button('Ask Shrinky ✦',openChat);
+    ask.className='footer-chat';
+    foot.prepend(brand,note);
+    (q('.footer-links',foot)||foot).append(ask);
+    if(faq)foot.append(faq);
+}
+
+export function mountGlass(pill,openChat){
+    const isPDF=document.documentElement.classList.contains('pdf-page');
+    if(isPDF)pdf();
+    else{
+        home();
+        preparePhoto();
+        prepareBackground();
+        prepareMedia();
+    }
+    footer(openChat);
+    const route=()=>{
+        if(isPDF){
+            (document.body.classList.contains('pdf-focus')?q('#workspace .head-row'):q('.pdf-page .hero')).append(pill);
+            return;
+        }
+        const r=document.body.dataset.route;
+        let parent=q('.premium-heading');
+        if(r?.startsWith('directory-'))parent=$('studioDirectory');
+        else if(r==='photo')parent=q('#aiPhotoStudio .card-header');
+        else if(r==='tool')parent=q('.quick-page-head');
+        else if(r!=='home')parent=q('#workspaceGrid .card-header');
+        if(parent&&pill.parentNode!==parent)parent.append(pill);
+    };
+    new MutationObserver(route).observe(document.body,{attributes:true,attributeFilter:['data-route','class']});
+    route();
+    segments();
+}

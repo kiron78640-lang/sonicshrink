@@ -682,7 +682,7 @@ $("universalFileInput").addEventListener("change",e=>{routeFile14(e.target.files
     }
     function applyStudioRoute(){
       const r=document.body.dataset.route||'home'; if(!['audio','cutter','video','gif','extract','quickaudio','quickvideo'].includes(r))return;
-      const title={audio:'Audio Compressor',cutter:'Music Cutter',video:'Video Studio',gif:'GIF Maker',extract:'Video to MP3',quickaudio:'Quick Audio Compress',quickvideo:'Quick Video Compress'}[r];
+      const title={audio:'Audio Compressor',cutter:'Music Cutter',video:'Video Compressor',gif:'GIF Maker',extract:'Video to MP3',quickaudio:'Quick Audio Compress',quickvideo:'Quick Video Compress'}[r];
       $('studioKicker').textContent=({audio:'AUDIO STUDIO',cutter:'PRECISION TRIM',video:'VIDEO COMPRESSION',gif:'ANIMATION STUDIO',extract:'AUDIO EXTRACTION',quickaudio:'QUICK COMPRESS',quickvideo:'QUICK COMPRESS'})[r];
       $('studioHeading').textContent=title; $('routeIntro').textContent=({audio:'Reduce file size using bitrate presets or custom kbps.',cutter:'Select a clip on the timeline, preview and export MP3.',video:'Reduce video size with resolution, frame rate and target-size settings.',gif:'Choose a clip, frame rate and animation size.',extract:'Extract the soundtrack as MP3. Trim a single video if needed.',quickaudio:'Choose a simple quality profile and compress. Choose Target Size for a desired MB/KB limit, or open Audio Studio for advanced settings.',quickvideo:'Choose a simple quality profile and compress. For resolution and target-size settings, open Video Studio.'})[r];
       const audio=['audio','cutter','quickaudio'].includes(r); $('ssCloudAudioChoice').hidden = !['audio','cutter'].includes(r);
@@ -1980,7 +1980,7 @@ $("universalFileInput").addEventListener("change",e=>{routeFile14(e.target.files
         ['audio','video','quickvideo','cutter','gif','extract'].includes(document.body.dataset.route);
       button.dataset.upload=enabled?'yes':'no';
       const note=$('ssEngineNoteText');
-      if(note && $('resultBox').classList.contains('hidden'))note.textContent=enabled?'Cloud · Full file upload on start':'On device · No upload';
+      if(note && $('resultBox').classList.contains('hidden'))note.textContent=enabled?'Cloud · Full file upload on start':'On device';
     }
     const ssEngines = {
       audio:ssHybrid.mount('ssCloudAudioChoice','ssCloudAudioToggle','Audio',()=>ssSmartChoice('audio'),on=>ssShowRoute('audio',on)),
@@ -2009,7 +2009,7 @@ $("universalFileInput").addEventListener("change",e=>{routeFile14(e.target.files
     function ssResultStats(first,cloud,totalSec,wasCached,canLearn){
       const timing=first.timing;
       const label=$('ssEngineNoteText');
-      if(label)label.textContent=cloud?'Oracle Cloud · Upload complete':wasCached?'Reused result · '+(first.engine||'On device'):first.cloudAttempt?'On device · After Cloud attempt':'On device · No upload';
+      if(label)label.textContent=cloud?'Oracle Cloud · Upload complete':wasCached?'Reused result · '+(first.engine||'On device'):first.cloudAttempt?'On device · After Cloud attempt':'On device';
       const kind=state.mediaType==='video'&&state.videoMode==='extract'?'extract':state.mediaType;
       const normalVideo=kind==='video'&&state.videoMode==='shrink'&&!!ssTrackKey();
       if(!wasCached&&state.files.length===1&&canLearn){
@@ -3021,7 +3021,7 @@ async function merge14(img,base){
           const empty = document.createElement("div"); empty.className = "ai-empty-content";
           const icon = document.createElement("span"); icon.className = "ai-empty-icon"; icon.innerHTML = title === "BEFORE" ? UPLOAD_SVG : SPARK_SVG;
           const label = document.createElement("span"); label.className = "ai-empty-title"; label.textContent = title === "BEFORE" ? "Upload Photo" : "Studio Result";
-          const copy = document.createElement("span"); copy.className = "ai-empty-copy"; copy.textContent = title === "BEFORE" ? "Tap or drop a photo to open the Before / After slider" : "AI & color edits appear here";
+          const copy = document.createElement("span"); copy.className = "ai-empty-copy"; copy.textContent = title === "BEFORE" ? "Tap or drop a photo here" : "AI & color edits appear here";
           const chips = document.createElement("span"); chips.className = "ai-format-chips";
           ["JPG", "PNG", "WebP"].forEach(f => { const c = document.createElement("span"); c.textContent = f; chips.appendChild(c); });
           empty.append(icon, label, copy, chips); pane.appendChild(empty);
@@ -3077,20 +3077,22 @@ async function merge14(img,base){
         const hasPhoto = Boolean(sourceImage);
         studio.classList.toggle('generated13',!!sourceUrl && sourceUrl!==originalUrl);
 
-        viewBar?.classList.toggle("hidden", !hasPhoto);
+        const edited = hasPhoto && (sourceUrl!==originalUrl || activeFilter!=='none' ||
+          activeStudioFx!=='clean' || [...studio.querySelectorAll('[data-ss-filter]')].some(e=>e.value!==e.dataset.default));
+        viewBar?.classList.toggle("hidden", !edited);
         byId("aiExportDock")?.classList.toggle("hidden", !hasPhoto);
 
-        if (hasPhoto && viewMode === "wipe") {
+        if (edited && viewMode === "wipe") {
           preview.classList.add("hidden");
           preview.classList.remove("is-single-upload");
           stage.classList.remove("hidden");
           renderSwipeCompare();
-        } else if (!hasPhoto) {
+        } else if (!edited) {
           stage.classList.add("hidden");
           preview.classList.remove("hidden");
           preview.classList.add("is-single-upload");
           preview.replaceChildren();
-          appendPreviewPane(preview, "BEFORE", null, null, "none");
+          appendPreviewPane(preview, "BEFORE", originalImage, originalUrl, "none");
         } else {
           stage.classList.add("hidden");
           preview.classList.remove("hidden");
@@ -3478,14 +3480,14 @@ qa('.ss-style').forEach(b=>{b.setAttribute('aria-pressed','false');b.addEventLis
 
 (()=>{'use strict';const $=id=>document.getElementById(id),q=(s,r=document)=>r.querySelector(s),qa=(s,r=document)=>[...r.querySelectorAll(s)];
 const svg=(name,size=24)=>`<svg width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#ico-${({cut:'cutter',music:'extract',erase:'background',expand:'upscale'})[name]||name}"></use></svg>`;
-const info={image:['Image Studio','Edit locally or convert up to eight images in a cloud batch.'],audio:['Audio Studio','Compress, trim, master, record, clean or combine your audio.'],video:['Video Studio','Extract MP3, compress videos, make GIFs or combine clips. Choose a dedicated tool.'],photo:['AI Photo Studio','Edit photos, remove backgrounds, or generate subtitles and transcripts.'],more:['All quick tools','Pick a quick edit or open a full studio.']};
+const info={image:['Image Studio','Resize, crop & convert'],audio:['Audio Studio','Compress, trim & master'],video:['Video Studio','Compress, convert & trim'],photo:['AI Photo Studio','Styles, retouch & restore'],more:['All quick tools','Pick a quick edit or open a full studio.']};
 const {tools,groups}=window.ssCatalog;
 const dir=document.createElement('section');dir.id='studioDirectory';dir.hidden=true;dir.innerHTML='<button type="button" class="btn-secondary directory-back">← Home</button><header class="directory-head"><div class="directory-kicker">SONICSHRINK / WORKSPACE</div><h1 id="directoryTitle"></h1><p id="directoryDesc"></p></header><div class="directory-grid"></div>';$('dropZone').after(dir);let lastDirectory='';
 function selectNav(k){qa('[data-nav]').forEach(b=>{if(b.dataset.nav===k)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current')});}
 function showDirectory(k){if(!window.ssRoute('home',false,true))return false;lastDirectory=k;document.body.dataset.route='directory-'+k;$('directoryTitle').textContent=info[k][0];$('directoryDesc').textContent=info[k][1];q('.directory-grid',dir).innerHTML=groups[k].map(key=>{const t=tools[key];return `<button type="button" class="directory-card" data-tool-key="${key}"><span class="dir-icon">${svg(t[2])}</span><strong>${t[0]}</strong><small>${t[1]}</small><span class="dir-link">Open tool ↗</span></button>`}).join('');dir.hidden=false;selectNav(k);window.ssScrollStart({top:0,behavior:'instant'});return true;}
 window.ssShowDirectory=showDirectory;
 const openTool=k=>{const t=tools[k];window.ssKey15?.(k);
-if(k==="photo")window.ssPick14("style");if(k==='erase14'||k==='product14'){if(window.ssRoute('photo',true,true))window.ssPick14(k==='erase14'?'erase':'product');return;}
+if(k==='erase14'||k==='product14'){if(window.ssRoute('photo',true,true))window.ssPick14(k==='erase14'?'erase':'product');return;}
 if(k==='filters'||k==='photoedit'){if(!window.ssRoute('photo',true,true))return;document.body.classList.add('image-only');lastDirectory='image';selectNav('more');if(k==='photoedit')requestAnimationFrame(()=>{if(document.body.classList.contains('image-only'))window.ssImageLab()});return;}if(!t)return;if(k==='pdf'){location.href='/pdf-studio.html';return;}if(t[3]==='tool'){if(!window.ssRoute('home',false,true))return;const sel={record:'[data-panel=record]',noise:'[data-panel=noise]',merge:'[data-panel=merge][data-mode=""]',split:'[data-mode=split]',video:'[data-panel=video]',background:'[data-mode=background]',upscale:'[data-mode=upscale]',compress:'[data-mode=compress]',resize:'[data-mode=resize]'}[t[4]];q('.premium-tool'+sel)?.click();return;}if(window.ssRoute(t[3],true,true)&&t[4]==='lab'){requestAnimationFrame(()=>{if(k==='master')window.ssOpenMastering();else q('#routeTabs button:nth-child(2)')?.click();});}};
 window.ssFindTools={tools,openTool,groups};q('.directory-back',dir).onclick=()=>{lastDirectory='';window.ssRoute('home');};dir.addEventListener('click',e=>{const b=e.target.closest('[data-tool-key]');if(b)openTool(b.dataset.toolKey);});
 // Window capture runs before the older document-level navigation handler.
@@ -3595,7 +3597,12 @@ new MutationObserver(()=>window.ssRefreshCloudUsage()).observe(document.body,{at
 ;
 
 (()=>{const $=id=>document.getElementById(id),studio=$('aiPhotoStudio'),layout=studio.querySelector('.ai-photo-layout'),left=layout.children[0],right=layout.children[1],local=$('ssLocalWorkspace'),mq=matchMedia('(min-width:780px)');
-const tools=studio.querySelector('.ss-cloud-launch');const place=()=>{if(mq.matches){if(local.parentElement!==left)left.append(local);if(tools&&tools.parentElement!==left)left.append(tools)}else{if(tools&&tools.parentElement!==right)right.append(tools);if(local.parentElement!==right)right.append(local)}};place();mq.addEventListener('change',place);
+const place=()=>{
+ const parent=mq.matches?left:right;
+ if(local.parentElement!==parent)parent.append(local);
+};
+place();
+mq.addEventListener('change',place);
 const grid=studio.querySelector('.ss-style-grid'),cards=[...grid.querySelectorAll('.ss-style')],bar=$('ssStyleCategories'),more=$('ssStyleMore'),chosen=$('ssSelectedPreset'),prompt=$('aiEditPrompt');let category='All',expanded=false;
 function render(){const matches=cards.filter(b=>category==='All'||b.dataset.styleCat===category||(category==='Trending'&&b.dataset.trending==='true'));cards.forEach(b=>b.hidden=!matches.includes(b)||(!expanded&&matches.indexOf(b)>=6));more.hidden=matches.length<=6;more.textContent=expanded?'Show fewer styles':`Show all ${matches.length} styles`;more.setAttribute('aria-expanded',String(expanded));bar.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.styleCategory===category)));}
 bar.addEventListener('click',e=>{const b=e.target.closest('[data-style-category]');if(!b)return;category=b.dataset.styleCategory;expanded=false;render()});more.addEventListener('click',()=>{expanded=!expanded;render();if(!expanded)bar.scrollIntoView({block:'nearest'})});
@@ -3688,28 +3695,31 @@ const svg=p=>'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke
 
 $('accountBtn').setAttribute('aria-label','Sign in or manage account');
 const search=make('div','search13 home-only-section','<label>'+svg('M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6')+'<input type="search" placeholder="Search tools, e.g. trim or OCR" aria-label="Search tools"></label><div hidden></div>');
-const title=q('.premium-heading'),find=make('button','find14',svg('M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6'));
-find.setAttribute('aria-label','Search tools');find.setAttribute('aria-expanded','false');title.append(find);title.after(search);search.hidden=true;
-find.onclick=()=>{search.hidden=!search.hidden;find.setAttribute('aria-expanded',String(!search.hidden));if(!search.hidden)input.focus();else clear()};
+const title=q('.premium-heading');
+title.after(search);
 const input=search.querySelector('input'),results=search.lastElementChild;
-function closeSearch(focus=false){if(search.hidden)return;clear();search.hidden=true;find.setAttribute('aria-expanded','false');if(focus)find.focus()}
-document.addEventListener('pointerdown',e=>{if(!search.hidden&&!search.contains(e.target)&&!find.contains(e.target))closeSearch()},true);
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!search.hidden){e.preventDefault();closeSearch(true)}});
-new MutationObserver(()=>{if(document.body.dataset.route!=='home')closeSearch()}).observe(document.body,{attributes:true,attributeFilter:['data-route']});
+input.placeholder='Search tools, e.g. Passport, OCR, MP3…';
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&search.contains(e.target))clear()});
+new MutationObserver(()=>{if(document.body.dataset.route!=='home')clear()}).observe(document.body,{attributes:true,attributeFilter:['data-route']});
 const docs=window.ssCatalog.docs;
 function clear(){results.hidden=true;input.value='';results.replaceChildren()}
 input.oninput=()=>{
  const words=input.value.toLowerCase().trim().split(/\s+/);results.replaceChildren();results.hidden=!words[0];if(results.hidden)return;
  const add=(label,desc,run)=>{if(!words.every(w=>(label+' '+desc).toLowerCase().includes(w)))return;
- const b=make('button','',label+' ↗');b.type='button';b.onclick=()=>{clear();search.hidden=true;find.setAttribute('aria-expanded','false');run()};results.append(b)};
+ const b=make('button','',label+' ↗');b.type='button';b.onclick=()=>{clear();run()};results.append(b)};
  for(const [k,name] of [['audio','Audio Studio'],['video','Video Studio'],['photo','AI Photo Studio'],['image','Image Studio']])add(name,'',()=>window.ssShowDirectory(k));
  Object.entries(tools).forEach(([k,t])=>add(t[0],t[1],()=>openTool(k)));
  window.ssBatchTools?.forEach(({label,group,open})=>add(label+' · '+group,'batch conversion',open));
  Object.entries(docs).forEach(([k,label])=>add(label,'document',()=>location.href='/pdf-studio.html#'+k));
  if(!results.childElementCount)results.textContent='No tools found. Try “video” or “PDF”.';
 };
-input.onkeydown=e=>{if(e.key==='Enter')results.querySelector('button')?.click()};
-document.addEventListener('click',e=>{if(!search.contains(e.target)&&!find.contains(e.target)&&!search.hidden){clear();search.hidden=true;find.setAttribute('aria-expanded','false')}});
+input.onkeydown=e=>{
+ if(e.key!=='Enter'||e.isComposing)return;
+ // Do not forward Enter to the newly focused Back button in a batch drawer.
+ e.preventDefault();
+ results.querySelector('button')?.click();
+};
+document.addEventListener('click',e=>{if(!search.contains(e.target)&&!results.hidden)clear()});
 
 $('studioImage13').onclick=()=>window.ssShowDirectory('image');
 

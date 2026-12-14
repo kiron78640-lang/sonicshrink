@@ -192,7 +192,6 @@ body .language-trigger {padding:0; border-radius:50%; font-size:12px}
 .language-menu {position:absolute; top:calc(100% + 10px); right:0; width:178px; padding:7px; border-radius:21px; z-index:200}
 .language-menu button {width:100%; text-align:left; background:transparent; border-color:transparent}
 .language-menu button[aria-pressed=true],.language-menu button:hover,.shrinky-results button:hover {background:rgba(var(--rgb),.15)}
-body .shrinky-pill {position:fixed; z-index:65; bottom:calc(var(--nav-height) + 6px); right:max(14px,env(safe-area-inset-right)); border-radius:40px; color:var(--link)}
 
 body:has(.modal-backdrop:not(.hidden)) .shrinky-pill,.embedded .shrinky-pill {display:none}
 .shrinky-sheet {width:min(430px,95vw); padding:20px; border-radius:26px; margin:auto 14px 14px auto; max-height:80vh; max-height:85dvh; overflow:auto; overscroll-behavior:contain}
@@ -275,19 +274,6 @@ body.ss-processing #workspaceGrid #ssOutWaveBars:not(.pulse-burst) .ss-wave-bar 
 }
 body .shrinky-results button:first-child {background:var(--brand); color:white}
 #aiPhotoStudio #products14:not([hidden]) {display:block!important; min-width:0}
-
-/* Give help its own lane when the side margin is too narrow for the pill. */
-@media(max-width:1399px){
-  html:not(.embedded) {overflow:hidden}
-  html:not(.embedded) body {
-    min-height:0; height:calc(100vh - var(--nav-height) - 56px);
-    height:calc(100dvh - var(--nav-height) - 56px);
-    overflow-y:auto; overflow-x:hidden; box-sizing:border-box; padding-bottom:0!important;
-  }
-  html:not(.embedded) body:has(dialog[open]) {overflow:hidden}
-  html:not(.embedded) body .shrinky-pill {z-index:69}
-  html:not(.embedded) body :is(#finishBar,.ai-request-actions) {scroll-margin-bottom:16px}
-}
 .pdf-page #workspace .actions {position:static}
 .pdf-page #workspace .result .btn {min-height:44px; display:inline-flex; align-items:center}
 .pdf-page #workspace .result [hidden] {display:none!important}
