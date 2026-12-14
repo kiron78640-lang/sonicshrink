@@ -1,0 +1,18 @@
+{
+  "name": "sonicshrink",
+  "private": true,
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "npm run build && python3 tests/browser.py"
+  },
+  "devDependencies": {
+    "@fontsource/noto-sans-bengali": "5.3.1",
+    "@mediabunny/mp3-encoder": "1.59.0",
+    "jszip": "3.10.1",
+    "lamejs": "1.2.1",
+    "mediabunny": "1.59.0",
+    "pdf-lib": "1.17.1",
+    "pdfjs-dist": "4.10.38",
+    "wasm-media-encoders": "0.7.0"
+  }
+}
