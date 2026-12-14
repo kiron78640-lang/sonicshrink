@@ -10,6 +10,15 @@ export const groups = {
     AI:{srt:'Subtitles',txt:'Transcription',cutout:'Batch Cutout'}
 };
 
+const descriptions = {
+    jpg:'Reduce a photo to a size limit', passport:'Crop an ID portrait', signature:'Prepare a signature for forms',
+    scan:'Improve document contrast', voice:'Reduce background noise', podcast:'Balance voices for listening',
+    boost:'Increase playback volume', bass:'Bring out lower frequencies', silence:'Trim quiet sections',
+    target:'Fit a video into a file limit', mute:'Save a silent video', square:'Frame a 1:1 clip',
+    portrait:'Frame a vertical clip', rotate:'Turn the picture clockwise', thumbnail:'Save a frame as an image',
+    srt:'Create timed captions', txt:'Turn speech into text', cutout:'Remove backgrounds in bulk'
+};
+
 const el = id => document.getElementById('batch-'+id);
 function node(tag, text, cls) {
     const item = document.createElement(tag);
@@ -472,7 +481,7 @@ if (directory) {
                 const icon=icons[tool.id]||({Audio:'audio',Image:'image',Video:'video',AI:'spark'})[name];
                 const tile=node('span','','dir-icon');
                 tile.innerHTML='<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round"><use href="#ico-'+icon+'"></use></svg>';
-                entry.prepend(tile);
+                entry.replaceChildren(tile,node('strong',tool.label),node('small',descriptions[tool.id]||'Export files in '+tool.label.slice(11)+' format'));
                 entry.setAttribute('aria-haspopup','dialog');
                 grid.append(entry);
             }

@@ -2,7 +2,8 @@ import {mountGlass} from './glass.js';
 import {groups as batches} from './studio.js';
 
 const {tools,docs,params}=window.ssCatalog;
-const languages={en:'English',bn:'বাংলা',hi:'हिन्दी',ta:'தமிழ்',te:'తెలుగు',mr:'मराठी',es:'Español'};
+import {languages,dictionary} from './languages.js';
+let messagesByKey;
 const codes=Object.keys(languages);
 let lang=params.get('lang')||localStorage.getItem('studioLanguage');
 if(!codes.includes(lang))lang='en';
@@ -51,13 +52,19 @@ const words=[
     'AI Photo Studio|এআই ফটো স্টুডিও|एआई फोटो स्टूडियो|AI பட அறை|AI ఫోటో స్టూడియో|AI फोटो स्टुडिओ|Estudio de IA',
     'PDF Studio|PDF স্টুডিও|PDF स्टूडियो|PDF அறை|PDF స్టూడియో|PDF स्टुडिओ|Estudio PDF'
 ].map(row=>row.split('|'));
-const local=row=>row[codes.indexOf(lang)];
+const local=row=>row[codes.indexOf(lang)]??row[0];
 function translate(text){
+    if(lang==='en')return text;
+    const known=words.find(row=>row[0].toLowerCase()===text.toLowerCase())?.[codes.indexOf(lang)];
+    if(known)return known;
+    if(/^Download (MP3|MP4|WAV|PNG|JPG|GIF|PDF|ZIP|TXT)$/i.test(text))return translate('Download')+' '+text.split(' ')[1];
     if(text.startsWith('Convert to ')){
         const fmt=text.slice(11);
-        return local([text,fmt+' করুন',fmt+' में बदलें',fmt+' ஆக மாற்று',fmt+' మార్చు',fmt+' मध्ये बदला','Convertir a '+fmt]);
+        return local([translate('Convert to')+' '+fmt,fmt+' করুন',fmt+' में बदलें',fmt+' ஆக மாற்று',fmt+' మార్చు',fmt+' मध्ये बदला','Convertir a '+fmt]);
     }
-    return local(words.find(row=>row[0].toLowerCase()===text.toLowerCase())||[])||text;
+    if(messagesByKey.has(text.toLowerCase()))return messagesByKey.get(text.toLowerCase());
+    if(text.startsWith('Upload & '))return translate('Upload')+' + '+translate(text.slice(9));
+    return text;
 }
 const prompt='Find a tool or ask about limits|টুল খুঁজুন বা সীমা জানুন|टूल या सीमा खोजें|கருவி அல்லது வரம்பைத் தேடு|సాధనం లేదా పరిమితి వెతకండి|साधन किंवा मर्यादा शोधा|Busca herramientas o límites'.split('|');
 const guide='Choose a tool, add your files and review the settings before starting.|টুল বেছে ফাইল দিন। শুরু করার আগে সেটিংস দেখুন।|टूल और फ़ाइल चुनें, फिर सेटिंग जाँचें।|கருவி மற்றும் கோப்பைத் தேர்ந்து அமைப்புகளைச் சரிபார்க்கவும்.|సాధనం, ఫైల్ ఎంచుకుని సెట్టింగులు చూడండి.|साधन व फाइल निवडून सेटिंग तपासा.|Elige una herramienta y tus archivos. Revisa los ajustes antes de empezar.'.split('|');
@@ -80,41 +87,119 @@ language.className='language-trigger';
 language.setAttribute('aria-label','Language');
 const menu=make('div','language-menu');
 menu.hidden=true;
+const filter=make('input','');
+filter.type='search';
+filter.placeholder='Search languages';
+filter.setAttribute('aria-label',filter.placeholder);
+const regionNames=typeof Intl.DisplayNames==='function'?new Intl.DisplayNames(['en'],{type:'language'}):null;
+filter.oninput=()=>{
+    const query=filter.value.trim().toLowerCase();
+    for(const item of menu.querySelectorAll('button')){
+        item.hidden=!(item.textContent+' '+(regionNames?.of(item.lang)||'')).toLowerCase().includes(query);
+    }
+};
+menu.append(filter);
 const holder=make('div','language-wrap');
 holder.append(language,menu);
 document.querySelector('.nav-actions,.top-links').prepend(holder);
-function closeMenu(){menu.hidden=true;language.setAttribute('aria-expanded','false')}
+function closeMenu(){if(menu.hidden)return;menu.hidden=true;filter.value='';filter.oninput();menu.scrollTop=0;language.setAttribute('aria-expanded','false')}
 document.addEventListener('click',e=>{if(!holder.contains(e.target))closeMenu()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden){closeMenu();language.focus()}});
 const original=new WeakMap();
-function translateControls(){
-    const controls=document.querySelectorAll('[data-nav],.pdf-mnav a,.pdf-dnav a,.brand + nav a,.ss-jobs,#accountBtn,.premium-heading,.premium-quick h2,.bento-card h3,.directory-card strong,.pdf-page .tool span,#batch-jobs .text-output button,#backHomeBtn,#aiPhotoBackBtn,.directory-head h1,.batch-grid button,#batch-heading,#batch-run,#batch-choose,#batch-bundle,#result .actions button,#download,#batch-back,.quick-back,.directory-back,.hero h1,.hero button');
+const selector=[
+    '[data-nav],.pdf-mnav a,.pdf-dnav a,.brand + nav a,.ss-jobs,#accountBtn,.premium-heading',
+    '.premium-quick h2,.bento-card h3,.directory-card strong,.pdf-page .tool span',
+    '#batch-jobs .text-output button,#backHomeBtn,#aiPhotoBackBtn,.directory-head h1',
+    '.batch-grid button,#batch-heading,#batch-run,#batch-choose,#batch-bundle',
+    '#result .actions button,#download,#batch-back,.quick-back,.directory-back,.hero h1,.hero button',
+    '.tool-intro,.hero-title,.hero-line,.premium-hero-cta,.shrinky-tip,.home-more summary,.premium-tool',
+    '.quick-page-head,.glass-gallery h3,.pdf-home-pill,#clear,#tool-title,#choose,#run,#processBtn',
+    '#routeChoose,#studioHeading,#finishBar,.ai-studio-heading,.ai-empty-title,.quick-filebox strong',
+    '.btn-primary,.btn-secondary,.result-actions,.pdf-page #options label',
+    '.pdf-page #cloudOptions label,.glass-segments button,.card-title,#batch-dialog label',
+    '.footer-links button,.footer-links a,#workspace>.btn,#previewBtn,#routeUpload strong',
+    '.media-setup>strong,.ss-engine-title,.ss-decision,.ss-route-status,#directoryDesc',
+    '.directory-card small,.ss-batches h2,.hero p,#tool-desc,#drop span,#ssStyleCategories button',
+    '#ssStyleMore,#ssSelectedPreset,.ai-empty-content,.backdrop-shelf h3,.more-backdrops summary',
+    '.precision-label,#ssBgCards span,#products14 label,#faqSection summary',
+    '.guide-header-row .section-eyebrow,.guide-header-row .section-heading,#batch-info',
+    '.help-faq>strong,.help-faq>p,.ai-note,#workspace .notice,.result-stats,#resultBox button',
+    '#resultBox a,#workspace label.field,.guide p,.guide h2,.guide h3,.quick-head p',
+    '.directory-head p,.ss-seo-copy,.ss-seo-links a,.glass-footer-brand span,footer>p,.review-title',
+    '.polish-help p,.polish-help h3,.polish-help li,.polish-help strong,.card-kicker,#batch-expiry',
+    '.media-setup small,.batch-grid small,.field>span,#routeUpload small,.quick-filebox small',
+    '#batch-edit,#batch-history,.ss-drawer label.field,.ss-drawer .batch-primary,#pdfCloudLimit',
+    '#consentText,#cloudOptions label,#workspace #previewBtn,#workspace #cancel,#aiPhotoStudio label',
+    '.reply-bubble,.ss-wallet-title,.ss-wallet-state,.studio-metrics-grid .metric-tile-label'
+].join(',');
+// Use installed, on-device translation models for longer English explanations.
+// Never load remote scripts, send text, or download a model automatically.
+let model;
+const rendered=new Map();
+async function useInstalledModel(code){
+    model?.destroy();
+    model=null;
+    rendered.clear();
+    if(code==='en'||!globalThis.Translator)return;
+    const pair={sourceLanguage:'en',targetLanguage:code};
+    try{
+        if(await Translator.availability(pair)!=='available'||lang!==code)return;
+        const translator=await Translator.create(pair);
+        if(lang!==code){translator.destroy();return}
+        model=translator;
+        translateControls();
+    }catch{ /* Bundled strings still work offline. */ }
+}
+function explain(node,key){
+    if(!model||!/[a-z]{3}/.test(key)||key.length>600||!node.parentElement.getClientRects().length)return;
+    if(!node.parentElement.closest('.directory-card,.directory-head,.batch-grid,.tool-copy,.guide,.polish-help,.help-faq,.media-setup,.ai-note,.notice,#tool-desc,#consentText,#pdfCloudLimit,.quick-filebox,.ss-decision,.reply-bubble,footer,#routeUpload,.hero p,.ss-seo-copy,.shrinky-tip,.tool-intro'))return;
+    const active=model;
+    if(!rendered.has(key))rendered.set(key,active.translate(key).catch(()=>key));
+    rendered.get(key).then(text=>{
+        if(active!==model||!node.isConnected||node.data.trim()!==key)return;
+        node.data=node.data.replace(key,()=>text);
+        original.set(node,{key,last:text});
+    });
+}
+function translateControls(root=document){
+    const controls=root.matches?.(selector)?[root]:root.querySelectorAll(selector);
     for(const el of controls){
         const walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);
         while(walker.nextNode()){
             const node=walker.currentNode;
             const raw=node.data.trim();
+            if(!raw||node.parentElement.closest('select,textarea,script,.ss-wallet,.shrinky-pill,.user-bubble,[contenteditable=true],.filename'))continue;
             const prev=original.get(node);
             const key=prev?.last===raw?prev.key:raw;
-            const translated=translate(key.replace(/^[‹←] /,''));
-            const next=/^[‹←] /.test(key)?'‹ '+translated:translated;
-            if(next!==raw)node.data=node.data.replace(raw,next);
+            const translated=translate(key.replace(/^[‹←＋] /,''));
+            const next=/^[‹←＋] /.test(key)?key.slice(0,2)+translated:translated;
+            if(next!==raw)node.data=node.data.replace(raw,()=>next);
             original.set(node,{key,last:next});
+            if(next===key)explain(node,key);
         }
     }
 }
 function switchLanguage(code){
     lang=code;
+    messagesByKey=dictionary(lang);
+    useInstalledModel(lang);
+    document.documentElement.dir=['ar','ur'].includes(lang)?'rtl':'ltr';
+    window.ssTranslate=translate;
+    const search=document.querySelector('.search13 input');
+    if(search){
+        search.placeholder=translate('Search tools')+'…';
+        search.setAttribute('aria-label',translate('Search tools'));
+    }
     document.documentElement.lang=lang;
     localStorage.setItem('studioLanguage',lang);
     language.textContent=lang.toUpperCase();
-    for(const item of menu.children)item.setAttribute('aria-pressed',String(item.lang===code));
+    for(const item of menu.querySelectorAll("button"))item.setAttribute('aria-pressed',String(item.lang===code));
     window.dispatchEvent(new Event('studio-language'));
     translateControls();
     closeMenu();
 }
 for(const [code,name] of Object.entries(languages)){
-    const item=button(name,()=>{
+    const item=button(name+' · '+code.toUpperCase(),()=>{
         switchLanguage(code);
         const url=new URL(location.href);
         if(url.searchParams.has('lang')){url.searchParams.set('lang',code);history.replaceState(history.state,'',url)}
@@ -124,10 +209,18 @@ for(const [code,name] of Object.entries(languages)){
     menu.append(item);
 }
 switchLanguage(lang);
-const changes=new MutationObserver(translateControls);
-for(const el of document.querySelectorAll('.ss-batches,#directoryTitle,.directory-grid,.ss-drawer,#result')){
-    changes.observe(el,{childList:true,subtree:true});
-}
+const changes=new MutationObserver(entries=>{
+    if(lang==='en')return;
+    const roots=new Set();
+    for(const entry of entries){
+        if(!entry.addedNodes.length||entry.target.closest('.user-bubble,.language-menu,.ss-wave-bar,#ssOutWaveBars,#fileQueueList,#files,#batch-files,#batch-jobs article .filename'))continue;
+        const root=entry.target.closest(selector);
+        if(root)roots.add(root);
+        else for(const node of entry.addedNodes)if(node.nodeType===1)roots.add(node);
+    }
+    roots.forEach(translateControls);
+});
+changes.observe(document.body,{childList:true,subtree:true});
 
 // Offline matching uses the same action IDs and descriptions as the editors.
 const catalog=[];
@@ -156,7 +249,13 @@ for(const [id,label] of Object.entries(docs)){
 const sheet=make('dialog','shrinky-sheet');
 sheet.setAttribute('aria-label','Shrinky');
 const head=make('header','');
-head.append(make('strong','','✦ Shrinky'),button('×',()=>sheet.close()));
+function bot(){
+    const mark=make('span','bot-mark');
+    mark.innerHTML='<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 7V4M10 3h4M2 12v4m20-4v4"/><rect x="4" y="7" width="16" height="13" rx="5"/><path d="M9 12v1m6-1v1m-5 3q2 1 4 0"/></svg>';
+    return mark;
+}
+head.append(make('strong','',' Shrinky AI'),button('×',()=>sheet.close()));
+head.firstChild.prepend(bot());
 head.lastChild.setAttribute('aria-label','Close Shrinky');
 const input=make('input','');
 input.type='search';
@@ -214,13 +313,17 @@ function reply(value){
     };
     const limitQuery=/limit|size|batch|zip|সীমা|সাইজ|सीमा|வரம்ப|పరిమితి|मर्यादा|límite/.test(q);
     const help=best.score&&lang==='en'?(how[best.id]||(!batch && best.hint!=='PDF' && best.hint)):null;
-    answer.textContent=[help||local(guide),batch||limitQuery?local(limits):''].filter(Boolean).join(' ');
+    const extended=codes.indexOf(lang)>6;
+    const steps=extended?['Open','Choose a file','Settings','Download'].map(translate).join(' → '):local(guide);
+    const quota=extended?'8 × 512 MiB · ZIP 100 MiB · '+translate('My jobs')+' (15 min)':local(limits);
+    answer.textContent=[help||steps,batch||limitQuery?quota:''].filter(Boolean).join(' ');
     if(lang==='en'&&limitQuery&&!batch){
         const caps=ssBundledApi.LIMITS;
         const mb=path=>caps[path]/1048576+' MiB';
         answer.textContent+=' Standard cloud limits for audio and video are '+mb('/compress')+', PDF '+mb('/process-pdf')+' and PDF merge '+mb('/merge-pdf')+'.';
     }
     if(!best.score&&!limitQuery)answer.textContent=/^(hi|hello|hey|হাই|হ্যালো|नमस्ते|hola|வணக்கம்|నమస్కారం|नमस्कार)(?:$|[\s!?.,])/iu.test(q)?local(welcome):local(unknown);
+    if(extended&&!best.score&&!limitQuery)answer.textContent=translate('Search tools')+'…';
     if(lang!=='en'&&best.score)answer.textContent=translate(best.label)+' · '+answer.textContent;
     for(const item of ranked.slice(0,3)){
         if(!item.score || item.score<best.score*.65)continue;
@@ -238,19 +341,35 @@ composer.onsubmit=event=>{
     bubble(text,true);
     reply(text);
     messages.scrollTop=messages.scrollHeight;
-    input.focus();
+    input.focus({preventScroll:true});
 };
 function openChat(){
-    input.placeholder=local(prompt);
-    input.setAttribute('aria-label',local(prompt));
+    input.placeholder=codes.indexOf(lang)>6?translate('Search tools'):local(prompt);
+    input.setAttribute('aria-label',input.placeholder);
     send.setAttribute('aria-label',local(['Send','পাঠান','भेजें','அனுப்பு','పంపు','पाठवा','Enviar']));
-    if(!messages.childElementCount||messages.lang!==lang)bubble(local(welcome));
+    if(!messages.childElementCount||messages.lang!==lang)bubble(codes.indexOf(lang)>6?translate('Need help? Ask Shrinky AI'):local(welcome));
     messages.lang=lang;
     sheet.showModal();
+    fitChat();
+    window.visualViewport?.addEventListener('resize',fitChat);
+    window.visualViewport?.addEventListener('scroll',fitChat);
     messages.scrollTop=messages.scrollHeight;
-    input.focus();
+    input.focus({preventScroll:true});
 }
-const pill=button('✦ Shrinky',openChat);
+function fitChat(){
+    const vp=window.visualViewport;
+    const height=vp?.height||innerHeight;
+    const h=Math.min(640,innerHeight*.85,height);
+    sheet.style.setProperty('--chat-h',h+'px');
+    sheet.style.setProperty('--chat-y',((vp?.offsetTop||0)+height-h)+'px');
+    messages.scrollTop=messages.scrollHeight;
+}
+sheet.onclose=()=>{
+    window.visualViewport?.removeEventListener('resize',fitChat);
+    window.visualViewport?.removeEventListener('scroll',fitChat);
+};
+const pill=button('Ask Shrinky AI',openChat);
+pill.prepend(bot());
 pill.className='shrinky-pill';
 pill.setAttribute('aria-haspopup','dialog');
 document.body.append(sheet);

@@ -741,7 +741,16 @@ $("universalFileInput").addEventListener("change",e=>{routeFile14(e.target.files
       if(saved.time>0)player.addEventListener('loadedmetadata',()=>{if(player.getAttribute('src')===saved.url)try{player.currentTime=Math.min(saved.time,player.duration||saved.time);}catch(_){}},{once:true});
       player.src=saved.url;player.classList.remove('hidden');
     }
+    if('scrollRestoration' in history)history.scrollRestoration='manual';
     function ssScrollTop(){window.ssScrollStart({top:0,behavior:'instant'});}
+    function restoreHomeTop(){
+      if(document.body.dataset.route==='home')requestAnimationFrame(()=>{
+        if(document.body.dataset.route==='home'&&!location.hash)ssScrollTop();
+      });
+    }
+    window.addEventListener('pageshow',restoreHomeTop);
+    window.addEventListener('popstate',restoreHomeTop);
+    new MutationObserver(restoreHomeTop).observe(document.body,{attributes:true,attributeFilter:['data-route']});
     let ssFrame=0, ssGoal=0, ssShown=0;
     function resetWorkspace(updateHistory = false) {
       ssMeter(0,true);
@@ -755,7 +764,6 @@ $("universalFileInput").addEventListener("change",e=>{routeFile14(e.target.files
       delete document.body.dataset.encoding;
       ssLastTrack=null;
       ssEngines.audio.reset(); ssEngines.video.reset();
-      ssCloudView();
       ssDropWarmVideo();
       ssDropDirectLame();
       $("largeVideoTip")?.classList.add("hidden");
@@ -844,8 +852,8 @@ $("universalFileInput").addEventListener("change",e=>{routeFile14(e.target.files
       loadActivePreview(0);
       applyStudioRoute();
       if(type==='audio'&&!ssHybrid.weak()&&!ssSmartChoice(type).required)ssWarmDirectLame();
-      else if(type==='video'&&!ssHybrid.weak()&&state.videoMode==='extract'&&window.AudioDecoder)ssWarmVideoWorker('audio');
-      else if(type==='video'&&!ssHybrid.weak()&&['shrink','vtarget'].includes(state.videoMode))ssWarmVideoWorker('video');
+      else if(type==='video'&&!ssSmartChoice(type).cloud&&state.videoMode==='extract'&&window.AudioDecoder)ssWarmVideoWorker('audio');
+      else if(type==='video'&&!ssSmartChoice(type).cloud&&['shrink','vtarget'].includes(state.videoMode))ssWarmVideoWorker('video');
       window.ssScrollStart({top:0,behavior:"auto"});
     }
 
@@ -907,7 +915,7 @@ $("universalFileInput").addEventListener("change",e=>{routeFile14(e.target.files
           $("trimStartRange").max = state.activeDuration; $("trimStartRange").value = 0;
           $("trimEndRange").max = state.activeDuration; $("trimEndRange").value = state.activeDuration;
           updateTrimLabel(); updateEstimateBadge(); ssEngines.audio.refresh();
-          if(document.body.dataset.route === "cutter" && !ssHybrid.weak()) computeAndDrawWaveform(file);
+          if(document.body.dataset.route === "cutter" && !ssHybrid.weak() && !ssSmartChoice("audio").required) computeAndDrawWaveform(file);
         };
       } else {
         $("sourceAudioPlayer").classList.add("hidden");
@@ -1014,7 +1022,7 @@ $("universalFileInput").addEventListener("change",e=>{routeFile14(e.target.files
       tab.addEventListener("click", () => {
         document.querySelectorAll("[data-video-mode]").forEach((t) => t.classList.remove("active"));
         tab.classList.add("active");
-        state.videoMode = tab.dataset.videoMode; ssCloudView();
+        state.videoMode = tab.dataset.videoMode;
         $("videoPresetPane").classList.toggle("hidden", state.videoMode !== "shrink");
         $("videoGifPane").classList.toggle("hidden", state.videoMode !== "gif");
         $("videoTargetPane").classList.toggle("hidden", state.videoMode !== "vtarget");
@@ -1220,149 +1228,26 @@ $("universalFileInput").addEventListener("change",e=>{routeFile14(e.target.files
     }
     // MP3 encoder is fetched only when encoding is requested.
 
-    function applyAudioStudioEffect(samples, sampleRate, fx) {
-      if (fx === "reverse_clip") {
-        samples.reverse();
-        return;
-      }
-      if (fx === "bass_punch") {
-        const alpha = Math.min(0.85, (2 * Math.PI * 130) / (sampleRate + 2 * Math.PI * 130));
-        let lp = samples[0] || 0;
-        for (let i = 0; i < samples.length; i++) {
-          lp = lp + alpha * (samples[i] - lp);
-          samples[i] = Math.max(-1, Math.min(1, samples[i] + lp * 0.65));
-        }
-      } else if (fx === "lofi_warm") {
-        const alpha = Math.min(0.75, (2 * Math.PI * 3400) / (sampleRate + 2 * Math.PI * 3400));
-        let lp = samples[0] || 0;
-        for (let i = 0; i < samples.length; i++) {
-          lp = lp + alpha * (samples[i] - lp);
-          samples[i] = Math.tanh(lp * 1.18);
-        }
-      } else if (fx === "bright_air" || fx === "vocal_studio") {
-        let prev = samples[0] || 0;
-        const boost = fx === "bright_air" ? 0.38 : 0.24;
-        for (let i = 1; i < samples.length; i++) {
-          const curr = samples[i];
-          const hp = curr - prev;
-          prev = curr;
-          samples[i] = Math.max(-1, Math.min(1, curr + hp * boost));
-        }
-      }
-    }
-
     function getVideoFxFilter(fx) {
       if (fx === "cinema_teal") return "contrast(1.14) saturate(1.16) hue-rotate(-6deg)";
       if (fx === "vivid_reel") return "contrast(1.1) saturate(1.42)";
       return "none";
     }
 
-    function buildAnimatedGifBlob(frames, width, height, delayCs, loopReverse = false) {
-      const list = loopReverse && frames.length > 2
-        ? [...frames, ...frames.slice(1, -1).reverse()]
-        : frames;
-
-      const out = [];
-      const pushStr = (s) => { for (let i = 0; i < s.length; i++) out.push(s.charCodeAt(i)); };
-      const pushU16 = (n) => { out.push(n & 0xff, (n >> 8) & 0xff); };
-
-      pushStr("GIF89a");
-      pushU16(width);
-      pushU16(height);
-      out.push(0xf7, 0, 0);
-
-      for (let idx = 0; idx < 256; idx++) {
-        const r = Math.round(((idx >> 5) & 0x07) * 255 / 7);
-        const g = Math.round(((idx >> 2) & 0x07) * 255 / 7);
-        const b = Math.round((idx & 0x03) * 255 / 3);
-        out.push(r, g, b);
-      }
-
-      out.push(0x21, 0xff, 0x0b);
-      pushStr("NETSCAPE2.0");
-      out.push(0x03, 0x01);
-      pushU16(0);
-      out.push(0x00);
-
-      function lzwEncode8(pixels) {
-        const minCode = 8, clearCode = 256, eoiCode = 257;
-        let codeSize = minCode + 1;
-        let nextCode = 258;
-        let dict = new Map();
-        const resetDict = () => {
-          dict = new Map();
-          codeSize = minCode + 1;
-          nextCode = 258;
-        };
-        resetDict();
-
-        const bytes = [];
-        let bitBuf = 0, bitCnt = 0;
-        const emit = (code) => {
-          bitBuf |= (code << bitCnt);
-          bitCnt += codeSize;
-          while (bitCnt >= 8) {
-            bytes.push(bitBuf & 0xff);
-            bitBuf >>= 8;
-            bitCnt -= 8;
-          }
-        };
-
-        emit(clearCode);
-        let cur = pixels[0] & 0xff;
-        for (let i = 1; i < pixels.length; i++) {
-          const k = pixels[i] & 0xff;
-          const key = (cur << 8) | k;
-          if (dict.has(key)) {
-            cur = dict.get(key);
-          } else {
-            emit(cur);
-            if (nextCode < 4096) {
-              dict.set(key, nextCode++);
-              if (nextCode > (1 << codeSize) && codeSize < 12) codeSize++;
-            } else {
-              emit(clearCode);
-              resetDict();
-            }
-            cur = k;
-          }
+    function prepareMediaData(data,transfer) {
+      return new Promise((resolve,reject)=>{
+        const worker=new Worker('/media-worker.js');
+        const cancel=()=>finish(Error('CANCELLED'));
+        function finish(error,result){
+          worker.terminate();
+          if(state.cancelEncoding===cancel)state.cancelEncoding=null;
+          if(error)reject(error);else resolve(result);
         }
-        emit(cur);
-        emit(eoiCode);
-        if (bitCnt > 0) bytes.push(bitBuf & 0xff);
-
-        const packed = [minCode];
-        for (let p = 0; p < bytes.length; p += 255) {
-          const sl = bytes.slice(p, Math.min(bytes.length, p + 255));
-          packed.push(sl.length, ...sl);
-        }
-        packed.push(0x00);
-        return packed;
-      }
-
-      for (const rgba of list) {
-        const indexed = new Uint8Array(width * height);
-        for (let i = 0, p = 0; i < width * height; i++, p += 4) {
-          const r3 = Math.min(7, (rgba[p] * 7 + 127) >> 8);
-          const g3 = Math.min(7, (rgba[p + 1] * 7 + 127) >> 8);
-          const b2 = Math.min(3, (rgba[p + 2] * 3 + 127) >> 8);
-          indexed[i] = (r3 << 5) | (g3 << 2) | b2;
-        }
-        out.push(0x21, 0xf9, 0x04, 0x04);
-        pushU16(Math.max(2, delayCs));
-        out.push(0x00, 0x00);
-
-        out.push(0x2c);
-        pushU16(0); pushU16(0);
-        pushU16(width); pushU16(height);
-        out.push(0x00);
-
-        const lzw = lzwEncode8(indexed);
-        for (let b = 0; b < lzw.length; b++) out.push(lzw[b]);
-      }
-
-      out.push(0x3b);
-      return new Blob([new Uint8Array(out)], { type: "image/gif" });
+        state.cancelEncoding=cancel;
+        worker.onmessage=e=>finish(null,e.data);
+        worker.onerror=e=>finish(Error(e.message||'Media preparation failed'));
+        try{worker.postMessage(data,transfer);}catch(error){finish(error);}
+      });
     }
 
     async function convertVideoToGifFile(file, applyManualTrim, onProgress) {
@@ -1429,7 +1314,7 @@ $("universalFileInput").addEventListener("change",e=>{routeFile14(e.target.files
             const delayCs = Math.max(2, Math.round(100 * clipDur / (maxFrames * speed)));
             await new Promise(r=>setTimeout(r,0));
             if(state.jobCancelled) throw new Error("CANCELLED");
-            const gifBlob = buildAnimatedGifBlob(captured, gifW, gifH, delayCs, loopReverse);
+            const gifBlob = await prepareMediaData({kind:'gif',args:[captured,gifW,gifH,delayCs,loopReverse]},captured.map(frame=>frame.buffer));
             URL.revokeObjectURL(tempVidUrl);
             state.activeVideoEl = null;
             onProgress(100);
@@ -1451,31 +1336,6 @@ $("universalFileInput").addEventListener("change",e=>{routeFile14(e.target.files
         let s = float32Arr[i];
         if (s > 1) s = 1; else if (s < -1) s = -1;
         out[i] = s < 0 ? (s * 32768) | 0 : (s * 32767) | 0;
-      }
-      return out;
-    }
-
-    function applyHighPassFilter(samples, sampleRate, cutoffHz = 85) {
-      const rc = 1 / (2 * Math.PI * cutoffHz), dt = 1 / sampleRate, alpha = rc / (rc + dt);
-      let prevIn = samples[0] || 0, prevOut = 0;
-      for (let i = 1; i < samples.length; i++) {
-        const curr = samples[i];
-        prevOut = alpha * (prevOut + curr - prevIn);
-        prevIn = curr; samples[i] = prevOut;
-      }
-    }
-
-    function fastResampleByFactor(input, factor) {
-      if (!factor || Math.abs(factor - 1) < 0.005) return input;
-      const outLen = Math.max(1, Math.floor(input.length / factor));
-      const out = new Float32Array(outLen);
-      for (let i = 0; i < outLen; i++) {
-        const pos = i * factor;
-        const idx = pos | 0;
-        const frac = pos - idx;
-        const s0 = input[idx] || 0;
-        const s1 = input[idx + 1] !== undefined ? input[idx + 1] : s0;
-        out[i] = s0 + (s1 - s0) * frac;
       }
       return out;
     }
@@ -1985,7 +1845,7 @@ $("universalFileInput").addEventListener("change",e=>{routeFile14(e.target.files
           plan=plans[0];
         }catch{}
       }
-      const job={standard:plan?.endpoint==='/compress-video',seconds:state.activeDuration,extract:plan?.endpoint==='/video-to-mp3',
+      const job={complex:['/video-to-gif','/process-audio'].includes(plan?.endpoint)||plan?.params.quality==='1080',standard:plan?.endpoint==='/compress-video',seconds:state.activeDuration,extract:plan?.endpoint==='/video-to-mp3',
                  kbps:parseInt(plan?.params.bitrate,10),height:Number(plan?.params.quality)};
       return {...ssHybrid.suggest(files,kind,90,!!plan,job),supported:!!plan,memoryRisk:kind==='audio' && job.seconds*.37>Math.max(180,(navigator.deviceMemory||4)*100),ready:files.length>0};
     }
@@ -2043,58 +1903,13 @@ $("universalFileInput").addEventListener("change",e=>{routeFile14(e.target.files
         details.textContent=details.hidden?'':(kind==='video'?'':'')+'Upload '+timing.upload.toFixed(1)+(timing.overlap?'s · Streamed · Finish ':'s · Server wait ')+timing.wait.toFixed(1)+'s'+(timing.ffmpeg!=null?' (encode '+timing.ffmpeg.toFixed(1)+'s)':'')+' · Download '+timing.download.toFixed(1)+'s';
       }
     }
-    function ssCloudSelected() {
-      const r = document.body.dataset.route;
-      return state.mediaType === 'audio'
-        ? ['audio','cutter'].includes(r) && $('ssCloudAudioToggle').checked
-        : ['video','quickvideo','gif','extract'].includes(r) && $('ssCloudVideoToggle').checked;
-    }
     window.addEventListener('pagehide',()=>{ if(document.body.classList.contains('ss-processing')) cancelActiveJob(); });
-    function ssCloudView() {
-      const audio = $('ssCloudAudioToggle').checked;
-      const video = $('ssCloudVideoToggle').checked;
-      $('ssCloudAudioHelp').textContent = audio
-        ? (document.body.dataset.route==='cutter' ? 'Cloud exports MP3 at 128 kbps. Choose a clip of 1–600 seconds.' : 'Cloud MP3 supports bitrate, trim, speed, fades, mono and normalization. Target sizes and other effects need local mode.')
-        : 'Optional upload to our server. Large files upload in parts.';
-      const gif = state.videoMode === 'gif';
-      const tip = $('ssCloudVideoHelp');
-      tip.textContent = !video ? 'Optional upload to our server. Large files upload in parts.' :
-        gif ? 'Cloud GIF uses the selected 1–10 s clip or the first 5 s by default. Ping-pong and filters need local mode.' :
-        state.videoMode === 'extract' ? 'Cloud extracts the full audio track. Switch off Cloud to trim.' :
-        state.videoMode === 'vtarget' ? 'Target size requires local mode. Switch off Cloud or choose Size Reducer.' :
-        'Cloud uses your resolution preset and keeps audio. MP4 up to 30 fps. Use local mode for edits and target size.';
-      for (const kind of ['Audio','Video']) {
-        const active = $('ssCloud'+kind+'Toggle').checked;
-        $('ssCloud'+kind+'Info').hidden = !active;
-      }
-      for (const [id, values] of [['gifWidthSelect',[240,320,480]],['gifFpsSelect',[8,10,12,15]]]) {
-        const sel = $(id);
-        if (video && gif && sel.dataset.orig === undefined) {
-          const v = sel.value;
-          sel.dataset.orig = sel.innerHTML;
-          sel.dataset.localValue = v;
-          sel.replaceChildren(...values.map(k=>new Option(k+(id==='gifWidthSelect'?' px':' fps'),String(k))));
-          sel.value = values.includes(+v) ? v : String(values[values.length-1]);
-        } else if (!(video && gif) && sel.dataset.orig !== undefined) {
-          sel.innerHTML = sel.dataset.orig;
-          sel.value = sel.dataset.localValue;
-          delete sel.dataset.orig;
-          delete sel.dataset.localValue;
-        }
-      }
-      $('ssGifLimit').textContent = video && gif ? 'Cloud clip length: 1–10 seconds.' : 'Choose a clip up to 12 seconds using the range below.';
-    }
-    for (const kind of ['Audio','Video']) {
-      const control = $('ssCloud'+kind+'Toggle');
-      control.checked = false;
-      control.addEventListener('change', ssCloudView);
-    }
-    ssCloudView();
+    for (const kind of ['Audio','Video']) $('ssCloud'+kind+'Info').hidden=true;
 
     function ssCloudPlan(file, index) {
       const active = index === state.activeIndex;
       const secs = n => Number(n.toFixed(3));
-      const local = label => { throw Error(label + ' requires local mode. Switch off Cloud and try again.'); };
+      const local = label => { throw Error(label + ' requires local processing.'); };
       if (state.mediaType === 'audio') {
         const cutter = document.body.dataset.route === 'cutter';
         if (!cutter && state.audioMode === 'target') local('Target size');
@@ -2237,83 +2052,24 @@ function ssMeter(value,reset=false){
       const forceMono = $("monoToggle").checked;
       const outChannels = forceMono ? 1 : Math.min(2, decoded.numberOfChannels);
 
-      // This decoded buffer is private to the current job; edit its channels in place.
-      let ch0 = decoded.getChannelData(0);
-      let ch1 = outChannels === 2 && decoded.numberOfChannels > 1 ? decoded.getChannelData(1) : null;
-
-      if (forceMono && decoded.numberOfChannels > 1) {
-        const rightSrc = decoded.getChannelData(1);
-        for (let i = 0; i < ch0.length; i++) ch0[i] = (ch0[i] + rightSrc[i]) * 0.5;
+      const options={activeDuration:state.activeDuration,trimStart:state.trimStart,trimEnd:state.trimEnd,
+        audioFx:state.audioFx,speed:Number($('audioSpeedSelect').value)||1};
+      for(const id of ['voiceClarityToggle','trimSilenceToggle','normalizeToggle','fadeToggle'])options[id]=$(id).checked;
+      // AudioBuffer backing stores cannot be transferred directly.
+      let ch0=decoded.getChannelData(0),ch1=outChannels===2?decoded.getChannelData(1):null;
+      if(forceMono || applyManualTrim || options.audioFx!=='flat' || options.speed!==1 ||
+          options.voiceClarityToggle || options.trimSilenceToggle || options.normalizeToggle || options.fadeToggle){
+        const channels=Array.from({length:Math.min(2,decoded.numberOfChannels)},(_,i)=>decoded.getChannelData(i).slice());
+        decoded=null;ch0=ch1=null;
+        [ch0,ch1]=await prepareMediaData({kind:'audio',options,sr,channels,forceMono,applyManualTrim},channels.map(c=>c.buffer));
       }
-
-      if (applyManualTrim && state.activeDuration > 0) {
-        const sIdx = Math.max(0, Math.floor(state.trimStart * sr));
-        const eIdx = Math.min(ch0.length, Math.floor(state.trimEnd * sr));
-        if (eIdx > sIdx + sr * 0.1) {
-          ch0 = ch0.subarray(sIdx, eIdx);
-          if (ch1) ch1 = ch1.subarray(sIdx, eIdx);
-        }
-      }
-
-      const audioSpeed = Number($("audioSpeedSelect")?.value || 1);
-      if (audioSpeed !== 1) {
-        ch0 = fastResampleByFactor(ch0, audioSpeed);
-        if (ch1) ch1 = fastResampleByFactor(ch1, audioSpeed);
-      }
-
-      if ($("voiceClarityToggle").checked || state.audioFx === "vocal_studio") {
-        applyHighPassFilter(ch0, sr, 95);
-        if (ch1) applyHighPassFilter(ch1, sr, 95);
-      }
-      if (state.audioFx !== "flat") {
-        applyAudioStudioEffect(ch0, sr, state.audioFx);
-        if (ch1) applyAudioStudioEffect(ch1, sr, state.audioFx);
-      }
-
-      if ($("trimSilenceToggle").checked) {
-        const thresh = 0.008;
-        let start = 0, end = ch0.length - 1;
-        while (start < end && Math.abs(ch0[start]) < thresh) start++;
-        while (end > start && Math.abs(ch0[end]) < thresh) end--;
-        start = Math.max(0, start - Math.floor(sr * 0.08));
-        end = Math.min(ch0.length, end + Math.floor(sr * 0.12));
-        if (end > start + sr * 0.2) {
-          ch0 = ch0.subarray(start, end);
-          if (ch1) ch1 = ch1.subarray(start, end);
-        }
-      }
-
-      if ($("normalizeToggle").checked) {
-        let peak = 0;
-        for (let i = 0; i < ch0.length; i++) { const a = Math.abs(ch0[i]); if (a > peak) peak = a; if(ch1)peak=Math.max(peak,Math.abs(ch1[i])); }
-        if (peak > 0.01 && peak < 0.96) {
-          const gain = 0.96 / peak;
-          for (let i = 0; i < ch0.length; i++) ch0[i] *= gain;
-          if (ch1) for (let i = 0; i < ch1.length; i++) ch1[i] *= gain;
-        }
-      }
-
-      if ($("fadeToggle").checked) {
-        const fadeLen = Math.min(Math.floor(sr * 0.6), Math.floor(ch0.length / 4));
-        for (let i = 0; i < fadeLen; i++) {
-          const g = i / fadeLen;
-          ch0[i] *= g; ch0[ch0.length - 1 - i] *= g;
-          if (ch1) { ch1[i] *= g; ch1[ch1.length - 1 - i] *= g; }
-        }
-      }
-
       const finalDuration = ch0.length / sr;
       let kbps = getEffectiveAudioKbps(finalDuration);
 
-      if ($("turboSpeedToggle")?.checked && forceMono && kbps <= 64 && sr > 32000) {
-        ch0 = fastResampleByFactor(ch0, sr / 24000);
-        sr = 24000;
-      }
-      // Target estimates can be nonstandard. Use a legal CBR bitrate at or below the target.
-      // At very low bitrates use a legal lower sample rate; leave higher-quality presets alone.
-      if (kbps < 32 && sr >= 32000) {
-        ch0 = fastResampleByFactor(ch0, sr / 24000);
-        if (ch1) ch1 = fastResampleByFactor(ch1, sr / 24000);
+      const speechRate=$("turboSpeedToggle")?.checked && forceMono && kbps<=64 && sr>32000;
+      if (speechRate || (kbps<32 && sr>=32000)) {
+        const channels=(ch1?[ch0,ch1]:[ch0]).map(channel=>decoded?channel.slice():channel);
+        [ch0,ch1]=await prepareMediaData({kind:'audio',options:{speed:sr/24000,audioFx:'flat'},sr,channels},channels.map(c=>c.buffer));
         sr=24000;
       }
       const supported = sr >= 32000 ? [32,40,48,56,64,80,96,112,128,160,192,224,256,320] : [8,16,24,32,40,48,56,64,80,96,112,128,144,160];
@@ -2623,7 +2379,7 @@ function ssMeter(value,reset=false){
           $("downloadZipBatchBtn").classList.toggle("hidden", state.batchOutputs.length <= 1);
           setupShareButton(first.blob, first.filename);
           $("resultBox").classList.remove("hidden");
-          requestAnimationFrame(() => $( "resultBox" ).scrollIntoView({behavior:"auto",block:"start"}));
+          requestAnimationFrame(ssScrollTop);
 
           // V3.1: wait for the user to press Download.
           
@@ -2695,7 +2451,7 @@ function ssMeter(value,reset=false){
           $("downloadZipBatchBtn").classList.toggle("hidden", state.batchOutputs.length <= 1);
           setupShareButton(first.blob, first.filename);
           $("resultBox").classList.remove("hidden");
-          requestAnimationFrame(() => $( "resultBox" ).scrollIntoView({behavior:"auto",block:"start"}));
+          requestAnimationFrame(ssScrollTop);
           // V3.1: wait for the user to press Download.
           
         }
@@ -3479,7 +3235,7 @@ $('quickImageQuality').oninput=()=>{$('quickQualityValue').value=$('quickImageQu
 $('proPhoto').addEventListener('change',()=>{clearImage();const f=$('proPhoto').files[0];if(!f)return;originalUrl=URL.createObjectURL(f);const img=$('quickOriginalImg'),url=originalUrl;img.onload=()=>{if(originalUrl!==url)return;ratio=img.naturalWidth/img.naturalHeight;$('resizeWidth').value=img.naturalWidth;$('quickHeight').value=img.naturalHeight;$('quickOriginalMeta').textContent=`${img.naturalWidth} × ${img.naturalHeight} · ${size(f.size)}`;$('quickPhotoPreview').hidden=false;};img.onerror=()=>{$('proStatus').textContent='Cannot preview this image format.';};img.src=url;});
 const uploads=[['quickAudioFiles','audio','Choose audio files'],['proAudio','noise','Choose audio'],['proVideo','video','Choose video clips'],['proPhoto','photo','Choose an image']];for(const [id,ic,copy] of uploads){const inp=$(id),l=document.createElement('label');l.className='quick-filebox';l.innerHTML=svg(ic,32)+`<strong>${copy}</strong><small>Tap to browse or drop a file</small>`;inp.before(l);l.append(inp);inp.addEventListener('change',()=>{q('small',l).textContent=inp.files.length===1?inp.files[0].name:inp.files.length?`${inp.files.length} files selected`:'Tap to browse or drop a file';});}
 const recHint=document.createElement('p');recHint.className='quick-record-hint';recHint.innerHTML=svg('record',24)+'Microphone access is required. Your recording stays on this device.';$('panel-record').prepend(recHint);
-function configureTool(b){delete document.body.dataset.quickImage;const m=b.dataset.panel==='image'?b.dataset.mode:b.dataset.panel==='merge'?(b.dataset.mode==='split'?'split':'merge'):b.dataset.panel;activeMode=m;document.body.dataset.analyticsTool=ssAnalyticsTool(m);trackGA('studio_opened',{tool:ssAnalyticsTool(m)});const n=names[m];$('quickPageTitle').textContent=n[0];$('premium-title').textContent=n[0];let old=q('#quickPage .quick-notice');if(old)old.remove();const note=document.createElement('p');note.className='quick-notice';note.textContent=n[1];work.insertBefore(note,work.children[1]);clearImage();$('quickAudioStatus').textContent='';if(m==='split'||m==='merge')$('quickAudioFiles').multiple=m==='merge';if(b.dataset.panel==='image'){$('proPhotoMode').value=m;$('resizeWidthLabel').hidden=m!=='resize';$('quickDimensions').hidden=m!=='resize';$('quickHeight').disabled=$('quickLockRatio').checked;$('quickScaleLabel').hidden=m!=='upscale';$('quickFormatLabel').hidden=m==='background';$('quickImageFormat').value=m==='compress'?'image/jpeg':'image/png';$('quickImageQuality').value=m==='compress'?75:95;$('quickQualityValue').value=$('quickImageQuality').value+'%';$('quickQualityLabel').hidden=$('quickImageFormat').value==='image/png'||m==='background';$('proPhotoRun').textContent={compress:'Compress image',resize:'Resize image',upscale:'AI upscale',background:'Remove background'}[m];}document.body.dataset.route='tool';page.hidden=false;work.hidden=false;qa('[data-nav]').forEach(x=>x.setAttribute('aria-current',String(x.dataset.nav==='more')));window.ssScrollStart({top:0,behavior:'instant'});}
+function configureTool(b){delete document.body.dataset.quickImage;const m=b.dataset.panel==='image'?b.dataset.mode:b.dataset.panel==='merge'?(b.dataset.mode==='split'?'split':'merge'):b.dataset.panel;activeMode=m;$('quickPageTitle').dataset.mode=m;document.body.dataset.analyticsTool=ssAnalyticsTool(m);trackGA('studio_opened',{tool:ssAnalyticsTool(m)});const n=names[m];$('quickPageTitle').textContent=n[0];$('premium-title').textContent=n[0];let old=q('#quickPage .quick-notice');if(old)old.remove();const note=document.createElement('p');note.className='quick-notice';note.textContent=n[1];work.insertBefore(note,work.children[1]);clearImage();$('quickAudioStatus').textContent='';if(m==='split'||m==='merge')$('quickAudioFiles').multiple=m==='merge';if(b.dataset.panel==='image'){$('proPhotoMode').value=m;$('resizeWidthLabel').hidden=m!=='resize';$('quickDimensions').hidden=m!=='resize';$('quickHeight').disabled=$('quickLockRatio').checked;$('quickScaleLabel').hidden=m!=='upscale';$('quickFormatLabel').hidden=m==='background';$('quickImageFormat').value=m==='compress'?'image/jpeg':'image/png';$('quickImageQuality').value=m==='compress'?75:95;$('quickQualityValue').value=$('quickImageQuality').value+'%';$('quickQualityLabel').hidden=$('quickImageFormat').value==='image/png'||m==='background';$('proPhotoRun').textContent={compress:'Compress image',resize:'Resize image',upscale:'AI upscale',background:'Remove background'}[m];}document.body.dataset.route='tool';page.hidden=false;work.hidden=false;qa('[data-nav]').forEach(x=>x.setAttribute('aria-current',String(x.dataset.nav==='more')));window.ssScrollStart({top:0,behavior:'instant'});}
 qa('.premium-tool').forEach(b=>b.addEventListener('click',()=>{if(document.body.dataset.route==='home')window.ssKey15?.(b.dataset.mode||(b.dataset.panel==='video'?'mergevideo':b.dataset.panel));if(!$('proCancel').disabled||$('quickMerge').disabled||$('quickSplit').disabled)return;configureTool(b);}));function closeTool(){if(window.ssRoute('home',false,true)){page.hidden=true;clearImage();$('extra-tools').scrollIntoView({block:'start',behavior:'smooth'});}}q('.quick-back',page).onclick=closeTool;$('premium-close').onclick=closeTool;
 window.ssQuickImage=f=>{window.ssKey15?.('compress');if(!window.ssRoute('home',false,true))return;const b=q('.premium-tool[data-mode=compress]');b.click();document.body.dataset.route='tool';document.body.dataset.quickImage='true';$('quickPageTitle').textContent='Quick image compress';$('premium-title').textContent='Quick image compress';$('quickFormatLabel').hidden=true;$('quickImageFormat').value='image/jpeg';$('quickQualityLabel').hidden=false;try{const dt=new DataTransfer();dt.items.add(f);$('proPhoto').files=dt.files;$('proPhoto').dispatchEvent(new Event('change'));}catch(_){$('proStatus').textContent='Please choose the image again.';}};
 new MutationObserver(()=>{const r=document.body.dataset.route;if(r!=='tool'){page.hidden=true;clearImage();for(const [id] of uploads){$(id).value='';const small=q('small',$(id).parentElement);if(small)small.textContent='Tap to browse or drop a file';}}if(!r.startsWith('quick'))$('quickProfile').hidden=true;}).observe(document.body,{attributes:true,attributeFilter:['data-route']});
@@ -3667,7 +3423,7 @@ const refs={merge:'quickAudioFiles',noise:'proAudio',video:'proVideo'},boxes={},
 for(const [key,id] of Object.entries(refs)){const input=$(id),panel=input.closest('.premium-panel'),details=document.createElement('section'),hint=document.createElement('section');details.className='ss-quick-details';details.hidden=true;hint.className='ss-tool-help';panel.append(hint);input.closest('.quick-filebox').after(details);boxes[key]={input,details,hint};input.addEventListener('change',()=>render(key));}
 function clean(key){const x=boxes[key];if(!x)return;x.controller?.abort();if(x.resultUrl)URL.revokeObjectURL(x.resultUrl);x.resultUrl=null;x.result?.remove();x.result=null;x.details.querySelectorAll('audio,video').forEach(m=>{m.pause();m.removeAttribute('src');m.load()});for(const u of urls.get(key)||[])URL.revokeObjectURL(u);urls.set(key,[]);x.details.replaceChildren();x.details.hidden=true;}
 function render(key){clean(key);const {input,details}=boxes[key],files=[...input.files];if(!files.length)return;details.hidden=false;const title=document.createElement('strong');title.textContent=files.length+' file'+(files.length===1?'':'s')+' selected · '+(files.reduce((n,f)=>n+f.size,0)/1048576).toFixed(2)+' MB';details.append(title);const list=document.createElement('ol');files.forEach((f,i)=>{const li=document.createElement('li');li.textContent=f.name+' · '+(f.size/1048576).toFixed(2)+' MB';if(files.length>1){for(const [delta,label] of [[-1,'↑'],[1,'↓']]){const b=document.createElement('button');b.type='button';b.className='btn-secondary';b.textContent=label;b.setAttribute('aria-label',`Move file ${i+1} ${delta<0?'up':'down'}`);b.disabled=i+delta<0||i+delta>=files.length;b.onclick=()=>{if(!$('proCancel').disabled)return;const items=[...input.files];[items[i],items[i+delta]]=[items[i+delta],items[i]];try{const dt=new DataTransfer();items.forEach(x=>dt.items.add(x));input.files=dt.files;input.dispatchEvent(new Event('change',{bubbles:true}));}catch(_){}};li.append(b)}}list.append(li)});details.append(list);const media=document.createElement(key==='video'?'video':'audio');media.controls=true;media.preload='metadata';media.playsInline=true;const url=URL.createObjectURL(files[0]);urls.set(key,[url]);media.src=url;details.append(media);const meta=document.createElement('p');meta.textContent='Preview first selected file';details.append(meta);const refresh=()=>{if(!Number.isFinite(media.duration))return;meta.textContent='First file · '+clock(media.duration)+(key==='merge'&&active==='split'?' · '+Math.ceil(media.duration/(Number(split.value)*60))+' estimated parts':'');};media.addEventListener('loadedmetadata',refresh);if(key==='merge')split.addEventListener('input',refresh,{signal:((()=>{boxes[key].controller?.abort();boxes[key].controller=new AbortController();return boxes[key].controller})()).signal});}
-function sync(){const title=$('quickPageTitle').textContent.toLowerCase();const next=body.dataset.route==='tool'?({'split audio':'split','merge audio':'merge','noise reduction':'noise','merge video':'video'}[title]||''):'';if(next===active)return;for(const key of Object.keys(boxes))clean(key);active=next;const key=active==='split'?'merge':active;if(!boxes[key])return;const {input,hint}=boxes[key],h=help[active];hint.innerHTML=`<strong>${h[0]} · quick guide</strong><p>${h[1]}</p><div class="ss-pills"><span>${h[2]}</span><span>${h[3]}</span></div>`;if(key==='merge'){$('panel-merge').querySelector('p').textContent=active==='split'?'Split one recording into equal-length clips.':'Choose audio files in the order you want them merged.';input.closest('.quick-filebox').querySelector('strong').textContent=active==='split'?'Choose one audio file':'Choose audio files';}if(input.files.length)render(key);}
+function sync(){const keyName=$('quickPageTitle').dataset.mode;const next=body.dataset.route==='tool'&&['split','merge','noise','video'].includes(keyName)?keyName:'';if(next===active)return;for(const key of Object.keys(boxes))clean(key);active=next;const key=active==='split'?'merge':active;if(!boxes[key])return;const {input,hint}=boxes[key],h=help[active];hint.innerHTML=`<strong>${h[0]} · quick guide</strong><p>${h[1]}</p><div class="ss-pills"><span>${h[2]}</span><span>${h[3]}</span></div>`;if(key==='merge'){$('panel-merge').querySelector('p').textContent=active==='split'?'Split one recording into equal-length clips.':'Choose audio files in the order you want them merged.';input.closest('.quick-filebox').querySelector('strong').textContent=active==='split'?'Choose one audio file':'Choose audio files';}if(input.files.length)render(key);}
 window.ssQuickAudioResult=(blob,name)=>{const key=active==='noise'?'noise':'merge',x=boxes[key];if(!x)return;if(x.resultUrl)URL.revokeObjectURL(x.resultUrl);x.result?.remove();x.resultUrl=URL.createObjectURL(blob);const section=document.createElement('section');section.className='ss-quick-details';const strong=document.createElement('strong');strong.textContent='Output · '+(blob.size/1048576).toFixed(2)+' MB';const a=document.createElement('audio');a.controls=true;a.preload='metadata';a.src=x.resultUrl;const link=document.createElement('a');link.className='btn-secondary';link.textContent='Download WAV again';link.href=x.resultUrl;link.download=name;section.append(strong,a,link);x.hint.before(section);x.result=section;};new MutationObserver(sync).observe(body,{attributes:true,attributeFilter:['data-route']});new MutationObserver(sync).observe($('quickPageTitle'),{childList:true,subtree:true});sync();
 // Keep editable precision fields; offer a synchronized slider for suitable bounded values.
 for(const [id,min,max,step,unit] of [['audioCustomKbps',24,320,8,' kbps'],['audioTargetVal',.05,50,.05,''],['videoTargetVal',.5,100,.5,' MB']]){const n=$(id);if(!n)continue;const label=document.createElement('label');label.className='ss-range-companion';const r=document.createElement('input');r.type='range';r.min=min;r.max=max;r.step=step;r.setAttribute('aria-label',id==='audioCustomKbps'?'Bitrate':id==='audioTargetVal'?'Audio target size':'Video target size');const out=document.createElement('small');label.append(r,out);(n.closest('.input-row')||n).after(label);const update=()=>{const v=Number(n.value);if(!Number.isFinite(v))return;const u=id==='audioTargetVal'?$('audioTargetUnit').value:id==='videoTargetVal'?$('videoTargetUnit').value:null;r.min=u==='KB'?1:min;r.step=u==='KB'?1:step;r.max=Math.max(u==='KB'?max*1024:max,v);r.value=v;out.textContent='Selected: '+v+(u?' '+u:unit)+' · fine-tune using the field above';};r.addEventListener('input',()=>{if(!$('cancelProcessBtn').classList.contains('hidden')){update();return;}n.value=r.value;n.dispatchEvent(new Event('input',{bubbles:true}));});n.addEventListener('input',update);n.addEventListener('change',update);$('audioTargetUnit')?.addEventListener('change',update);$('videoTargetUnit')?.addEventListener('change',update);document.addEventListener('click',()=>requestAnimationFrame(update));update();}
@@ -3716,8 +3472,8 @@ const docs=window.ssCatalog.docs;
 function clear(){results.hidden=true;input.value='';results.replaceChildren()}
 input.oninput=()=>{
  const words=input.value.toLowerCase().trim().split(/\s+/);results.replaceChildren();results.hidden=!words[0];if(results.hidden)return;
- const add=(label,desc,run)=>{if(!words.every(w=>(label+' '+desc).toLowerCase().includes(w)))return;
- const b=make('button','',label+' ↗');b.type='button';b.onclick=()=>{clear();run()};results.append(b)};
+ const add=(label,desc,run)=>{const display=label.split(' · ').map(v=>window.ssTranslate?.(v)||v).join(' · ');if(!words.every(w=>(label+' '+display+' '+desc).toLowerCase().includes(w)))return;
+ const b=make('button','',display+' ↗');b.type='button';b.onclick=()=>{clear();run()};results.append(b)};
  for(const [k,name] of [['audio','Audio Studio'],['video','Video Studio'],['photo','AI Photo Studio'],['image','Image Studio']])add(name,'',()=>window.ssShowDirectory(k));
  Object.entries(tools).forEach(([k,t])=>add(t[0],t[1],()=>openTool(k)));
  window.ssBatchTools?.forEach(({label,group,open})=>add(label+' · '+group,'batch conversion',open));
@@ -3767,7 +3523,7 @@ const styleGrid=q('#aiPhotoStudio .ss-style-grid');
 $('ssStyleCategories').addEventListener('click',()=>styleGrid.scrollLeft=0);
 $('ssStyleMore').addEventListener('click',()=>styleGrid.classList.toggle('expanded13',$('ssStyleMore').getAttribute('aria-expanded')==='true'));
 $('ssStyleCategories').addEventListener('click',()=>styleGrid.classList.remove('expanded13'));
-const jump=make('button','jump13','↑ Settings');jump.type='button';jump.onclick=()=>$('studioHeading').scrollIntoView({block:'start',behavior:'auto'});result.append(jump);
+const jump=make('button','jump13','↑ Settings');jump.type='button';jump.onclick=()=>{result.classList.add('hidden');window.ssScrollStart({top:0,behavior:'instant'})};result.append(jump);
 })();
 
 ;(()=>{
@@ -3776,7 +3532,7 @@ const jump=make('button','jump13','↑ Settings');jump.type='button';jump.onclic
  const directory=r=>r.startsWith('directory-');
  function tone(r,k){
    const v=directory(r)?r.slice(10):k||r;
-   body.dataset.tone=/^(audio|cutter|master|record|noise|merge|split|quickaudio)$/.test(v)?'audio':/^(video|mergevideo|extract|gif|quickvideo)$/.test(v)?'video':/^(compress|resize|image|filters|photoedit)$/.test(v)||body.classList.contains('image-only')?'image':/^(photo|background|upscale|product14|erase14)$/.test(v)?'photo':'more';
+   body.dataset.tone=v==='background'?'background':v==='product14'?'product':/^(audio|cutter|master|record|noise|merge|split|quickaudio)$/.test(v)?'audio':/^(video|mergevideo|extract|gif|quickvideo)$/.test(v)?'video':/^(compress|resize|image|filters|photoedit)$/.test(v)||body.classList.contains('image-only')?'image':/^(photo|background|upscale|product14|erase14)$/.test(v)?'photo':'more';
  }
  function save(s,push=false){
   current=s;

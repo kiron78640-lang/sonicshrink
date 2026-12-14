@@ -69,6 +69,23 @@ function home(){
     more.append(make('summary','','Quick Tools'));
     $('extra-tools').before(more);
     more.append($('extra-tools'));
+    const cutout=q('[data-mode=background]',more);
+    // Keep the editor's launch target for existing deep links.
+    cutout.hidden=true;
+    const compress=make('a','premium-tool');
+    compress.href='/pdf-studio.html#compress';
+    compress.append(icon('pdf'),make('span','','Compress PDF'));
+    cutout.after(compress);
+    if(!localStorage.getItem('shrinkyHint')){
+        const tip=make('aside','shrinky-tip home-only-section');
+        const dismiss=button('×',()=>{
+            tip.remove();
+            localStorage.setItem('shrinkyHint','dismissed');
+        });
+        dismiss.setAttribute('aria-label','Dismiss');
+        tip.append(make('span','','Need help? Ask Shrinky AI'),dismiss);
+        q('.premium-heading').after(tip);
+    }
     // Retain links, help and reviews without adding a second tool grid to home.
     const links=q('.ss-seo-links');
     if(links)more.append(links);
@@ -83,26 +100,28 @@ function preparePhoto(){
     categories.before(gallery);
     gallery.append(make('h3','','Style Presets'),categories,q('.ss-style-grid',studio),$('ssStyleMore'),$('ssSelectedPreset'));
     const scenes=$('products14');
-    const marker=document.createComment('Preset location');
-    gallery.before(marker);
-    const wide=matchMedia('(min-width:960px)');
-    function position(){
-        if(wide.matches)left.append(gallery,scenes);
-        else {
-            marker.after(gallery);
-            left.append(scenes);
-        }
+    left.append(gallery,scenes);
+    const wallet=$('ssStyleCredit');
+    const credits=make('details','style-balance');
+    const summary=make('summary','');
+    summary.setAttribute('aria-label','Style credits');
+    credits.append(summary,wallet);
+    q('.ai-studio-heading',studio).after(credits);
+    function balance(){
+        summary.textContent='🪙 '+(q('.ss-wallet-count',wallet)?.textContent||'—/3').replaceAll(' ','');
     }
-    position();
-    wide.addEventListener('change',position);
+    new MutationObserver(balance).observe(wallet,{childList:true,subtree:true});
+    balance();
     q('label',scenes).textContent='Studio Scenes & Lighting';
     const heading=q('.ai-studio-heading',studio);
+    const subtitle=make('p','tool-intro');
+    credits.after(subtitle);
     function refresh(){
         const mode=studio.dataset.edit;
         const title=mode==='product'?'Product Studio':mode==='erase'?'Magic Eraser':'AI Styles';
         if(!document.body.classList.contains('image-only'))heading.lastChild.textContent=title;
-        const controls=q('.generation13>div:first-child strong',studio);
-        if(controls)controls.textContent=mode==='product'?'Product Studio Controls':mode==='erase'?'Eraser Controls':'AI Image Transformation';
+        const key=mode==='product'?'product14':mode==='erase'?'erase14':'photo';
+        subtitle.textContent=window.ssCatalog.tools[key][1];
         const empty=q('.ai-empty-title',studio);
         if(empty)empty.textContent=mode==='product'?'Upload Product Photo':'Upload Photo';
         const mark=q('.ai-empty-icon',studio);
@@ -206,6 +225,8 @@ function prepareBackground(){
 
 function prepareMedia(){
     const box=$('routeUpload');
+    const subtitle=make('p','tool-intro');
+    $('studioHeading').after(subtitle);
     const row=$('progressWrap');
     const anchor=document.createComment('Media progress');
     row.before(anchor);
@@ -213,6 +234,7 @@ function prepareMedia(){
     box.after(setup);
     function sync(){
         const kind=box.dataset.kind;
+        subtitle.textContent=window.ssCatalog.tools[kind]?.[1]||'';
         const video=['video','gif','extract'].includes(kind);
         const choice=$(video?'ssCloudVideoChoice':'ssCloudAudioChoice');
         const panel=$(video?'videoControlsPanel':'audioControlsPanel');
@@ -266,11 +288,13 @@ function segments(){
         if(group.children.length!==options.length){
             group.replaceChildren(...options.map(()=>button('',null)));
         }
-        const labels={smart:'Smart Auto',local:'On Device',cloud:'Pro Cloud'};
         options.forEach((option,i)=>{
             const item=group.children[i];
-            const label=select.closest('.ss-hybrid-head')?labels[option.value]:option.text.split(' · ')[0];
-            if(item.textContent!==label)item.textContent=label;
+            const label=option.text.split(' · ')[0];
+            if(item.dataset.label!==label){
+                item.dataset.label=label;
+                item.textContent=label;
+            }
             item.disabled=select.disabled||option.disabled;
             item.setAttribute('aria-pressed',String(option.selected));
             item.onclick=e=>{
@@ -295,7 +319,11 @@ function segments(){
     const refresh=()=>document.querySelectorAll('select.glass-source').forEach(s=>{
         if(s.parentElement.offsetWidth)render(s);
     });
-    document.addEventListener('click',()=>requestAnimationFrame(refresh));
+    let frame;
+    document.addEventListener('click',e=>{
+        if(frame||e.target.closest('.glass-segments,.language-wrap,.shrinky-sheet,.shrinky-pill'))return;
+        frame=requestAnimationFrame(()=>{frame=0;refresh()});
+    });
 }
 
 function pdf(){
@@ -333,11 +361,15 @@ function footer(openChat){
     q('.footer-brand',foot)?.remove();
     if(document.documentElement.classList.contains('pdf-page'))foot.firstElementChild?.remove();
     const note=make('p','','Batch files auto-delete in 15 mins · Offline help with Shrinky · © 2026 SonicShrink');
-    const ask=button('Ask Shrinky ✦',openChat);
+    const ask=button('Ask Shrinky AI',openChat);
     ask.className='footer-chat';
     foot.prepend(brand,note);
     (q('.footer-links',foot)||foot).append(ask);
-    if(faq)foot.append(faq);
+    if(faq&&$('help-faq')&&!$('ssSeoHead')){
+        $('help-faq').classList.add('help-faq');
+        $('help-faq').append(...faq.querySelectorAll('strong,p'));
+        faq.remove();
+    }else if(faq)foot.append(faq);
 }
 
 export function mountGlass(pill,openChat){
@@ -352,7 +384,9 @@ export function mountGlass(pill,openChat){
     footer(openChat);
     const route=()=>{
         if(isPDF){
-            (document.body.classList.contains('pdf-focus')?q('#workspace .head-row'):q('.pdf-page .hero')).append(pill);
+            const focused=document.body.classList.contains('pdf-focus');
+            if(focused)$('clear').after(pill);
+            else q('.pdf-page .hero').append(pill);
             return;
         }
         const r=document.body.dataset.route;
