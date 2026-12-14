@@ -397,6 +397,90 @@ def check_ocr(page, root):
     page.unroute(endpoint)
 
 
+def check_workspace_flow(page, root):
+    for width, height in [(390,844),(768,1024),(1440,900)]:
+        page.set_viewport_size({"width":width,"height":height})
+        page.goto(root)
+        assert page.locator("#idleOverview .bento-card").evaluate_all(
+            "els=>new Set(els.map(e=>getComputedStyle(e).backgroundImage)).size") == 8
+        if width==1440:
+            assert page.locator("main").bounding_box()["width"] >= 1280
+        for path, fields in [("?action=erase14", ["aiEditSize"]), ("image-upscaler.html", ["quickScale","quickImageFormat"])]:
+            page.goto(root+path)
+            if "upscaler" in path:
+                assert not page.locator("#ssImageCredit").is_visible()
+            for field in fields:
+                controls=page.locator("#"+field+" + .glass-segments button")
+                assert controls.evaluate_all("els=>els.length>=2 && new Set(els.map(e=>e.offsetTop)).size===1")
+                controls.first.click()
+                assert page.locator("#"+field).evaluate("s=>s.selectedIndex===0")
+                controls.last.click()
+                assert page.locator("#"+field).evaluate("s=>s.selectedIndex===s.options.length-1")
+        page.goto(root+"remove-background.html")
+        white=page.locator(".backdrop-shelf span.white")
+        for border in ["rgba(0, 0, 0, 0.12)", "rgba(255, 255, 255, 0.2)"]:
+            assert white.evaluate("""(el,color)=>{
+                const css=getComputedStyle(el);
+                return css.backgroundColor==='rgb(255, 255, 255)' && css.borderTopWidth==='1px' &&
+                    css.borderTopColor===color && css.boxShadow!=='none';
+            }""",border)
+            page.locator("#themeToggleBtn").click()
+        page.goto(root+"pdf-studio.html?tool=ocr")
+        assert page.locator('#workspace').evaluate("e=>getComputedStyle(e).backgroundImage==='none'")
+        page.locator('#theme').click()
+        assert page.locator('meta[name=theme-color]').get_attribute('content') == '#0d1326'
+        page.locator('#theme').click()
+    for slug, button, studio in [
+        ("image-compressor.html", ".quick-back", "image"),
+        ("video-compressor.html", "#backHomeBtn", "video"),
+        ("?action=erase14", "#aiPhotoBackBtn", "photo"),
+        ("?action=batch-wav", "#batch-back", "audio"),
+    ]:
+        page.goto(root+slug)
+        page.locator(button).click()
+        page.wait_for_url(root+"?studio="+studio)
+        page.wait_for_function("scrollY===0 && document.querySelector('#studioDirectory').offsetHeight>0")
+
+
+def check_cloud_progress(page, root):
+    page.set_viewport_size({"width":390,"height":844})
+    page.goto(root+"audio-compressor.html")
+    page.evaluate("""() => {
+        Object.defineProperty(navigator,'deviceMemory',{value:2,configurable:true});
+        window.XMLHttpRequest=class extends EventTarget {
+            upload={};
+            open(){}
+            send(){
+                this.upload.onload();
+                window.finishUpload=()=>{
+                    this.status=200;
+                    this.response=new Blob(['test'],{type:'audio/mpeg'});
+                    this.onprogress({lengthComputable:true,loaded:4,total:4});
+                    this.onload();
+                };
+            }
+            getResponseHeader(name){return name==='Content-Type'?'audio/mpeg':null}
+            abort(){this.onabort()}
+        };
+    }""")
+    sample=io.BytesIO()
+    with wave.open(sample,"wb") as output:
+        output.setparams((1,1,8000,0,"NONE","NONE"))
+        output.writeframes(bytes([128])*8000)
+    page.locator("#audioOnlyInput").set_input_files({"name":"demo.wav","mimeType":"audio/wav","buffer":sample.getvalue()})
+    page.wait_for_function("document.body.classList.contains('media-actions')")
+    dock=page.locator("#processBtnDock").bounding_box()
+    assert dock["y"]+dock["height"] <= page.locator(".premium-nav").bounding_box()["y"]
+    page.locator("#processBtn").click()
+    page.wait_for_function("parseInt(document.querySelector('#progressPct').textContent)>48")
+    assert "Processing on server" in page.locator("#liveCompressStage").inner_text()
+    assert page.locator(".ss-wave-bar").first.evaluate("e=>getComputedStyle(e).animationName")=="ssLiveEncodeWave"
+    page.evaluate("window.finishUpload()")
+    page.locator("#resultBox").wait_for()
+    assert page.locator("#progressPct").text_content()=="100%"
+    assert not page.locator("#ssOutWaveBars.pulse-burst").count()
+
+
 def run():
     server = ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, directory="site-dist"))
     Thread(target=server.serve_forever, daemon=True).start()
@@ -416,15 +500,17 @@ def run():
         check_layout(page, root)
         check_glass(page, root)
         check_slim(page, root)
+        check_workspace_flow(page, root)
+        check_cloud_progress(page, root)
         check_automatic(page, root)
         check_guide(page, root)
         check_batches(page, root)
         check_ocr(page, root)
         page.goto(root + "audio-compressor.html")
         page.locator("#backHomeBtn").click()
-        page.wait_for_url(root)
+        page.wait_for_url(root+"?studio=audio")
         page.reload()
-        assert page.locator("body").get_attribute("data-route") == "home"
+        assert page.locator("body").get_attribute("data-route") == "directory-audio"
         page.goto(root + "pdf-studio.html#merge")
         page.evaluate("location.hash='rotate'")
         page.wait_for_function("document.querySelector('#run').textContent.includes('Rotate')")

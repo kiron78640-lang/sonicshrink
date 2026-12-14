@@ -128,7 +128,7 @@ const ssHybrid = (() => {
       if(sec<8 || (mib<4&&sec<30))return here;
       const scale=job.height===480 ? .75 : job.height===1080?1.4:1;
       localTime=sec*(learned||(hardware?(tiny ? .93 : small ? .58 : .26):1.05));
-      remoteTime=sec*(rate('remote-'+type)||.39)*scale;
+      remoteTime=sec*(rate('remote-'+(job.standard?'video-'+job.height:type))||.39*scale);
       returnMbit=Math.max(bytes*8/1e6*.45,sec*1.2*scale);
     }
     const cloudTime=1.3+transfer+remoteTime+returnMbit/down;
@@ -512,7 +512,7 @@ function transmit(endpoint, body, ext, attempt, {signal, onProgress, timeoutMs, 
         const done=Date.now();
         const timing=sent&&first>=sent&&attempt===1?{upload:(sent-started)/1000,
           wait:(first-sent)/1000,download:(done-first)/1000,bytes:blob.size}:null;
-        if(timing&&endpoint==='/compress-video'){
+        if(timing&&['/compress-video','/compress','/process-audio','/video-to-mp3'].includes(endpoint)){
           const server=xhr.getResponseHeader('Server-Timing')||'';
           const pipeline=/pipeline;dur=([0-9.]+)/i.exec(server);
           if(pipeline)timing.overlap=true;

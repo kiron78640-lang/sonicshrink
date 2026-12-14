@@ -51,6 +51,7 @@ function home(){
             card.append(make('div','bento-icon'),make('h3','',title),make('p',''));
             grid.append(card);
         }
+        card.dataset.studio=id;
         q('.bento-icon',card).replaceWith(icon(id));
         q('p',card).textContent=desc;
     });
@@ -217,6 +218,16 @@ function prepareMedia(){
     const subtitle=make('p','tool-intro');
     $('studioHeading').after(subtitle);
     const row=$('progressWrap');
+    const grid=$('workspaceGrid');
+    const syncActionBar=()=>{
+        const body=document.body;
+        const ready=['audio','video'].includes(body.dataset.route) && box.classList.contains('hidden')
+            && !body.matches('.ss-processing,.ss-lab-mode') && !grid.matches('.complete13,.hidden');
+        body.classList.toggle('media-actions',ready);
+    };
+    const actions=new MutationObserver(syncActionBar);
+    for(const el of [box,grid,document.body])actions.observe(el,{attributeFilter:['class','data-route']});
+    syncActionBar();
     const anchor=document.createComment('Media progress');
     row.before(anchor);
     const setup=make('section','media-setup');
@@ -279,7 +290,8 @@ function segments(){
         }
         options.forEach((option,i)=>{
             const item=group.children[i];
-            const label=option.text.split(' · ')[0];
+            const label=select.id==='aiEditSize' ? option.value+' px' : option.text.split(' · ')[0];
+            if(select.id==='aiEditSize')item.title=option.text;
             if(item.dataset.label!==label){
                 item.dataset.label=label;
                 item.textContent=label;
@@ -366,6 +378,13 @@ function footer(openChat){
 
 export function mountGlass(pill,openChat){
     const isPDF=document.documentElement.classList.contains('pdf-page');
+    function chrome(){
+        const dark=document.documentElement.dataset.theme==='dark';
+        q('meta[name=theme-color]').content=dark?'#0d1326':'#f6f8ff';
+        document.documentElement.style.colorScheme=dark?'dark':'light';
+    }
+    new MutationObserver(chrome).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+    chrome();
     if(isPDF)pdf();
     else{
         home();
@@ -429,7 +448,7 @@ export function syncMetadata(){
         for(const [selector,value] of [
             ['meta[property="og:title"],meta[name="twitter:title"]',title],
             ['meta[name=description],meta[property="og:description"],meta[name="twitter:description"]',description],
-            ['meta[property="og:url"]',url]
+            ['meta[property="og:url"],meta[name="twitter:url"]',url]
         ])document.querySelectorAll(selector).forEach(el=>el.content=value);
         let breadcrumb=false;
         const trail={'@type':'BreadcrumbList',itemListElement:[
@@ -441,6 +460,7 @@ export function syncMetadata(){
             for(const part of schema['@graph']||[schema]){
                 if(part['@type']==='BreadcrumbList'){Object.assign(part,trail);breadcrumb=true}
                 if(/Application|WebPage/.test(String(part['@type'])))Object.assign(part,{name:title,description,url});
+                if(part['@type']==='WebPage')part['@id']=url+'#webpage';
             }
             el.textContent=JSON.stringify(schema);
         }

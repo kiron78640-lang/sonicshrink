@@ -221,7 +221,11 @@ el('retry').onclick=loadTools;
 el('close').onclick=()=>drawer.close();
 jobsButton.onclick=el('history').onclick=()=>showJobs(true);
 el('edit').onclick=()=>showJobs(false);
-el('back').onclick=()=>drawer.close();
+el('back').onclick=()=>{
+    const focused=drawer.classList.contains('focused');
+    drawer.close();
+    if(focused&&group)window.ssShowDirectory?.(group==='AI'?'photo':group.toLowerCase());
+};
 labels();
 
 function previews() {
