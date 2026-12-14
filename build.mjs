@@ -23,8 +23,14 @@ for (const [name,files] of Object.entries(vendor)) {
     const licenses=readdirSync(dir).filter(f=>/^(license|copying)/i.test(f));
     for (const file of [...files,...licenses]) copy(dir+'/'+file,'vendor/'+name+'@'+version+'/'+file);
 }
-for (const file of ['manifest.webmanifest','icon-192.png','icon-512.png','robots.txt','sitemap.xml','.well-known/security.txt','studio.html','studio.css','studio.js',
+copy('manifest.webmanifest','manifest.json');
+for (const file of ['studio-transfer.js','share.jpg','manifest.webmanifest','icon-192.png','icon-512.png','robots.txt','sitemap.xml','.well-known/security.txt','studio.html','studio.css','studio.js',
     'processing.js','sonicshrink-previews-v2.js']) copy(file);
+for (const family of ['inter','plus-jakarta-sans']) {
+    const dir='node_modules/@fontsource-variable/'+family;
+    copy(dir+'/files/'+family+'-latin-wght-normal.woff2',family+'.woff2');
+    copy(dir+'/LICENSE',family+'-license.txt');
+}
 const font='node_modules/@fontsource/noto-sans-bengali/';
 copy(font+'files/noto-sans-bengali-bengali-700-normal.woff2','bengali.woff2');
 copy(font+'LICENSE','bengali-license.txt');
@@ -37,16 +43,19 @@ for (const [,slug] of pages) {
         writeFileSync(stage+'/'+hash+'.css',css);
         return '<link rel="stylesheet" href="/'+hash+'.css">';
     });
-    writeFileSync(stage+'/'+file,html.replaceAll('https://cdn.jsdelivr.net/npm/','/vendor/')
-        .replace("const base='/vendor/',fallback=", "const base=self.location.origin+'/vendor/',fallback="));
+    writeFileSync(stage+'/'+file,html.replaceAll('https://cdn.jsdelivr.net/npm/','/vendor/'));
 }
+const pdfScript=read('pdf-studio.js').replaceAll('https://cdn.jsdelivr.net/npm/','/vendor/')
+    .replace("const base='/vendor/',fallback=", "const base=self.location.origin+'/vendor/',fallback=");
+writeFileSync(stage+'/pdf-studio.js',pdfScript);
 const script=read('sonicshrink-app-v2.js').replaceAll('https://cdn.jsdelivr.net/npm/','/vendor/')
     .replace("const root='/vendor/'","const root=self.location.origin+'/vendor/'")
     .replace("const base='/vendor/wasm-", "const base=self.location.origin+'/vendor/wasm-")
     .replace("importScripts('/vendor/lamejs","importScripts(self.location.origin+'/vendor/lamejs");
 writeFileSync(stage+'/sonicshrink-app-v2.js',script);
 writeFileSync(stage+'/_headers','/vendor/*\n  Cache-Control: public, max-age=31536000, immutable\n/vendor/mediabunny@1.59.0/dist/bundles/mediabunny.min.cjs\n  Content-Type: application/javascript\n');
-const shell = ['/','/processing.js','/sonicshrink-app-v2.js','/manifest.webmanifest','/icon-192.png','/icon-512.png'];
+const shell = ['/','/studio.html','/studio.js','/studio-transfer.js','/pdf-studio.js','/manifest.json',
+    ...pages.map(([,slug])=>'/'+(slug||'index.html')),'/processing.js','/sonicshrink-app-v2.js','/manifest.webmanifest','/icon-192.png','/icon-512.png'];
 const hash = createHash('sha256');
 const paths = ['/'];
 for (const file of readdirSync(stage,{recursive:true,withFileTypes:true})) {
@@ -54,10 +63,10 @@ for (const file of readdirSync(stage,{recursive:true,withFileTypes:true})) {
     const full = file.parentPath+'/'+file.name;
     const url = full.slice(stage.length);
     if (url.endsWith('.html')) {
-        const additions = '<link rel="manifest" href="/manifest.webmanifest"><script src="/register.js" defer></script>';
+        const additions = '<link rel="manifest" href="/manifest.json"><script src="/register.js" defer></script>';
         writeFileSync(full,read(full).replace('</head>',additions+'</head>'));
     }
-    if (url.endsWith('.css')) shell.push(url);
+    if (url.endsWith('.css') || url.endsWith('.woff2')) shell.push(url);
     hash.update(url).update(readFileSync(full));
     paths.push(url);
 }

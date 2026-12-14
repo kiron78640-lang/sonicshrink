@@ -1,17 +1,178 @@
-:root{color-scheme:light dark;font:16px/1.55 system-ui,sans-serif;color:light-dark(#282344,#f5efff);background:light-dark(#f6f5fd,#141320)}
-body{max-width:760px;margin:auto;padding:clamp(16px,4vw,42px)}
-header,nav,article{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-header,article{justify-content:space-between}
-h1{font-size:clamp(30px,6vw,50px);letter-spacing:-.04em}
-a{color:light-dark(#5731b9,#c4adff);font-weight:650}
-section,article{background:light-dark(white,#232136);border:1px solid #9b86cf44;border-radius:22px;margin:16px 0;padding:clamp(16px,4vw,30px)}
-button,input,select{box-sizing:border-box;border-radius:12px;padding:12px 16px;font:inherit;color:inherit;background:transparent;border:1px solid #9381be99;max-width:100%}
-button{cursor:pointer;font-weight:600}
-button[aria-pressed=true],#run{background:#6343c8;color:white}
-button:disabled{opacity:.5;cursor:default}
-label{font-weight:650}
-input,select,output{display:block;width:100%;margin:7px 0 18px}
-input[type=file]{padding:24px 12px;border:2px dashed #9b86cf99}
-[hidden],output:empty{display:none}
-#run{width:100%}
-article span{overflow-wrap:anywhere}
+@font-face { font-family:Inter; src:url(/inter.woff2) format("woff2"); font-weight:100 900; font-display:swap }
+@font-face { font-family:"Plus Jakarta Sans"; src:url(/plus-jakarta-sans.woff2) format("woff2"); font-weight:200 800; font-display:swap }
+@font-face { font-family:"Noto Sans Bengali"; src:url(/bengali.woff2) format("woff2"); font-weight:700; font-display:swap; unicode-range:U+0980-09FF }
+.ss-drawer:lang(bn),#batch-language { font-family:Inter,"Noto Sans Bengali",sans-serif }
+#accountBtn span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+/* Shared controls use the same aurora palette as the studio cards. */
+html,body { overflow-x:hidden }
+@supports (overflow:clip) { html,body { overflow-x:clip } }
+body { min-height:100vh; min-height:100dvh }
+body :is(.topbar,.top) { padding-top:env(safe-area-inset-top,0px) }
+body :is(.topbar,.top,.premium-nav,.modal-box,.ss-drawer,.ss-batches) {
+  -webkit-backdrop-filter:blur(20px) saturate(155%);
+  backdrop-filter:blur(20px) saturate(155%);
+}
+body :is(button,[role=button],.premium-nav a,.desktop-studio-nav a,.ss-drawer a),
+body :is(#theme,#themeToggleBtn,#installAppBtn,#accountBtn) {
+  min-width:44px!important; min-height:44px!important
+}
+body :is(input,textarea,select):not([type=checkbox],[type=radio],[type=range],[type=hidden],[type=file]) {
+  font-family:inherit; min-height:44px; border-radius:14px; color:var(--ink);
+  background-color:var(--bg-input); border:1px solid var(--edge);
+}
+body :is(button,a,select,input,textarea,summary,[tabindex]):focus-visible {
+  outline:3px solid var(--highlight)!important; outline-offset:3px
+}
+body .modal-box { color:var(--ink); background:var(--frost); border:1px solid var(--edge); border-radius:24px }
+html[data-theme=dark] { color-scheme:dark }
+body .ss-jobs,.ss-drawer :is(button,a),.ss-batches button,.batch-shortcuts button {
+  display:inline-flex; align-items:center; justify-content:center; gap:7px; font:inherit;
+  font-size:14px; font-weight:650; text-decoration:none; color:var(--link); cursor:pointer;
+  border-radius:16px; border:1px solid var(--edge); background:var(--glass-bg-strong);
+  padding:9px 15px; transition:box-shadow .18s,transform .18s,background-color .18s;
+}
+body .ss-jobs { position:relative; border-radius:30px; font-size:13px; white-space:nowrap }
+.ss-jobs.has-jobs::after {
+  content:""; position:absolute; right:2px; top:1px; width:9px; height:9px;
+  background:var(--highlight); border:2px solid var(--paper); border-radius:50%;
+}
+#workspaceGrid #progressFill { width:100%!important; transform-origin:left; transform:scaleX(0) }
+body progress { accent-color:var(--highlight) }
+/* Keep the native progress value accessible while compositing only the visible fill. */
+body progress.ss-meter[value] { position:absolute; opacity:0; pointer-events:none }
+body progress.ss-meter:is([hidden],:not([value])) + .batch-track { display:none }
+body progress.ss-meter + .batch-track { display:block; height:9px; margin-block:14px 4px }
+.batch-shortcuts { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 14px }
+.batch-shortcuts button { background:rgba(var(--rgb),.09); font-size:13px; padding-inline:12px }
+.ss-batches {
+  margin:20px 0; padding:clamp(14px,2.5vw,24px); border-radius:24px; border:1px solid var(--glass-border);
+  box-shadow:var(--lift); background:linear-gradient(125deg,rgba(var(--rgb),.08),transparent 80%),var(--glass-bg);
+}
+.ss-batches h2 { display:flex; gap:6px; flex-wrap:wrap; justify-content:space-between; align-items:center;
+  color:var(--ink); font-size:clamp(18px,2vw,22px); margin:0 0 14px; letter-spacing:-.03em }
+.ss-batches h2:not(:first-child) { margin-top:24px }
+.ss-batches small,.batch-tag {
+  width:fit-content; padding:4px 9px; color:var(--muted);
+  background:rgba(var(--rgb),.1); font-size:12px; border-radius:12px; letter-spacing:0;
+}
+.batch-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px }
+.batch-grid button {
+  text-align:left; justify-content:space-between; color:var(--ink); padding:14px;
+  min-height:60px!important; line-height:1.4; overflow-wrap:anywhere;
+}
+.batch-grid button::after,.batch-shortcuts button::after { content:"↗"; color:var(--link); font-size:16px }
+body:has(.ss-drawer[open]) { overflow:hidden }
+dialog.ss-drawer {
+  position:fixed; inset:0 0 0 auto; margin:0; box-sizing:border-box; color:var(--ink);
+  width:min(100%,465px); height:100vh; height:100dvh; max-height:none; max-width:none;
+  padding:calc(20px + env(safe-area-inset-top,0px)) max(20px,env(safe-area-inset-right,0px)) calc(28px + env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left,0px));
+  border:1px solid var(--glass-border); border-radius:26px 0 0 26px;
+  box-shadow:-15px 0 70px #18205226; overscroll-behavior:contain; overflow:auto;
+  background:radial-gradient(70% 50% at 0 0,rgba(var(--rgb),.14),transparent),var(--frost,var(--paper));
+  font:inherit; font-size:15px; text-align:left;
+}
+.ss-drawer::backdrop { background:#12173766 }
+.ss-drawer[open] { animation:batch-enter .22s ease-out }
+@keyframes batch-enter { from { opacity:.2; transform:translate3d(24px,0,0) } }
+.ss-drawer [hidden],.ss-batches[hidden],.ss-drawer .batch-alert:empty { display:none!important }
+.ss-drawer * { box-sizing:border-box }
+.batch-top,.batch-tabs,.batch-row { display:flex; gap:10px; align-items:center }
+.batch-top h2 { flex:1; font-size:22px; letter-spacing:-.04em; margin:0; color:var(--ink) }
+#batch-close,.batch-row button { padding:8px; border-radius:14px }
+#batch-close,#batch-files button { font-size:22px }
+.batch-tabs { padding:4px; background:rgba(var(--rgb),.09); border-radius:18px; margin-top:18px }
+.batch-tabs button { flex:1; border:0; background:transparent; color:var(--muted) }
+.batch-tabs button[aria-pressed=true] { color:var(--link); background:var(--paper); box-shadow:var(--lift) }
+.ss-drawer label { display:block; font-weight:650; margin:18px 0 7px }
+.ss-drawer :is(select,input:not([type=file])) { display:block; width:100%; padding:12px; font-size:16px; min-width:0 }
+.ss-drawer p,.ss-drawer small { color:var(--muted); font-size:14px; line-height:1.55; overflow-wrap:anywhere }
+.ss-drawer p { margin:14px 0 }
+.ss-drawer #batch-drop {
+  position:relative; display:grid; justify-items:center; gap:6px; background:rgba(var(--rgb),.06);
+  color:var(--link); border:1.5px dashed var(--highlight); padding:22px 10px; border-radius:19px;
+}
+#batch-drop.over,#batch-drop:focus-within { outline:3px solid var(--highlight); background:rgba(var(--rgb),.15) }
+#batch-source { position:absolute; inset:0; width:100%; height:100%; cursor:pointer; opacity:0 }
+.batch-row { background:var(--glass-bg); border:1px solid var(--edge); border-radius:17px; padding:12px; margin-top:10px; animation:batch-enter .2s ease-out }
+.batch-row img { object-fit:cover; border-radius:10px }
+.batch-row div { flex:1; min-width:0 }
+.batch-row strong { display:block; overflow-wrap:anywhere; font-size:14px; line-height:1.4 }
+.batch-row small { display:block; margin-top:5px; font-size:12px }
+.batch-row a { flex-shrink:0; font-size:12px; padding-inline:9px }
+.ss-drawer .batch-primary {
+  width:100%; background:linear-gradient(120deg,#6047d4,#4354d9); color:white;
+  border:0; min-height:50px!important; margin-top:8px; box-shadow:0 6px 20px #5d4dcd30;
+}
+.ss-drawer :disabled { cursor:default; opacity:.6 }
+.ss-drawer .batch-alert { font-size:14px; line-height:1.5; background:rgba(235,124,71,.14); border-radius:15px; padding:12px; margin:14px 0 }
+#batch-problem { margin-top:0; color:inherit }
+.batch-track { height:6px; border-radius:6px; background:var(--edge); overflow:hidden; margin:9px 0 }
+.batch-track i { display:block; height:100%; background:var(--brand); transform-origin:left; transform:scaleX(0); transition:transform .28s ease-out }
+#batch-loading i { display:block; position:relative; overflow:hidden; background:var(--edge); height:52px; border-radius:16px; margin-top:18px }
+#batch-loading i:nth-child(2) { height:150px }
+#batch-loading i::after { content:""; position:absolute; inset:0; background:linear-gradient(100deg,transparent,#ffffff54,transparent); animation:batch-shimmer 1.25s infinite }
+@keyframes batch-shimmer { from { transform:translate3d(-100%,0,0) } to { transform:translate3d(100%,0,0) } }
+.batch-toast {
+  position:fixed; z-index:9999; bottom:calc(86px + env(safe-area-inset-bottom,0px));
+  left:50%; transform:translateX(-50%); width:max-content; max-width:min(85vw,380px); padding:14px 20px;
+  background:var(--ink); color:var(--paper); font-size:14px; border-radius:18px; overflow-wrap:anywhere;
+  pointer-events:none; box-shadow:var(--lift);
+}
+.ss-drawer .batch-toast { position:sticky; margin:8px auto; left:auto; transform:none; bottom:0 }
+@media (hover:hover) {
+  :is(.ss-jobs,.ss-drawer button,.ss-drawer a,.ss-batches button,.batch-shortcuts button):not(:disabled):hover {
+    transform:translateY(-2px); box-shadow:0 8px 19px rgba(var(--rgb),.16); border-color:var(--highlight)
+  }
+}
+@media (min-width:768px) and (max-width:1024px) {
+  .batch-grid,#studioDirectory .directory-grid { grid-template-columns:repeat(3,minmax(0,1fr)) }
+}
+@media (min-width:1025px) {
+  .batch-grid,#studioDirectory .directory-grid { grid-template-columns:repeat(4,minmax(0,1fr)) }
+}
+@media (max-width:1100px) {
+  body .ss-jobs { padding:0; width:44px }
+  body .ss-jobs span { display:none }
+}
+@media (max-width:1024px),(pointer:coarse) {
+  html body :is(input,select,textarea) { font-size:16px!important }
+}
+@media (max-width:480px) {
+  dialog.ss-drawer { border-radius:0; padding-inline:16px }
+  .batch-grid button { padding:10px; font-size:13px }
+  .batch-shortcuts button { padding-inline:8px }
+  body .topbar-inner,body .top-inner { gap:4px; padding-inline:7px }
+}
+@media (max-width:374px) {
+  .pdf-page .top-inner .brand { gap:5px }
+}
+@media (prefers-reduced-motion:reduce) {
+  body *,body *::before,body *::after { animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; scroll-behavior:auto!important }
+}
+@media (prefers-reduced-transparency:reduce) {
+  dialog.ss-drawer,body .modal-box,body .ss-batches { background:var(--paper) }
+}
+body .brand,.pdf-page .pdf-dnav a { display:flex; align-items:center; min-height:44px }
+.pdf-page .brand b { display:inline-flex; font-size:10px; letter-spacing:.01em }
+.pdf-page .premium-nav svg { color:var(--highlight) }
+@media (max-width:859px) {
+  html.pdf-page:not(.embedded) { --nav-height:calc(70px + env(safe-area-inset-bottom,0px)) }
+  .pdf-page .pdf-mnav { height:var(--nav-height) }
+}
+.batch-grid button::after,.batch-shortcuts button::after,#studioDirectory .directory-card::after {
+  content:""; width:7px; height:7px; border:solid currentColor; border-width:1.8px 1.8px 0 0;
+  flex:none; opacity:.68; transform:rotate(45deg); margin-right:3px;
+}
+body .footer-links .small-install { display:none }
+@media (max-width:474px) {
+  html body .nav-actions #installAppBtn { display:none!important }
+  body .footer-links .small-install { display:inline-flex; align-items:center; justify-content:center }
+}
+@media (display-mode:standalone),(display-mode:fullscreen) {
+  body .footer-links .small-install { display:none }
+}
+@media (max-width:369px) {
+  html body #resetHomeBtn .brand-logo { display:none }
+  html body #resetHomeBtn .brand-name-text { font-size:15px!important }
+  body .nav-actions { gap:2px }
+}
