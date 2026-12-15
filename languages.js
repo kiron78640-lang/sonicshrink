@@ -37,8 +37,8 @@ export function dictionary(code){
     const t=key=>map.get(key.toLowerCase())||key;
     const prefix=['fr','es','pt','id','ar'].includes(code);
     const suffix=['bn','hi','ta','te','mr','gu','kn','ml','pa','ur','tr','de','ja','ko'].includes(code);
-    for(const key of ['Audio','Video','Image','PDF','AI Photo']){
-        const noun=key==='AI Photo'?'AI '+t('photo'):t(key);
+    for(const key of ['Audio','Video','Image','PDF','AI']){
+        const noun=key==='AI'?'AI':t(key);
         map.set(key.toLowerCase()+' studio',prefix?t('studio')+' '+noun:noun+' '+t('studio'));
     }
     for(const task of ['Compress','Merge','Split','Repair','Lock','Unlock','Upload','Download','Export']){
@@ -96,7 +96,8 @@ const controls={
 };
 const bengali={
     'Compress, trim & master':'কমপ্রেস, কাটছাঁট ও মাস্টারিং','Compress, convert & trim':'কমপ্রেস, রূপান্তর ও কাটছাঁট',
-    'Resize, crop & convert':'মাপ বদলান, কাটুন ও রূপান্তর করুন','Styles, retouch & restore':'স্টাইল, রিটাচ ও পুনরুদ্ধার',
+    'Resize, crop & convert':'মাপ বদলান, কাটুন ও রূপান্তর করুন','Create, Enhance & Transcribe':'তৈরি, উন্নত ও অডিও থেকে লেখা',
+    'AI Image & Creativity':'এআই ছবি ও সৃজনশীলতা','AI Speech & Language':'এআই কণ্ঠ ও ভাষা',
     'Edit, protect & scan':'সম্পাদনা, সুরক্ষা ও স্ক্যান','Bitrate presets, custom kbps and batch MP3':'বিটরেট বেছে একসঙ্গে একাধিক MP3 তৈরি করুন',
     'Precision trim and ringtone export':'নির্ভুলভাবে কাটুন ও রিংটোন বানান','Clean steady background noise':'পেছনের একটানা শব্দ দূর করুন',
     'Equalizer, gain and normalization':'ইকুয়ালাইজার ও ভলিউম ঠিক করুন','Join audio clips in order':'ক্রমানুসারে অডিও জুড়ুন',

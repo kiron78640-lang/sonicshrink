@@ -49,7 +49,7 @@ const words=[
     'Audio Studio|অডিও স্টুডিও|ऑडियो स्टूडियो|ஒலி அறை|ఆడియో స్టూడియో|ऑडिओ स्टुडिओ|Estudio de audio',
     'Video Studio|ভিডিও স্টুডিও|वीडियो स्टूडियो|காணொளி அறை|వీడియో స్టూడియో|व्हिडिओ स्टुडिओ|Estudio de vídeo',
     'Image Studio|ছবির স্টুডিও|चित्र स्टूडियो|பட அறை|చిత్ర స్టూడియో|चित्र स्टुडिओ|Estudio de imagen',
-    'AI Photo Studio|এআই ফটো স্টুডিও|एआई फोटो स्टूडियो|AI பட அறை|AI ఫోటో స్టూడియో|AI फोटो स्टुडिओ|Estudio de IA',
+    'AI Studio|এআই স্টুডিও|एआई स्टूडियो|AI அறை|AI స్టూడియో|AI स्टुडिओ|Estudio de IA',
     'PDF Studio|PDF স্টুডিও|PDF स्टूडियो|PDF அறை|PDF స్టూడియో|PDF स्टुडिओ|Estudio PDF'
 ].map(row=>row.split('|'));
 const local=row=>row[codes.indexOf(lang)]??row[0];

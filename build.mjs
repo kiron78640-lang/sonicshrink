@@ -28,7 +28,7 @@ for (const [name,files] of Object.entries(vendor)) {
 }
 copy('manifest.webmanifest','manifest.json');
 for (const file of ['media-worker.js','brand.svg','studio-catalog.js','share.jpg','manifest.webmanifest','icon-192.png','icon-512.png','.well-known/security.txt','studio.html',
-    'processing.js','sonicshrink-previews-v2.js']) copy(file);
+    'processing.js']) copy(file);
 for (const family of ['inter','plus-jakarta-sans']) {
     const dir='node_modules/@fontsource-variable/'+family;
     copy(dir+'/files/'+family+'-latin-wght-normal.woff2',family+'.woff2');
@@ -49,7 +49,7 @@ for(const slug of pages){
     routes[slug]=[html.match(/<title>(.*?)<\/title>/)[1],html.match(/name="description" content="([^"]+)"/)[1]].map(x=>x.replaceAll('&amp;','&'));
 }
 for(const [key,ids] of Object.entries(groups)){
-    const name={audio:'Audio Studio',video:'Video Studio',image:'Image Studio',photo:'AI Photo Studio',more:'All tools'}[key];
+    const name={audio:'Audio Studio',video:'Video Studio',image:'Image Studio',photo:'AI Studio',more:'All tools'}[key];
     routes['?studio='+key]=[name+' | SonicShrink',name+' — '+ids.map(id=>tools[id][0]).join(', ')+'.'];
 }
 for(const [id,[title,desc]] of Object.entries(tools)){
@@ -83,12 +83,29 @@ if(process.argv.includes('--publish-seo')){
     }
 }
 writeFileSync(stage+'/background.html','<!doctype html><html lang="en"><head><title>Background Remover | SonicShrink</title><meta name="robots" content="noindex,follow"><link rel="canonical" href="'+origin+'remove-background.html"><meta http-equiv="refresh" content="0; url=/remove-background.html"></head><body><a href="/remove-background.html">Remove background</a></body></html>');
+// Split the original embedded WebPs once; native lazy loading fetches only visible styles.
+const previews=JSON.parse(read('sonicshrink-previews-v2.js').split('const p=')[1].split(';document.querySelectorAll')[0]);
+mkdirSync(stage+'/styles');
+for(const [id,uri] of Object.entries(previews)){
+    if(!/^[a-f0-9]+$/.test(id)||!uri.startsWith('data:image/webp;base64,'))throw Error('Invalid style asset');
+    writeFileSync(stage+'/styles/'+id+'.webp',Buffer.from(uri.split(',')[1],'base64'));
+}
 const sharedCSS=read('studio.css')+'\n'+read('glass.css');
 for (const slug of pages) {
     const file = slug || 'index.html';
     // Keep the original cascade, but load one cacheable stylesheet before fonts.
     let css='';
-    const markup=read(file).replace(/<style[^>]*>([\s\S]*?)<\/style>/g,(tag,style)=>{
+    const markup=read(file)
+        .replaceAll('AI Photo Studio','AI Studio')
+        .replaceAll('</svg><span>Photo</span>', '</svg><span>AI Studio</span>')
+        .replaceAll('href="/?studio=photo">Photo</a>', 'href="/?studio=photo">AI Studio</a>')
+        .replaceAll('href="/ai-photo-editor.html">Photo</a>', 'href="/ai-photo-editor.html">AI Styles</a>')
+        .replaceAll('Artistic styles &amp; restore','Create, Enhance &amp; Transcribe')
+        .replace(/src="data:image\/gif;[^"]+" data-ss-preview="([a-f0-9]+)"/g,(_,id)=>{
+            if(!previews[id])throw Error('Missing style '+id);
+            return 'src="/styles/'+id+'.webp"';
+        })
+        .replace(/<style[^>]*>([\s\S]*?)<\/style>/g,(tag,style)=>{
         if(style.length<1500)return tag;
         css+=style+'\n';
         return '';

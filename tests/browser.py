@@ -54,7 +54,7 @@ def check_layout(page, root):
                 return controls.getBoundingClientRect().right <= innerWidth &&
                     document.documentElement.scrollWidth <= innerWidth &&
                     (innerWidth > 768 || nav.offsetHeight >= 44 &&
-                     nav.innerText.trim().split(/\\s+/).join(' ') === 'Home Audio Video Photo More');
+                     nav.innerText.trim().split(/\\s+/).join(' ') === 'Home Audio Video AI Studio More');
             }"""), (path, width)
     page.set_viewport_size({"width": 390, "height": 844})
     page.locator(".pdf-mnav a").nth(1).click()
@@ -74,7 +74,7 @@ def check_glass(page, root):
             assert not page.locator("select:visible").count(), (path,width)
             assert page.locator(".shrinky-pill:visible").count() == 1, (path,width)
             if not path:
-                assert page.locator("#idleOverview").evaluate("e=>getComputedStyle(e).gridTemplateColumns.split(' ').length") == 2
+                assert page.locator("#idleOverview").evaluate("e=>getComputedStyle(e).gridTemplateColumns.split(' ').length") == (4 if width >= 1200 else 2)
             else:
                 assert not page.locator("#idleOverview").is_visible()
             if path == "ai-photo-editor.html":
@@ -117,6 +117,10 @@ def check_slim(page, root):
         output.writeframes(bytes([128])*8000)
     page.locator("#audioOnlyInput").set_input_files({"name":"sample.wav","mimeType":"audio/wav","buffer":sample.getvalue()})
     page.wait_for_function("document.querySelector('#sourceAudioPlayer').duration===1")
+    page.locator("#realAudioWaveform").wait_for()
+    page.locator("#realAudioWaveform").click()
+    page.wait_for_function("Math.abs(sourceAudioPlayer.currentTime-.5)<.03")
+    page.wait_for_function("parseFloat(document.querySelector('.wave-playhead').style.left)>45")
     page.locator("[data-kbps='128']").click()
     assert page.locator("#metricSaveVal").inner_text()=="0%"
     assert page.locator("#metricEstVal").inner_text().lstrip("~")==page.locator("#metricOrigVal").inner_text()
@@ -312,6 +316,7 @@ def check_batches(page, root):
     page.select_option("#batch-format","vtt")
     page.select_option("#batch-language","bn")
     page.locator("#batch-source").set_input_files({"name":"sample.wav","mimeType":"audio/wav","buffer":b"sample"})
+    assert page.locator(".speech-media").is_visible()
     page.locator("#batch-run").click()
     page.locator("#batch-jobs article").nth(2).wait_for()
     assert b'vtt' in uploads[-1] and b'bn' in uploads[-1]
@@ -352,6 +357,11 @@ def check_guide(page, root):
     page.goto(root + "ai-photo-editor.html")
     assert not page.locator('[data-pick="product"]').is_visible()
     assert not page.locator("#aiCompareStage").is_visible()
+    page.locator("#ssStyleMore").click()
+    assert page.locator(".ss-style:visible").count()==38
+    page.locator(".style-search").fill("ghibli")
+    assert page.locator(".ss-style:visible").count()==1
+    assert page.locator(".ss-style:visible img").get_attribute("src").startswith("/styles/")
     page.locator("#aiPhotoInput").set_input_files("icon-192.png")
     page.locator("#aiPhotoStudio.has-photo").wait_for()
     assert not page.locator("#aiCompareStage").is_visible()
