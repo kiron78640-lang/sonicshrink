@@ -117,6 +117,7 @@ function showJobs(history) {
     el('loading').hidden=history || !loading;
     el('network').hidden=history || loading || !!available;
     el('heading').textContent=history ? t('My jobs','আমার কাজ') : groups[group][op];
+    if(history)releaseMedia();
     if (!drawer.open){
         drawer.classList.toggle('ai-work',group==='AI'&&!history);
         if(drawer.classList.contains('ai-work')){
@@ -125,6 +126,7 @@ function showJobs(history) {
             el('back').focus();
         }else drawer.showModal();
     }
+    if(!history)previewSpeech();
     drawer.scrollTop=0;
 }
 function labels() {
@@ -234,7 +236,29 @@ function openTool(name,id) {
 }
 tools.onchange=()=>choose(tools.value);
 let retry;
-drawer.addEventListener('close',()=>clearTimeout(retry));
+drawer.addEventListener('close',()=>{
+    clearTimeout(retry);
+    releaseMedia();
+});
+let mediaURL;
+function releaseMedia(){
+    if(!mediaURL)return;
+    el('files').querySelector('.speech-media')?.remove();
+    URL.revokeObjectURL(mediaURL);
+    mediaURL=null;
+}
+function previewSpeech(){
+    if(mediaURL||!files.length||!['srt','txt'].includes(op)||uploading)return;
+    const file=files[0];
+    const player=node(file.type.startsWith('video/')?'video':'audio');
+    player.controls=true;
+    player.className='speech-media';
+    player.preload='metadata';
+    player.setAttribute('aria-label',file.name);
+    mediaURL=URL.createObjectURL(file);
+    player.src=mediaURL;
+    el('files').prepend(player);
+}
 window.addEventListener('online',()=>{
     if(drawer.open&&!loading&&!uploading&&group==='AI'&&!available?.includes(op))loadTools();
 });
@@ -250,6 +274,7 @@ el('back').onclick=()=>{
 labels();
 
 function previews() {
+    releaseMedia();
     const list=el('files');
     list.replaceChildren();
     previewURLs.forEach(url=>URL.revokeObjectURL(url));
@@ -279,6 +304,7 @@ function previews() {
         }
         list.append(row);
     });
+    if(drawer.open&&!form.hidden)previewSpeech();
     configure();
 }
 function addFiles(selection) {
@@ -421,7 +447,23 @@ function track(record,initial) {
                         announce(t('Could not copy. Download the file instead.','কপি হয়নি। ফাইলটি ডাউনলোড করুন।'));
                     } finally { copy.disabled=false; }
                 });
-                actions.append(link,copy);
+                const reader=node('details','','speech-reader');
+                const summary=node('summary',t('Read transcript','লেখা দেখুন'));
+                const content=node('pre');
+                reader.append(summary,content);
+                reader.ontoggle=async()=>{
+                    if(!reader.open||content.textContent)return;
+                    content.textContent='Loading…';
+                    try {
+                        const response=await request(link.href);
+                        if(!response.ok)throw Error();
+                        content.textContent=await response.text();
+                    }catch{
+                        content.textContent='Preview unavailable. Try the download link.';
+                        reader.ontoggle=null;
+                    }
+                };
+                actions.append(link,copy,reader);
                 action.replaceWith(actions);
             } else action.replaceWith(link);
             completed.set(id,{url:link.href,name,ext});
@@ -519,10 +561,16 @@ if (directory) {
     const groupNames={audio:['Audio'],video:['Video'],image:['Image'],photo:['AI']};
     function renderDirectory(key) {
         section.replaceChildren();
+        directory.querySelector('.image-section-title')?.remove();
         const names=groupNames[key]||[];
         section.hidden=!names.length;
         for (const name of names) {
-            const heading=node('h2',name+' batch tools');
+            const ai=name==='AI';
+            const directoryGrid=directory.querySelector('.directory-grid');
+            if(ai){
+                directoryGrid.before(node('h2','AI Image & Creativity','image-section-title'));
+            }
+            const heading=node('h2',ai?'AI Speech & Language':name+' batch tools');
             heading.append(node('small','Up to 8 files'));
             const grid=node('div','','batch-grid');
             for (const tool of catalog.filter(item=>item.group===name)) {
@@ -534,7 +582,10 @@ if (directory) {
                 tile.innerHTML='<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round"><use href="#ico-'+icon+'"></use></svg>';
                 entry.replaceChildren(tile,node('strong',tool.label),node('small',descriptions[tool.id]||'Export files in '+tool.label.slice(11)+' format'));
                 entry.setAttribute('aria-haspopup','dialog');
-                grid.append(entry);
+                if(tool.id==='cutout'){
+                    entry.classList.add('directory-card');
+                    directoryGrid.append(entry);
+                }else grid.append(entry);
             }
             section.append(heading,grid);
         }

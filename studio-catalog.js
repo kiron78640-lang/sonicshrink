@@ -34,7 +34,7 @@ const studioRoutes = {
         ['video','Video Studio','Compress, Reels & GIF'],
         ['image','Image Studio','Target KB & Passport'],
         ['pdf','PDF Studio','Lock, OCR & compress'],
-        ['photo','AI Photo Studio','Artistic styles & restore'],
+        ['photo','AI Studio','Create, Enhance & Transcribe'],
         ['background','Remove Background','HD cutout & backdrops'],
         ['product14','Product Studio','Scenes & shadows'],
         ['ocr','Smart OCR','Bengali, Hindi & English']

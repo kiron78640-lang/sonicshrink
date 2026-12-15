@@ -89,7 +89,7 @@ function preparePhoto(){
     const gallery=make('section','glass-gallery');
     const categories=$('ssStyleCategories');
     categories.before(gallery);
-    gallery.append(make('h3','','Style Presets'),categories,q('.ss-style-grid',studio),$('ssStyleMore'),$('ssSelectedPreset'));
+    gallery.append(make('h3','','Style Presets'),categories,q('.style-search',studio),q('.ss-style-grid',studio),q('.style-empty',studio),$('ssStyleMore'),$('ssSelectedPreset'));
     const scenes=$('products14');
     left.append(scenes);
     function placeGallery(){
@@ -142,6 +142,9 @@ function prepareBackground(){
     const preview=$('quickPhotoPreview');
     const photoIcon=icon('upload');
     q('svg',upload)?.replaceWith(photoIcon);
+    const crop=$('ssResizeStage');
+    const cropHome=document.createComment('Crop canvas');
+    crop.before(cropHome);
     const placeholder=document.createComment('Image preview');
     preview.before(placeholder);
     const update=()=>{
@@ -150,15 +153,20 @@ function prepareBackground(){
         const upscale=!panel.hidden && $('proPhotoMode').value==='upscale';
         panel.classList.toggle('is-upscale',upscale);
         backdrop.hidden=!active;
-        if((active||upscale)&&!left.isConnected){
+        const imageEdit=desktopView.matches&&!panel.hidden&&!active&&!upscale;
+        panel.classList.toggle('is-image-edit',imageEdit);
+        if((active||upscale||imageEdit)&&!left.isConnected){
             upload.before(left);
             left.append(upload,preview,backdrop);
-        }else if(!active&&!upscale&&left.isConnected){
+        }else if(!active&&!upscale&&!imageEdit&&left.isConnected){
             left.replaceWith(upload);
             placeholder.after(preview);
         }
+        if(imageEdit && crop.parentNode!==left)preview.before(crop);
+        else if(!imageEdit && crop.parentNode===left)cropHome.after(crop);
         q('strong',upload).textContent=active?'Upload Photo to Cut Out':upscale?'Choose a photo to upscale':'Choose an image';
     };
+    desktopView.addEventListener('change',update);
     $('proPhotoMode').addEventListener('change',update);
     new MutationObserver(update).observe($('quickPageTitle'),{attributeFilter:['data-mode']});
     new MutationObserver(update).observe(controls,{attributes:true,attributeFilter:['hidden']});
@@ -226,6 +234,24 @@ function prepareBackground(){
 
 function prepareMedia(){
     const box=$('routeUpload');
+    const hero=$('dropZone');
+    if(window.IntersectionObserver){
+        new IntersectionObserver(([entry])=>hero.classList.toggle('offscreen',!entry.isIntersecting)).observe(hero);
+    }
+    box.addEventListener('dragover',event=>{
+        event.preventDefault();
+        box.classList.add('dragover');
+    });
+    box.addEventListener('dragleave',()=>box.classList.remove('dragover'));
+    box.addEventListener('drop',event=>{
+        event.preventDefault();
+        box.classList.remove('dragover');
+        const audio=['audio','cutter','quickaudio'].includes(document.body.dataset.route);
+        const picker=$(audio?'audioOnlyInput':'videoOnlyInput');
+        if(picker.disabled||!event.dataTransfer.files.length)return;
+        picker.files=event.dataTransfer.files;
+        picker.dispatchEvent(new Event('change',{bubbles:true}));
+    });
     const subtitle=make('p','tool-intro');
     $('studioHeading').after(subtitle);
     const row=$('progressWrap');
@@ -268,7 +294,11 @@ function prepareMedia(){
         const buttons=options.map(key=>presets.find(b=>(video?b.dataset.vpreset:b.dataset.kbps)===key));
         if(buttons.some(b=>!b))return;
         const mark=()=>[...list.children].forEach((el,i)=>el.setAttribute('aria-pressed',String(buttons[i].classList.contains('active'))));
-        buttons.forEach((preset,i)=>list.append(button(['Compact','Balanced','Studio HQ'][i],()=>{preset.click();mark()})));
+        buttons.forEach((preset,i)=>{
+            const tab=button(['Compact','Balanced','Studio HQ'][i],()=>{preset.click();mark()});
+            tab.append(make('small','preset-detail',q('.preset-val',preset)?.textContent));
+            list.append(tab);
+        });
         mark();
         setup.append(make('strong','','Quality Preset'),list);
     }
@@ -345,6 +375,40 @@ function pdf(){
     q('.hero').prepend(home);
     q('.hero p').textContent='Edit, protect & scan';
     q('#workspace>button').after($('clear'));
+    const tools=$('tools');
+    const filters=make('div','document-filters');
+    const categories={'Protect & repair':['lock','unlock','repair'],'Pages':['merge','split','organize','rotate','reverse','odd','batch','delete','numbers']};
+    for(const label of ['All',...Object.keys(categories),'Convert & more']){
+        const tab=button(label,()=>{
+            for(const sibling of filters.children)sibling.setAttribute('aria-pressed',String(sibling===tab));
+            for(const tile of tools.querySelectorAll('[data-tool]')){
+                const id=tile.dataset.tool;
+                tile.hidden=label!=='All'&&!(categories[label]?.includes(id)??!Object.values(categories).flat().includes(id));
+            }
+        });
+        tab.setAttribute('aria-pressed',String(label==='All'));
+        filters.append(tab);
+    }
+    tools.before(filters);
+    const documentPanel=make('div','document-source');
+    const controls=make('div','document-options');
+    const workspace=$('workspace');
+    const original=[...workspace.children].slice([...workspace.children].indexOf($('drop')));
+    const place=()=>{
+        if(desktopView.matches){
+            workspace.append(documentPanel,controls);
+            for(const item of original){
+                const source=['drop','files','fileSummary','pagePicker','preview'].includes(item.id);
+                (source?documentPanel:controls).append(item);
+            }
+        }else if(documentPanel.isConnected){
+            workspace.append(...original);
+            documentPanel.remove();
+            controls.remove();
+        }
+    };
+    place();
+    desktopView.addEventListener('change',place);
     const descriptions={lock:'Protect a document with a password',unlock:'Remove known password protection',repair:'Fix damaged PDF structure',ocr:'Extract Bengali, Hindi & English text'};
     for(const b of document.querySelectorAll('.tool-grid [data-tool]')){
         const id=b.dataset.tool;
