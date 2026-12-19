@@ -1079,7 +1079,7 @@ html.pdf-page .wrap>.footer {margin-top:auto}
 dialog.creative-studio {
   margin:auto;position:fixed;inset:0;width:min(630px,94vw);max-height:87dvh;
   padding:clamp(16px,3vw,28px);border:var(--studio-edge);border-radius:26px;
-  color:var(--ink);background:var(--paper);box-shadow:0 22px 90px #1014364a;overflow:auto
+  color:var(--ink);background:var(--paper,#f6f7ff);box-shadow:0 22px 90px #1014364a;overflow:auto
 }
 .creative-studio::backdrop {background:#0b112b80}
 .creative-studio :is(form,label),.assist-row {display:grid;gap:10px;min-width:0}
@@ -1090,9 +1090,9 @@ dialog.creative-studio {
   font:inherit;color:var(--ink);background:var(--ice);border:1px solid #8f89b950
 }
 .creative-studio button {cursor:pointer}
-.creative-studio .close {width:44px}
+dialog.creative-studio button.close {width:44px;flex:none;font-size:20px}
 .creative-studio .permission {display:flex;align-items:center;font-weight:400}
-.creative-studio .start {color:white;background:var(--brand)}
+dialog.creative-studio button.start {color:white;background:var(--brand)}
 .creative-studio :disabled {opacity:.6}
 .creative-studio [hidden] {display:none!important}
 @media(min-width:600px){.assist-row {grid-template-columns:1fr 1fr}}
@@ -1104,3 +1104,43 @@ dialog.creative-studio {
   border:1px solid #9281e96b;padding:10px;border-radius:14px;font:inherit;margin:6px 0 12px
 }
 #batch-form textarea,.speech-reader textarea {resize:vertical}
+
+/* Editorial controls share the existing brand and theme tokens. */
+#extra-tools h2,.studio-shortcuts {display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+#extra-tools h2 {justify-content:space-between}
+.studio-shortcuts a,.inspect-pair,.pair-view button,.trim-seconds {
+  background:var(--ice);color:var(--ink);border:var(--studio-edge);border-radius:14px;
+  font:600 13px var(--ui-font);padding:10px 12px;min-height:42px;text-decoration:none
+}
+.studio-shortcuts a {display:inline-flex;align-items:center;box-shadow:var(--ice-shadow)}
+.studio-shortcuts a:hover,.inspect-pair:hover {border-color:var(--highlight)}
+.trim-seconds {max-width:100%;width:100%;font-variant-numeric:tabular-nums}
+#quickPage .blur-sample {background:radial-gradient(ellipse at top left,#faaac9,transparent 75%),linear-gradient(135deg,#6141de,#51e3eb)}
+.scale-info {display:none}
+.is-upscale .scale-info {display:block;grid-column:1/-1;line-height:1.5}
+#quickPhotoPreview:not(.comparing) .inspect-pair,#aiCompareStage.hidden+.inspect-pair {display:none}
+.inspect-pair {grid-column:1/-1;cursor:pointer;margin:6px auto}
+dialog.pair-view[open] {
+  position:fixed;inset:0;margin:auto;width:98vw;height:96dvh;max-width:100%;max-height:100%;
+  background:#101428;color:#fff;border:0;border-radius:20px;display:grid;grid-template-rows:minmax(0,1fr) auto;
+  padding:12px 12px max(12px,env(safe-area-inset-bottom))
+}
+.pair-view::backdrop {background:#02041bc9}
+.pair-stage {touch-action:none;cursor:ew-resize;position:relative;overflow:hidden}
+.pair-stage img {position:absolute;top:50%;left:50%;translate:-50% -50%;width:var(--magnify);height:var(--magnify);max-width:none;object-fit:contain}
+.pair-stage img+img {clip-path:inset(0 0 0 calc(50% + (var(--cut) - 50%) * var(--ratio,1)))}
+.pair-stage::after {content:'';position:absolute;left:var(--cut);top:0;bottom:0;width:2px;background:white}
+.pair-controls {display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:center;padding-top:8px}
+.pair-controls label {display:grid;gap:4px;font-size:14px;flex:1 1 110px;max-width:320px}
+.pair-controls input {min-width:0;width:100%;accent-color:#ae94ff;min-height:34px}
+.pair-view button {background:#393760;color:white;cursor:pointer}
+@media(min-width:1280px){
+  html body #aiPhotoStudio .ai-photo-layout,html body #quickPage #panel-image:not([hidden]) {
+    grid-template-columns:minmax(0,64fr) minmax(360px,36fr)!important
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .creative-studio *,.pair-view * {transition:none!important;animation:none!important}
+}
+.batch-track.indeterminate {background:repeating-linear-gradient(120deg,#9483ef4d 0 6px,#6d6dcd24 6px 12px)}
+html[data-theme=dark] dialog.creative-studio {background:#111932}

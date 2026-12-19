@@ -31,7 +31,7 @@ export function extract(task,text,question){
 let supported;
 export async function providers(){
     if(!supported)supported=fetch(api+'/providers',{cache:'no-store',signal:AbortSignal.timeout(5000)})
-        .then(r=>r.ok?r.json():{}).catch(()=>{supported=null;return {}});
+        .then(r=>r.ok?r.json():{}).catch(()=>({})).finally(()=>{supported=null;});
     return supported;
 }
 export function openAssistant(task='summary',initial=''){
@@ -68,7 +68,8 @@ export function openAssistant(task='summary',initial=''){
         source.parentNode.hidden=pick.value==='describe';
         image.parentNode.hidden=pick.value!=='describe';
         question.parentNode.hidden=pick.value!=='question';
-        language.disabled=!cloud.checked;
+        language.disabled=!ready;
+        cloud.parentElement.hidden=!ready;
         start.disabled=!!controller||(!local&&!cloud.checked);
         start.textContent=cloud.checked?'Send to Gemini':'Run on device';
         hint.textContent=(ready?'Gemini available with consent. ':'Gemini unavailable. ')+
@@ -126,5 +127,6 @@ export function openAssistant(task='summary',initial=''){
             stop.hidden=true;copy.disabled=!result.value;update();
         }
     };
+    if(!initial)source.autofocus=true;
     update();dialog.showModal();
 }

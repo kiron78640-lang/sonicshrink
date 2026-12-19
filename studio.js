@@ -461,6 +461,7 @@ function track(record,initial) {
     }
     function render(job) {
         const percent=job.state==='done'?100:Math.min(100,Math.max(0,Number(job.percent)||0));
+        meter.classList.remove('indeterminate');
         fill.style.transform='scaleX('+percent/100+')';
         const prefix=record.op?record.op.toUpperCase()+' · ':'';
         if (job.state==='done') {
@@ -527,7 +528,11 @@ function track(record,initial) {
             action.onclick=forget;
             return;
         }
-        status.textContent=prefix+(job.position?t('Queue ','অপেক্ষায় ')+job.position:t('Processing ','চলছে ')+percent+'%');
+        const queued=job.state==='queued'||job.position>0;
+        const unknown=!queued&&!percent;
+        meter.classList.toggle('indeterminate',unknown);
+        const stage=queued?t('Queue ','অপেক্ষায় ')+(job.position||''):t('Processing ','চলছে ')+(percent?percent+'%':'…');
+        status.textContent=prefix+stage+(job.elapsedMs?' · '+Math.floor(job.elapsedMs/1000)+'s':'');
         timer=setTimeout(poll,document.hidden?6000:1800);
     }
     async function poll() {
@@ -631,7 +636,7 @@ if (directory) {
             for (const tool of catalog.filter(item=>item.group===name)) {
                 const entry=button(tool.label,tool.open);
                 entry.dataset.operation=tool.id;
-                const icons={passport:'camera',signature:'adjust',scan:'pdf',jpg:'compress',voice:'record',bass:'audio',silence:'cutter',thumbnail:'image',target:'compress',rotate:'adjust',square:'crop',portrait:'resize',cutout:'cutout',srt:'text',txt:'text'};
+                const icons={enhance:'image',denoise:'noise',sharpen:'adjust',normalize:'audio',pitch:'record',ringtone:'cutter',hevc:'video',captions:'text',passport:'camera',signature:'adjust',scan:'pdf',jpg:'compress',voice:'record',bass:'audio',silence:'cutter',thumbnail:'image',target:'compress',rotate:'adjust',square:'crop',portrait:'resize',cutout:'cutout',srt:'text',txt:'text'};
                 const icon=icons[tool.id]||({Audio:'audio',Image:'image',Video:'video',AI:'spark'})[name];
                 const tile=node('span','','dir-icon');
                 tile.innerHTML='<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round"><use href="#ico-'+icon+'"></use></svg>';
@@ -653,7 +658,11 @@ if (directory) {
                     const list=node('div','','batch-grid');
                     for(const [task,label] of Object.entries(tasks)){
                         const entry=button('',()=>task==='pdf'?location.assign('/pdf-studio.html'):openAssistant(task));
-                        entry.append(node('span','✦','dir-icon'),node('strong',label));
+                        const glyph={titles:'video',captions:'text',hashtags:'spark',summary:'text',question:'help',keywords:'specs',pdf:'pdf',prompt:'wand',describe:'image',translate:'text',grammar:'adjust'}[task];
+                        const tile=node('span','','dir-icon');
+                        tile.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><use href="#ico-'+glyph+'"></use></svg>';
+                        const hint=task==='pdf'?'Read & organize':(['summary','question','keywords','hashtags'].includes(task)?'On device available':'Requires Gemini');
+                        entry.append(tile,node('strong',label),node('small',hint));
                         list.append(entry);
                     }
                     section.append(node('h2',title),list);
