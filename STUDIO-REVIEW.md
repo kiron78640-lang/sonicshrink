@@ -1,0 +1,33 @@
+# Free Studio · release review
+
+This branch is for review only. Build with Node 24, npm ci --omit=optional, npm run build and npm test. The browser suite also needs Python Playwright and Chromium. Serve only site-dist (python3 -m http.server 3000 --bind 127.0.0.1 --directory site-dist). The local API origin is loopback port 3100. With no API, batch and provider actions are unavailable. No secrets or backend code belong in this site.
+
+## Changelog and coverage
+
+|Phase|Change and validation|Boundary|
+|---|---|---|
+|01|Baseline 12 pages and 74 indexed route variants. Exercised routing, existing local audio/video exports, staged upload, retries, ZIP and PDF flows.|No access to production infrastructure.|
+|02|Separate consent for Gemini and Groq, per-request privacy copy, local fallback for supported actions. Provider calls tested with fixtures.|No account or live model verification. Keep both disabled.|
+|03|Photo, Audio, Video, Document and Creative AI sections. Batch enhancement, denoise, sharpening and existing cutout. Original-photo blur on browsers with canvas filter support.|Filters are conventional. Existing 2×/4× provider processing is separate. No verified local tiled super-resolution or 6×/8× model.|
+|04|MP4 and H.265 exports with six bounding sizes and editable SRT muxing. Real 3-frame silent UHD, rotated sample, audio sync and selectable subtitle checks.|4K is a queued export. No sustained 4K benchmark. Interactive compressor, crop presets and GIF engine keep their existing bounds.|
+|05|Precise start/end entry linked to the waveform. Ringtone, normalization and pitch exports. WAV and MP4 browser downloads and clipping/duration tests.|Pitch and ringtone are fixed presets.|
+|06|Paged PDF ordering, source excerpts with page markers, Word text reflow and browser print. Existing PDF and OCR regression suite passed.|DOCX conversion omits layout. PDF help reads up to 40 pages and 24,000 characters of the first file. Scans need OCR. No guarantee of citation accuracy.|
+|07|Small audio stays local on capable devices. Existing resumable transfers, private queues and retry safeguards extended with queue aging, load checks and honest progress states.|No field measurements of mobile data use, proxy ceilings or worst-case memory.|
+|08|Used references 01–15 for studio hierarchy, glass surfaces, color cues, media editing, compare view, qualifiers and empty states. Kept brand, home grid, non-destructive routes and previous tools. Added launch shortcuts and larger preview allocation on wide screens.|Adapted to the working editors. No new multi-track timeline. Some new labels use English.|
+|09|Private service handles usage, authenticated dashboard and shutdown. No admin credentials in the browser.|Single-process accounting, no provider balance claims.|
+|10|Explicit sharing only for new providers. Restricted worker environments, raster checks, upload ceilings, retention and cancellation tests in service.|Live TLS, CORS proxy boundary and logging policy require host verification. Existing external services remain separate.|
+|11|Cache revision v9 plus build fingerprint, public assets only, both sitemaps updated, verified metadata before JavaScript on 82 URLs. Existing packaged fonts, offline shell and lazy PDF libraries retained.|Online-only engines and heavy libraries may require an initial connection. No full CSS purge or field Core Web Vitals claim.|
+|12|Automated route and browser checks, local media outputs, passive screenshots and interactive preview. Source and service are separate.|No merge, deployment, paid API, live login or real-device sign-off.|
+
+## Test notes
+
+A Chromium width sweep ran 16 screens in light and dark at 320, 360, 390, 430, 768, 1024, 1280, 1366, 1440, 1920 and 2560 CSS px. Also checked 3840px home and captured 390×844, 768×1024 and 1440×900 screens. Tested a local summary, page matching, disabled translation without credentials, mobile transcription with a real WAV, edited TXT download, subtitle muxing and image enhancement via local HTTP. Browser request forwarding was used in the test environment. Media checks included centisecond range sync, split-view zoom, audio seek and downloads.
+
+Single local Chromium runs with external resources blocked measured home LCP 312 / 216 / 244 / 524 ms and cumulative layout shifts 0.005 / 0.017 / 0.008 / 0.003 at widths 390 / 768 / 1440 / 3840. Longest observed interaction events 80 / 96 / 112 / 280 ms. The last merits profiling on a physical 4K display. These are short lab observations, not field INP or a speed guarantee. No real iPhone, low-memory Android hardware, long-duration load, every language/format combination or paid provider was tested. Recheck those before release.
+
+## Review checklist
+
+- Open AI Studio, select Ask about pages, paste a passage prefixed with [p. 3] and a matching question. Run on device. Without a provider only extractive summary, matching passages, keywords and hashtag suggestions work. Other generative tasks explicitly show availability.
+- Open an existing transcription, edit a cue and download edits. The original job download and ZIP remain unchanged. Timestamps in fallback transcription are approximate.
+- Use Video Studio → Embed subtitles to add one SRT track to each input. Verify the result in a player that supports selectable subtitles.
+- Install only after reviewing each change and testing the matching service separately. Roll back the frontend by restoring the previous complete site-dist artifact with its own fingerprint and service worker. Never overwrite only one script in a running version.
