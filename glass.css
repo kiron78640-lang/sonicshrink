@@ -899,7 +899,6 @@ html body:not(.image-only) #aiPhotoStudio :is(.glass-gallery,.generation13) {pad
 html body:not(.image-only) #aiPhotoStudio :is(.ai-request-actions,.ss-size-line) button,
 html body #panel-image:is(.is-upscale,.is-cutout) :is(#proPhotoRun,.glass-segments button) {min-height:44px}
 @media(max-width:1023px){
-  #batch-speech {display:none}
 }
 @media(min-width:1024px){
   html body main.container,html body .topbar-inner {max-width:1160px!important;margin-inline:auto}
@@ -1097,3 +1096,11 @@ dialog.creative-studio {
 .creative-studio :disabled {opacity:.6}
 .creative-studio [hidden] {display:none!important}
 @media(min-width:600px){.assist-row {grid-template-columns:1fr 1fr}}
+#batch-form [hidden],.creative-studio [hidden] {display:none!important}
+#batch-groq {grid-column:1/-1;line-height:1.55}
+#batch-form #batch-consent {width:auto;accent-color:var(--highlight)}
+#batch-form :is(#batch-height,textarea),.speech-reader textarea,#batch-speech select {
+  display:block;box-sizing:border-box;width:100%;min-height:44px;background:var(--ice);color:var(--ink);
+  border:1px solid #9281e96b;padding:10px;border-radius:14px;font:inherit;margin:6px 0 12px
+}
+#batch-form textarea,.speech-reader textarea {resize:vertical}

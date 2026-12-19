@@ -1,5 +1,7 @@
 import {api, request, submit, chunkThreshold} from './studio-transfer.js';
 
+import {openAssistant,providers} from './creative.js';
+
 export const groups=window.ssCatalog.batches;
 
 const descriptions = {
@@ -8,6 +10,9 @@ const descriptions = {
     boost:'Increase playback volume', bass:'Bring out lower frequencies', silence:'Trim quiet sections',
     target:'Fit a video into a file limit', mute:'Save a silent video', square:'Frame a 1:1 clip',
     portrait:'Frame a vertical clip', rotate:'Turn the picture clockwise', thumbnail:'Save a frame as an image',
+    enhance:'Balance light and contrast',denoise:'Reduce image noise',sharpen:'Define edges',
+    normalize:'Balance loudness',pitch:'Raise pitch',ringtone:'Short clip with fades',
+    hevc:'Space-efficient MP4',captions:'Add an SRT track to MP4',
     srt:'Create timed captions', txt:'Turn speech into text', cutout:'Remove backgrounds in bulk'
 };
 
@@ -56,7 +61,18 @@ drawer.innerHTML = `
                     <option value="te">తెలుగు</option><option value="mr">मराठी</option><option value="es">Español</option>
                 </select>
             </label>
+            <label id="batch-groq" hidden><span><input type="checkbox" id="batch-consent"> Allow SonicShrink to send the audio in this batch (up to 10 minutes per file) to Groq for transcription. Otherwise use server Whisper. Avoid sensitive recordings.</span></label>
         </div>
+        <label hidden>Maximum resolution · preserves proportions, no enlargement
+            <select id="batch-height">
+                <option value="360">360p</option><option value="480">480p</option>
+                <option value="720">720p</option><option value="1080" selected>1080p</option>
+                <option value="1440">1440p</option><option value="2160">2160p · slow</option>
+            </select>
+        </label>
+        <label hidden>Subtitle track · paste SRT for this batch (32 KiB)
+            <textarea rows="5" id="batch-captions" maxlength="32768" placeholder="1&#10;00:00:01,000 --> 00:00:03,000&#10;Hello"></textarea>
+        </label>
         <label id="batch-targetLabel" for="batch-target"></label>
         <input id="batch-target" type="number" min="1" max="512" step="1" inputmode="numeric" placeholder="1–512">
         <label id="batch-drop">
@@ -158,6 +174,13 @@ function configure() {
     source.accept=image?'image/jpeg,image/png,image/webp,image/avif':video?'video/*':'audio/*,video/*';
     el('types').textContent=image?'JPG · PNG · WebP · AVIF':video?t('Video files','ভিডিও ফাইল'):t('Audio or video','অডিও বা ভিডিও');
     el('speech').hidden=!['txt','srt'].includes(op);
+    el('consent').disabled=uploading;
+    for(const [name,show] of [['height',['mp4','hevc','captions'].includes(op)],['captions',op==='captions']]){
+        const field=el(name);
+        field.parentElement.hidden=!show;
+        field.disabled=!show||uploading;
+        field.required=show;
+    }
     const format=el('format');
     for(const option of format.options) option.disabled=!available?.includes(option.value);
     if(available && !available.includes(format.value)) format.value=op;
@@ -222,6 +245,9 @@ async function loadTools(recheck=true) {
 function openTool(name,id) {
     if (uploading) return showJobs(false);
     group=name;
+    el('consent').checked=false;
+    el('groq').hidden=true;
+    if(['txt','srt'].includes(id))providers().then(info=>{el('groq').hidden=!info.groq;});
     drawer.dataset.operation=id;
     if (op!==id) {
         files=[];
@@ -238,6 +264,8 @@ tools.onchange=()=>choose(tools.value);
 let retry;
 drawer.addEventListener('close',()=>{
     clearTimeout(retry);
+    el('consent').checked=false;
+    el('captions').value='';
     releaseMedia();
 });
 let mediaURL;
@@ -338,9 +366,15 @@ el('pause').onclick=()=>{paused=!paused;labels();};
 form.onsubmit=async event=>{
     event.preventDefault();
     if (el('run').disabled) return;
-    const speech=!el('speech').hidden && matchMedia('(min-width:1024px)').matches;
+    const speech=!el('speech').hidden;
     const format=speech?el('format').value:op;
     const language=speech && !el('language').disabled ? el('language').value || undefined : undefined;
+    const extras={
+        consent:speech&&el('consent').checked&&!el('groq').hidden?'groq':undefined,
+        height:el('height').disabled?undefined:el('height').value,
+        captions:op==='captions'?el('captions').value:undefined
+    };
+    el('consent').checked=false;
     uploading=true;
     failed=false;
     el('notice').textContent='';
@@ -358,7 +392,7 @@ form.onsubmit=async event=>{
             };
             progress(0);
             const response=await submit(file,format,target.hidden?'':target.value,{
-                language, progress, async waitIfPaused() {
+                ...extras, language, progress, async waitIfPaused() {
                     while (paused) await new Promise(resolve=>setTimeout(resolve,250));
                 }
             });
@@ -449,17 +483,29 @@ function track(record,initial) {
                 });
                 const reader=node('details','','speech-reader');
                 const summary=node('summary',t('Read transcript','লেখা দেখুন'));
-                const content=node('pre');
-                reader.append(summary,content);
+                const content=node('textarea');
+                content.rows=8;
+                content.setAttribute('aria-label','Edit transcript and timestamps');
+                const save=button('Download edits',()=>{
+                    const a=node('a');
+                    a.download='edited.'+ext;
+                    a.href=URL.createObjectURL(new Blob([content.value],{type:'text/plain;charset=utf-8'}));
+                    a.click();
+                    setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+                });
+                const analyze=button('Summarize',()=>openAssistant('summary',content.value));
+                save.disabled=analyze.disabled=content.disabled=true;
+                reader.append(summary,content,save,analyze);
                 reader.ontoggle=async()=>{
-                    if(!reader.open||content.textContent)return;
-                    content.textContent='Loading…';
+                    if(!reader.open||content.value||!content.disabled)return;
+                    content.value='Loading…';
                     try {
                         const response=await request(link.href);
                         if(!response.ok)throw Error();
-                        content.textContent=await response.text();
+                        content.value=await response.text();
+                        save.disabled=analyze.disabled=content.disabled=false;
                     }catch{
-                        content.textContent='Preview unavailable. Try the download link.';
+                        content.value='Preview unavailable. Try the download link.';
                         reader.ontoggle=null;
                     }
                 };
@@ -467,7 +513,7 @@ function track(record,initial) {
                 action.replaceWith(actions);
             } else action.replaceWith(link);
             completed.set(id,{url:link.href,name,ext});
-            status.textContent=prefix+t('Ready','প্রস্তুত');
+            status.textContent=prefix+t('Ready','প্রস্তুত')+(job.engine?' · '+job.engine:'')+(job.elapsedMs?' · '+(job.elapsedMs/1000).toFixed(1)+'s':'');
             remember();
             if (initial) announce(name+t(' is ready',' প্রস্তুত'));
             timer=setTimeout(forget,15*60000);
@@ -488,12 +534,21 @@ function track(record,initial) {
         if (!row.isConnected) return;
         try {
             const response=await request(url,{cache:'no-store'},12000);
+            if(!row.isConnected)return;
+            if([429,503].includes(response.status)&&response.headers.has('retry-after')){
+                const after=response.headers.get('retry-after');
+                const wait=Number(after)*1000||Date.parse(after)-Date.now();
+                status.textContent='Server busy · waiting to retry';
+                timer=setTimeout(poll,Math.max(2000,wait||5000)+Math.random()*750);
+                return;
+            }
             if (response.status===404) return forget();
             if (!response.ok) throw Error();
             const job=await response.json();
             if (row.isConnected) render(job);
             failures=0;
         } catch {
+            if(!row.isConnected)return;
             status.textContent=t('Connection lost. Retrying…','সংযোগ বিচ্ছিন্ন। আবার চেষ্টা চলছে…');
             timer=setTimeout(poll,Math.min(30000,1500*2**failures++));
         }
@@ -568,9 +623,9 @@ if (directory) {
             const ai=name==='AI';
             const directoryGrid=directory.querySelector('.directory-grid');
             if(ai){
-                directoryGrid.before(node('h2','AI Image & Creativity','image-section-title'));
+                directoryGrid.before(node('h2','Photo AI','image-section-title'));
             }
-            const heading=node('h2',ai?'AI Speech & Language':name+' batch tools');
+            const heading=node('h2',ai?'Audio AI':name+' batch tools');
             heading.append(node('small','Up to 8 files'));
             const grid=node('div','','batch-grid');
             for (const tool of catalog.filter(item=>item.group===name)) {
@@ -588,6 +643,22 @@ if (directory) {
                 }else grid.append(entry);
             }
             section.append(heading,grid);
+            if(ai){
+                const categories={
+                    'Video AI':{titles:'Video titles',captions:'Social captions',hashtags:'Hashtags'},
+                    'Document AI':{summary:'Summarize',question:'Ask about pages',keywords:'Keywords',pdf:'Open PDF Studio'},
+                    'Creative AI':{prompt:'Image prompt',describe:'Describe a photo',translate:'Translate',grammar:'Grammar'}
+                };
+                for(const [title,tasks] of Object.entries(categories)){
+                    const list=node('div','','batch-grid');
+                    for(const [task,label] of Object.entries(tasks)){
+                        const entry=button('',()=>task==='pdf'?location.assign('/pdf-studio.html'):openAssistant(task));
+                        entry.append(node('span','✦','dir-icon'),node('strong',label));
+                        list.append(entry);
+                    }
+                    section.append(node('h2',title),list);
+                }
+            }
         }
     }
     let last;

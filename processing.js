@@ -62,6 +62,8 @@ const ssHybrid = (() => {
     const smallJob=files.length===1 && bytes<Math.min(limit,kind==='pdf'?6:kind==='video'?20:10)*MiB &&
       (job.seconds||0)<=(kind==='video'?90:240) && !job.complex;
     const pressure=kind==='audio' && job.seconds*.37>Math.max(180,(ram||4)*100);
+    if(kind==='audio'&&smallJob&&bytes<=3*MiB&&!weak()&&!pressure&&typeof Worker==='function')
+      return local('Small audio · processing on this device.');
     if(weak() || pressure || (phone && (!powerful || !smallJob))) {
       const upload=rate('up-'+net.key) || net.down*.38;
       const slow=net.slow || (upload>0 && bytes*8/1e6/upload>30);
