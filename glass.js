@@ -71,6 +71,14 @@ function home(){
     compress.href='/pdf-studio.html#compress';
     compress.append(icon('pdf'),make('span','','Compress PDF'));
     cutout.after(compress);
+    const shortcuts=make('nav','studio-shortcuts');
+    shortcuts.setAttribute('aria-label','Quick launches');
+    for(const [slug,label] of [['mp3-cutter','MP3 Cutter'],['video-to-gif','Video to GIF']]){
+        const link=make('a','',label);
+        link.href='/'+slug+'.html';
+        shortcuts.append(link);
+    }
+    q('h2',more).append(shortcuts);
     const reviews=q('.reviews-section');
     const links=q('.ss-seo-links');
     more.after($('faqSection'));
@@ -185,6 +193,12 @@ function prepareBackground(){
     const white=button('Pure White',()=>choose('solid','#ffffff'));
     first.prepend(make('span','checker'));
     white.prepend(make('span','white'));
+    if('filter' in CanvasRenderingContext2D.prototype){
+        mode.add(new Option('Blur','blur'));
+        const blur=button('Blur',()=>choose('blur'));
+        blur.prepend(make('span','blur-sample'));
+        rail.prepend(blur);
+    }
     rail.prepend(first,white);
     function choose(value,color){
         if(!$('proCancel').disabled)return;
@@ -205,7 +219,7 @@ function prepareBackground(){
     const more=make('details','more-backdrops');
     more.append(make('summary','','More backdrops'));
     const extraRail=make('div','bgRail14');
-    const keep=['Transparent','Pure White','Aurora','Peach','Sky','Forest'];
+    const keep=['Transparent','Pure White','Blur','Aurora','Peach','Sky'];
     for(const item of [...rail.children])if(!keep.includes(item.textContent))extraRail.append(item);
     more.append(extraRail);
     backdrop.append(more);
@@ -218,6 +232,14 @@ function prepareBackground(){
     handle.oninput=()=>preview.style.setProperty('--split',handle.value+'%');
     compare.append(handle);
     preview.append(compare);
+    const view=button('⤢  Compare & zoom',()=>inspectPair($('quickOriginalImg'),$('quickResultImg')));
+    view.className='inspect-pair';
+    preview.append(view);
+    const stage=$('aiCompareStage');
+    const inspect=button('⤢  Compare & zoom',()=>inspectPair(q('#aiWipeLayer img',stage),q('img',stage)));
+    inspect.className='inspect-pair';
+    stage.after(inspect);
+    $('quickScaleLabel').after(make('small','scale-info','6× and 8× are unavailable. No verified local super-resolution model is installed.'));
     function compareResult(){
         const ready=!$('quickResultFigure').hidden && !!$('quickOriginalImg').getAttribute('src');
         compare.hidden=!ready;
@@ -230,6 +252,58 @@ function prepareBackground(){
     new MutationObserver(compareResult).observe($('quickResultFigure'),{attributes:true,attributeFilter:['hidden']});
     compareResult();
 
+}
+
+// Work with the existing object URLs. Neither image needs another upload.
+function inspectPair(before,after){
+    if(!before?.src||!after?.src)return;
+    const sheet=make('dialog','pair-view');
+    sheet.setAttribute('aria-label','Compare images');
+    const close=button('Close',()=>sheet.close());
+    const stage=make('div','pair-stage');
+    const original=before.cloneNode(),result=after.cloneNode();
+    for(const img of [original,result])img.removeAttribute('id');
+    stage.append(original,result);
+    function control(label,key,min,max,start){
+        const field=make('label','',label);
+        const slider=make('input','');
+        slider.type='range';slider.min=min;slider.max=max;slider.value=start;
+        slider.oninput=()=>{
+            stage.style.setProperty(key,slider.value+'%');
+            if(key==='--magnify')stage.style.setProperty('--ratio',100/slider.value);
+        };
+        slider.oninput();
+        field.append(slider);
+        return field;
+    }
+    const bar=make('div','pair-controls');
+    bar.append(control('Before / After','--cut',0,100,50),control('Zoom','--magnify',100,400,100),close);
+    if(stage.requestFullscreen)bar.append(button('Full screen',async()=>{
+        try{if(document.fullscreenElement===stage)await document.exitFullscreen();
+            else await stage.requestFullscreen();}
+        catch{/* The modal already fits the viewport. */}
+    }));
+    stage.tabIndex=0;
+    stage.setAttribute('aria-label','Use left and right arrows to compare and plus or minus to zoom');
+    const [split,zoom]=bar.querySelectorAll('input');
+    stage.onkeydown=e=>{
+        const changes={ArrowLeft:[split,-5],ArrowRight:[split,5],'+':[zoom,25],'-':[zoom,-25]};
+        if(!Object.hasOwn(changes,e.key))return;
+        e.preventDefault();
+        const [control,amount]=changes[e.key];
+        control.value=Number(control.value)+amount;
+        control.oninput();
+    };
+    stage.onpointerdown=e=>{stage.setPointerCapture(e.pointerId);move(e);};
+    stage.onpointermove=e=>{if(stage.hasPointerCapture(e.pointerId))move(e);};
+    function move(e){
+        const rect=stage.getBoundingClientRect();
+        split.value=100*(e.clientX-rect.left)/rect.width;split.oninput();
+    }
+    sheet.append(stage,bar);
+    document.body.append(sheet);
+    sheet.onclose=()=>sheet.remove();
+    sheet.showModal();
 }
 
 function prepareMedia(){
@@ -311,7 +385,7 @@ function prepareMedia(){
 function segments(){
     const mounted=new WeakMap();
     function render(select){
-        if(!select.isConnected||select.multiple||['proPhotoMode','scene14','batch-tool','batch-format','batch-language','ssBgModel'].includes(select.id))return;
+        if(!select.isConnected||select.multiple||['proPhotoMode','scene14','batch-tool','batch-format','batch-language','batch-height','assist-task','ssBgModel'].includes(select.id))return;
         let group=mounted.get(select);
         if(!group){
             group=make('span','glass-segments');

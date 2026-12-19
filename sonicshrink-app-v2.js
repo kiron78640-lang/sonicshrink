@@ -1001,13 +1001,29 @@ $("universalFileInput").addEventListener("change",e=>{routeFile14(e.target.files
 
     ["audioTargetVal", "audioTargetUnit", "audioCustomKbps"].forEach((id) => $(id).addEventListener("input", updateEstimateBadge));
 
+    for(const bound of ['Start','End']){
+      const range=$('trim'+bound+'Range');
+      range.step='0.01';
+      const field=document.createElement('input');
+      field.id='trim'+bound+'Seconds';
+      field.type='number';field.min='0';field.step='0.01';field.inputMode='decimal';
+      field.setAttribute('aria-label',bound+' in seconds');
+      field.className='trim-seconds';
+      field.onchange=()=>{
+        if(field.value!==''){
+          range.value=field.value;
+          range.dispatchEvent(new Event('input',{bubbles:true}));
+        }else updateTrimLabel();
+      };
+      range.after(field);
+    }
     $("trimStartRange").addEventListener("input", () => {
-      state.trimStart = Math.min(Number($("trimStartRange").value), state.trimEnd - 0.2);
+      state.trimStart = Math.max(0,Math.min(Number($("trimStartRange").value), state.trimEnd - 0.2));
       $("trimStartRange").value = Math.max(0, state.trimStart);
       updateTrimLabel(); drawRealWaveform(); updateEstimateBadge();
     });
     $("trimEndRange").addEventListener("input", () => {
-      state.trimEnd = Math.max(Number($("trimEndRange").value), state.trimStart + 0.2);
+      state.trimEnd = Math.min(state.activeDuration,Math.max(Number($("trimEndRange").value), state.trimStart + 0.2));
       $("trimEndRange").value = Math.min(state.activeDuration, state.trimEnd);
       updateTrimLabel(); drawRealWaveform(); updateEstimateBadge();
     });
@@ -1035,6 +1051,13 @@ $("universalFileInput").addEventListener("change",e=>{routeFile14(e.target.files
     });
 
     function updateTrimLabel() {
+      for(const bound of ['Start','End']){
+        const field=$('trim'+bound+'Seconds');
+        if(field){
+          field.max=state.activeDuration;
+          field.value=state['trim'+bound].toFixed(2);
+        }
+      }
       const isFull = state.trimStart <= 0.05 && Math.abs(state.trimEnd - state.activeDuration) <= 0.1;
       $("trimDisplay").textContent = isFull ? `0:00 — ${formatTime(state.activeDuration)} (Full)` : `${formatTime(state.trimStart)} — ${formatTime(state.trimEnd)}`;
     }
@@ -3382,6 +3405,11 @@ const decodeBlob=async b=>{const u=URL.createObjectURL(b);try{const im=new Image
 window.ssComposeBackground=async (image, format, quality)=>{
  const w=image.naturalWidth||image.width,h=image.naturalHeight||image.height,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');
  try{const mode=$('ssBgMode').value;if(mode==='solid'||format==='image/jpeg'){g.fillStyle=$('ssBgColor').value;g.fillRect(0,0,w,h);}
+ if(mode==='blur'){
+   const radius=Math.max(3,Math.round(Math.min(w,h)/32)),pad=radius*3;
+   g.save();g.filter='blur('+radius+'px)';
+   g.drawImage($('quickOriginalImg'),-pad,-pad,w+2*pad,h+2*pad);g.restore();
+ }
  if(palette14[mode]){const grad=g.createLinearGradient(0,0,w,h),cs=palette14[mode];cs.forEach((c,i)=>grad.addColorStop(i/(cs.length-1),c));g.fillStyle=grad;g.fillRect(0,0,w,h)}
  if(mode==='custom'){const f=$('ssBgImageFile').files[0];if(!f)throw Error('Choose a custom background image first.');if(f.size>35*1024*1024)throw Error('Background image must be under 35 MB.');const bg=await decodeBlob(f);const k=Math.max(w/bg.naturalWidth,h/bg.naturalHeight);g.drawImage(bg,(w-bg.naturalWidth*k)/2,(h-bg.naturalHeight*k)/2,bg.naturalWidth*k,bg.naturalHeight*k);}
  g.drawImage(image,0,0,w,h);const b=await new Promise(r=>c.toBlob(r,format,quality));if(!b||b.type!==format)throw Error('Export format unavailable. Choose PNG.');return b;

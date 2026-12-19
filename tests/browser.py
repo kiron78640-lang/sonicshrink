@@ -206,9 +206,9 @@ def check_automatic(page, root):
 
 def check_batches(page, root):
     studios = {
-        "audio": "mp3 wav m4a flac ogg voice podcast boost bass silence",
-        "video": "mp4 mute square rotate thumbnail portrait target",
-        "image": "jpg png avif webp passport signature scan",
+        "audio": "mp3 wav m4a flac ogg voice podcast boost bass silence normalize pitch ringtone",
+        "video": "mp4 mute square rotate thumbnail portrait target hevc captions",
+        "image": "jpg png avif webp passport signature scan enhance denoise sharpen",
         "photo": "cutout txt srt",
     }
     requests = []
@@ -311,7 +311,7 @@ def check_batches(page, root):
     page.set_viewport_size({"width":1023,"height":844})
     page.goto(root + "?action=batch-txt")
     page.locator("#batch-form").wait_for()
-    assert not page.locator("#batch-format").is_visible()
+    assert page.locator("#batch-format").is_visible()
     page.set_viewport_size({"width":1024,"height":844})
     page.select_option("#batch-format","vtt")
     page.select_option("#batch-language","bn")
@@ -536,6 +536,18 @@ def run():
         check_guide(page, root)
         check_batches(page, root)
         check_ocr(page, root)
+        page.goto(root + "?studio=photo")
+        page.locator(".ss-batches button").filter(has_text="Ask about pages").click()
+        page.fill(".creative-studio [name=source]", "[p. 7] Indigo is a colour.")
+        page.fill(".creative-studio [name=question]", "Indigo")
+        page.click(".creative-studio .start")
+        assert page.input_value(".creative-studio [name=result]").startswith("[p. 7]")
+        page.select_option("#assist-task","translate")
+        assert page.locator(".creative-studio .start").is_disabled()
+        page.keyboard.press("Escape")
+        page.goto(root + "?action=batch-captions")
+        page.locator("#batch-captions").wait_for()
+        assert page.locator("#batch-height option").count() == 6
         page.goto(root + "audio-compressor.html")
         page.locator("#backHomeBtn").click()
         page.wait_for_url(root+"?studio=audio")

@@ -850,6 +850,81 @@
     <xhtml:link rel="alternate" hreflang="tr" href="https://weartrendora.com/?action=batch-scan&amp;lang=tr"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://weartrendora.com/?action=batch-scan"/>
   </url>
+  <url><loc>https://weartrendora.com/?action=batch-enhance</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://weartrendora.com/?action=batch-enhance&amp;lang=en"/>
+    <xhtml:link rel="alternate" hreflang="bn" href="https://weartrendora.com/?action=batch-enhance&amp;lang=bn"/>
+    <xhtml:link rel="alternate" hreflang="hi" href="https://weartrendora.com/?action=batch-enhance&amp;lang=hi"/>
+    <xhtml:link rel="alternate" hreflang="ta" href="https://weartrendora.com/?action=batch-enhance&amp;lang=ta"/>
+    <xhtml:link rel="alternate" hreflang="te" href="https://weartrendora.com/?action=batch-enhance&amp;lang=te"/>
+    <xhtml:link rel="alternate" hreflang="mr" href="https://weartrendora.com/?action=batch-enhance&amp;lang=mr"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://weartrendora.com/?action=batch-enhance&amp;lang=es"/>
+    <xhtml:link rel="alternate" hreflang="gu" href="https://weartrendora.com/?action=batch-enhance&amp;lang=gu"/>
+    <xhtml:link rel="alternate" hreflang="kn" href="https://weartrendora.com/?action=batch-enhance&amp;lang=kn"/>
+    <xhtml:link rel="alternate" hreflang="ml" href="https://weartrendora.com/?action=batch-enhance&amp;lang=ml"/>
+    <xhtml:link rel="alternate" hreflang="pa" href="https://weartrendora.com/?action=batch-enhance&amp;lang=pa"/>
+    <xhtml:link rel="alternate" hreflang="ur" href="https://weartrendora.com/?action=batch-enhance&amp;lang=ur"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://weartrendora.com/?action=batch-enhance&amp;lang=fr"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://weartrendora.com/?action=batch-enhance&amp;lang=de"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://weartrendora.com/?action=batch-enhance&amp;lang=pt"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://weartrendora.com/?action=batch-enhance&amp;lang=ar"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://weartrendora.com/?action=batch-enhance&amp;lang=ru"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://weartrendora.com/?action=batch-enhance&amp;lang=ja"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://weartrendora.com/?action=batch-enhance&amp;lang=ko"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://weartrendora.com/?action=batch-enhance&amp;lang=zh"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://weartrendora.com/?action=batch-enhance&amp;lang=id"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://weartrendora.com/?action=batch-enhance&amp;lang=tr"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://weartrendora.com/?action=batch-enhance"/>
+  </url>
+  <url><loc>https://weartrendora.com/?action=batch-denoise</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://weartrendora.com/?action=batch-denoise&amp;lang=en"/>
+    <xhtml:link rel="alternate" hreflang="bn" href="https://weartrendora.com/?action=batch-denoise&amp;lang=bn"/>
+    <xhtml:link rel="alternate" hreflang="hi" href="https://weartrendora.com/?action=batch-denoise&amp;lang=hi"/>
+    <xhtml:link rel="alternate" hreflang="ta" href="https://weartrendora.com/?action=batch-denoise&amp;lang=ta"/>
+    <xhtml:link rel="alternate" hreflang="te" href="https://weartrendora.com/?action=batch-denoise&amp;lang=te"/>
+    <xhtml:link rel="alternate" hreflang="mr" href="https://weartrendora.com/?action=batch-denoise&amp;lang=mr"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://weartrendora.com/?action=batch-denoise&amp;lang=es"/>
+    <xhtml:link rel="alternate" hreflang="gu" href="https://weartrendora.com/?action=batch-denoise&amp;lang=gu"/>
+    <xhtml:link rel="alternate" hreflang="kn" href="https://weartrendora.com/?action=batch-denoise&amp;lang=kn"/>
+    <xhtml:link rel="alternate" hreflang="ml" href="https://weartrendora.com/?action=batch-denoise&amp;lang=ml"/>
+    <xhtml:link rel="alternate" hreflang="pa" href="https://weartrendora.com/?action=batch-denoise&amp;lang=pa"/>
+    <xhtml:link rel="alternate" hreflang="ur" href="https://weartrendora.com/?action=batch-denoise&amp;lang=ur"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://weartrendora.com/?action=batch-denoise&amp;lang=fr"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://weartrendora.com/?action=batch-denoise&amp;lang=de"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://weartrendora.com/?action=batch-denoise&amp;lang=pt"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://weartrendora.com/?action=batch-denoise&amp;lang=ar"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://weartrendora.com/?action=batch-denoise&amp;lang=ru"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://weartrendora.com/?action=batch-denoise&amp;lang=ja"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://weartrendora.com/?action=batch-denoise&amp;lang=ko"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://weartrendora.com/?action=batch-denoise&amp;lang=zh"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://weartrendora.com/?action=batch-denoise&amp;lang=id"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://weartrendora.com/?action=batch-denoise&amp;lang=tr"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://weartrendora.com/?action=batch-denoise"/>
+  </url>
+  <url><loc>https://weartrendora.com/?action=batch-sharpen</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://weartrendora.com/?action=batch-sharpen&amp;lang=en"/>
+    <xhtml:link rel="alternate" hreflang="bn" href="https://weartrendora.com/?action=batch-sharpen&amp;lang=bn"/>
+    <xhtml:link rel="alternate" hreflang="hi" href="https://weartrendora.com/?action=batch-sharpen&amp;lang=hi"/>
+    <xhtml:link rel="alternate" hreflang="ta" href="https://weartrendora.com/?action=batch-sharpen&amp;lang=ta"/>
+    <xhtml:link rel="alternate" hreflang="te" href="https://weartrendora.com/?action=batch-sharpen&amp;lang=te"/>
+    <xhtml:link rel="alternate" hreflang="mr" href="https://weartrendora.com/?action=batch-sharpen&amp;lang=mr"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://weartrendora.com/?action=batch-sharpen&amp;lang=es"/>
+    <xhtml:link rel="alternate" hreflang="gu" href="https://weartrendora.com/?action=batch-sharpen&amp;lang=gu"/>
+    <xhtml:link rel="alternate" hreflang="kn" href="https://weartrendora.com/?action=batch-sharpen&amp;lang=kn"/>
+    <xhtml:link rel="alternate" hreflang="ml" href="https://weartrendora.com/?action=batch-sharpen&amp;lang=ml"/>
+    <xhtml:link rel="alternate" hreflang="pa" href="https://weartrendora.com/?action=batch-sharpen&amp;lang=pa"/>
+    <xhtml:link rel="alternate" hreflang="ur" href="https://weartrendora.com/?action=batch-sharpen&amp;lang=ur"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://weartrendora.com/?action=batch-sharpen&amp;lang=fr"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://weartrendora.com/?action=batch-sharpen&amp;lang=de"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://weartrendora.com/?action=batch-sharpen&amp;lang=pt"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://weartrendora.com/?action=batch-sharpen&amp;lang=ar"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://weartrendora.com/?action=batch-sharpen&amp;lang=ru"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://weartrendora.com/?action=batch-sharpen&amp;lang=ja"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://weartrendora.com/?action=batch-sharpen&amp;lang=ko"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://weartrendora.com/?action=batch-sharpen&amp;lang=zh"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://weartrendora.com/?action=batch-sharpen&amp;lang=id"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://weartrendora.com/?action=batch-sharpen&amp;lang=tr"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://weartrendora.com/?action=batch-sharpen"/>
+  </url>
   <url><loc>https://weartrendora.com/?action=batch-mp3</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://weartrendora.com/?action=batch-mp3&amp;lang=en"/>
     <xhtml:link rel="alternate" hreflang="bn" href="https://weartrendora.com/?action=batch-mp3&amp;lang=bn"/>
@@ -1100,6 +1175,81 @@
     <xhtml:link rel="alternate" hreflang="tr" href="https://weartrendora.com/?action=batch-silence&amp;lang=tr"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://weartrendora.com/?action=batch-silence"/>
   </url>
+  <url><loc>https://weartrendora.com/?action=batch-normalize</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://weartrendora.com/?action=batch-normalize&amp;lang=en"/>
+    <xhtml:link rel="alternate" hreflang="bn" href="https://weartrendora.com/?action=batch-normalize&amp;lang=bn"/>
+    <xhtml:link rel="alternate" hreflang="hi" href="https://weartrendora.com/?action=batch-normalize&amp;lang=hi"/>
+    <xhtml:link rel="alternate" hreflang="ta" href="https://weartrendora.com/?action=batch-normalize&amp;lang=ta"/>
+    <xhtml:link rel="alternate" hreflang="te" href="https://weartrendora.com/?action=batch-normalize&amp;lang=te"/>
+    <xhtml:link rel="alternate" hreflang="mr" href="https://weartrendora.com/?action=batch-normalize&amp;lang=mr"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://weartrendora.com/?action=batch-normalize&amp;lang=es"/>
+    <xhtml:link rel="alternate" hreflang="gu" href="https://weartrendora.com/?action=batch-normalize&amp;lang=gu"/>
+    <xhtml:link rel="alternate" hreflang="kn" href="https://weartrendora.com/?action=batch-normalize&amp;lang=kn"/>
+    <xhtml:link rel="alternate" hreflang="ml" href="https://weartrendora.com/?action=batch-normalize&amp;lang=ml"/>
+    <xhtml:link rel="alternate" hreflang="pa" href="https://weartrendora.com/?action=batch-normalize&amp;lang=pa"/>
+    <xhtml:link rel="alternate" hreflang="ur" href="https://weartrendora.com/?action=batch-normalize&amp;lang=ur"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://weartrendora.com/?action=batch-normalize&amp;lang=fr"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://weartrendora.com/?action=batch-normalize&amp;lang=de"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://weartrendora.com/?action=batch-normalize&amp;lang=pt"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://weartrendora.com/?action=batch-normalize&amp;lang=ar"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://weartrendora.com/?action=batch-normalize&amp;lang=ru"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://weartrendora.com/?action=batch-normalize&amp;lang=ja"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://weartrendora.com/?action=batch-normalize&amp;lang=ko"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://weartrendora.com/?action=batch-normalize&amp;lang=zh"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://weartrendora.com/?action=batch-normalize&amp;lang=id"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://weartrendora.com/?action=batch-normalize&amp;lang=tr"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://weartrendora.com/?action=batch-normalize"/>
+  </url>
+  <url><loc>https://weartrendora.com/?action=batch-pitch</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://weartrendora.com/?action=batch-pitch&amp;lang=en"/>
+    <xhtml:link rel="alternate" hreflang="bn" href="https://weartrendora.com/?action=batch-pitch&amp;lang=bn"/>
+    <xhtml:link rel="alternate" hreflang="hi" href="https://weartrendora.com/?action=batch-pitch&amp;lang=hi"/>
+    <xhtml:link rel="alternate" hreflang="ta" href="https://weartrendora.com/?action=batch-pitch&amp;lang=ta"/>
+    <xhtml:link rel="alternate" hreflang="te" href="https://weartrendora.com/?action=batch-pitch&amp;lang=te"/>
+    <xhtml:link rel="alternate" hreflang="mr" href="https://weartrendora.com/?action=batch-pitch&amp;lang=mr"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://weartrendora.com/?action=batch-pitch&amp;lang=es"/>
+    <xhtml:link rel="alternate" hreflang="gu" href="https://weartrendora.com/?action=batch-pitch&amp;lang=gu"/>
+    <xhtml:link rel="alternate" hreflang="kn" href="https://weartrendora.com/?action=batch-pitch&amp;lang=kn"/>
+    <xhtml:link rel="alternate" hreflang="ml" href="https://weartrendora.com/?action=batch-pitch&amp;lang=ml"/>
+    <xhtml:link rel="alternate" hreflang="pa" href="https://weartrendora.com/?action=batch-pitch&amp;lang=pa"/>
+    <xhtml:link rel="alternate" hreflang="ur" href="https://weartrendora.com/?action=batch-pitch&amp;lang=ur"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://weartrendora.com/?action=batch-pitch&amp;lang=fr"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://weartrendora.com/?action=batch-pitch&amp;lang=de"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://weartrendora.com/?action=batch-pitch&amp;lang=pt"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://weartrendora.com/?action=batch-pitch&amp;lang=ar"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://weartrendora.com/?action=batch-pitch&amp;lang=ru"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://weartrendora.com/?action=batch-pitch&amp;lang=ja"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://weartrendora.com/?action=batch-pitch&amp;lang=ko"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://weartrendora.com/?action=batch-pitch&amp;lang=zh"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://weartrendora.com/?action=batch-pitch&amp;lang=id"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://weartrendora.com/?action=batch-pitch&amp;lang=tr"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://weartrendora.com/?action=batch-pitch"/>
+  </url>
+  <url><loc>https://weartrendora.com/?action=batch-ringtone</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://weartrendora.com/?action=batch-ringtone&amp;lang=en"/>
+    <xhtml:link rel="alternate" hreflang="bn" href="https://weartrendora.com/?action=batch-ringtone&amp;lang=bn"/>
+    <xhtml:link rel="alternate" hreflang="hi" href="https://weartrendora.com/?action=batch-ringtone&amp;lang=hi"/>
+    <xhtml:link rel="alternate" hreflang="ta" href="https://weartrendora.com/?action=batch-ringtone&amp;lang=ta"/>
+    <xhtml:link rel="alternate" hreflang="te" href="https://weartrendora.com/?action=batch-ringtone&amp;lang=te"/>
+    <xhtml:link rel="alternate" hreflang="mr" href="https://weartrendora.com/?action=batch-ringtone&amp;lang=mr"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://weartrendora.com/?action=batch-ringtone&amp;lang=es"/>
+    <xhtml:link rel="alternate" hreflang="gu" href="https://weartrendora.com/?action=batch-ringtone&amp;lang=gu"/>
+    <xhtml:link rel="alternate" hreflang="kn" href="https://weartrendora.com/?action=batch-ringtone&amp;lang=kn"/>
+    <xhtml:link rel="alternate" hreflang="ml" href="https://weartrendora.com/?action=batch-ringtone&amp;lang=ml"/>
+    <xhtml:link rel="alternate" hreflang="pa" href="https://weartrendora.com/?action=batch-ringtone&amp;lang=pa"/>
+    <xhtml:link rel="alternate" hreflang="ur" href="https://weartrendora.com/?action=batch-ringtone&amp;lang=ur"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://weartrendora.com/?action=batch-ringtone&amp;lang=fr"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://weartrendora.com/?action=batch-ringtone&amp;lang=de"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://weartrendora.com/?action=batch-ringtone&amp;lang=pt"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://weartrendora.com/?action=batch-ringtone&amp;lang=ar"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://weartrendora.com/?action=batch-ringtone&amp;lang=ru"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://weartrendora.com/?action=batch-ringtone&amp;lang=ja"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://weartrendora.com/?action=batch-ringtone&amp;lang=ko"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://weartrendora.com/?action=batch-ringtone&amp;lang=zh"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://weartrendora.com/?action=batch-ringtone&amp;lang=id"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://weartrendora.com/?action=batch-ringtone&amp;lang=tr"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://weartrendora.com/?action=batch-ringtone"/>
+  </url>
   <url><loc>https://weartrendora.com/?action=batch-mp4</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://weartrendora.com/?action=batch-mp4&amp;lang=en"/>
     <xhtml:link rel="alternate" hreflang="bn" href="https://weartrendora.com/?action=batch-mp4&amp;lang=bn"/>
@@ -1274,6 +1424,56 @@
     <xhtml:link rel="alternate" hreflang="id" href="https://weartrendora.com/?action=batch-thumbnail&amp;lang=id"/>
     <xhtml:link rel="alternate" hreflang="tr" href="https://weartrendora.com/?action=batch-thumbnail&amp;lang=tr"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://weartrendora.com/?action=batch-thumbnail"/>
+  </url>
+  <url><loc>https://weartrendora.com/?action=batch-hevc</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://weartrendora.com/?action=batch-hevc&amp;lang=en"/>
+    <xhtml:link rel="alternate" hreflang="bn" href="https://weartrendora.com/?action=batch-hevc&amp;lang=bn"/>
+    <xhtml:link rel="alternate" hreflang="hi" href="https://weartrendora.com/?action=batch-hevc&amp;lang=hi"/>
+    <xhtml:link rel="alternate" hreflang="ta" href="https://weartrendora.com/?action=batch-hevc&amp;lang=ta"/>
+    <xhtml:link rel="alternate" hreflang="te" href="https://weartrendora.com/?action=batch-hevc&amp;lang=te"/>
+    <xhtml:link rel="alternate" hreflang="mr" href="https://weartrendora.com/?action=batch-hevc&amp;lang=mr"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://weartrendora.com/?action=batch-hevc&amp;lang=es"/>
+    <xhtml:link rel="alternate" hreflang="gu" href="https://weartrendora.com/?action=batch-hevc&amp;lang=gu"/>
+    <xhtml:link rel="alternate" hreflang="kn" href="https://weartrendora.com/?action=batch-hevc&amp;lang=kn"/>
+    <xhtml:link rel="alternate" hreflang="ml" href="https://weartrendora.com/?action=batch-hevc&amp;lang=ml"/>
+    <xhtml:link rel="alternate" hreflang="pa" href="https://weartrendora.com/?action=batch-hevc&amp;lang=pa"/>
+    <xhtml:link rel="alternate" hreflang="ur" href="https://weartrendora.com/?action=batch-hevc&amp;lang=ur"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://weartrendora.com/?action=batch-hevc&amp;lang=fr"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://weartrendora.com/?action=batch-hevc&amp;lang=de"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://weartrendora.com/?action=batch-hevc&amp;lang=pt"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://weartrendora.com/?action=batch-hevc&amp;lang=ar"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://weartrendora.com/?action=batch-hevc&amp;lang=ru"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://weartrendora.com/?action=batch-hevc&amp;lang=ja"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://weartrendora.com/?action=batch-hevc&amp;lang=ko"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://weartrendora.com/?action=batch-hevc&amp;lang=zh"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://weartrendora.com/?action=batch-hevc&amp;lang=id"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://weartrendora.com/?action=batch-hevc&amp;lang=tr"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://weartrendora.com/?action=batch-hevc"/>
+  </url>
+  <url><loc>https://weartrendora.com/?action=batch-captions</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://weartrendora.com/?action=batch-captions&amp;lang=en"/>
+    <xhtml:link rel="alternate" hreflang="bn" href="https://weartrendora.com/?action=batch-captions&amp;lang=bn"/>
+    <xhtml:link rel="alternate" hreflang="hi" href="https://weartrendora.com/?action=batch-captions&amp;lang=hi"/>
+    <xhtml:link rel="alternate" hreflang="ta" href="https://weartrendora.com/?action=batch-captions&amp;lang=ta"/>
+    <xhtml:link rel="alternate" hreflang="te" href="https://weartrendora.com/?action=batch-captions&amp;lang=te"/>
+    <xhtml:link rel="alternate" hreflang="mr" href="https://weartrendora.com/?action=batch-captions&amp;lang=mr"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://weartrendora.com/?action=batch-captions&amp;lang=es"/>
+    <xhtml:link rel="alternate" hreflang="gu" href="https://weartrendora.com/?action=batch-captions&amp;lang=gu"/>
+    <xhtml:link rel="alternate" hreflang="kn" href="https://weartrendora.com/?action=batch-captions&amp;lang=kn"/>
+    <xhtml:link rel="alternate" hreflang="ml" href="https://weartrendora.com/?action=batch-captions&amp;lang=ml"/>
+    <xhtml:link rel="alternate" hreflang="pa" href="https://weartrendora.com/?action=batch-captions&amp;lang=pa"/>
+    <xhtml:link rel="alternate" hreflang="ur" href="https://weartrendora.com/?action=batch-captions&amp;lang=ur"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://weartrendora.com/?action=batch-captions&amp;lang=fr"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://weartrendora.com/?action=batch-captions&amp;lang=de"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://weartrendora.com/?action=batch-captions&amp;lang=pt"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://weartrendora.com/?action=batch-captions&amp;lang=ar"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://weartrendora.com/?action=batch-captions&amp;lang=ru"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://weartrendora.com/?action=batch-captions&amp;lang=ja"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://weartrendora.com/?action=batch-captions&amp;lang=ko"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://weartrendora.com/?action=batch-captions&amp;lang=zh"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://weartrendora.com/?action=batch-captions&amp;lang=id"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://weartrendora.com/?action=batch-captions&amp;lang=tr"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://weartrendora.com/?action=batch-captions"/>
   </url>
   <url><loc>https://weartrendora.com/?action=batch-srt</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://weartrendora.com/?action=batch-srt&amp;lang=en"/>

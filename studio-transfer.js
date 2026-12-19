@@ -8,12 +8,12 @@ export async function request(url, options={}, timeout=90000) {
     finally { clearTimeout(timer); }
 }
 
-export async function submit(file,op,target,{progress,waitIfPaused,language}) {
+export async function submit(file,op,target,{progress,waitIfPaused,language,consent,height,captions}) {
     if (file.size < chunkThreshold) {
         const form = new FormData();
         form.append('file',file);
         form.append('op',op);
-        if (language) form.append('language',language);
+        for(const [key,value] of Object.entries({language,consent,height,captions}))if(value)form.append(key,value);
         if (target) form.append('target',target);
         return request(api+'/jobs',{method:'POST',body:form});
     }
@@ -78,7 +78,7 @@ export async function submit(file,op,target,{progress,waitIfPaused,language}) {
         }
         progress((offset+chunk.size)/file.size);
     }
-    const response=await request(api+'/jobs',{method:'POST',headers:{...headers,...json},body:JSON.stringify({op,target,language})});
+    const response=await request(api+'/jobs',{method:'POST',headers:{...headers,...json},body:JSON.stringify({op,target,language,consent,height,captions})});
     if (response.ok) sessionStorage.removeItem(storageKey);
     return response;
 }

@@ -1,3 +1,4 @@
+import {openAssistant} from './creative.js';
 import {mountGlass,syncMetadata} from './glass.js';
 import {groups as batches} from './studio.js';
 
@@ -292,7 +293,8 @@ function reply(value){
         const keys=extra.split(split);
         const score=tokens.reduce((n,w)=>n+(terms.includes(w)?10:keys.includes(w)?6:
             w.length>=3&&terms.some(t=>t.startsWith(w))?4:w.length>=3&&extra.includes(w)?2:0),0);
-        return {...item,score};
+        const exact=[item.label,translate(item.label)].some(name=>name.toLowerCase().normalize('NFC')===q.trim());
+        return {...item,score:score+(exact?20:0)};
     }).sort((a,b)=>b.score-a.score);
     const followUp=previous && /^(how|what about|its|and|limit|size|কিভাবে|কীভাবে|সীমা|कैसे|cómo|எப்படி|ఎలా|कसे)/i.test(q);
     if (!ranked[0].score && followUp)ranked.unshift(previous);
@@ -394,6 +396,7 @@ if(scene){
     update();
 }
 
+window.ssAssist=openAssistant;
 mountGlass(pill,openChat);
 syncMetadata();
 if(lang!=='en')translateControls();
