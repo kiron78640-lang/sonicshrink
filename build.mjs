@@ -90,7 +90,8 @@ for(const [id,uri] of Object.entries(previews)){
     if(!/^[a-f0-9]+$/.test(id)||!uri.startsWith('data:image/webp;base64,'))throw Error('Invalid style asset');
     writeFileSync(stage+'/styles/'+id+'.webp',Buffer.from(uri.split(',')[1],'base64'));
 }
-const sharedCSS=read('studio.css')+'\n'+read('glass.css');
+copy('home-art');
+const sharedCSS=read('studio.css')+'\n'+read('glass.css')+'\n'+read('homepage.css');
 for (const slug of pages) {
     const file = slug || 'index.html';
     // Keep the original cascade, but load one cacheable stylesheet before fonts.
@@ -184,7 +185,7 @@ for (const file of readdirSync(stage,{recursive:true,withFileTypes:true})) {
         const additions = '<link rel="manifest" href="/manifest.json"><script src="/register.js" defer></script>';
         writeFileSync(full,read(full).replace('</head>',additions+'</head>'));
     }
-    if (url.endsWith('.css') || url.endsWith('.woff2')) shell.push(url);
+    if (url.startsWith('/home-art/') || url.endsWith('.css') || url.endsWith('.woff2')) shell.push(url);
     hash.update(url).update(readFileSync(full));
     paths.push(url);
 }

@@ -131,6 +131,7 @@ const selector=[
     '.media-setup small,.batch-grid small,.field>span,#routeUpload small,.quick-filebox small',
     '#batch-edit,#batch-history,.ss-drawer label.field,.ss-drawer .batch-primary,#pdfCloudLimit',
     '#consentText,#cloudOptions label,#workspace #previewBtn,#workspace #cancel,#aiPhotoStudio label',
+    '.launch-label,#launch-tools h2,.launch-heading h2,.launch-menu strong',
     '.reply-bubble,.ss-wallet-title,.ss-wallet-state,.studio-metrics-grid .metric-tile-label'
 ].join(',');
 // Use installed, on-device translation models for longer English explanations.

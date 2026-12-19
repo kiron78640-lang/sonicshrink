@@ -81,7 +81,7 @@ window.__ensureJSZip=function(){if(typeof window.JSZip!=='undefined')return Prom
         .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     }
 
-    const savedTheme = localStorage.getItem("ss_theme") || "light";
+    const savedTheme = localStorage.getItem("ss_theme") || (location.pathname==='/' && !location.search?'dark':'light');
     document.documentElement.setAttribute("data-theme", savedTheme);
 
 

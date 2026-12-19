@@ -1,3 +1,4 @@
+import {mountHome} from './homepage.js';
 // Presentation adapters for the existing editors. The underlying controls
 // remain the source of truth for validation, engine selection and exports.
 const $=id=>document.getElementById(id);
@@ -538,6 +539,7 @@ export function mountGlass(pill,openChat){
     if(isPDF)pdf();
     else{
         home();
+        mountHome();
         preparePhoto();
         prepareBackground();
         prepareMedia();
@@ -551,7 +553,7 @@ export function mountGlass(pill,openChat){
             return;
         }
         const r=document.body.dataset.route;
-        let parent=q('.premium-heading');
+        let parent=$('launch-search');
         if(r?.startsWith('directory-'))parent=$('studioDirectory');
         else if(r==='photo')parent=q('#aiPhotoStudio .card-header');
         else if(r==='tool')parent=q('.quick-page-head');
