@@ -1,3 +1,4 @@
+import {openAssistant} from './creative.js';
 import {mountGlass,syncMetadata} from './glass.js';
 import {groups as batches} from './studio.js';
 
@@ -394,6 +395,7 @@ if(scene){
     update();
 }
 
+window.ssAssist=openAssistant;
 mountGlass(pill,openChat);
 syncMetadata();
 if(lang!=='en')translateControls();

@@ -311,7 +311,7 @@ function prepareMedia(){
 function segments(){
     const mounted=new WeakMap();
     function render(select){
-        if(!select.isConnected||select.multiple||['proPhotoMode','scene14','batch-tool','batch-format','batch-language','ssBgModel'].includes(select.id))return;
+        if(!select.isConnected||select.multiple||['proPhotoMode','scene14','batch-tool','batch-format','batch-language','assist-task','ssBgModel'].includes(select.id))return;
         let group=mounted.get(select);
         if(!group){
             group=make('span','glass-segments');

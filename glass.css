@@ -1075,3 +1075,25 @@ html.pdf-page .wrap>.footer {margin-top:auto}
   #batch-form:has(#batch-speech:not([hidden])) #batch-drop {grid-area:1/1/5/2}
   #batch-form:has(#batch-speech:not([hidden])) #batch-files {grid-area:5/1/9/2}
 }
+
+/* Focused, consent-first AI and document sheets */
+dialog.creative-studio {
+  margin:auto;position:fixed;inset:0;width:min(630px,94vw);max-height:87dvh;
+  padding:clamp(16px,3vw,28px);border:var(--studio-edge);border-radius:26px;
+  color:var(--ink);background:var(--paper);box-shadow:0 22px 90px #1014364a;overflow:auto
+}
+.creative-studio::backdrop {background:#0b112b80}
+.creative-studio :is(form,label),.assist-row {display:grid;gap:10px;min-width:0}
+.creative-studio header {display:flex;align-items:center;justify-content:space-between;font-size:20px}
+.creative-studio label {font-size:14px;font-weight:600}
+.creative-studio :is(input:not([type=checkbox]),textarea,select,button) {
+  width:100%;min-width:0;min-height:44px;border-radius:14px;padding:10px;
+  font:inherit;color:var(--ink);background:var(--ice);border:1px solid #8f89b950
+}
+.creative-studio button {cursor:pointer}
+.creative-studio .close {width:44px}
+.creative-studio .permission {display:flex;align-items:center;font-weight:400}
+.creative-studio .start {color:white;background:var(--brand)}
+.creative-studio :disabled {opacity:.6}
+.creative-studio [hidden] {display:none!important}
+@media(min-width:600px){.assist-row {grid-template-columns:1fr 1fr}}
