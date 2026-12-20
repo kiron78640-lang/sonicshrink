@@ -1,0 +1,38 @@
+export function zoom(){
+    const panel=document.querySelector('#panel-image');
+    if(!panel)return;
+    const box=document.createElement('section');
+    const low=navigator.deviceMemory<=2;
+    box.className='local-zoom';
+    box.innerHTML='<strong>On-device AI · 2×</strong><small>Private PNG export · No daily credits · Up to '+(low?'0.26':'1.04')+' MP, 2048 px per side</small><input aria-label="Local upscale image" type="file" accept="image/jpeg,image/png,image/webp"><button type="button">Upscale on device</button><span role="status"></span><a hidden download="sonic-2x.png">Download PNG</a>';
+    panel.prepend(box);
+    const input=box.querySelector('input'),run=box.querySelector('button'),status=box.querySelector('span'),link=box.querySelector('a');
+    let worker,url;
+    function stop(){
+        worker?.terminate();worker=null;run.textContent='Upscale on device';input.disabled=false;
+    }
+    function reset(){
+        stop();status.textContent='';link.hidden=true;
+        if(url)URL.revokeObjectURL(url);url=null;
+    }
+    input.onchange=reset;
+    run.onclick=()=>{
+        if(worker){reset();status.textContent='Cancelled';return}
+        reset();
+        const file=input.files[0];
+        if(!file||file.size>8388608){status.textContent='Choose a photo under 8 MiB.';return}
+        worker=new Worker('/super-resolution.js');
+        status.textContent='Loading local AI…';run.textContent='Cancel';input.disabled=true;
+        worker.onerror=()=>{stop();status.textContent='Local worker unavailable.'};
+        worker.onmessage=({data})=>{
+            if(data.progress!=null){status.textContent=data.progress+'%';return}
+            stop();
+            if(data.error){status.textContent=data.error;return}
+            url=URL.createObjectURL(data.blob);link.href=url;link.hidden=false;
+            status.textContent=data.width+' × '+data.height;
+        };
+        worker.postMessage({file,low});
+    };
+    new MutationObserver(()=>{if(!box.offsetHeight)reset()}).observe(panel,{attributes:true,attributeFilter:['class','hidden']});
+    window.addEventListener('pagehide',reset);
+}

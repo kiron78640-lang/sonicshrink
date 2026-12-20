@@ -30,17 +30,22 @@ export function conversation({sheet,composer,messages,button,bubble,reply,input,
     const stop=button('Stop',()=>current?.abort());stop.hidden=true;
     const again=button('Retry',()=>{if(last&&!current)ask(last,true)});again.hidden=true;
     const newChat=button('New chat',()=>{
-        current?.abort();dialogId++;last='';turns=[];reset();messages.replaceChildren();again.hidden=true;
+        prompts.hidden=false;current?.abort();dialogId++;last='';turns=[];reset();messages.replaceChildren();again.hidden=true;
         input.value='';sessionStorage.removeItem('ss-chat-v1');input.focus();
     });
     const attach=button('Files',()=>{
         const row=bubble('Choose a workspace. Review each file before sending.');
-        for(const [name,action] of [['Photo',()=>openAssistant('describe')],['PDF',()=>location.assign('/pdf-studio.html')],['Audio',()=>location.assign('/?action=batch-txt')]]){
+        for(const [name,action] of [['Photo',()=>openAssistant('describe')],['PDF',()=>openAssistant('question')],['Write',()=>openAssistant('captions')],['Audio',()=>location.assign('/?action=batch-txt')]]){
             row.append(button(name,()=>{sheet.close();action()}));
         }
         messages.scrollTop=messages.scrollHeight;
     });
-    tools.append(mode,attach,newChat,again,stop);composer.before(tools);
+    const prompts=document.createElement('div');
+    prompts.className='chat-controls suggested';
+    for(const [name,task] of [['Ask a PDF','question'],['Describe photo','describe'],['Write captions','captions']]){
+        prompts.append(button(name,()=>{sheet.close();openAssistant(task)}));
+    }
+    tools.append(mode,attach,newChat,again,stop);composer.before(prompts,tools);
     function copy(row,text){
         const b=button('Copy',async()=>{
             try{await navigator.clipboard.writeText(text);b.textContent='Copied'}catch{b.textContent='Select text to copy'}
@@ -59,6 +64,7 @@ export function conversation({sheet,composer,messages,button,bubble,reply,input,
     }catch{}
     async function ask(value,regenerate=false){
         if(!value||current)return;
+        prompts.hidden=true;
         const id=dialogId;
         if(!regenerate)bubble(value,true);
         last=value;again.hidden=false;

@@ -1,3 +1,4 @@
+import {spatial} from './spatial.js';
 // Local preferences contain only public tool IDs and named setting values.
 const el=(tag,txt='',cls='')=>Object.assign(document.createElement(tag),{textContent:txt,className:cls});
 function btn(txt,fn){const b=el('button',txt);b.type='button';b.onclick=fn;return b}
@@ -80,14 +81,46 @@ export function workspace(catalog,chat){
         if((new URLSearchParams(location.search).get('studio')===key)||path==='/'+(window.ssCatalog.studioRoutes[key]||key+'-studio.html'))a.setAttribute('aria-current','page');
         rail.append(a);
     });
+    const contextual=el('section','','contextual-tools');
+    rail.append(contextual);
+    function refresh(){
+        const {groups,studioRoutes}=window.ssCatalog;
+        const route=document.body.dataset.route||'';
+        const current=Object.keys(studioRoutes).find(id=>location.pathname.endsWith('/'+studioRoutes[id]));
+        const key=route.startsWith('directory-')?route.slice(10):
+            ['audio','video','image','photo'].find(k=>groups[k].includes(current||route))||
+            (['background','product14','erase14'].includes(current||new URLSearchParams(location.search).get('action'))?'photo':document.body.dataset.tone);
+        const pdf=document.documentElement.classList.contains('pdf-page');
+        const entries=pdf?catalog.filter(t=>t.id.startsWith('pdf-')).slice(0,6):
+            (groups[key]||[]).map(id=>catalog.find(t=>t.id===id)).filter(Boolean);
+        contextual.replaceChildren();
+        if(route==='home'||!entries.length)return;
+        contextual.append(el('small','TOOLBOX'));
+        for(const tool of entries){
+            const b=btn(tool.label,()=>tool.open());
+            if(current===tool.id)b.setAttribute('aria-current','page');
+            contextual.append(b);
+        }
+    }
+    new MutationObserver(refresh).observe(document.body,{attributes:true,attributeFilter:['data-route','data-tone']});
+    refresh();
+    if(document.fullscreenEnabled){
+        const full=btn('Full screen',async()=>{
+            try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}
+            catch{full.textContent='Full screen unavailable'}
+        });
+        document.addEventListener('fullscreenchange',()=>full.textContent=document.fullscreenElement?'Exit full screen':'Full screen');
+        rail.append(full);
+    }
     const focus=btn('Expand canvas',()=>{
         const full=document.body.classList.toggle('wide-editor');
         focus.textContent=full?'Show sidebar':'Expand canvas';
     });
     rail.append(el('small','SESSION'),btn('My jobs',()=>document.querySelector('.ss-jobs')?.click()),btn('✦ Shrinky',chat),focus);
     const mobile=btn('☆ My studio',library);mobile.className='hub-mobile';
-    (document.querySelector('#extra-tools')||document.querySelector('footer')||document.body).prepend(mobile);
+    if(!document.querySelector('#dropZone'))(document.querySelector('#extra-tools')||document.querySelector('footer')||document.body).prepend(mobile);
     document.body.append(rail,hub);
+    spatial(library,utilities);
     document.addEventListener('keydown',e=>{
         if(e.ctrlKey||e.metaKey){
             if(e.key.toLowerCase()==='k'&&!document.querySelector('dialog[open]')){

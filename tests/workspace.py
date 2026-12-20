@@ -9,7 +9,7 @@ with sync_playwright() as pw:
         p.goto('http://localhost:3000/')
         p.wait_for_selector('meta[name=sonic-preview]', state='attached')
         p.locator('#themeToggleBtn').click()
-        p.locator('.hub-mobile' if width<1024 else '.studio-rail button').first.click()
+        p.locator('.launch-strip .hub-mobile' if width<1024 else '.studio-rail button').first.click()
         hub = p.locator('.personal-hub')
         star = hub.locator('[aria-pressed][aria-label^=Favorite]').first
         star.click()

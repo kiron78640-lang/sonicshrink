@@ -1,7 +1,7 @@
 // Keep private material in this dialog until a separate, explicit cloud action.
 import {api} from './studio-transfer.js';
 const tasks={
-    summary:'Summarize',question:'Ask about pages',keywords:'Keywords',hashtags:'Hashtags',
+    summary:'Summarize',classify:'Classify document',correct:'Correct OCR',subtitles:'Translate subtitles',question:'Ask about pages',keywords:'Keywords',hashtags:'Hashtags',
     translate:'Translate',grammar:'Grammar',captions:'Social captions',titles:'Titles',
     prompt:'Image prompt',describe:'Describe an image'
 };
@@ -60,17 +60,45 @@ export function openAssistant(task='summary',initial=''){
     const start=form.querySelector('.start'),copy=form.querySelector('.copy'),stop=form.querySelector('.stop');
     const status=form.querySelector('[role=status]'),hint=form.querySelector('.hint');
     for(const [value,label] of Object.entries(tasks))pick.add(new Option(label,value));
+    const pdf=document.createElement('input');
+    pdf.type='file';pdf.accept='application/pdf';pdf.setAttribute('aria-label','Read PDF locally');
+    const label=document.createElement('label');
+    label.append('Read PDF locally · first 20 pages, 24,000 characters',pdf);
+    source.parentElement.before(label);
+    pdf.onchange=async()=>{
+        const file=pdf.files[0];
+        if(!file||file.size>12*1024**2){status.textContent='Select a PDF under 12 MiB.';return}
+        let job;
+        pdf.disabled=start.disabled=true;
+        source.value='';cloud.checked=false;
+        try{
+            const base='/vendor/pdfjs-dist@4.10.38/legacy/build/';
+            const lib=await import(base+'pdf.min.mjs');
+            lib.GlobalWorkerOptions.workerSrc=base+'pdf.worker.min.mjs';
+            job=lib.getDocument({data:await file.arrayBuffer(),isEvalSupported:false,enableXfa:false});
+            const doc=await job.promise;let text='';
+            for(let i=1;dialog.open&&i<=Math.min(doc.numPages,20)&&text.length<24000;i++){
+                const page=await doc.getPage(i);
+                const line=(await page.getTextContent()).items.map(o=>o.str).join(' ').trim();
+                if(line)text+='[p. '+i+'] '+line+'\n';
+                page.cleanup();
+            }
+            source.value=text.slice(0,24000);
+            status.textContent=text?'Review extracted text before sharing.':'No readable text. Use Smart OCR for scans.';
+        }catch{status.textContent='Cannot read this PDF. Check encryption and format.'}
+        finally{await job?.destroy();pdf.disabled=start.disabled=false;update()}
+    };
     pick.value=task;
     source.value=initial.slice(0,24000);
     let controller,ready=false;
     const update=()=>{
         const local=localTasks.includes(pick.value);
-        source.parentNode.hidden=pick.value==='describe';
+        label.hidden=source.parentNode.hidden=pick.value==='describe';
         image.parentNode.hidden=pick.value!=='describe';
         question.parentNode.hidden=pick.value!=='question';
         language.disabled=!ready;
         cloud.parentElement.hidden=!ready;
-        start.disabled=!!controller||(!local&&!cloud.checked);
+        start.disabled=pdf.disabled||!!controller||(!local&&!cloud.checked);
         start.textContent=cloud.checked?'Send to Gemini':'Run on device';
         hint.textContent=(ready?'Gemini available with consent. ':'Gemini unavailable. ')+
             (local?'On device uses matching passages and word frequency, in the original language.':'This task requires Gemini.');
@@ -97,7 +125,7 @@ export function openAssistant(task='summary',initial=''){
         const payload={task,text,question:task==='question'?question.value:'',language:language.value};
         const remote=cloud.checked&&ready;
         controller=new AbortController();
-        for(const el of [pick,cloud,source,image,language,question])el.disabled=true;
+        for(const el of [pick,cloud,source,image,language,question,pdf])el.disabled=true;
         result.value='';copy.disabled=start.disabled=true;stop.hidden=false;
         status.textContent=remote?'Waiting for Gemini…':'Extracting…';
         const local=()=>{
@@ -122,7 +150,7 @@ export function openAssistant(task='summary',initial=''){
             else if(localTasks.includes(task))local();
             else status.textContent='Provider unavailable. No local model for this task.';
         }finally{
-            for(const el of [pick,source,image,language,question])el.disabled=false;
+            for(const el of [pick,source,image,language,question,pdf])el.disabled=false;
             cloud.checked=false;cloud.disabled=!ready;controller=null;
             stop.hidden=true;copy.disabled=!result.value;update();
         }

@@ -90,7 +90,7 @@ for(const [id,uri] of Object.entries(previews)){
     if(!/^[a-f0-9]+$/.test(id)||!uri.startsWith('data:image/webp;base64,'))throw Error('Invalid style asset');
     writeFileSync(stage+'/styles/'+id+'.webp',Buffer.from(uri.split(',')[1],'base64'));
 }
-const sharedCSS=read('studio.css')+'\n'+read('glass.css');
+const sharedCSS=read('studio.css')+'\n'+read('glass.css')+'\n'+read('spatial.css');
 for (const slug of pages) {
     const file = slug || 'index.html';
     // Keep the original cascade, but load one cacheable stylesheet before fonts.
@@ -173,6 +173,11 @@ for(const file of readdirSync(stage)){
     writeFileSync(path,code);
 }
 copy("local-tools.js");
+copy("super-resolution.js");
+for(const name of ["tf-backend-wasm.min.js","tfjs-backend-wasm.wasm","tfjs-backend-wasm-simd.wasm","tfjs-backend-wasm-threaded-simd.wasm"])copy("node_modules/@tensorflow/tfjs-backend-wasm/dist/"+name,"vendor/tf-4.11.0/"+name);
+copy("node_modules/@tensorflow/tfjs/dist/tf.min.js","vendor/tf-4.11.0/tf.min.js");
+copy("node_modules/@upscalerjs/default-model/models","vendor/rdn-1.0.0");
+copy("node_modules/@upscalerjs/default-model/LICENSE","vendor/rdn-1.0.0/LICENSE");
 const shell = ['/local-tools.js','/','/media-worker.js','/brand.svg','/studio-catalog.js','/shrinky-assistant.js','/background.html','/studio.html','/pdf-studio.js','/manifest.json',
     ...pages.map(slug=>'/'+(slug||'index.html')),'/processing.js','/sonicshrink-app-v2.js','/manifest.webmanifest','/icon-192.png','/icon-512.png'];
 const hash = createHash('sha256');

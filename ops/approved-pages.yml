@@ -1,0 +1,104 @@
+# Review only. Keep outside .github/workflows until the owner changes Pages source.
+name: Reviewed Pages release
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: Full reviewed main SHA
+        required: true
+      previous:
+        description: Full live release SHA for recovery
+        required: true
+      confirm:
+        type: choice
+        options: [CANCEL, DEPLOY]
+        default: CANCEL
+permissions:
+  contents: read
+concurrency:
+  group: sonic-pages
+  cancel-in-progress: false
+jobs:
+  prepare:
+    if: github.actor == 'kiron78640-lang' && github.ref == 'refs/heads/main' && inputs.confirm == 'DEPLOY' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    env:
+      NEXT: ${{ inputs.commit }}
+      OLD: ${{ inputs.previous }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Verify prior deployment and build both versions
+        run: |
+          set -euo pipefail
+          test "$NEXT" = "$GITHUB_SHA"
+          [[ "$OLD" =~ ^[a-f0-9]{40}$ ]]
+          test "$OLD" != "$NEXT"
+          git merge-base --is-ancestor "$OLD" "$NEXT"
+          test "$(curl -fsS --max-time 15 https://weartrendora.com/sonic-release.txt)" = "$OLD"
+          git worktree add --detach "$RUNNER_TEMP/previous" "$OLD"
+          python3 -m pip install playwright==1.52.0
+          python3 -m playwright install --with-deps chromium
+          mkdir -p "$RUNNER_TEMP/bin"
+          ln -s "$(python3 -c "from playwright.sync_api import sync_playwright; print(sync_playwright().start().chromium.executable_path)")" "$RUNNER_TEMP/bin/chromium"
+          export PATH="$RUNNER_TEMP/bin:$PATH"
+          for dir in "$RUNNER_TEMP/previous" "$GITHUB_WORKSPACE"; do
+            (cd "$dir"; npm ci --ignore-scripts --omit=optional; npm test; node tests/release.mjs; git rev-parse HEAD >site-dist/sonic-release.txt)
+          done
+      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa
+        with:
+          path: site-dist
+          name: candidate
+      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa
+        with:
+          path: ${{ runner.temp }}/previous/site-dist
+          name: recovery
+  publish:
+    needs: prepare
+    environment: github-pages
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+      contents: read
+    steps:
+      - name: Refuse stale approval
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OLD: ${{ inputs.previous }}
+        run: |
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
+          test "$(curl -fsS --max-time 15 https://weartrendora.com/sonic-release.txt)" = "$OLD"
+      - id: deploy
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e
+        with:
+          artifact_name: candidate
+      - id: smoke
+        run: |
+          for i in {1..12}; do
+            if test "$(curl -fsS --max-time 10 "https://weartrendora.com/sonic-release.txt?r=$GITHUB_RUN_ID-$i")" = "$GITHUB_SHA" &&
+              curl -fsS --max-time 10 https://weartrendora.com/ | grep SonicShrink >/dev/null &&
+              curl -fsS --max-time 10 https://api.weartrendora.com/v1/tools | jq -e 'index("mp4")!=null'; then exit 0; fi
+            sleep 5
+          done
+          exit 1
+      - if: failure() && steps.deploy.outcome == 'success' && steps.smoke.outcome == 'failure'
+        id: rollback
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e
+        with:
+          artifact_name: recovery
+      - if: failure() && steps.rollback.outcome == 'success'
+        env:
+          OLD: ${{ inputs.previous }}
+        run: |
+          for i in {1..12}; do
+            test "$(curl -fsS --max-time 10 "https://weartrendora.com/sonic-release.txt?restore=$GITHUB_RUN_ID-$i")" = "$OLD" && exit 0
+            sleep 5
+          done
+          exit 1
