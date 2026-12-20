@@ -1,3 +1,5 @@
+import {conversation} from './conversation.js';
+import {workspace} from './workspace.js';
 import {openAssistant} from './creative.js';
 import {mountGlass,syncMetadata} from './glass.js';
 import {groups as batches} from './studio.js';
@@ -336,16 +338,7 @@ function reply(value){
     }
     if(list.childElementCount)answer.append(list);
 }
-composer.onsubmit=event=>{
-    event.preventDefault();
-    const text=input.value.trim();
-    if(!text)return;
-    input.value='';
-    bubble(text,true);
-    reply(text);
-    messages.scrollTop=messages.scrollHeight;
-    input.focus({preventScroll:true});
-};
+conversation({sheet,composer,messages,button,bubble,reply,input,send,reset:()=>previous=null});
 function openChat(){
     input.placeholder=codes.indexOf(lang)>6?translate('Search tools'):local(prompt);
     input.setAttribute('aria-label',input.placeholder);
@@ -398,6 +391,7 @@ if(scene){
 
 window.ssAssist=openAssistant;
 mountGlass(pill,openChat);
+workspace(catalog,openChat);
 syncMetadata();
 if(lang!=='en')translateControls();
 const requested=params.get('action');

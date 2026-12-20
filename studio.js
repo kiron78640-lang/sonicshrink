@@ -162,6 +162,33 @@ function labels() {
     el('pause').textContent=paused?t('Resume within 3 min','৩ মিনিটের মধ্যে চালু করুন'):t('Pause','বিরতি');
     el('run').textContent=uploading?t('Uploading…','আপলোড হচ্ছে…'):failed?t('Retry remaining files','বাকি ফাইলে আবার চেষ্টা করুন'):t('Upload & process','আপলোড করে শুরু করুন');
 }
+// Presets never persist uploads, captions, passwords or provider consent.
+const presets=node('div','','batch-presets');
+const note=node('small');
+note.setAttribute('role','status');
+const fields=()=>[target,el('height'),el('format'),el('language')].filter(field=>
+    !field.disabled && !field.closest('[hidden]'));
+const storePreset=button('Save preset',()=>{
+    try {
+        localStorage.setItem('ss:preset:'+op,JSON.stringify(Object.fromEntries(fields().map(f=>[f.id,f.value]))));
+        note.textContent=t('Saved','সংরক্ষিত');
+    } catch {note.textContent=t('Storage unavailable','সংরক্ষণ করা যায়নি')}
+});
+const recall=button('Apply preset',()=>{
+    try {
+        const values=JSON.parse(localStorage.getItem('ss:preset:'+op));
+        if(!values)return void(note.textContent=t('No saved preset','প্রিসেট নেই'));
+        for(const f of fields()){
+            const value=values[f.id];
+            if(typeof value!=='string'||(f.options&&![...f.options].some(o=>o.value===value&&!o.disabled)))continue;
+            f.value=value;
+            f.dispatchEvent(new Event('change',{bubbles:true}));
+        }
+        note.textContent=t('Applied','প্রয়োগ হয়েছে');
+    }catch{note.textContent=t('Preset unavailable','প্রিসেট পাওয়া যায়নি')}
+});
+presets.append(storePreset,recall,note);
+el('run').before(presets);
 function configure() {
     const image=group==='Image'||op==='cutout';
     const video=group==='Video';
@@ -186,6 +213,9 @@ function configure() {
     if(available && !available.includes(format.value)) format.value=op;
     format.disabled=uploading;
     el('language').disabled=uploading || !available?.includes('vtt');
+    presets.hidden=uploading||!fields().length;
+    if(presets.dataset.tool!==op)note.textContent='';
+    presets.dataset.tool=op;
     const enabled=available?.includes(op);
     if (!enabled && available){
         const notice=el('notice');
@@ -262,6 +292,7 @@ function openTool(name,id) {
 }
 tools.onchange=()=>choose(tools.value);
 let retry;
+let cooldown, retryAt=0;
 drawer.addEventListener('close',()=>{
     clearTimeout(retry);
     el('consent').checked=false;
@@ -343,6 +374,10 @@ function addFiles(selection) {
         el('notice').textContent=t('Choose up to eight non-empty files, at most 512 MiB each.','৮টি পর্যন্ত ফাইল বাছুন। খালি ফাইল বা ৫১২ MiB-এর বেশি নয়।');
         return;
     }
+    if(next.some((file,i)=>next.slice(0,i).some(old=>old.name===file.name&&old.lastModified===file.lastModified&&old.size===file.size))){
+        el('notice').textContent=t('Possible duplicate. Check names and sizes.','সম্ভাব্য ডুপ্লিকেট। নাম ও সাইজ দেখুন।');
+        return;
+    }
     const accepted=source.accept.split(',');
     if (next.some(f=>f.type && !accepted.some(a=>a.endsWith('/*')?f.type.startsWith(a.slice(0,-1)):f.type===a))) {
         el('notice').textContent=t('Unsupported file type. Choose ','ফাইলের ধরন মিলছে না। বাছুন ')+el('types').textContent;
@@ -365,6 +400,10 @@ drop.ondrop=event=>{
 el('pause').onclick=()=>{paused=!paused;labels();};
 form.onsubmit=async event=>{
     event.preventDefault();
+    if(retryAt>Date.now()){
+        el('notice').textContent=t('Try again in ','অপেক্ষা করুন ')+Math.ceil((retryAt-Date.now())/1000)+'s';
+        return;
+    }
     if (el('run').disabled) return;
     const speech=!el('speech').hidden;
     const format=speech?el('format').value:op;
@@ -396,7 +435,15 @@ form.onsubmit=async event=>{
                     while (paused) await new Promise(resolve=>setTimeout(resolve,250));
                 }
             });
-            if (!response.ok) throw Error('HTTP '+response.status);
+            if (!response.ok) {
+                const seconds=Number(response.headers.get('retry-after'));
+                if([429,503].includes(response.status)&&seconds>0&&seconds<=300){
+                    retryAt=Date.now()+seconds*1000;
+                    clearTimeout(cooldown);
+                    cooldown=setTimeout(()=>{retryAt=0;labels();},seconds*1000);
+                }
+                throw Error('HTTP '+response.status);
+            }
             const job=await response.json();
             if (!validId(job.id)) throw Error();
             files.shift();
@@ -407,7 +454,7 @@ form.onsubmit=async event=>{
     } catch (error) {
         failed=true;
         const reason=/^HTTP \d+$/.test(error.message)?' ('+error.message+')':'';
-        el('notice').textContent=t('Upload interrupted. Check My jobs before retrying.','আপলোড থেমেছে। আবার চেষ্টা করার আগে আমার কাজ দেখুন।')+reason;
+        el('notice').textContent=t('Upload interrupted. Check My jobs before retrying.','আপলোড থেমেছে। আবার চেষ্টা করার আগে আমার কাজ দেখুন।')+reason+(retryAt>Date.now()?' · '+Math.ceil((retryAt-Date.now())/1000)+'s':'');
         showJobs(false);
     } finally {
         uploading=paused=false;
@@ -447,6 +494,26 @@ function track(record,initial) {
         records.delete(id);
         completed.delete(id);
         remember();
+    }
+    function expire(){
+        clearTimeout(timer);
+        completed.delete(id);
+        record.expired=true;
+        remember();
+        const dismiss=button(t('Dismiss','সরান'),forget);
+        status.textContent=t('Expired · upload again if needed','মেয়াদ শেষ · আবার আপলোড করুন');
+        meter.remove();
+        row.replaceChildren(detail,dismiss);
+    }
+    function pausePolling(){
+        clearTimeout(timer);
+        status.textContent=t('Status paused. Check again without uploading.','আবার আপলোড না করে অবস্থা দেখুন।');
+        const resume=button(t('Check status','অবস্থা দেখুন'),()=>{
+            resume.remove();
+            failures=0;
+            poll();
+        });
+        detail.append(resume);
     }
     async function cancel() {
         action.disabled=true;
@@ -517,7 +584,9 @@ function track(record,initial) {
             status.textContent=prefix+t('Ready','প্রস্তুত')+(job.engine?' · '+job.engine:'')+(job.elapsedMs?' · '+(job.elapsedMs/1000).toFixed(1)+'s':'');
             remember();
             if (initial) announce(name+t(' is ready',' প্রস্তুত'));
-            timer=setTimeout(forget,15*60000);
+            record.expires=job.expires||record.expires||Date.now()+900000;
+            remember();
+            timer=setTimeout(expire,Math.max(0,record.expires-Date.now()));
             return;
         }
         if (job.state==='failed') {
@@ -533,6 +602,10 @@ function track(record,initial) {
         meter.classList.toggle('indeterminate',unknown);
         const stage=queued?t('Queue ','অপেক্ষায় ')+(job.position||''):t('Processing ','চলছে ')+(percent?percent+'%':'…');
         status.textContent=prefix+stage+(job.elapsedMs?' · '+Math.floor(job.elapsedMs/1000)+'s':'');
+        if(!queued && percent>=10 && percent<100 && job.elapsedMs>2000){
+            const remaining=Math.ceil(job.elapsedMs*(100-percent)/percent/1000);
+            status.textContent+=' · ~'+remaining+'s';
+        }
         timer=setTimeout(poll,document.hidden?6000:1800);
     }
     async function poll() {
@@ -541,24 +614,28 @@ function track(record,initial) {
             const response=await request(url,{cache:'no-store'},12000);
             if(!row.isConnected)return;
             if([429,503].includes(response.status)&&response.headers.has('retry-after')){
+                if(++failures>=5)return pausePolling();
                 const after=response.headers.get('retry-after');
                 const wait=Number(after)*1000||Date.parse(after)-Date.now();
                 status.textContent='Server busy · waiting to retry';
+                if(wait>300000)return pausePolling();
                 timer=setTimeout(poll,Math.max(2000,wait||5000)+Math.random()*750);
                 return;
             }
-            if (response.status===404) return forget();
+            if ([404,410].includes(response.status)) return expire();
             if (!response.ok) throw Error();
             const job=await response.json();
             if (row.isConnected) render(job);
             failures=0;
         } catch {
             if(!row.isConnected)return;
+            if(!navigator.onLine||failures>=4)return pausePolling();
             status.textContent=t('Connection lost. Retrying…','সংযোগ বিচ্ছিন্ন। আবার চেষ্টা চলছে…');
             timer=setTimeout(poll,Math.min(30000,1500*2**failures++));
         }
     }
-    if (initial) render(initial);
+    if (record.expired || record.expires<=Date.now()) expire();
+    else if (initial) render(initial);
     else poll();
 }
 try {

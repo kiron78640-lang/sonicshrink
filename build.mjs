@@ -172,7 +172,8 @@ for(const file of readdirSync(stage)){
         minifySyntax:!css,target:css?['safari16','chrome110']:'es2022'});
     writeFileSync(path,code);
 }
-const shell = ['/','/media-worker.js','/brand.svg','/studio-catalog.js','/shrinky-assistant.js','/background.html','/studio.html','/pdf-studio.js','/manifest.json',
+copy("local-tools.js");
+const shell = ['/local-tools.js','/','/media-worker.js','/brand.svg','/studio-catalog.js','/shrinky-assistant.js','/background.html','/studio.html','/pdf-studio.js','/manifest.json',
     ...pages.map(slug=>'/'+(slug||'index.html')),'/processing.js','/sonicshrink-app-v2.js','/manifest.webmanifest','/icon-192.png','/icon-512.png'];
 const hash = createHash('sha256');
 const paths = ['/'];
@@ -181,7 +182,7 @@ for (const file of readdirSync(stage,{recursive:true,withFileTypes:true})) {
     const full = file.parentPath+'/'+file.name;
     const url = full.slice(stage.length);
     if (url.endsWith('.html')) {
-        const additions = '<link rel="manifest" href="/manifest.json"><script src="/register.js" defer></script>';
+        const additions = (process.env.SONIC_PREVIEW==='1' ? '<meta name="sonic-preview" content="local">' : '') + '<link rel="manifest" href="/manifest.json"><script src="/register.js" defer></script>';
         writeFileSync(full,read(full).replace('</head>',additions+'</head>'));
     }
     if (url.endsWith('.css') || url.endsWith('.woff2')) shell.push(url);

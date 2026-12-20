@@ -1,4 +1,4 @@
-const sonicApiOrigin = ['localhost','127.0.0.1'].includes(location.hostname)
+const sonicApiOrigin = document.querySelector("meta[name=sonic-preview]") ? location.origin : ['localhost','127.0.0.1'].includes(location.hostname)
     ? 'http://127.0.0.1:3100' : 'https://api.weartrendora.com';
 const ssHybrid = (() => {
   'use strict';

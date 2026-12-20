@@ -1144,3 +1144,56 @@ dialog.pair-view[open] {
 }
 .batch-track.indeterminate {background:repeating-linear-gradient(120deg,#9483ef4d 0 6px,#6d6dcd24 6px 12px)}
 html[data-theme=dark] dialog.creative-studio {background:#111932}
+
+/* Desktop tools remain outside the canvas; compact layouts share the same library. */
+.studio-rail {display:none}
+.personal-hub,.studio-rail,.hub-mobile {
+ color:var(--ink);background:color-mix(in srgb,var(--canvas) 94%,var(--brand));
+ border:1px solid color-mix(in srgb,var(--brand) 19%,transparent);
+ box-shadow:0 18px 64px #24206514;border-radius:24px;font-family:inherit
+}
+.personal-hub {margin:auto;width:min(475px,94vw);padding:0;max-height:88dvh}
+.personal-hub::backdrop{background:#11133866}
+.personal-hub header,.hub-tabs,.hub-list>div{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.personal-hub header{padding:12px 18px;font-size:18px}
+.hub-pane{overflow:auto;max-height:calc(85dvh - 74px);padding:0 18px 20px;overscroll-behavior:contain}
+.hub-pane section{display:grid;gap:12px;min-width:0}
+.hub-pane canvas,.hub-pane video,.hub-pane audio{max-width:100%;border-radius:14px}
+.hub-pane p,.hub-pane pre{font:inherit;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0}
+.hub-pane input,.hub-pane textarea,.hub-pane select{width:100%;min-width:0;box-sizing:border-box;background:var(--canvas);border-radius:14px;color:inherit;padding:12px;margin:6px 0;border:1px solid #927be955}
+.hub-pane textarea{min-height:130px}
+.personal-hub button,.studio-rail :is(a,button),.hub-mobile,.chat-controls :is(select,button),.chat-action {
+ color:inherit;font:inherit;font-size:14px;font-weight:600;cursor:pointer;border:0;padding:10px 13px;
+ border-radius:14px;min-height:42px;text-decoration:none;background:color-mix(in srgb,var(--brand) 8%,transparent)
+}
+.personal-hub button:is(:hover,[aria-pressed=true]),.studio-rail :is(a,button):is(:hover,[aria-current]){color:var(--brand);background:color-mix(in srgb,var(--brand) 17%,var(--canvas))}
+.hub-list button:first-child,.hub-tabs button{flex:1}
+.hub-list button:first-child{text-align:left;background:none}
+.hub-pane>button{width:100%;display:block;margin-bottom:7px;text-align:start}
+.hub-list>div{margin-top:5px;border-bottom:1px solid #9992}
+.hub-mobile{display:block;margin:8px auto 16px}
+@media(min-width:1280px){
+ html:not(.embedded) body:has(.studio-rail){padding-inline-start:200px!important}
+ html:not(.embedded) .studio-rail{position:fixed;inset:86px auto 28px 16px;width:174px;display:flex;flex-direction:column;gap:6px;padding:15px 10px;box-sizing:border-box;z-index:50;overflow:auto}
+ .studio-rail small{font-size:10px;letter-spacing:.14em;color:var(--muted);font-weight:700;margin:12px 10px 6px}
+ .studio-rail :is(a,button){display:flex;align-items:center;gap:11px;text-align:start;background:transparent}
+ .studio-rail svg{color:var(--brand)}
+ .studio-rail button:first-of-type{color:white;background:linear-gradient(125deg,#6551dd,#8754ed)}
+ html:not(.embedded) body.wide-editor:has(.studio-rail){padding-inline-start:0!important}
+ html:not(.embedded) body.wide-editor .studio-rail{inset:auto auto 10px 10px;padding:4px;width:auto}
+ .wide-editor .studio-rail>:not(:last-child){display:none}
+ .hub-mobile{display:none}
+}
+@media(max-width:620px){
+ .personal-hub{width:100%;max-width:none;margin:auto 0 0;border-radius:26px 26px 0 0;padding-bottom:env(safe-area-inset-bottom)}
+ .personal-hub button{min-height:44px}
+}
+html.lite-device body :is(.topbar,.premium-nav,dialog,.glass,.studio-rail,.bento-card){backdrop-filter:none!important;box-shadow:none!important}
+html.lite-device body :is(.bento-card,#miniDropWave rect,.hero-art){animation:none!important}
+.chat-controls{display:flex;gap:6px;overflow:auto;flex-shrink:0;scrollbar-width:thin}
+.chat-controls button,.reply-bubble button.chat-action{white-space:nowrap;font-size:12px;min-height:38px;padding:6px 10px}
+.chat-action{display:block;margin-top:6px}
+.reply-bubble>span{white-space:pre-wrap}
+.chat-controls button[hidden]{display:none}
+.batch-presets:not([hidden]){display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.batch-presets button,.cutout-shortcut{padding:9px 12px;border:1px solid #8474e84a;border-radius:16px;background:#8474e817;color:inherit;font:inherit;font-size:.83rem}

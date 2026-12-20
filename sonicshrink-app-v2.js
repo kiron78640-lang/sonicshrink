@@ -2456,7 +2456,7 @@ function ssMeter(value,reset=false){
           $("outWaveTag").textContent = `Done in ${totalSec}s`; $("ssOutWaveBars").classList.remove("pulse-burst");
           $("liveCompressStage").textContent = `Done in ${totalSec}s — Ready!`;
           $("resultSizeSummary").textContent = `${formatBytes(totalOrig)} → ${formatBytes(totalNew)} • ${totalSec}s`;
-          $("resultSavingBadge").classList.toggle("larger",totalNew>totalOrig);$("resultSavingBadge").textContent = totalNew <= totalOrig ? `${savedPct}% smaller` : `${Math.round((totalNew / totalOrig - 1)*100)}% larger`;
+          $("resultSavingBadge").classList.toggle("larger",totalNew>totalOrig);$("resultSavingBadge").textContent = totalNew === totalOrig ? 'Same size' : totalNew < totalOrig ? `${savedPct}% smaller` : `${Math.round((totalNew / totalOrig - 1)*100)}% larger`;
           $("progressLabel").textContent=cloud?"Oracle Cloud • MP3 ready — preview and download":cached?"Last result ready • No new upload":"On device • Audio ready — preview and download";
           $("outVideoPlayer").classList.add("hidden");
           $("outAudioPlayer").src = url; $("outAudioPlayer").classList.remove("hidden");
@@ -2486,7 +2486,11 @@ function ssMeter(value,reset=false){
                   const overall = Math.round(((i + pct / 100) / state.files.length) * 100);
                   paintProgress(overall, videoCompression&&$("outWaveTag").textContent==="Compatibility mode"?`Compatibility encoding (${overall}%)…`:`Encoding locally (${overall}%)…`);
                 }));
-            if(state.jobCancelled) throw new Error("CANCELLED"); state.batchOutputs.push(out);
+            if(state.jobCancelled) throw new Error("CANCELLED"); if(state.videoMode==='shrink'&&out.blob.size>=state.files[i].size){
+              const original=state.files[i];
+              Object.assign(out,{blob:original,filename:original.name,name:original.name,format:original.name.split('.').pop().toUpperCase(),engine:'Original kept',originalSize:original.size});
+            }
+            state.batchOutputs.push(out);
           }
 
           const totalSec = ((performance.now() - tStart) / 1000).toFixed(2);
@@ -2505,7 +2509,7 @@ function ssMeter(value,reset=false){
           $("outWaveTag").textContent = `Done in ${totalSec}s`; $("ssOutWaveBars").classList.remove("pulse-burst");
           $("liveCompressStage").textContent = `Done in ${totalSec}s — Ready!`;
           $("resultSizeSummary").textContent = `${formatBytes(totalOrig)} → ${formatBytes(totalNew)} • ${totalSec}s`;
-          $("resultSavingBadge").classList.toggle("larger",totalNew>totalOrig);$("resultSavingBadge").textContent = totalNew <= totalOrig ? `${savedPct}% smaller` : `${Math.round((totalNew / totalOrig - 1)*100)}% larger`;
+          $("resultSavingBadge").classList.toggle("larger",totalNew>totalOrig);$("resultSavingBadge").textContent = totalNew === totalOrig ? 'Same size' : totalNew < totalOrig ? `${savedPct}% smaller` : `${Math.round((totalNew / totalOrig - 1)*100)}% larger`;
 
           $('progressLabel').textContent=cached?'Reused video • Same settings':first.engine?`${first.engine} • ${first.format} • Ready`:'Processing complete — ready';
           if(first.format)$('studioOutFormatTag').textContent=first.format;
@@ -3389,7 +3393,12 @@ const orig=window.ssOpenAdvanced;window.ssOpenAdvanced=()=>{lastDirectory='';ori
 ;
 
 (()=>{'use strict';const $=id=>document.getElementById(id);const panel=$('panel-image');const palette14={Aurora:['#071735','#38d9b4','#9661e5'],Peach:['#fff1db','#ffb0a8'],Sky:['#d9f6ff','#74a8ed'],Pearl:['#ffffff','#d2d6e0'],Mocha:['#f8e3c8','#916b54'],Lilac:['#fbe8ff','#a490ec'],Forest:['#a3ead3','#12564f'],Sunset:['#ffeab1','#ff8d79','#745ad0'],Ocean:['#092342','#186397','#81eded'],Slate:['#495560','#12141f'],Rose:['#fff5f3','#ed97b3'],Lemon:['#fffacd','#efc656']};
-const controls=document.createElement('div');controls.id='ssBgOptions';controls.hidden=true;controls.innerHTML=`<div class="bg-choice-grid"><label>AI engine<select class="select-box" id="ssBgModel"><option value="cloud">Cloudflare AI</option></select></label><label>Output size<select class="select-box" id="ssBgSize"><option value="768">768 px · Low memory</option><option selected value="1024">1024 px · Fast</option></select></label><label>Background<select class="select-box" id="ssBgMode"><option value="transparent">Transparent</option><option value="solid">Solid color</option><option value="custom">Custom image</option></select></label><label>Export format<select class="select-box" id="ssBgFormat"><option value="image/png">PNG</option><option value="image/webp">WebP</option><option value="image/jpeg">JPEG</option></select></label></div><label id="ssBgColorRow" hidden>Background color<span class="bg-colors"><button type="button" data-bg="#ffffff" aria-label="White" style="background:#fff"></button><button type="button" data-bg="#000000" aria-label="Black" style="background:#000"></button><button type="button" data-bg="#e6d8fa" aria-label="Lavender" style="background:#e6d8fa"></button><button type="button" data-bg="#d9edff" aria-label="Blue" style="background:#d9edff"></button><input type="color" id="ssBgColor" value="#ffffff" aria-label="Custom background color"></span></label><label id="ssBgImageRow" hidden>Background image<input id="ssBgImageFile" type="file" accept="image/jpeg,image/png,image/webp"></label><label id="ssBgQualityRow" hidden>Export quality <input type="range" id="ssBgQuality" min="50" max="100" value="90" aria-label="Export quality"></label><p class="bg-help">Automatic removal uses Cloudflare (sign-in required). Reference max 1024 px / 1 MB; larger images are prepared locally. Manual brush runs on-device without AI or login.</p>`;const rail14=document.createElement('div');rail14.className='bgRail14';rail14.setAttribute('aria-label','Studio backgrounds');
+const controls=document.createElement('div');controls.id='ssBgOptions';controls.hidden=true;controls.innerHTML=`<div class="bg-choice-grid"><label>AI engine<select class="select-box" id="ssBgModel"><option value="cloud">Cloudflare AI</option></select></label><label>Output size<select class="select-box" id="ssBgSize"><option value="768">768 px · Low memory</option><option selected value="1024">1024 px · Fast</option></select></label><label>Background<select class="select-box" id="ssBgMode"><option value="transparent">Transparent</option><option value="solid">Solid color</option><option value="custom">Custom image</option></select></label><label>Export format<select class="select-box" id="ssBgFormat"><option value="image/png">PNG</option><option value="image/webp">WebP</option><option value="image/jpeg">JPEG</option></select></label></div><label id="ssBgColorRow" hidden>Background color<span class="bg-colors"><button type="button" data-bg="#ffffff" aria-label="White" style="background:#fff"></button><button type="button" data-bg="#000000" aria-label="Black" style="background:#000"></button><button type="button" data-bg="#e6d8fa" aria-label="Lavender" style="background:#e6d8fa"></button><button type="button" data-bg="#d9edff" aria-label="Blue" style="background:#d9edff"></button><input type="color" id="ssBgColor" value="#ffffff" aria-label="Custom background color"></span></label><label id="ssBgImageRow" hidden>Background image<input id="ssBgImageFile" type="file" accept="image/jpeg,image/png,image/webp"></label><label id="ssBgQualityRow" hidden>Export quality <input type="range" id="ssBgQuality" min="50" max="100" value="90" aria-label="Export quality"></label><p class="bg-help">Automatic removal uses Cloudflare (sign-in required). Reference max 1024 px / 1 MB; larger images are prepared locally. Manual brush runs on-device without AI or login.</p>`;const batchLink=document.createElement('a');
+batchLink.href='/?action=batch-cutout';
+batchLink.className='cutout-shortcut';
+batchLink.textContent='Open server cutout · no daily credits · select files separately';
+controls.append(batchLink);
+const rail14=document.createElement('div');rail14.className='bgRail14';rail14.setAttribute('aria-label','Studio backgrounds');
 for(const [name,colors] of Object.entries(palette14)){
  const opt=document.createElement('option');opt.value=name;opt.textContent=name;controls.querySelector('#ssBgMode')?.append(opt);
  const item=document.createElement('button');item.type='button';item.innerHTML='<span style="background:linear-gradient(135deg,'+colors.join(',')+')"><svg width="21" height="21" viewBox="0 0 24 24" stroke="white" stroke-width="1.7" fill="none"><circle cx="16" cy="7" r="2"/><path d="M2 19l7-10 5 7 3-4 5 7Z"/></svg></span>'+name;

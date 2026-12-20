@@ -1,0 +1,98 @@
+// Local preferences contain only public tool IDs and named setting values.
+const el=(tag,txt='',cls='')=>Object.assign(document.createElement(tag),{textContent:txt,className:cls});
+function btn(txt,fn){const b=el('button',txt);b.type='button';b.onclick=fn;return b}
+function load(id){try{return JSON.parse(localStorage.getItem('ss:'+id))||[]}catch{return []}}
+function save(id,data){try{localStorage.setItem('ss:'+id,JSON.stringify(data));return true}catch{return false}}
+const symbols=['M4 12h2m3-7v14m4-16v18m4-14v10m3-6v2','M3 5h13v14H3z M16 10l5-3v10l-5-3','M3 4h18v16H3z M4 17l5-6 4 4 3-3 5 5 M15 8h1','M5 3h10l4 4v14H5z M9 11h6m-6 4h6','M12 3Q12 12 21 12Q12 12 12 21Q12 12 3 12Q12 12 12 3'];
+export function workspace(catalog,chat){
+    if(navigator.deviceMemory<=2||navigator.connection?.saveData)document.documentElement.classList.add('lite-device');
+    const rail=el('aside','','studio-rail');
+    const hub=el('dialog','','personal-hub');
+    hub.setAttribute('aria-label','My studio');
+    const header=el('header'),heading=el('strong','My studio'),pane=el('div','','hub-pane');
+    const exit=btn('×',()=>hub.close());
+    exit.setAttribute('aria-label','Close my studio');
+    header.append(heading,exit);hub.append(header,pane);
+    let cleanup;
+    function view(title){
+        cleanup?.();cleanup=null;
+        pane.replaceChildren();heading.textContent=title;pane.scrollTop=0;
+        if(!hub.open)hub.showModal();
+    }
+    hub.onclose=()=>{cleanup?.();cleanup=null;pane.replaceChildren()};
+    function library(){
+        view('My studio');
+        const tabs=el('div','','hub-tabs'),search=el('input'),list=el('div','','hub-list');
+        search.placeholder='Search tools';search.type='search';
+        search.setAttribute('aria-label','Filter tools');
+        let filter='All';
+        function draw(){
+            list.replaceChildren();
+            const ids=load(filter==='Recent'?'recent':'pinned');
+            const results=(filter==='All'?catalog:ids.map(id=>catalog.find(t=>t.id===id)).filter(Boolean))
+                .filter(t=>t.label.toLowerCase().includes(search.value.toLowerCase()));
+            for(const tool of results){
+                const row=el('div'),pins=load('pinned'),pinned=pins.includes(tool.id);
+                const star=btn(pinned?'★':'☆',()=>{
+                    const next=load('pinned').filter(id=>id!==tool.id);
+                    if(!pinned)next.unshift(tool.id);
+                    if(!save('pinned',next))return star.textContent='!';
+                    draw();
+                });
+                star.setAttribute('aria-label','Favorite '+tool.label);star.setAttribute('aria-pressed',String(pinned));
+                row.append(btn(tool.label,()=>{
+                    save('recent',[tool.id,...load('recent').filter(x=>x!==tool.id)].slice(0,12));
+                    hub.close();tool.open();
+                }),star);list.append(row);
+            }
+            if(!results.length)list.append(el('p',filter==='Favorites'?'Use ☆ in All to pin a tool here.':'No matching tools yet.'));
+            for(const b of tabs.children)b.setAttribute('aria-pressed',String(b.textContent===filter));
+        }
+        for(const key of ['All','Favorites','Recent'])tabs.append(btn(key,()=>{filter=key;draw()}));
+        search.oninput=draw;
+        pane.append(btn('Local utilities →',utilities),search,tabs,list);draw();
+    }
+    async function utilities(){
+        view('Local utilities');
+        pane.append(btn('‹ My studio',library),el('p','Private processing • Files stay on this device'));
+        for(const [key,label] of Object.entries({
+            captions:'Subtitle check & search',privacy:'Sensitive text check',photo:'Photo GPS check',
+            passport:'Passport A4 sheet',audio:'Audio levels',video:'Video contact sheet',
+            compare:'PDF visual comparison',support:'File compatibility',duplicates:'Find duplicates'
+        })){
+            pane.append(btn(label,async()=>{
+                view(label);pane.append(btn('‹ Local utilities',utilities));
+                const mount=el('section');pane.append(mount);
+                try{
+                    const module=await import(new URL('/local-tools.js',location.origin).href);
+                    if(mount.isConnected)cleanup=module.mount(key,mount);
+                }catch{mount.append(el('p','Utilities unavailable. Reconnect and try again.'))}
+            }));
+        }
+    }
+    const path=location.pathname,links=['audio','video','image','pdf','photo'];
+    rail.setAttribute('aria-label','Workspace shortcuts');
+    rail.append(el('small','WORKSPACE'),btn('☆  My studio',library),btn('Local utilities',utilities),el('small','STUDIOS'));
+    links.forEach((key,i)=>{
+        const a=el('a');a.href=key==='pdf'?'/pdf-studio.html':'/?studio='+key;
+        a.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="'+symbols[i]+'"/></svg>';
+        a.append(['Audio','Video','Image','PDF','AI Photo'][i]);
+        if((new URLSearchParams(location.search).get('studio')===key)||path==='/'+(window.ssCatalog.studioRoutes[key]||key+'-studio.html'))a.setAttribute('aria-current','page');
+        rail.append(a);
+    });
+    const focus=btn('Expand canvas',()=>{
+        const full=document.body.classList.toggle('wide-editor');
+        focus.textContent=full?'Show sidebar':'Expand canvas';
+    });
+    rail.append(el('small','SESSION'),btn('My jobs',()=>document.querySelector('.ss-jobs')?.click()),btn('✦ Shrinky',chat),focus);
+    const mobile=btn('☆ My studio',library);mobile.className='hub-mobile';
+    (document.querySelector('#extra-tools')||document.querySelector('footer')||document.body).prepend(mobile);
+    document.body.append(rail,hub);
+    document.addEventListener('keydown',e=>{
+        if(e.ctrlKey||e.metaKey){
+            if(e.key.toLowerCase()==='k'&&!document.querySelector('dialog[open]')){
+                e.preventDefault();library();pane.querySelector('input').focus();
+            }
+        }
+    });
+}
