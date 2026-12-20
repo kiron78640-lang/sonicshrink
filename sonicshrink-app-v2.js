@@ -732,6 +732,7 @@ $("universalFileInput").addEventListener("change",e=>{routeFile14(e.target.files
       window.__ssAudioLaunch=r==='cutter'?'trim':'compress';window.__ssVideoLaunch=r==='gif'?'gif':r==='extract'?'extract':'shrink';
       document.querySelector('.container').classList.add('workspace-active');$('dropZone').classList.add('hidden');$('workspaceGrid').classList.remove('hidden');$('sourcePreviewWrap').classList.add('hidden');
       document.querySelector('[data-audio-mode="preset"]').click();document.querySelector(`[data-kbps="${(r==='audio'||r==='cutter')?128:64}"]`).click();
+      state.manualAudioRate=false;
       document.querySelector('[data-afx="flat"]')?.click();document.querySelector('[data-vfx="none"]')?.click();
       for(const [id,val] of Object.entries({audioSpeedSelect:'1',videoSpeedSelect:'1',videoFpsSelect:'30',gifFpsSelect:'12'})){const el=$(id);el.value=val;if(!el.value)el.selectedIndex=0;el.dispatchEvent(new Event('change'));}
       for(const id of ['fadeToggle','trimSilenceToggle','voiceClarityToggle','muteVideoToggle','gifBoomerangCheck']){$(id).checked=false;}
@@ -949,6 +950,19 @@ $("universalFileInput").addEventListener("change",e=>{routeFile14(e.target.files
         ap.onloadedmetadata = () => {
           if(state.files[state.activeIndex]!==file || ap.src!==url)return;
           state.activeDuration = Number.isFinite(ap.duration) ? ap.duration : 0;
+          if(state.autoLowRate)document.querySelector('[data-audio-mode="preset"]').click();
+          if(document.body.dataset.route==='audio' && state.audioMode==='preset' && !state.manualAudioRate && state.files.length===1 && state.activeDuration>0){
+            const rate=file.size*8/1000/state.activeDuration;
+            const next=[128,96,64,48].find(k=>k<=rate*.86);
+            if(next){
+              document.querySelector('[data-kbps="'+next+'"]').click();
+              state.manualAudioRate=false;
+            }else{
+              document.querySelector('[data-audio-mode="custom"]').click();
+              $('audioCustomKbps').value=rate>=38?32:24;
+              state.autoLowRate=true;
+            }
+          }
           state.trimStart = 0; state.trimEnd = state.activeDuration;
           $("trimStartRange").max = state.activeDuration; $("trimStartRange").value = 0;
           $("trimEndRange").max = state.activeDuration; $("trimEndRange").value = state.activeDuration;
@@ -982,6 +996,7 @@ $("universalFileInput").addEventListener("change",e=>{routeFile14(e.target.files
       tab.addEventListener("click", () => {
         document.querySelectorAll("[data-audio-mode]").forEach((t) => t.classList.remove("active"));
         tab.classList.add("active");
+        state.autoLowRate=false;
         state.audioMode = tab.dataset.audioMode;
         $("audioPresetPane").classList.toggle("hidden", state.audioMode !== "preset");
         $("audioTargetPane").classList.toggle("hidden", state.audioMode !== "target");
@@ -994,11 +1009,13 @@ $("universalFileInput").addEventListener("change",e=>{routeFile14(e.target.files
       btn.addEventListener("click", () => {
         document.querySelectorAll("[data-kbps]").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
+        state.manualAudioRate=true;
         state.selectedKbps = Number(btn.dataset.kbps);
         updateEstimateBadge();
       });
     });
 
+    $('audioCustomKbps').addEventListener('input',()=>{state.autoLowRate=false});
     ["audioTargetVal", "audioTargetUnit", "audioCustomKbps"].forEach((id) => $(id).addEventListener("input", updateEstimateBadge));
 
     for(const bound of ['Start','End']){
@@ -1968,11 +1985,20 @@ $("universalFileInput").addEventListener("change",e=>{routeFile14(e.target.files
       }
       const details=$('ssStageTimes');
       if(details){
+        if(details.parentNode.tagName==='DETAILS')details.parentNode.open=matchMedia('(min-width:1024px)').matches;
         if(!cloud && first.localStats && !wasCached && state.files.length===1){
-          details.hidden=false;details.textContent=(first.cloudAttempt?'After Cloud attempt · ':'')+first.localStats;return;
+          details.hidden=false;details.textContent=(first.cloudAttempt?'After Cloud attempt · ':kind==='audio'?'Upload 0s · ':'')+first.localStats+(kind==='audio'?' · Download 0s':'');return;
+        }
+        if(!cloud&&!wasCached&&!first.cloudAttempt&&state.files.length===1){
+          details.hidden=false;details.textContent='Upload 0s · Processing '+totalSec+'s · Download 0s';return;
         }
         details.hidden=!cloud||!timing||state.files.length!==1;
-        details.textContent=details.hidden?'':(kind==='video'?'':'')+'Upload '+timing.upload.toFixed(1)+(timing.overlap?'s · Streamed · Finish ':'s · Server wait ')+timing.wait.toFixed(1)+'s'+(timing.ffmpeg!=null?' (encode '+timing.ffmpeg.toFixed(1)+'s)':'')+' · Download '+timing.download.toFixed(1)+'s';
+        const seconds=n=>n<.1?Math.round(n*1000)+'ms':n.toFixed(2)+'s';
+        details.textContent=details.hidden?'':[
+          'Upload '+seconds(timing.upload),
+          timing.overlap?'Server pipeline '+seconds(timing.pipeline)+' (overlaps upload)':timing.ffmpeg!=null?'FFmpeg '+seconds(timing.ffmpeg):'Processing & queue '+seconds(timing.wait),
+          'Download '+seconds(timing.download)
+        ].join(' · ');
       }
     }
     window.addEventListener('pagehide',()=>{ if(document.body.classList.contains('ss-processing')) cancelActiveJob(); });
@@ -2415,7 +2441,7 @@ function ssMeter(value,reset=false){
           const out=await local();
           if(state.mediaType==='video'&&state.videoMode==='shrink'){
             out.localSeconds=(performance.now()-localStart)/1000;
-            out.localStats=''+decision+' Local processing '+out.localSeconds.toFixed(1)+'s';
+            out.localStats=''+decision+' '+(attemptedUpload?'':'Upload 0s · ')+'Local processing '+out.localSeconds.toFixed(1)+'s · Download 0s';
             if(out.encodeSeconds>0)out.localStats+=' · Encode '+out.encodeSeconds.toFixed(1)+'s · '+(out.videoPath||'standard conversion');
           }
           if(attemptedUpload)out.cloudAttempt=true;
@@ -2433,7 +2459,15 @@ function ssMeter(value,reset=false){
               const overall = Math.round(((i + mapped / 100) / state.files.length) * 100);
               paintProgress(overall, `Encoding MP3 (${overall}%)…`);
             }));
-            if(state.jobCancelled) throw new Error("CANCELLED"); state.batchOutputs.push(out);
+            if(state.jobCancelled) throw new Error("CANCELLED");
+            if(document.body.dataset.route==='audio' && state.files.length===1 &&
+                !state.manualAudioRate && (state.audioMode==='preset'||state.autoLowRate) && state.audioFx==='flat' &&
+                !['trimSilenceToggle','voiceClarityToggle','normalizeToggle','fadeToggle','monoToggle'].some(id=>$(id)?.checked) &&
+                !state.trimStart && state.trimEnd===state.activeDuration && +$('audioSpeedSelect').value===1 &&
+                out.blob.size>=state.files[i].size){
+              throw Error('This preset cannot shrink this track. Keep your original or choose a lower custom bitrate.');
+            }
+            state.batchOutputs.push(out);
           }
 
           const totalSec = ((performance.now() - tStart) / 1000).toFixed(2);
@@ -2557,7 +2591,11 @@ function ssMeter(value,reset=false){
           $("outWaveTag").textContent = "Error";
           $("liveCompressStage").textContent = err.message || "Processing failed. Please retry.";
           $("progressLabel").textContent = cloud ? "Cloud stopped. Check your connection or try again later." : "Processing failed — review the error above.";
-          showToast(err.message || "Processing failed.");
+          if(required && cloud){
+            const note='Cloud processing stopped. '+(err.message||'Check your connection.')+' Retry or use a smaller file.';
+            $('progressLabel').textContent=note;
+            showToast(note);
+          }else showToast(err.message || "Processing failed.");
         }
       } finally {
         if (controller) state.cancelEncoding = null;

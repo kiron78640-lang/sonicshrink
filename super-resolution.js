@@ -15,13 +15,13 @@ onmessage=async ({data:{file,low,scale=2}})=>{
             if(!await tf.setBackend('wasm'))throw Error('wasm');
         }catch{await tf.setBackend('cpu')}
         const model=await tf.loadLayersModel(new URL('/vendor/rdn-1.0.0/model.json',self.location).href);
-        const tile=low?48:96;
+        const tile=low?40:64;
         let done=0,total=0;
         for(let i=0;i<passes;i++)total+=Math.ceil(w*2**i/tile)*Math.ceil(h*2**i/tile);
         function double(bitmap){
             const {width:w,height:h}=bitmap;
             const output=new OffscreenCanvas(w*2,h*2),ctx=output.getContext('2d');
-            const step=low?48:96,pad=14;
+            const step=tile,pad=14;
             const patch=new OffscreenCanvas(1,1),g=patch.getContext('2d',{willReadFrequently:true});
 
             for(let y=0;y<h;y+=step)for(let x=0;x<w;x+=step){
@@ -38,7 +38,7 @@ onmessage=async ({data:{file,low,scale=2}})=>{
                 ctx.putImageData(image,l*2,t*2,(x-l)*2,(y-t)*2,step*2,step*2);
                 postMessage({progress:Math.floor(99*++done/total)});
             }
-            bitmap.close();
+            patch.width=patch.height=1;bitmap.close();
             return output;
         }
         let output;
@@ -53,8 +53,10 @@ onmessage=async ({data:{file,low,scale=2}})=>{
             const g=reduced.getContext('2d');
             g.imageSmoothingQuality='high';
             g.drawImage(output,0,0,w*6,h*6);
-            output=reduced;
+            output.width=output.height=1;output=reduced;
         }
-        postMessage({blob:await output.convertToBlob(),width:w*scale,height:h*scale});
+        const blob=await output.convertToBlob();
+        output.width=output.height=1;
+        postMessage({blob,width:w*scale,height:h*scale});
     }catch(e){postMessage({error:e.message==='size'?'Choose a smaller image.':'Device processing failed. Check browser support and model files.'})}
 };

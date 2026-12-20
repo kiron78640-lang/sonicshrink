@@ -50,6 +50,24 @@ const ssHybrid = (() => {
   function suggest(files,kind,limit,canUseCloud=true,job={}){
     const local=note=>({cloud:false,note});
     if(!files.length)return local('Auto checks your device and connection when you choose a file.');
+    // Safety decisions precede speed estimates and are binding on retries.
+    if(kind==='video'||kind==='audio'){
+      const ram=Number(navigator.deviceMemory)||0;
+      const mobile=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)||navigator.maxTouchPoints>0;
+      const limited=weak()||mobile&&(!ram||ram<=4);
+      const budget=kind==='video'?(limited?16:mobile?48:90):(limited?8:mobile?24:64);
+      const total=files.reduce((sum,f)=>sum+f.size,0);
+      const unsafe=total>=budget*MiB || (kind==='audio'&&job.seconds*.37>(limited?64:mobile?140:360))
+        || (limited && job.seconds>90);
+      const block=note=>({cloud:false,blocked:true,required:true,note});
+      if(files.some(f=>f.size>512*MiB))return block('Maximum transfer is 512 MiB per file. Split the file first.');
+      if(unsafe){
+        if(!canUseCloud)return block('Too large for safe local processing. Choose a standard preset or smaller file.');
+        if(navigator.onLine===false||navigator.connection?.saveData)
+          return block('Cloud required for this file. Reconnect or turn off Data Saver, then retry.');
+        return {cloud:true,required:true,note:'Cloud required for memory safety. Starting uploads your files.'};
+      }
+    }
     if(!canUseCloud)return local('On this device to keep your settings. No upload.');
 
     if (navigator.onLine === false) return local('Offline · Processing on this device.');
@@ -72,12 +90,7 @@ const ssHybrid = (() => {
     if(phone)return local('On this device. No upload needed.');
     if(kind!=='pdf'&&files.length>1)return local('On this device to avoid repeated batch uploads.');
     if(cooldown>now())return local('Cloud temporarily paused after a previous attempt.');
-    const linkInfo=navigator.connection||{};
-    const probeVideo=kind==='video'&&job.standard&&files.length===1&&files[0].size>=90*MiB&&job.seconds>=30;
-    if(probeVideo){
-      if(navigator.onLine===false)return local('Offline.');
-      if(linkInfo.saveData)return local('Data Saver enabled.');
-    }else if(net.slow)return local('Offline, Data Saver or slow connection.');
+    if(net.slow)return local('Offline, Data Saver or slow connection.');
     const small=(ram>0&&ram<=4)||(cores>0&&cores<=4);
     const tiny=(ram>0&&ram<=2)||(cores>0&&cores<=2);
     const mib=bytes/MiB;
@@ -90,24 +103,6 @@ const ssHybrid = (() => {
     const history=rate('local-'+(job.standard?'video-'+job.height:type));
     const learned=type==='audio'?(probeRate&&history?probeRate*.65+history*.35:probeRate||history):history;
     const transfer=bytes*8/1e6/up;
-    // Large standard videos use the actual first two chunks as an upload estimate.
-    if(kind==='video' && job.standard && mib>=90 && sec>=30 && files.length===1){
-      const hardware=!!(window.VideoEncoder&&window.VideoDecoder&&window.Worker);
-      const factor=job.height===1080?1.65:job.height===480?.65:1;
-      // A browser network hint is not a speed test. Only use measured
-      // download throughput as a hard cost for video routing.
-      const localSecs=sec*(history || (hardware ? .35 : 1.12));
-      const observedRemote=rate('remote-video-'+job.height);
-      const compute=sec*(observedRemote||.34*factor);
-      const measuredDown=rate('down-'+net.key);
-      const receive=measuredDown?sec*(job.height===1080?4.8:job.height===480?1.4:2.6)/measuredDown:localSecs*.14;
-      const budget=Math.min(localSecs*.95-compute-receive-2,120);
-      if(compute>78)return local('Estimated Cloud encoding time is near the server timeout.');
-      if(budget<=0)return local('Estimated encoding and download time favor this device.');
-      const prior=rate('video-link-'+net.key);
-      if(prior && bytes*8/1e6/prior>budget)return local('Recent upload '+prior.toFixed(1)+' Mbps favors this device.');
-      return {...offer,videoBudget:Math.max(1,budget),videoDuration:0,note:'Start uploads video to Cloud. If the first chunks are slow, processing continues on this device.'};
-    }
     // Consistent with the in-flight upload guard.
     if(transfer>(type==='audio'&&learned>.14?55:30))return local('On this device to avoid a long upload.');
     if(kind==='pdf'){
@@ -126,10 +121,10 @@ const ssHybrid = (() => {
       remoteTime=sec*(rate('remote-'+type)||.038);
       returnMbit=sec*(job.kbps||128)/1000;
     }else{
-      const hardware=!!(window.VideoEncoder&&window.VideoDecoder&&window.Worker);
+      // API availability cannot establish hardware acceleration.
       if(sec<8 || (mib<4&&sec<30))return here;
       const scale=job.height===480 ? .75 : job.height===1080?1.4:1;
-      localTime=sec*(learned||(hardware?(tiny ? .93 : small ? .58 : .26):1.05));
+      localTime=sec*(learned||1.05);
       remoteTime=sec*(rate('remote-'+(job.standard?'video-'+job.height:type))||.39*scale);
       returnMbit=Math.max(bytes*8/1e6*.45,sec*1.2*scale);
     }
@@ -177,7 +172,7 @@ const ssHybrid = (() => {
     root.prepend(header,info);
     function refresh(){
       const d=choose();
-      badge.textContent=d.cloud?'Cloud':d.ready?'On device':'';
+      badge.textContent=d.blocked?'Paused':d.cloud?'Cloud':d.ready?'On device':'';
       info.textContent=d.note;info.hidden=!d.note;
       root.dataset.engine=forced?'cloud':'smart';
       announce?.(d.cloud,forced);
@@ -405,7 +400,7 @@ async function transferFiles(endpoint,list,signal,progress,budget,quality,durati
       const r=await fetch(API_BASE+'/transfer/'+path,{method:'POST',credentials:'omit',redirect:'error',
         signal:controller.signal,headers:{'Content-Type':token?'application/octet-stream':'application/json',
         ...(token?{'X-Sonic-Transfer':token}:{}),...headers},body});
-      if(!r.ok)throw Object.assign(Error(r.status===507?'Cloud storage is busy. Try later.':r.status===404?'The server needs the large upload update.':'Cloud transfer unavailable. Try again later.'),{status:r.status});
+      if(!r.ok)throw Object.assign(Error(r.status===413?'File exceeds the server transfer limit. Choose a smaller file.':r.status===507?'Cloud storage is busy. Try later.':r.status===404?'The server needs the large upload update.':'Cloud transfer unavailable. Try again later.'),{status:r.status});
       if(path==='part')live=r.headers?.get?.('X-Sonic-Stream')==='1';
       return path==='start'?await r.json():null;
     }catch(e){checkAbort(signal);if(probing&&e.name==='AbortError')throw slow();if(probing&&e.name==='TypeError')throw Object.assign(Error('Cloud transfer unavailable'),{code:'NETWORK'});if(e.name==='AbortError')throw Object.assign(Error('Upload timed out. Try again.'),{code:'TIMEOUT'});throw e}
@@ -517,7 +512,10 @@ function transmit(endpoint, body, ext, attempt, {signal, onProgress, timeoutMs, 
         if(timing&&['/compress-video','/compress','/process-audio','/video-to-mp3'].includes(endpoint)){
           const server=xhr.getResponseHeader('Server-Timing')||'';
           const pipeline=/pipeline;dur=([0-9.]+)/i.exec(server);
-          if(pipeline)timing.overlap=true;
+          if(pipeline){
+            timing.overlap=true;
+            timing.pipeline=Number(pipeline[1])/1000;
+          }
           const match=/ffmpeg;dur=([0-9.]+)/i.exec(server);
           if(match&&Number.isFinite(+match[1]))timing.ffmpeg=+match[1]/1000;
         }

@@ -2,7 +2,7 @@ export function zoom(){
     const panel=document.querySelector('#panel-image');
     if(!panel)return;
     const box=document.createElement('section');
-    const low=navigator.deviceMemory<=2;
+    const low=navigator.deviceMemory<=2||(!navigator.deviceMemory&&navigator.maxTouchPoints>0);
     box.className='local-zoom';
     box.innerHTML='<strong>On-device AI</strong><small>Private PNG export · No daily credits · Up to '+(low?'0.26':'1.04')+' MP, 2048 px per side</small><input aria-label="Local upscale image" type="file" accept="image/jpeg,image/png,image/webp"><button type="button">Upscale on device</button><span role="status"></span><a hidden download="sonic-2x.png">Download PNG</a>';
     panel.prepend(box);
