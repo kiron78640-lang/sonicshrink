@@ -437,7 +437,7 @@ def check_workspace_flow(page, root):
         for path, fields in [("?action=erase14", ["aiEditSize"]), ("image-upscaler.html", ["quickScale","quickImageFormat"])]:
             page.goto(root+path)
             if "upscaler" in path:
-                assert page.locator("#ssImageCredit .ss-wallet-count").is_visible()
+                assert not page.locator("#ssImageCredit .ss-wallet-count").is_visible()
                 assert not page.locator("#ssImageCredit .ss-wallet-state").is_visible()
             for field in fields:
                 controls=page.locator("#"+field+" + .glass-segments button")

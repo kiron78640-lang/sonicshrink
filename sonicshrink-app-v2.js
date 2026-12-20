@@ -2382,6 +2382,21 @@ function ssMeter(value,reset=false){
       await new Promise(r=>setTimeout(r,0));
 
       const tStart = performance.now();
+      const clock=document.createElement('div');
+      clock.className='job-clock';
+      clock.setAttribute('aria-live','off');
+      const track=document.createElement('strong'),duration=document.createElement('span');
+      track.textContent=state.files.length===1?state.files[0].name:state.files.length+' files';
+      clock.append(track,duration);
+      $('progressWrap').prepend(clock);
+      const updateTime=()=>{
+        const seconds=Math.floor((performance.now()-tStart)/1000);
+        const percent=parseInt($('progressPct').textContent,10);
+        const eta=percent>=4&&percent<99&&seconds>=3?Math.ceil(seconds*(100-percent)/percent):0;
+        duration.textContent=seconds+'s elapsed'+(eta?' · ~'+eta+'s left':'');
+      };
+      updateTime();
+      const jobTimer=setInterval(updateTime,1000);
       let lastProgressPaint=0,lastVideoProgress=0;
       const paintProgress=(overall,label)=>{
         const now=performance.now();
@@ -2489,7 +2504,7 @@ function ssMeter(value,reset=false){
           ssMeter(100);
           $("outWaveTag").textContent = `Done in ${totalSec}s`; $("ssOutWaveBars").classList.remove("pulse-burst");
           $("liveCompressStage").textContent = `Done in ${totalSec}s — Ready!`;
-          $("resultSizeSummary").textContent = `${formatBytes(totalOrig)} → ${formatBytes(totalNew)} • ${totalSec}s`;
+          $("resultSizeSummary").textContent = `Actual · ${formatBytes(totalOrig)} → ${formatBytes(totalNew)} • ${totalSec}s`;
           $("resultSavingBadge").classList.toggle("larger",totalNew>totalOrig);$("resultSavingBadge").textContent = totalNew === totalOrig ? 'Same size' : totalNew < totalOrig ? `${savedPct}% smaller` : `${Math.round((totalNew / totalOrig - 1)*100)}% larger`;
           $("progressLabel").textContent=cloud?"Oracle Cloud • MP3 ready — preview and download":cached?"Last result ready • No new upload":"On device • Audio ready — preview and download";
           $("outVideoPlayer").classList.add("hidden");
@@ -2542,7 +2557,7 @@ function ssMeter(value,reset=false){
           ssMeter(100);
           $("outWaveTag").textContent = `Done in ${totalSec}s`; $("ssOutWaveBars").classList.remove("pulse-burst");
           $("liveCompressStage").textContent = `Done in ${totalSec}s — Ready!`;
-          $("resultSizeSummary").textContent = `${formatBytes(totalOrig)} → ${formatBytes(totalNew)} • ${totalSec}s`;
+          $("resultSizeSummary").textContent = `Actual · ${formatBytes(totalOrig)} → ${formatBytes(totalNew)} • ${totalSec}s`;
           $("resultSavingBadge").classList.toggle("larger",totalNew>totalOrig);$("resultSavingBadge").textContent = totalNew === totalOrig ? 'Same size' : totalNew < totalOrig ? `${savedPct}% smaller` : `${Math.round((totalNew / totalOrig - 1)*100)}% larger`;
 
           $('progressLabel').textContent=cached?'Reused video • Same settings':first.engine?`${first.engine} • ${first.format} • Ready`:'Processing complete — ready';
@@ -2568,7 +2583,21 @@ function ssMeter(value,reset=false){
           } else {
             $("outAudioPlayer").classList.add("hidden");
             $("outGifPreview")?.classList.add("hidden");
-            $("outVideoPlayer").src = url; $("outVideoPlayer").classList.remove("hidden");
+            const player=$('outVideoPlayer');
+            player.onloadedmetadata=()=>{
+              if(player.currentSrc!==url||!player.videoWidth||state.batchOutputs[0]!==first)return;
+              const dims=player.videoWidth+' × '+player.videoHeight;
+              $('studioOutFormatTag').textContent=[first.format,dims].filter(Boolean).join(' · ');
+              const base=first.filename.replace(/(_[0-9]+p)?[.][^.]+$/,'');
+              const ext=first.filename.split('.').pop();
+              const field=$('customOutputNameInput');
+              if(first.engine!=='Original kept' && field.value===first.filename.slice(0,-ext.length-1)){
+                first.filename=base+'_'+player.videoWidth+'x'+player.videoHeight+'.'+ext;
+                setupCustomFilename(first.filename);
+              }
+              player.onloadedmetadata=null;
+            };
+            player.src=url;player.classList.remove('hidden');
             $("downloadSingleBtn").textContent = state.batchOutputs.length > 1 ? "Download First Video" : "Download Video";
           }
           $("downloadSingleBtn").href = url;
@@ -2600,6 +2629,7 @@ function ssMeter(value,reset=false){
       } finally {
         if (controller) state.cancelEncoding = null;
         if(suspendedPreview)ssRestoreVideoPreview(sourcePreview,suspendedPreview);
+        clearInterval(jobTimer);clock.remove();
         ssMeterStop();document.body.classList.remove("ss-processing");locked.forEach(e=>e.disabled=false);
         engine?.refresh();
         btn.disabled = !state.files.length;

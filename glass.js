@@ -123,6 +123,7 @@ function preparePhoto(){
     credits.after(subtitle);
     function refresh(){
         const mode=studio.dataset.edit;
+        credits.hidden=mode==='erase'||mode==='product';
         const title=mode==='product'?'Product Studio':mode==='erase'?'Magic Eraser':'AI Styles';
         if(!document.body.classList.contains('image-only'))heading.lastChild.textContent=title;
         const key=mode==='product'?'product14':mode==='erase'?'erase14':'photo';
@@ -239,7 +240,7 @@ function prepareBackground(){
     const inspect=button('⤢  Compare & zoom',()=>inspectPair(q('#aiWipeLayer img',stage),q('img',stage)));
     inspect.className='inspect-pair';
     stage.after(inspect);
-    $('quickScaleLabel').after(make('small','scale-info','Cloud export uses image credits. 6× and 8× remain experimental.'));
+    $('quickScaleLabel').after(make('small','scale-info','Local 2× and 4× · 6× and 8× are experimental and unavailable here.'));
     function compareResult(){
         const ready=!$('quickResultFigure').hidden && !!$('quickOriginalImg').getAttribute('src');
         compare.hidden=!ready;
@@ -492,13 +493,30 @@ function pdf(){
     q('#workspace>button').after($('clear'));
     const tools=$('tools');
     const filters=make('div','document-filters');
-    const categories={'Protect & repair':['lock','unlock','repair'],'Pages':['merge','split','organize','rotate','reverse','odd','batch','delete','numbers']};
-    for(const label of ['All',...Object.keys(categories),'Convert & more']){
+    const categories={
+        'Popular':['merge','split','compress','ocr'],
+        'Protect & repair':['lock','unlock','repair'],
+        'Pages':['organize','rotate','remove','blank','number','reverse','odd','batch','watermark'],
+        'Convert & more':['imgpdf','pdfimg','text','docx']
+    };
+    const sections=[];
+    for(const [label,keys] of Object.entries(categories)){
+        const title=make('h3','pdf-group',label);
+        tools.append(title);
+        const tiles=keys.map(key=>tools.querySelector('[data-tool="'+key+'"]')).filter(Boolean);
+        for(const tile of tiles){
+            tile.classList.toggle('popular-pdf',label==='Popular');
+            tools.append(tile);
+        }
+        sections.push({label,title,tiles});
+    }
+    for(const label of ['All',...Object.keys(categories)]){
         const tab=button(label,()=>{
             for(const sibling of filters.children)sibling.setAttribute('aria-pressed',String(sibling===tab));
-            for(const tile of tools.querySelectorAll('[data-tool]')){
-                const id=tile.dataset.tool;
-                tile.hidden=label!=='All'&&!(categories[label]?.includes(id)??!Object.values(categories).flat().includes(id));
+            for(const section of sections){
+                const hide=label!=='All' && section.label!==label;
+                section.title.hidden=hide;
+                for(const tile of section.tiles)tile.hidden=hide;
             }
         });
         tab.setAttribute('aria-pressed',String(label==='All'));

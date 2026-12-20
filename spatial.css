@@ -34,7 +34,7 @@ html body #studioDirectory .directory-head :is(h1,p),html.pdf-page body main .he
 html body #studioDirectory :is(.directory-grid,.batch-grid),html.pdf-page body #tools{gap:12px!important}
 html body #studioDirectory :is(.directory-card,.batch-grid button),html.pdf-page body #tools button{background:var(--pane)!important;border:1px solid var(--stroke)!important;box-shadow:var(--lift)!important;border-radius:18px!important}
 html body #studioDirectory :is(.directory-card,.batch-grid button).filtered-out{display:none!important}
-html body :is(#aiPhotoStudio>.card,#workspaceGrid>.card,#quickPage>.card,.ss-drawer,.shrinky-sheet,.pdf-page .panel,#workspace.panel){
+html body :is(#aiPhotoStudio>.card,#workspaceGrid>.card,#quickPage>.card,.pdf-page .panel,#workspace.panel){
  background:var(--pane)!important;border:1px solid var(--stroke)!important;box-shadow:var(--lift)!important;border-radius:26px!important}
 html body :is(#routeUpload,.quick-filebox,.ai-upload-box,#batch-choose){background:linear-gradient(125deg,#6874ec13,#59b9fc19),var(--pane)!important;border:1.5px dashed #7684d3!important;border-radius:22px!important}
 html body dialog.shrinky-sheet{background:color-mix(in srgb,var(--pane) 94%,var(--ink))!important;width:min(560px,96vw)!important;max-height:86dvh!important}
@@ -236,4 +236,114 @@ html body header .brand img{object-fit:contain!important;aspect-ratio:1}
  html:not(.embedded) body:not([data-route=home]) .studio-rail small{margin-block:5px}
  html body:not([data-route=home]) .studio-rail :is(button,a){min-height:36px;padding-block:6px}
  html body:not([data-route=home]) .studio-rail .contextual-tools{padding-block:4px}
+}
+
+/* Shared studio surfaces */
+html body{
+ --editor-surface:color-mix(in srgb,var(--canvas) 94%,#917fff);
+ --editor-line:color-mix(in srgb,var(--ink) 12%,transparent);
+ --editor-radius:20px;
+}
+html body :is(dialog.personal-hub,dialog.shrinky-sheet,dialog.ss-drawer:not(.ai-work)){
+ background:var(--editor-surface)!important;color:var(--ink);
+ border:1px solid var(--editor-line);border-radius:24px;
+ box-shadow:0 18px 70px #14113932;
+}
+html body :is(.personal-hub,.shrinky-sheet,.ss-drawer)::backdrop{background:#10153280}
+html body :is(.hub-pane,.conversation,.creative-studio,#batch-form,.document-options,.media-setup,.page-rail,.trim-deck,#quickPage,.glass-segments,.studio-shortcuts,.tool-copy,.hub-list)>*{min-width:0}
+html body :is(.batch-row,.hub-list,.hub-pane,.conversation,.creative-studio,#batch-form,.document-options,.tool-copy,#resultBox) {overflow-wrap:anywhere}
+html body :is(.personal-hub,.ss-drawer,.shrinky-sheet,.creative-studio,.document-options) :is(button,input:not([type=checkbox],[type=radio],[type=range]),textarea,select){max-width:100%;box-sizing:border-box}
+html body :is(.hub-empty,#batch-empty:not(:empty),.hub-pane>p,.job-clock){
+ border-radius:16px;background:color-mix(in srgb,var(--highlight) 7%,var(--pane));padding:14px;line-height:1.5;border:1px solid var(--editor-line)
+}
+html body .job-clock{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;font-size:13px;font-variant-numeric:tabular-nums}
+.job-clock strong{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body #quickPage #ssImageCredit:not([hidden]),html body #aiPhotoStudio .style-balance[hidden]{display:none!important}
+html body .glass-icon svg{flex:none;backface-visibility:hidden}
+html body :is(.ai-photo-layout,.document-source,.document-options,.ss-drawer,#panel-image) :is(.glass-segments button,#batch-run,.btn){border-radius:15px}
+html body :is(.ai-photo-layout,.document-source,.document-options,#panel-image,.local-zoom,#premium-work) :is(.dropzone,.quick-filebox,.glass-gallery,#drop,.proof-view){border-radius:var(--editor-radius)}
+html body :is(.proof-view,.trim-deck,#workspaceGrid,#panel-image,.ai-photo-layout) input[type=range]{accent-color:var(--highlight);touch-action:pan-y}
+html.pdf-page #tools .pdf-group{grid-column:1/-1;margin:12px 0 3px;font-size:16px;letter-spacing:-.03em;color:var(--ink)}
+html.pdf-page #tools .popular-pdf{background:linear-gradient(120deg,#9771ff22,#539aff12),var(--pane)!important;border:1px solid #987bf64d!important}
+html.pdf-page #tools [hidden]{display:none!important}
+html.pdf-page #preview .mini-page{display:grid;place-items:center;gap:3px;padding:5px;min-width:44px}
+html.pdf-page #preview .mini-page canvas{width:auto!important;height:auto!important;max-width:38px!important;max-height:44px;margin:0;border-radius:3px}
+html body .shrinky-sheet .conversation{overscroll-behavior:contain;padding:12px 15px;min-height:0}
+html body .shrinky-sheet .chat-controls{gap:6px;flex-wrap:wrap}
+html body :is(.hub-list,.personal-hub,.shrinky-sheet) button{font-weight:600}
+html body :is(.hub-list,.glass-gallery,.page-rail,.chat-controls,.directory-grid,.document-filters) button:focus-visible{outline:3px solid var(--highlight);outline-offset:2px}
+@media(min-width:1024px){
+ html.pdf-page body #tools.tool-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:12px!important}
+ html.pdf-page body #tools .tool{min-height:84px!important;align-items:center}
+ html body dialog.ss-drawer.focused[open]:not(.ai-work){width:min(970px,92vw)!important}
+ html body dialog.ss-drawer.focused:not(.ai-work) #batch-form:not([hidden]){
+  display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:10px 22px;align-items:center
+ }
+ html body .ss-drawer.focused:not(.ai-work) #batch-form>*{grid-column:2;margin-block:0}
+ html body .ss-drawer.focused:not(.ai-work) #batch-form #batch-drop{grid-area:1/1/7/2;align-self:stretch;min-height:210px}
+ html body .ss-drawer.focused:not(.ai-work) #batch-form #batch-files{grid-area:7/1/10/2}
+ html body dialog.shrinky-sheet[open]{height:min(680px,82dvh)!important}
+ html body #quickPage :is(#premium-work,#ssResizeWorkspace),html body #workspaceGrid,html body #aiPhotoStudio .ai-photo-layout{min-width:0}
+}
+@media(max-width:760px){
+ html body :is(.personal-hub,.shrinky-sheet,.ss-drawer,.creative-studio,#quickPage,#workspaceGrid) :is(input:not([type=checkbox],[type=radio]),textarea,select){font-size:16px!important}
+ html body dialog:is(.personal-hub,.shrinky-sheet,.ss-drawer)[open]{box-sizing:border-box;max-width:calc(100vw - 12px)!important;max-height:calc(var(--visible-h,100dvh) - 20px - env(safe-area-inset-bottom))!important}
+ html body .shrinky-sheet .composer{min-width:0;padding-bottom:max(8px,env(safe-area-inset-bottom))}
+ html body .shrinky-sheet .composer input{min-width:0;flex:1}
+ html body .shrinky-sheet:has(.composer input:focus) .suggested{display:none!important}
+ html body :is(.proof-view,.trim-deck,#workspaceGrid,#panel-image) input[type=range]{min-height:32px}
+ html body .page-rail button,html body .launch-strip button,html body .hub-list button{min-height:44px!important}
+ html body .page-rail{gap:4px}
+ html body .page-rail output{flex-basis:100%;text-align:center}
+ html body #workspaceGrid #realAudioWaveform{min-height:88px}
+ html body #idleOverview .bento-card:nth-child(n){min-width:0;align-items:center!important}
+ html body #idleOverview .bento-card:nth-child(n) :is(h3,span){white-space:normal;overflow-wrap:break-word}
+ html:not(.embedded) body .premium-nav{background:color-mix(in srgb,var(--canvas) 94%,transparent)!important;padding-bottom:env(safe-area-inset-bottom)!important}
+ html body .premium-nav :is(button,a)[aria-current=true]{color:var(--highlight)!important;background:color-mix(in srgb,var(--highlight) 11%,transparent)!important;border-radius:15px}
+ html body .premium-nav :is(button,a){min-height:46px;min-width:0}
+ html body .premium-nav :is(button,a) svg{transition:none!important}
+ html body :is(.document-options,#resultBox,#quickPage,.ai-photo-layout){scroll-margin-bottom:calc(92px + env(safe-area-inset-bottom))}
+ html.pdf-page #tools .tool-copy small{display:none}
+ html.pdf-page #tools .pdf-group{font-size:15px;margin-top:9px}
+}
+
+html.pdf-page body main.wrap footer.footer{
+ width:100%!important;max-width:100%!important;margin-inline:0!important;box-sizing:border-box;
+ padding-inline:clamp(8px,2vw,24px)!important;overflow-wrap:anywhere
+}
+html.pdf-page body main.wrap footer.footer>*{min-width:0}
+html body dialog.shrinky-sheet[open],html body dialog.personal-hub[open],html body dialog.ss-drawer[open]:not(.ai-work){
+ background:linear-gradient(135deg,#8666ff0d,transparent),#f6f8ff!important;color:#141c36!important
+}
+html[data-theme=dark] body dialog.shrinky-sheet[open],html[data-theme=dark] body dialog.personal-hub[open],html[data-theme=dark] body dialog.ss-drawer[open]:not(.ai-work){
+ background:linear-gradient(135deg,#8565ff16,transparent),#10192e!important;color:#f4f6ff!important
+}
+html body dialog.shrinky-sheet[open]{gap:9px!important}
+html body .shrinky-sheet[open] .conversation{padding:6px 3px}
+html body .shrinky-sheet[open] .chat-controls{overflow:visible}
+html body .shrinky-sheet[open] .composer{flex-shrink:0}
+html body .shrinky-sheet[open] .chat-controls button{padding-inline:9px}
+html body #workspaceGrid #progressWrap .job-clock{grid-column:1/-1;grid-row:5}
+html body .ss-drawer[open] .batch-top{gap:12px;margin-bottom:10px}
+html body .ss-drawer[open] .batch-tabs{margin-bottom:16px}
+html body dialog.ss-drawer[open] #batch-choose{background:none!important;border:0!important;text-decoration:none}
+html body .ss-drawer[open] #batch-drop{background:linear-gradient(120deg,#716afa0e,#35c5ff0f),var(--pane);border:1.5px dashed #9882ecaa;border-radius:20px}
+html body .ss-drawer[open] #batch-form #batch-run{width:100%;margin-inline:0;min-height:46px}
+html body :is(#ssResizeWorkspace,#quickImageControls,.document-options,.generation13) :is(input:not([type=range],[type=checkbox],[type=radio]),select,textarea){border-radius:13px;border:1px solid var(--editor-line);max-width:100%;box-sizing:border-box}
+html body .inspect-pair{min-height:44px}
+html body .personal-hub .hub-pane>button{border-radius:14px;padding:12px 14px;background:var(--pane);border:1px solid var(--editor-line)}
+@media(max-width:760px){
+ html body dialog.ss-drawer.focused:not(.ai-work)[open]{height:fit-content!important;margin:auto!important;padding:16px!important}
+ html body .ss-drawer[open] #batch-drop{min-height:145px}
+ html body dialog.shrinky-sheet[open]{padding:12px!important}
+ html body dialog.shrinky-sheet[open] .chat-controls{gap:5px}
+ html body dialog.shrinky-sheet[open] .chat-controls button{padding-inline:8px;font-size:12px}
+ html body dialog.shrinky-sheet[open] .chat-controls.suggested{display:flex!important;flex-wrap:wrap;padding-bottom:2px}
+ html body dialog.shrinky-sheet[open] .chat-controls.suggested[hidden]{display:none!important}
+ html body dialog.shrinky-sheet[open] .chat-controls.suggested button{flex:0 0 auto}
+ html.pdf-page .hero .pdf-home-pill{white-space:nowrap!important;min-width:73px}
+}
+@media(max-height:500px){
+ html body dialog.shrinky-sheet[open] .chat-controls.suggested{display:none!important}
+ html body dialog.shrinky-sheet[open] .chat-controls{flex-wrap:nowrap;overflow-x:auto}
 }

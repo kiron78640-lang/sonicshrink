@@ -122,6 +122,26 @@ document.addEventListener('click',event=>{
 document.addEventListener('keydown',event=>{
     if(event.key==='Escape'&&drawer.open&&drawer.classList.contains('ai-work')&&!document.querySelector('.language-menu:not([hidden])'))drawer.close();
 });
+// Keep browser Back inside an in-page tool launch. Direct links retain the studio Back button.
+function rememberDrawer(jobs){
+    if(window.parent!==window||window.history.state?.sonicDrawer)return;
+    const action=new URLSearchParams(location.search).get('action');
+    if(action?.startsWith('batch-'))return;
+    const sonicDrawer=jobs?{jobs:true}:{group,op};
+    window.history.pushState({...window.history.state,sonicDrawer},'',location.href);
+}
+window.addEventListener('popstate',event=>{
+    const item=event.state?.sonicDrawer;
+    if(!item){
+        if(drawer.open)drawer.close();
+    }else if(!drawer.open){
+        if(item.jobs)showJobs(true);
+        else if(groups[item.group]?.[item.op])openTool(item.group,item.op);
+    }
+});
+drawer.addEventListener('close',()=>{
+    if(!drawer.open&&window.history.state?.sonicDrawer)window.history.back();
+});
 function showJobs(history) {
     drawer.classList.toggle('focused',!history);
     el('edit').hidden=!group;
@@ -135,6 +155,7 @@ function showJobs(history) {
     el('heading').textContent=history ? t('My jobs','আমার কাজ') : groups[group][op];
     if(history)releaseMedia();
     if (!drawer.open){
+        rememberDrawer(history);
         drawer.classList.toggle('ai-work',group==='AI'&&!history);
         if(drawer.classList.contains('ai-work')){
             drawer.show();
@@ -328,7 +349,7 @@ el('edit').onclick=()=>showJobs(false);
 el('back').onclick=()=>{
     const focused=drawer.classList.contains('focused');
     drawer.close();
-    if(focused&&group)window.ssShowDirectory?.(group==='AI'?'photo':group.toLowerCase());
+    if(focused&&group&&!window.history.state?.sonicDrawer)window.ssShowDirectory?.(group==='AI'?'photo':group.toLowerCase());
 };
 labels();
 

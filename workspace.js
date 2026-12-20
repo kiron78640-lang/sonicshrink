@@ -6,6 +6,10 @@ function load(id){try{return JSON.parse(localStorage.getItem('ss:'+id))||[]}catc
 function save(id,data){try{localStorage.setItem('ss:'+id,JSON.stringify(data));return true}catch{return false}}
 const symbols=['M4 12h2m3-7v14m4-16v18m4-14v10m3-6v2','M3 5h13v14H3z M16 10l5-3v10l-5-3','M3 4h18v16H3z M4 17l5-6 4 4 3-3 5 5 M15 8h1','M5 3h10l4 4v14H5z M9 11h6m-6 4h6','M12 3Q12 12 21 12Q12 12 12 21Q12 12 3 12Q12 12 12 3'];
 export function workspace(catalog,chat){
+    if(window.visualViewport){
+        const fit=()=>document.documentElement.style.setProperty("--visible-h",window.visualViewport.height+"px");
+        window.visualViewport.addEventListener("resize",fit);fit();
+    }
     if(navigator.deviceMemory<=2||navigator.connection?.saveData)document.documentElement.classList.add('lite-device');
     const rail=el('aside','','studio-rail');
     const hub=el('dialog','','personal-hub');
@@ -46,7 +50,12 @@ export function workspace(catalog,chat){
                     hub.close();tool.open();
                 }),star);list.append(row);
             }
-            if(!results.length)list.append(el('p',filter==='Favorites'?'Use ☆ in All to pin a tool here.':'No matching tools yet.'));
+            if(!results.length){
+                const message=search.value?'No matches. Try a shorter name.':filter==='Favorites'?'Tap ☆ next to any tool to save it here.':'Tools you open here will appear in Recent.';
+                list.append(el('p',message,'hub-empty'),btn('Browse all tools',()=>{
+                    search.value='';filter='All';draw();search.focus();
+                }));
+            }
             for(const b of tabs.children)b.setAttribute('aria-pressed',String(b.textContent===filter));
         }
         for(const key of ['All','Favorites','Recent'])tabs.append(btn(key,()=>{filter=key;draw()}));

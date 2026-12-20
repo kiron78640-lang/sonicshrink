@@ -355,11 +355,12 @@ function openChat(){
 function fitChat(){
     const vp=window.visualViewport;
     const height=vp?.height||innerHeight;
-    const h=Math.min(640,innerHeight*.85,height);
+    const h=Math.min(messages.childElementCount<=1?490:640,innerHeight*.85,height-22);
     sheet.style.setProperty('--chat-h',h+'px');
     sheet.style.setProperty('--chat-y',((vp?.offsetTop||0)+height-h)+'px');
     messages.scrollTop=messages.scrollHeight;
 }
+new MutationObserver(()=>{if(sheet.open)fitChat()}).observe(messages,{childList:true});
 sheet.onclose=()=>{
     window.visualViewport?.removeEventListener('resize',fitChat);
     window.visualViewport?.removeEventListener('scroll',fitChat);
