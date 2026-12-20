@@ -1,0 +1,40 @@
+name: Approve frontend production
+run-name: Approve frontend ${{ inputs.commit }}
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: Reviewed main commit (full 40-character SHA)
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: approve-frontend
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Require exact owner approval
+        env:
+          APPROVED: ${{ inputs.commit }}
+        run: |
+          test "$GITHUB_ACTOR" = kiron78640-lang
+          test "$GITHUB_REF" = refs/heads/main
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$APPROVED" = "$GITHUB_SHA"
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts
+      - run: |
+          python3 -m venv "$RUNNER_TEMP/browser"
+          source "$RUNNER_TEMP/browser/bin/activate"
+          pip install playwright==1.52.0
+          playwright install --with-deps chromium
+          npm test
