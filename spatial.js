@@ -3,6 +3,7 @@ import {heroWave} from './hero-wave.js';
 export function spatial(library,utilities){
     zoom();
     trimDeck();
+    sheetGestures();
     const hero=document.querySelector('#dropZone');
     if(hero){
         const title=hero.querySelector('h1');
@@ -105,4 +106,43 @@ function trimDeck(){
         audition=true;play.textContent='Pause';
         try{await video.play()}catch{audition=false;play.textContent='Retry'}
     };
+}
+
+// Only the handle tracks a downward drag. Leave scrolling and form controls native.
+function sheetGestures(){
+    const compact=matchMedia('(max-width:760px)');
+    const reduced=matchMedia('(prefers-reduced-motion:reduce)');
+    document.addEventListener('pointerdown',event=>{
+        if(!compact.matches||event.button!==0||!event.isPrimary||event.target.closest('button,a,input,select'))return;
+        const handle=event.target.closest('.personal-hub>header,.shrinky-sheet>header,.ss-drawer:not(.ai-work)>.batch-top');
+        const sheet=handle?.closest('dialog[open]');
+        if(!sheet)return;
+        const id=event.pointerId;
+        const start=event.clientY;
+        const offset=Number.parseFloat(getComputedStyle(sheet).translate.split(' ')[1])||0;
+        sheet.getAnimations().filter(a=>a.id==='sheet-return').forEach(a=>a.cancel());
+        const threshold=Math.min(112,sheet.offsetHeight*.25);
+        let distance=offset;
+        handle.setPointerCapture(id);
+        function move(e){
+            if(e.pointerId!==id)return;
+            distance=Math.max(0,e.clientY-start+offset);
+            if(!reduced.matches)sheet.style.translate='0 '+distance+'px';
+        }
+        function finish(e){
+            if(e.pointerId!==id)return;
+            handle.removeEventListener('pointermove',move);
+            for(const name of ['pointerup','pointercancel','lostpointercapture'])handle.removeEventListener(name,finish);
+            sheet.style.removeProperty('translate');
+            if(!sheet.open)return;
+            if(e.type==='pointerup'&&distance>threshold){
+                const close=sheet.querySelector('#batch-close,header button[aria-label^="Close"]');
+                if(close)close.click();else sheet.close();
+            }else if(distance&&!reduced.matches){
+                sheet.animate([{translate:'0 '+distance+'px'},{translate:'0 0'}],{id:'sheet-return',duration:190,easing:'cubic-bezier(.2,.85,.25,1)'});
+            }
+        }
+        handle.addEventListener('pointermove',move);
+        for(const name of ['pointerup','pointercancel','lostpointercapture'])handle.addEventListener(name,finish);
+    });
 }

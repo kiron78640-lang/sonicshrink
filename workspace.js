@@ -65,19 +65,28 @@ export function workspace(catalog,chat){
     async function utilities(){
         view('Local utilities');
         pane.append(btn('‹ My studio',library),el('p','Private processing • Files stay on this device'));
+        const grid=el('div','','utility-grid');
+        pane.append(grid);
         for(const [key,label] of Object.entries({
             captions:'Subtitle check & search',privacy:'Sensitive text check',photo:'Photo GPS check',
             passport:'Passport A4 sheet',audio:'Audio levels',video:'Video contact sheet',
             compare:'PDF visual comparison',support:'File compatibility',duplicates:'Find duplicates'
         })){
-            pane.append(btn(label,async()=>{
+            const launch=btn(label,async()=>{
                 view(label);pane.append(btn('‹ Local utilities',utilities));
                 const mount=el('section');pane.append(mount);
                 try{
                     const module=await import(new URL('/local-tools.js',location.origin).href);
                     if(mount.isConnected)cleanup=module.mount(key,mount);
                 }catch{mount.append(el('p','Utilities unavailable. Reconnect and try again.'))}
-            }));
+            });
+            const symbol=({audio:0,video:1,photo:2,passport:2,compare:3,captions:3})[key]??4;
+            const icon=document.createElementNS('http://www.w3.org/2000/svg','svg');
+            icon.setAttribute('viewBox','0 0 24 24');
+            icon.setAttribute('aria-hidden','true');
+            icon.innerHTML='<path d="'+symbols[symbol]+'"/>';
+            launch.prepend(icon);
+            grid.append(launch);
         }
     }
     const path=location.pathname,links=['audio','video','image','pdf','photo'];
