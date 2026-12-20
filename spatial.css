@@ -347,3 +347,6 @@ html body .personal-hub .hub-pane>button{border-radius:14px;padding:12px 14px;ba
  html body dialog.shrinky-sheet[open] .chat-controls.suggested{display:none!important}
  html body dialog.shrinky-sheet[open] .chat-controls{flex-wrap:nowrap;overflow-x:auto}
 }
+.attachment-preview:not([hidden]){display:flex;align-items:center;gap:12px;margin:10px 0;padding:10px;background:var(--pane);border:1px solid var(--editor-line);border-radius:16px}
+.attachment-preview img{width:76px;height:76px;object-fit:contain;border-radius:12px}
+.attachment-preview figcaption{min-width:0;overflow-wrap:anywhere;font-size:13px}

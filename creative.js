@@ -65,6 +65,29 @@ export function openAssistant(task='summary',initial=''){
     const label=document.createElement('label');
     label.append('Read PDF locally · first 20 pages, 24,000 characters',pdf);
     source.parentElement.before(label);
+    const preview=document.createElement('figure');
+    preview.className='attachment-preview';preview.hidden=true;
+    const thumb=document.createElement('img'),caption=document.createElement('figcaption');
+    thumb.alt='Selected photo';thumb.decoding='async';
+    preview.append(thumb,caption);image.parentNode.append(preview);
+    let photoURL;
+    function clearPhoto(){
+        preview.hidden=true;thumb.removeAttribute('src');
+        if(photoURL)URL.revokeObjectURL(photoURL);
+        photoURL=null;
+    }
+    image.onchange=()=>{
+        clearPhoto();
+        const photo=image.files[0];
+        if(!photo)return;
+        if(photo.size>1000000||!['image/jpeg','image/png','image/webp'].includes(photo.type)){
+            image.value='';status.textContent='Choose a JPEG, PNG or WebP up to 1 MB.';return;
+        }
+        status.textContent='';
+        caption.textContent=photo.name+' · '+Math.ceil(photo.size/1024)+' KiB';
+        thumb.src=photoURL=URL.createObjectURL(photo);
+        preview.hidden=false;
+    };
     pdf.onchange=async()=>{
         const file=pdf.files[0];
         if(!file||file.size>12*1024**2){status.textContent='Select a PDF under 12 MiB.';return}
@@ -108,7 +131,7 @@ export function openAssistant(task='summary',initial=''){
         update();
     };
     form.querySelector('.close').onclick=()=>dialog.close();
-    dialog.onclose=()=>{controller?.abort();dialog.remove();};
+    dialog.onclose=()=>{controller?.abort();clearPhoto();dialog.remove();};
     providers().then(info=>{ready=Boolean(info.gemini);cloud.disabled=!ready;update();});
     stop.onclick=()=>controller?.abort();
     copy.onclick=async()=>{

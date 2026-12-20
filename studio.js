@@ -117,16 +117,21 @@ const form=el('form'), source=el('source'), target=el('target'), tools=el('tool'
 
 drawer.addEventListener('close',()=>{document.querySelector('main').inert=false;});
 document.addEventListener('click',event=>{
-    if(drawer.open&&drawer.classList.contains('ai-work')&&event.target.closest('.premium-nav,.desktop-studio-nav,#resetHomeBtn'))drawer.close();
+    if(drawer.open&&drawer.classList.contains('ai-work')&&event.target.closest('.premium-nav,.desktop-studio-nav,#resetHomeBtn')){
+        const {sonicDrawer,...state}=window.history.state||{};
+        window.history.replaceState(state,'',location.href);
+        drawer.close();
+    }
 },true);
 document.addEventListener('keydown',event=>{
-    if(event.key==='Escape'&&drawer.open&&drawer.classList.contains('ai-work')&&!document.querySelector('.language-menu:not([hidden])'))drawer.close();
+    if(event.key!=='Escape'||!drawer.open||document.querySelector('.language-menu:not([hidden])'))return;
+    if(document.querySelector('dialog[open]:not(.ss-drawer)'))return;
+    event.preventDefault();
+    dismissDrawer();
 });
-// Keep browser Back inside an in-page tool launch. Direct links retain the studio Back button.
+// Browser Back restores the previous view. The labeled Back control returns to the studio.
 function rememberDrawer(jobs){
     if(window.parent!==window||window.history.state?.sonicDrawer)return;
-    const action=new URLSearchParams(location.search).get('action');
-    if(action?.startsWith('batch-'))return;
     const sonicDrawer=jobs?{jobs:true}:{group,op};
     window.history.pushState({...window.history.state,sonicDrawer},'',location.href);
 }
@@ -139,9 +144,13 @@ window.addEventListener('popstate',event=>{
         else if(groups[item.group]?.[item.op])openTool(item.group,item.op);
     }
 });
-drawer.addEventListener('close',()=>{
-    if(!drawer.open&&window.history.state?.sonicDrawer)window.history.back();
-});
+function dismissDrawer(){
+    // Initiate traversal on the user action, never from a queued close event
+    // which can arrive during navigation to a different page.
+    if(window.history.state?.sonicDrawer)window.history.back();
+    else drawer.close();
+}
+drawer.addEventListener('cancel',event=>{event.preventDefault();dismissDrawer()});
 function showJobs(history) {
     drawer.classList.toggle('focused',!history);
     el('edit').hidden=!group;
@@ -343,13 +352,17 @@ window.addEventListener('online',()=>{
     if(drawer.open&&!loading&&!uploading&&group==='AI'&&!available?.includes(op))loadTools();
 });
 el('retry').onclick=loadTools;
-el('close').onclick=()=>drawer.close();
+el('close').onclick=dismissDrawer;
 jobsButton.onclick=el('history').onclick=()=>showJobs(true);
 el('edit').onclick=()=>showJobs(false);
 el('back').onclick=()=>{
     const focused=drawer.classList.contains('focused');
-    drawer.close();
-    if(focused&&group&&!window.history.state?.sonicDrawer)window.ssShowDirectory?.(group==='AI'?'photo':group.toLowerCase());
+    const studio=group==='AI'?'photo':group?.toLowerCase();
+    const go=()=>window.ssShowDirectory?.(studio);
+    const restoring=window.history.state?.sonicDrawer;
+    if(focused&&studio&&restoring)window.addEventListener('popstate',go,{once:true});
+    dismissDrawer();
+    if(focused&&studio&&!restoring)go();
 };
 labels();
 
