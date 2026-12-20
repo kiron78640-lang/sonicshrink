@@ -4,10 +4,27 @@ export function zoom(){
     const box=document.createElement('section');
     const low=navigator.deviceMemory<=2;
     box.className='local-zoom';
-    box.innerHTML='<strong>On-device AI · 2×</strong><small>Private PNG export · No daily credits · Up to '+(low?'0.26':'1.04')+' MP, 2048 px per side</small><input aria-label="Local upscale image" type="file" accept="image/jpeg,image/png,image/webp"><button type="button">Upscale on device</button><span role="status"></span><a hidden download="sonic-2x.png">Download PNG</a>';
+    box.innerHTML='<strong>On-device AI</strong><small>Private PNG export · No daily credits · Up to '+(low?'0.26':'1.04')+' MP, 2048 px per side</small><input aria-label="Local upscale image" type="file" accept="image/jpeg,image/png,image/webp"><button type="button">Upscale on device</button><span role="status"></span><a hidden download="sonic-2x.png">Download PNG</a>';
     panel.prepend(box);
     const input=box.querySelector('input'),run=box.querySelector('button'),status=box.querySelector('span'),link=box.querySelector('a');
-    let worker,url;
+    const scales=document.createElement('div');
+    scales.className='local-scales';
+    const info=box.querySelector('small');
+    let worker,url,scale=2;
+    const choices=[2,4].map(n=>{
+        const b=document.createElement('button');
+        b.type='button';b.textContent=n+'×';
+        b.onclick=()=>{
+            reset();scale=n;
+            choices.forEach(item=>item.setAttribute('aria-pressed',String(item===b)));
+            info.textContent='Private PNG · No daily credits · '+(n===4?'Two AI passes':'One AI pass')+' · Input ≤ '+(Math.floor((low?1048576:4194304)/(n*n*1000))/1000)+' MP, '+4096/n+' px per side';
+            link.download='sonic-'+n+'x.png';
+        };
+        scales.append(b);
+        return b;
+    });
+    info.before(scales);
+    choices[0].click();
     function stop(){
         worker?.terminate();worker=null;run.textContent='Upscale on device';input.disabled=false;
     }
@@ -31,7 +48,7 @@ export function zoom(){
             url=URL.createObjectURL(data.blob);link.href=url;link.hidden=false;
             status.textContent=data.width+' × '+data.height;
         };
-        worker.postMessage({file,low});
+        worker.postMessage({file,low,scale});
     };
     new MutationObserver(()=>{if(!box.offsetHeight)reset()}).observe(panel,{attributes:true,attributeFilter:['class','hidden']});
     window.addEventListener('pagehide',reset);

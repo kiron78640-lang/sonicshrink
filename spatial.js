@@ -1,20 +1,5 @@
 import {zoom} from './local-zoom.js';
-// A static parametric glass sculpture. No animation loop or WebGL context.
-function sculpture(){
-    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
-    svg.setAttribute('viewBox','0 0 540 320');
-    svg.setAttribute('aria-hidden','true');
-    svg.classList.add('prism');
-    const count=document.documentElement.classList.contains('lite-device')?32:76;
-    let lines='';
-    for(let i=0;i<count;i++){
-        const t=i/count, a=t*2*Math.PI;
-        const x=266+123*Math.cos(a),y=156+53*Math.sin(a*2);
-        lines+='<ellipse cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" rx="88" ry="61" transform="rotate('+Math.round(180*t+32)+' '+x.toFixed(1)+' '+y.toFixed(1)+')" />';
-    }
-    svg.innerHTML='<defs><linearGradient id="iris" x2="1" y2="1"><stop stop-color="#73ffff"/><stop offset=".29" stop-color="#68a6ff"/><stop offset=".5" stop-color="#e9d9ff"/><stop offset=".72" stop-color="#ac7aff"/><stop offset="1" stop-color="#ffa5da"/></linearGradient></defs><g stroke="url(#iris)" fill="none" stroke-width="2.2">'+lines+'</g>';
-    return svg;
-}
+import {heroWave} from './hero-wave.js';
 export function spatial(library,utilities){
     zoom();
     const hero=document.querySelector('#dropZone');
@@ -24,7 +9,7 @@ export function spatial(library,utilities){
         kicker.className='creative-label';kicker.textContent='SONICSHRINK   /   CREATIVE SUITE';
         title.before(kicker);
         title.replaceChildren('What will you ',document.createElement('br'),'create today?');
-        hero.append(sculpture());
+        heroWave(hero);
         const actions=document.createElement('nav');
         actions.className='launch-strip';actions.setAttribute('aria-label','Workspace');
         for(const [label,action,path] of [

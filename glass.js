@@ -239,7 +239,7 @@ function prepareBackground(){
     const inspect=button('⤢  Compare & zoom',()=>inspectPair(q('#aiWipeLayer img',stage),q('img',stage)));
     inspect.className='inspect-pair';
     stage.after(inspect);
-    $('quickScaleLabel').after(make('small','scale-info','6× and 8× are unavailable. No verified local super-resolution model is installed.'));
+    $('quickScaleLabel').after(make('small','scale-info','Cloud export uses image credits. 6× and 8× remain experimental.'));
     function compareResult(){
         const ready=!$('quickResultFigure').hidden && !!$('quickOriginalImg').getAttribute('src');
         compare.hidden=!ready;
@@ -361,6 +361,47 @@ function prepareMedia(){
         }
         if(box.nextSibling!==row)box.after(row);
         setup.replaceChildren(choice);
+        // Reflect real encoder controls before upload. Keep a single value per setting.
+        function mirror(id,title){
+            const select=$(id),tabs=make('div','glass-segments');
+            function mark(){
+                [...tabs.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(select.selectedIndex===i)));
+            }
+            for(const option of select.options){
+                const b=button(option.textContent.split(' (')[0],()=>{
+                    select.value=option.value;
+                    select.dispatchEvent(new Event('change',{bubbles:true}));
+                    mark();
+                });
+                b.disabled=option.disabled;
+                tabs.append(b);
+            }
+            mark();
+            setup.append(make('strong','',title),tabs);
+        }
+        if(kind==='gif'){
+            mirror('gifWidthSelect','GIF width');
+            mirror('gifFpsSelect','Frame rate');
+            return;
+        }
+        if(kind==='extract'){
+            mirror('extractKbpsSelect','MP3 bitrate');
+            return;
+        }
+        if(kind==='cutter'){
+            const tabs=make('div','glass-segments');
+            for(const [id,label] of [['fadeToggle','Fade'],['normalizeToggle','Normalize']]){
+                const field=$(id);
+                const toggle=button(label,()=>{
+                    field.click();
+                    toggle.setAttribute('aria-pressed',String(field.checked));
+                });
+                toggle.setAttribute('aria-pressed',String(field.checked));
+                tabs.append(toggle);
+            }
+            setup.append(make('strong','','Clip finishing'),tabs,make('small','','Select a track, then drag the trim handles to preview your cut.'));
+            return;
+        }
         if(!['video','audio'].includes(kind))return;
         const presets=Array.from(panel.querySelectorAll(video?'[data-vpreset]':'[data-kbps]'));
         const options=video?['lite','social','hd']:['48','96','128'];

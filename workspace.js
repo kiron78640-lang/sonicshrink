@@ -73,13 +73,16 @@ export function workspace(catalog,chat){
     }
     const path=location.pathname,links=['audio','video','image','pdf','photo'];
     rail.setAttribute('aria-label','Workspace shortcuts');
-    rail.append(el('small','WORKSPACE'),btn('☆  My studio',library),btn('Local utilities',utilities),el('small','STUDIOS'));
+    rail.append(el('small','WORKSPACE'),btn('☆  My studio',library),btn('Local utilities',utilities));
+    const switcher=el('details','','studio-switcher');
+    switcher.append(el('summary','Switch studio'));
+    rail.append(switcher);
     links.forEach((key,i)=>{
         const a=el('a');a.href=key==='pdf'?'/pdf-studio.html':'/?studio='+key;
         a.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="'+symbols[i]+'"/></svg>';
         a.append(['Audio','Video','Image','PDF','AI Photo'][i]);
         if((new URLSearchParams(location.search).get('studio')===key)||path==='/'+(window.ssCatalog.studioRoutes[key]||key+'-studio.html'))a.setAttribute('aria-current','page');
-        rail.append(a);
+        switcher.append(a);
     });
     const contextual=el('section','','contextual-tools');
     rail.append(contextual);
@@ -93,6 +96,7 @@ export function workspace(catalog,chat){
         const pdf=document.documentElement.classList.contains('pdf-page');
         const entries=pdf?catalog.filter(t=>t.id.startsWith('pdf-')).slice(0,6):
             (groups[key]||[]).map(id=>catalog.find(t=>t.id===id)).filter(Boolean);
+        switcher.open=route==='home';
         contextual.replaceChildren();
         if(route==='home'||!entries.length)return;
         contextual.append(el('small','TOOLBOX'));
@@ -116,7 +120,7 @@ export function workspace(catalog,chat){
         const full=document.body.classList.toggle('wide-editor');
         focus.textContent=full?'Show sidebar':'Expand canvas';
     });
-    rail.append(el('small','SESSION'),btn('My jobs',()=>document.querySelector('.ss-jobs')?.click()),btn('✦ Shrinky',chat),focus);
+    rail.append(focus);
     const mobile=btn('☆ My studio',library);mobile.className='hub-mobile';
     if(!document.querySelector('#dropZone'))(document.querySelector('#extra-tools')||document.querySelector('footer')||document.body).prepend(mobile);
     document.body.append(rail,hub);

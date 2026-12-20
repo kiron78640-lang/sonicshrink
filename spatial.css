@@ -131,3 +131,46 @@ html body .creative-studio input[type=file]{max-width:100%}
 .studio-rail .contextual-tools button:hover{background:var(--stroke)!important}
 .suggested[hidden]{display:none!important}
 .suggested button{color:var(--focus);background:var(--pane)}
+
+/* Keep the surface in the original 540:320 coordinate system. */
+html body #dropZone canvas.prism{object-fit:contain;background:radial-gradient(ellipse at 68% 55%,#2489ff38,transparent 62%),radial-gradient(ellipse at 30% 50%,#ff65c931,transparent 58%)}
+html[data-theme=dark] body #dropZone canvas.prism{background:radial-gradient(ellipse at 68% 55%,#238cff68,transparent 64%),radial-gradient(ellipse at 30% 50%,#ff55d34a,transparent 62%)}
+.wave-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;max-width:100%;margin-top:6px}
+html body #dropZone .wave-controls .premium-hero-cta{margin:0!important}
+html body #dropZone .wave-controls button:not(.premium-hero-cta):not([hidden]){display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid #ffffff59;border-radius:30px;background:#101c4e94;color:#fff;min-height:44px;min-width:44px;padding:0 13px;font:600 13px system-ui;cursor:pointer}
+.wave-status:empty{display:none}
+.wave-status{font-size:12px;color:white}
+@media(max-width:500px){
+ html body #dropZone .wave-controls .premium-hero-cta{padding:0 13px!important;font-size:13px!important}
+ html body #dropZone .wave-controls .listen span{display:none}
+ .wave-controls{gap:5px}
+}
+.local-scales{display:flex;gap:8px}
+.local-scales button{flex:1;min-height:44px;font-size:14px}
+.local-scales button[aria-pressed=false]{background:var(--stroke);color:var(--ink)}
+/* Keep the media canvas and controls grouped, and the tool rail scannable. */
+.studio-switcher summary{cursor:pointer;display:list-item;font-weight:600;font-size:14px;padding:13px 8px;color:var(--ink)}
+.studio-switcher summary::marker{color:var(--focus)}
+html body #workspaceGrid .media-setup:not([hidden]){background:var(--pane);border:1px solid var(--stroke);border-radius:22px;padding:18px;box-shadow:var(--lift)}
+html body #workspaceGrid .media-setup .glass-segments{display:flex;flex-wrap:wrap;gap:8px}
+html body #workspaceGrid .media-setup .glass-segments button{min-height:44px;flex:1 1 68px;padding:8px}
+html body #workspaceGrid .media-setup small{line-height:1.5}
+html body #workspaceGrid .media-setup .glass-segments button[aria-pressed=true]{background:var(--deep)!important;color:#fff!important}
+html body #workspaceGrid .media-setup .glass-segments button[aria-pressed=true] small{color:#e1edff!important}
+html body :is(#workspaceGrid,#quickPage,#aiPhotoStudio) :is(.card-header,.quick-page-head),html.pdf-page body.pdf-focus .head-row{border-bottom:1px solid var(--stroke);padding-bottom:14px}
+html body #aiPhotoStudio .ai-photo-layout :is(.glass-gallery,.generation13),html.pdf-page body.pdf-focus #workspace :is(.document-source,.document-options),html body #quickPage #panel-image #quickImageControls{
+ border:1px solid var(--stroke);background:var(--pane);border-radius:22px;padding:16px;box-shadow:var(--lift)}
+html body #aiPhotoStudio .ai-photo-layout .glass-gallery{min-width:0}
+html body #quickPage #panel-image.is-cutout #ssBgOptions{border:1px solid var(--stroke);background:var(--pane);padding:16px;border-radius:22px}
+@media(min-width:1024px){
+ html body #workspaceGrid #routeUpload:not(.hidden),html body #quickPage #panel-image .quick-filebox:not([hidden]),html body #aiPhotoStudio #aiPhotoPreview.is-single-upload .ai-photo-preview-pane.is-upload{
+  --picker-height:clamp(240px,35vh,370px);border-radius:22px!important}
+ html body #workspaceGrid .media-setup:not([hidden]){gap:16px;align-content:center;padding:24px}
+ html body #workspaceGrid .media-setup:not([hidden]):before{content:'EXPORT SETTINGS';font-size:11px;font-weight:700;color:var(--focus);letter-spacing:.14em}
+ html body #aiPhotoStudio[data-edit=product] .ai-photo-layout>div:first-child{align-content:start}
+}
+@media(max-width:600px){
+ html body #workspaceGrid .media-setup:not([hidden]){gap:8px;padding:12px}
+ html body #quickPage #panel-image .cutout-left,html body #aiPhotoStudio .ai-photo-layout>div:first-child{padding:8px!important}
+ html body #workspaceGrid .media-setup .glass-segments button{font-size:13px}
+}
