@@ -410,9 +410,11 @@ function prepareMedia(){
         const buttons=options.map(key=>presets.find(b=>(video?b.dataset.vpreset:b.dataset.kbps)===key));
         if(buttons.some(b=>!b))return;
         const mark=()=>[...list.children].forEach((el,i)=>el.setAttribute('aria-pressed',String(buttons[i].classList.contains('active'))));
+        list.classList.add('quality-menu');
         buttons.forEach((preset,i)=>{
             const tab=button(['Compact','Balanced','Studio HQ'][i],()=>{preset.click();mark()});
             tab.append(make('small','preset-detail',q('.preset-val',preset)?.textContent));
+            tab.append(make('span','quality-note',['Smaller files for messages','Everyday sharing','Keep more detail'][i]));
             list.append(tab);
         });
         mark();

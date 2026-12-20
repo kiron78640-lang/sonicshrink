@@ -78,7 +78,7 @@ drawer.innerHTML = `
         <label id="batch-drop">
             <input id="batch-source" multiple type="file">
             <svg width="29" height="29" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></svg>
-            <strong id="batch-choose"></strong><small id="batch-types"></small>
+            <strong id="batch-choose"></strong><small id="batch-types"></small><output id="batch-total" hidden></output>
         </label>
         <div id="batch-files"></div>
         <p id="batch-info"></p>
@@ -161,6 +161,7 @@ function showJobs(history) {
     form.hidden=history || !available;
     el('loading').hidden=history || !loading;
     el('network').hidden=history || loading || !!available;
+    drawer.dataset.medium=group||'';
     el('heading').textContent=history ? t('My jobs','আমার কাজ') : groups[group][op];
     if(history)releaseMedia();
     if (!drawer.open){
@@ -368,6 +369,10 @@ labels();
 
 function previews() {
     releaseMedia();
+    const total=el('total');
+    total.hidden=!files.length;
+    const bytes=files.reduce((sum,file)=>sum+file.size,0);
+    total.textContent=files.length+' / 8 · '+(bytes<1048576?Math.ceil(bytes/1024)+' KiB':(bytes/1048576).toFixed(1)+' MiB');
     const list=el('files');
     list.replaceChildren();
     previewURLs.forEach(url=>URL.revokeObjectURL(url));

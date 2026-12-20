@@ -1,3 +1,4 @@
+import {art} from './studio-art.mjs';
 import {build,transform} from 'esbuild-wasm';
 import {renderHead} from './route-meta.mjs';
 import {runInNewContext} from 'node:vm';
@@ -110,7 +111,7 @@ for (const slug of pages) {
         css+=style+'\n';
         return '';
     }).replace(/<link rel="stylesheet" href="\/(glass|studio)\.css">/g,'');
-    css+=sharedCSS;
+    css+=sharedCSS+art+read('atelier.css');
     const hash=createHash('sha256').update(css).digest('hex').slice(0,16);
     writeFileSync(stage+'/'+hash+'.css',css);
     const html=markup.replace('<meta name="theme-color"', '<link rel="stylesheet" href="/'+hash+'.css"><meta name="theme-color"')

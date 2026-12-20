@@ -1,0 +1,126 @@
+/* Shared canvas and inspector surfaces */
+body{--scene:var(--art-photo);--bloom:#7248ee;--canvas:var(--scene) center / contain no-repeat;--night:radial-gradient(ellipse at 70% 115%,#1580af73,transparent 54%),radial-gradient(ellipse at 28% 0%,var(--bloom),transparent 78%),#111634}
+body[data-tone=audio],body[data-route=directory-audio],#panel-audio,#panel-noise{--scene:var(--art-audio);--bloom:#902d83}
+body[data-tone=video],body[data-route=directory-video],#panel-video{--scene:var(--art-video);--bloom:#344fbd}
+html.pdf-page body{--scene:var(--art-pdf);--bloom:#a63d74}
+html body #studioDirectory .directory-head,html.pdf-page body:not(.pdf-focus) main .hero{
+ position:relative;isolation:isolate;overflow:hidden;background:var(--night)!important;border-radius:24px!important;padding:22px 35% 22px 24px!important;text-align:left!important
+}
+html body #studioDirectory .directory-head:after,html.pdf-page body:not(.pdf-focus) main .hero:after{
+ content:'';position:absolute;inset:8% 3% 8% 63%;background:var(--scene) center/contain no-repeat!important;transform:none;opacity:1;pointer-events:none
+}
+html body #studioDirectory .directory-head .directory-kicker{color:#efeaff!important}
+html body #studioDirectory .directory-head h1{font-size:clamp(25px,3vw,40px)!important;letter-spacing:-.04em}
+html body #studioDirectory .instrument-dock{margin:12px 0;padding:5px;border-radius:20px;background:var(--pane);border:1px solid var(--stroke)}
+html body #studioDirectory .instrument-filter{background:transparent!important;border:none!important}
+html body #studioDirectory .directory-grid .directory-card,html body #studioDirectory .ss-batches .batch-grid button{
+ display:grid!important;grid-template-columns:auto minmax(0,1fr) auto!important;grid-template-rows:auto auto!important;gap:3px 12px!important;align-content:center;text-align:left!important;min-height:78px!important;padding:12px!important;border-radius:18px!important
+}
+html body #studioDirectory :is(.directory-card,.batch-grid button) .dir-icon{grid-area:1/1/3/2!important;align-self:center;width:40px!important;height:40px!important;border-radius:13px!important}
+html body #studioDirectory :is(.directory-card,.batch-grid button) strong{grid-area:1/2!important;white-space:normal!important;font-size:15px!important;line-height:1.22}
+html body #studioDirectory :is(.directory-card,.batch-grid button) small{grid-area:2/2!important;white-space:normal!important;font-size:12px!important}
+html body #studioDirectory :is(.directory-card,.batch-grid button):after{content:'›';grid-area:1/3/3/4;align-self:center;font-size:20px;color:var(--focus)}
+html body #studioDirectory .dir-link,html body #studioDirectory :is(.directory-grid,.batch-grid) button.filtered-out{display:none!important}
+html body #studioDirectory .ss-batches{padding:14px!important;margin:0!important}
+html body #studioDirectory .ss-batches .batch-grid button{min-height:62px!important;padding:9px 12px!important;box-shadow:none!important}
+@media(min-width:1100px){
+ html body #studioDirectory[data-view=all]:not([hidden]):has(.ss-batches:not([hidden])){
+  display:grid!important;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:0 18px;align-items:start
+ }
+ #studioDirectory[data-view=all]>*{grid-column:1/-1;min-width:0}
+ html body #studioDirectory[data-view=all]:has(.ss-batches:not([hidden])) .directory-grid{grid-column:1;grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ html body #studioDirectory[data-view=all] .ss-batches{grid-column:2}
+ html body #studioDirectory[data-view=all] .ss-batches .batch-grid{grid-template-columns:1fr!important;gap:6px!important}
+ html body #studioDirectory[data-view=all] .directory-grid .directory-card{min-height:104px!important}
+ html body #studioDirectory[data-view=all] .directory-grid .directory-card:first-child:not(.filtered-out){grid-column:1/-1;background:linear-gradient(115deg,#6648ee24,#509ffd1c),var(--pane)!important;border-color:#8660ef66!important}
+}
+html body #workspaceGrid #routeUpload:not(.hidden),html body #quickPage .premium-panel .quick-filebox:not([hidden]):not(.has-media),html body #aiPhotoStudio #aiPhotoPreview .ai-photo-preview-pane:has(.ai-empty-content),html.pdf-page body.pdf-focus #workspace #drop,html body dialog.ss-drawer[open] #batch-drop{
+ background:var(--night)!important;color:white!important;border:0!important;outline:1px dashed #ffffff57;outline-offset:-9px;border-radius:24px!important;box-shadow:inset 0 1px 1px #ffffff55,0 12px 22px #18255a18!important;text-align:center;position:relative
+}
+html body :is(#routeUpload,.quick-filebox:not(.has-media),#batch-drop,#drop,.ai-empty-content)>:is(strong,small,span,.ai-empty-copy,.ai-empty-title),html body dialog.ss-drawer[open] #batch-drop :is(#batch-choose,#batch-types){color:#fff!important}
+html body :is(#routeUpload,.quick-filebox:not(.has-media),#batch-drop,#drop)>svg,html body #aiPhotoStudio .ai-empty-icon{display:none!important}
+html body #workspaceGrid #routeUpload:not(.hidden):before,html body .quick-filebox:not(.has-media):before,html body #batch-drop:before,html.pdf-page body.pdf-focus #drop:before,html body #aiPhotoStudio .ai-empty-content:before{
+ content:'';display:block!important;position:static!important;inset:auto;transform:none;opacity:1;flex:none;grid-column:1/-1;width:min(94%,340px);height:clamp(76px,14vh,144px);margin:0 auto 6px;background:var(--scene) center/contain no-repeat!important;pointer-events:none
+}
+html body #workspaceGrid #routeUpload #routeChoose{background:#fff!important;color:#2e235e!important;border-radius:100px!important;min-height:44px;padding-inline:23px!important;box-shadow:0 5px 18px #12093640!important}
+html body #workspaceGrid #routeUpload.dragover{outline:3px solid #68e9ff}
+html body #workspaceGrid .media-setup:not([hidden]){align-content:start;gap:12px;padding:18px;border-radius:22px;background:var(--pane);box-shadow:var(--lift)}
+html body #workspaceGrid .media-setup:not([hidden]):before{content:'Export settings';font-size:18px;font-weight:750;letter-spacing:-.035em;color:var(--ink);padding-bottom:12px;border-bottom:1px solid var(--stroke)}
+html body #workspaceGrid #resultBox:not(.hidden){background:linear-gradient(145deg,#11c89a18,transparent),var(--pane)!important;border:1px solid #27ba9766!important;padding:16px!important;border-radius:22px!important}
+html body #workspaceGrid #progressWrap:not(.hidden):not(.meter-sample),html body :is(.trim-deck,.proof-view,.document-options,.local-zoom){border-radius:20px;border:1px solid var(--stroke);background:var(--pane);box-shadow:var(--lift);padding:13px}
+html body #workspaceGrid #progressWrap.meter-sample{display:none!important}
+html body #workspaceGrid .card:has(.media-setup:not([hidden])){grid-template-rows:auto 1fr!important}
+html body #workspaceGrid .card:has(.media-setup:not([hidden])) .media-setup{grid-row:2!important}
+html body #workspaceGrid .card:has(.media-setup:not([hidden])) #routeUpload{height:100%;box-sizing:border-box}
+html body #batch-drop,html.pdf-page body.pdf-focus #workspace #drop{display:flex!important;flex-direction:column!important;justify-content:center;align-items:center;padding:22px!important;gap:6px}
+html body #batch-drop[hidden],html.pdf-page body.pdf-focus #workspace #drop[hidden]{display:none!important}
+html body #aiPhotoStudio .ai-empty-content{padding-block:18px}
+html body #aiPhotoStudio #aiPhotoPreview:has(.ai-empty-content){min-height:270px!important}
+html body #aiPhotoStudio .ai-empty-content .ai-format-chips{display:none}
+@media(min-width:960px){
+ html body dialog.ss-drawer.focused[open]:has(#batch-form:not([hidden])){width:min(850px,92vw)!important;max-width:92vw!important}
+ html body dialog.ss-drawer.focused[open] #batch-form:not([hidden]){display:grid!important;grid-template-columns:1.12fr 1fr;column-gap:22px;align-items:start}
+ #batch-form>*{grid-column:2;min-width:0}
+ #batch-form #batch-drop{grid-column:1;grid-row:1/8;align-self:stretch;min-height:246px}
+ #batch-form #batch-files{grid-column:1;grid-row:8/13}
+ html body #aiPhotoStudio:not([data-edit=product]) .ai-photo-layout:has(.glass-gallery:not([hidden])){grid-template-columns:minmax(0,1.25fr) minmax(340px,1fr)!important;grid-template-rows:auto auto;align-items:start}
+ html body #aiPhotoStudio .ai-photo-layout>div:nth-child(2):has(>.glass-gallery:not([hidden])){display:contents!important}
+ html body #aiPhotoStudio .ai-photo-layout .glass-gallery{grid-area:2/1}
+ html body #aiPhotoStudio .ai-photo-layout .generation13{grid-area:1/2}
+ html body #aiPhotoStudio .ai-photo-layout #aiStatusBox{grid-area:2/2}
+ html body dialog.personal-hub[open]:has(.hub-list){width:min(790px,90vw)!important}
+ html body .personal-hub .hub-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+}
+html body dialog.personal-hub>header,html body dialog.shrinky-sheet>header,html body dialog.ss-drawer .batch-top{
+ background:linear-gradient(110deg,#5830ad,#33429e 70%,#175889);padding:13px 16px;border-radius:18px;color:white!important
+}
+html body dialog :is(.batch-top,header)>:is(h2,strong,button){color:white!important}
+html body dialog :is(.batch-top,header)>button{background:#ffffff21!important;border-color:#ffffff42!important}
+html body dialog.shrinky-sheet[open] .conversation{background:radial-gradient(ellipse at top left,#9977ff1c,transparent 70%);border-radius:18px;padding:12px}
+html body dialog.shrinky-sheet[open] .composer:focus-within{outline:2px solid var(--focus)}
+@media(max-width:760px){
+ html body #studioDirectory .directory-head,html.pdf-page body:not(.pdf-focus) main .hero{padding:18px!important}
+ html body #studioDirectory .directory-head:after,html.pdf-page body:not(.pdf-focus) main .hero:after{inset:6px 6px auto auto;width:30%;height:52px}
+ html body #studioDirectory .directory-head h1,html.pdf-page body:not(.pdf-focus) main .hero h1{max-width:72%;font-size:23px!important}
+ html body #studioDirectory .directory-grid,html body #studioDirectory .ss-batches .batch-grid{grid-template-columns:1fr!important;gap:7px!important}
+ html body #studioDirectory .directory-grid .directory-card{min-height:66px!important}
+ html body #studioDirectory .ss-batches{margin-top:12px!important}
+ html body #workspaceGrid #routeUpload:not(.hidden),html body #quickPage .quick-filebox:not(.has-media){padding:19px 15px!important;height:auto!important}
+ html body #workspaceGrid #routeUpload:not(.hidden):before,html body .quick-filebox:not(.has-media):before,html body #batch-drop:before,html.pdf-page body.pdf-focus #drop:before,html body #aiPhotoStudio .ai-empty-content:before{height:70px}
+ html body dialog.ss-drawer.focused:not(.ai-work)[open],html body dialog.personal-hub[open]{margin:auto auto 0!important;border-radius:24px 24px 0 0!important;padding-bottom:calc(16px + env(safe-area-inset-bottom))!important}
+ html body dialog.ss-drawer[open] .batch-top{padding:10px;gap:6px}
+}
+@media(prefers-reduced-motion:no-preference){
+ html body :is(dialog[open],#resultBox:not(.hidden),.document-options){animation:surface-in .22s cubic-bezier(.2,.8,.2,1)}
+ @keyframes surface-in{from{opacity:0;transform:translateY(8px)}}
+ html body :is(#studioDirectory,.media-setup,.document-options,.personal-hub) button:active{scale:.975}
+}
+/* Override older inline app themes only inside mounted controls. */
+@layer canvas {
+ #batch-form #batch-drop,#quickPage .quick-filebox:not(.has-media),#aiPhotoStudio #aiPhotoPreview .ai-photo-preview-pane:has(.ai-empty-content){
+  background:var(--night)!important;color:white!important;border:0!important
+ }
+ :is(#routeUpload,.quick-filebox,#batch-drop,#drop)>svg,#aiPhotoStudio .ai-empty-content .ai-empty-icon{display:none!important}
+ #routeUpload:not(.hidden),#quickPage .quick-filebox:not([hidden]):not(.has-media),#batch-drop:not([hidden]),.pdf-focus #drop:not([hidden]){
+  display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;text-align:center!important;gap:7px!important
+ }
+ #routeUpload:not(.hidden)>:is(button,small,strong),#drop>span,#drop>strong{position:static!important;align-self:center!important;text-align:center!important;max-width:100%!important;margin:0!important}
+ .ss-drawer[data-medium=Audio]{--scene:var(--art-audio);--bloom:#822c92}
+ .ss-drawer[data-medium=Video]{--scene:var(--art-video);--bloom:#2847b3}
+ .ss-drawer[data-medium=Image]{--scene:var(--art-photo)}
+ #batch-total:not([hidden]){padding:6px 14px;border-radius:12px;background:#ffffff26;color:white;font-size:13px;font-variant-numeric:tabular-nums}
+ #batch-drop:has(#batch-total:not([hidden])):before{height:46px!important}
+ #aiPhotoPreview .ai-empty-content :is(.ai-empty-title,.ai-empty-copy),#quickPage .quick-filebox:not(.has-media) :is(strong,small){color:white!important}
+ @media(min-width:960px){
+  #workspaceGrid .media-setup .quality-menu{display:grid!important;grid-template-columns:1fr!important;gap:6px!important;background:none!important}
+  #workspaceGrid .quality-menu button{display:grid!important;grid-template-columns:1fr auto!important;text-align:left!important;padding:10px 14px!important;gap:3px!important;border-radius:14px!important}
+  .quality-menu .quality-note{grid-column:1/-1;font-size:12px;font-weight:450;opacity:.9}
+  #workspaceGrid .media-setup:not([hidden]){gap:9px!important;padding:16px!important}
+ }
+ @media(max-width:959px){
+  .quality-note{display:none!important}
+  #workspaceGrid #routeUpload:not(.hidden){min-height:215px!important;height:auto!important}
+  #workspaceGrid .card:has(.media-setup:not([hidden])){min-height:0!important;grid-template-rows:auto!important}
+  #workspaceGrid .card:has(.media-setup:not([hidden])) .media-setup{grid-row:auto!important}
+ }
+}
