@@ -174,3 +174,39 @@ html body #quickPage #panel-image.is-cutout #ssBgOptions{border:1px solid var(--
  html body #quickPage #panel-image .cutout-left,html body #aiPhotoStudio .ai-photo-layout>div:first-child{padding:8px!important}
  html body #workspaceGrid .media-setup .glass-segments button{font-size:13px}
 }
+
+/* Header lockup */
+html body header.topbar #resetHomeBtn .brand-name-text,
+html.pdf-page body header.top .top-inner .brand .wordmark {
+  font-size:24.75px!important;line-height:1.12!important;letter-spacing:-.045em!important;
+}
+html.pdf-page body header.top .top-inner .brand .wordmark {font-size:clamp(19px,5.5vw,24.75px)!important}
+@media(max-width:600px){html body header.topbar #resetHomeBtn .brand-name-text{font-size:18px!important}}
+@media(max-width:385px){html body header.topbar #resetHomeBtn .brand-name-text{font-size:15.75px!important}}
+html body header.topbar #resetHomeBtn .brand-title {display:inline-flex!important;align-items:center!important;gap:4px!important}
+html body header.topbar #resetHomeBtn .pro-badge,
+html.pdf-page body header.top .top-inner .brand>b {
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  box-sizing:border-box!important;min-width:0!important;min-height:0!important;
+  width:26px!important;height:13.5px!important;padding:0 3px!important;
+  font:800 7px/1 system-ui!important;letter-spacing:.04em!important;
+  transform:none!important;margin:0!important;animation:none!important;
+  background:linear-gradient(115deg,#2853c4,#6938bb)!important;color:white!important;
+  box-shadow:0 1px 4px #5944d32b!important;text-shadow:none!important;
+}
+html body header.topbar #resetHomeBtn .brand-name-text span,
+html.pdf-page body header.top .top-inner .brand .wordmark span {
+  background:linear-gradient(105deg,#2454cf,#7333c8)!important;
+  background-clip:text!important;color:transparent!important;
+}
+html[data-theme=dark] body header.topbar #resetHomeBtn .brand-name-text span,html.pdf-page[data-theme=dark] body header.top .top-inner .brand .wordmark span {background-image:linear-gradient(105deg,#91c4ff,#d3aaff)!important}
+html body header .brand img{object-fit:contain!important;aspect-ratio:1}
+.page-rail{display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap;margin:8px auto;font-variant-numeric:tabular-nums}
+.page-rail button{background:#7865ec19;border:1px solid #917fed52;color:inherit;min-height:42px;min-width:36px;border-radius:13px;padding:6px 9px;font:600 13px system-ui;cursor:pointer}
+.page-rail button[aria-current=page]{background:#5744ce;color:white}
+.page-rail button:disabled{opacity:.45}
+.trim-deck,.proof-view{width:100%;grid-column:1/-1;min-width:0}
+.trim-deck input,.proof-view input{width:100%;accent-color:#725aff}
+.proof-view:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.proof-view img{grid-area:1/1;width:100%;height:100%;max-height:50vh;object-fit:contain;border-radius:14px}
+.proof-view label{display:grid;text-align:center}

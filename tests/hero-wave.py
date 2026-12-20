@@ -50,6 +50,9 @@ with sync_playwright() as pw:
         with p.expect_file_chooser() as fc:
             p.locator('.listen').click()
         fc.value.set_files(tones())
+        p.wait_for_timeout(200)
+        assert not p.evaluate("peaks.length")
+        p.locator(".listen").click()
         p.wait_for_timeout(3200)
         peaks=p.evaluate('peaks')
         print(w,'frequency bins',sorted(set(peaks)),flush=True)

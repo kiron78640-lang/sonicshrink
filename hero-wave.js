@@ -171,7 +171,7 @@ export function heroWave(hero){
                 if(audio===current){clear();status.textContent='Unsupported audio'}
             };
             audio.src=objectURL=URL.createObjectURL(file);
-            remove.hidden=false;start();
+            remove.hidden=false;label('Play');
         }catch{clear();status.textContent='Audio preview unavailable'}
     };
 }

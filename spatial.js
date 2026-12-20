@@ -2,6 +2,7 @@ import {zoom} from './local-zoom.js';
 import {heroWave} from './hero-wave.js';
 export function spatial(library,utilities){
     zoom();
+    trimDeck();
     const hero=document.querySelector('#dropZone');
     if(hero){
         const title=hero.querySelector('h1');
@@ -60,4 +61,48 @@ export function spatial(library,utilities){
             new MutationObserver(()=>{filter.value='';filter.oninput();select('all')}).observe(document.body,{attributes:true,attributeFilter:['data-route']});
         }
     }
+}
+
+function trimDeck(){
+    const video=document.querySelector('#sourceVideoPlayer');
+    const bounds=['Start','End'].map(key=>document.querySelector('#vTrim'+key+'Range'));
+    if(!video||bounds.some(el=>!el))return;
+    const deck=document.createElement('div');
+    deck.className='trim-deck';deck.hidden=true;
+    deck.innerHTML='<input type="range" aria-label="Video playhead" min="0" step=".01"><div class="page-rail"><output></output><button type="button">Set in</button><button type="button">Set out</button><button type="button">Play cut</button></div>';
+    video.after(deck);
+    const rail=deck.querySelector('input'),time=deck.querySelector('output');
+    const [a,b,play]=deck.querySelectorAll('button');
+    let audition=false;
+    function sync(){
+        rail.value=video.currentTime;
+        time.textContent=video.currentTime.toFixed(1)+'s';
+        if(audition&&video.currentTime>=+bounds[1].value)video.pause();
+    }
+    function selection(){
+        const [start,end]=bounds.map(el=>100*el.value/video.duration+'%');
+        rail.style.background='linear-gradient(to right,#8086a742 '+start+',#866bff '+start+' '+end+',#8086a742 '+end+')';
+    }
+    bounds.forEach((bound,i)=>{
+        bound.addEventListener('input',selection);
+        [a,b][i].onclick=()=>{
+            video.pause();
+            bound.value=video.currentTime;
+            bound.dispatchEvent(new Event('input',{bubbles:true}));
+        };
+    });
+    rail.oninput=()=>{video.pause();video.currentTime=+rail.value};
+    video.addEventListener('loadedmetadata',()=>queueMicrotask(()=>{
+        deck.hidden=!(Number.isFinite(video.duration)&&video.duration>=.4);
+        rail.max=video.duration;sync();selection();
+    }));
+    video.addEventListener('emptied',()=>{deck.hidden=true;audition=false;play.textContent='Play cut'});
+    video.addEventListener('timeupdate',sync);
+    video.addEventListener('pause',()=>{audition=false;play.textContent='Play cut'});
+    play.onclick=async()=>{
+        if(audition){video.pause();return}
+        video.currentTime=+bounds[0].value;
+        audition=true;play.textContent='Pause';
+        try{await video.play()}catch{audition=false;play.textContent='Retry'}
+    };
 }

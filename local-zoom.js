@@ -10,7 +10,14 @@ export function zoom(){
     const scales=document.createElement('div');
     scales.className='local-scales';
     const info=box.querySelector('small');
-    let worker,url,scale=2;
+    let worker,url,original,scale=2;
+    const compare=document.createElement('div');
+    compare.className='proof-view';compare.hidden=true;
+    compare.innerHTML='<img alt="Original"><img alt="Upscaled"><label>Original · Result<input type="range" aria-label="Reveal upscaled image" value="50"></label>';
+    link.before(compare);
+    const [before,after]=compare.querySelectorAll('img');
+    const split=compare.querySelector('input');
+    split.oninput=()=>{after.style.clipPath='inset(0 0 0 '+split.value+'%)'};
     const choices=[2,4].map(n=>{
         const b=document.createElement('button');
         b.type='button';b.textContent=n+'×';
@@ -30,6 +37,9 @@ export function zoom(){
     }
     function reset(){
         stop();status.textContent='';link.hidden=true;
+        compare.hidden=true;
+        before.removeAttribute('src');after.removeAttribute('src');link.removeAttribute('href');
+        if(original)URL.revokeObjectURL(original);original=null;
         if(url)URL.revokeObjectURL(url);url=null;
     }
     input.onchange=reset;
@@ -46,6 +56,8 @@ export function zoom(){
             stop();
             if(data.error){status.textContent=data.error;return}
             url=URL.createObjectURL(data.blob);link.href=url;link.hidden=false;
+            before.src=original=URL.createObjectURL(file);after.src=url;
+            split.value=50;split.oninput();compare.hidden=false;
             status.textContent=data.width+' × '+data.height;
         };
         worker.postMessage({file,low,scale});

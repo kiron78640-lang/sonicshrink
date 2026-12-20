@@ -499,7 +499,46 @@ async function processResponsive(){
 function begin(){busy=true;cancelled=false;clearResult(true);$('progress').hidden=false;$('progress').value=0;ready();say('Preparing…')}
 function finish(){busy=false;ready()}
 $('run').onclick=async()=>{if(busy||$('run').disabled)return;const auto=pdfEngine.candidate();if(auto&&$('run').dataset.upload!=='yes'){pdfEngine.refresh();return;}begin();try{await tick();await runPdfTool(auto)}catch(e){say(cancelled?'Cancelled.':(e?.message||'Processing failed.'),!cancelled);$('progress').hidden=true}finally{finish()}};
-$('previewBtn').onclick=async()=>{if(busy||!files.length)return;busy=true;cancelled=false;ready();say('Rendering preview…');let d;try{d=await renderDoc(files[0]);const {c}=await renderPage(d,0,800);const target=$('canvas');target.width=c.width;target.height=c.height;target.getContext('2d').drawImage(c,0,0);c.width=c.height=1;$('preview').hidden=false;$('progress').hidden=true;say('First page preview · '+d.numPages+' pages in document.')}catch(e){say(cancelled?'Cancelled.':(e?.message||'Preview failed.'),!cancelled);$('progress').hidden=true}finally{if(d)await d.destroy().catch(()=>{});finish()}};
+$('previewBtn').onclick=()=>previewPage(0);
+async function previewPage(index){
+    if(busy||!files.length)return;
+    const file=files[0];
+    busy=true;cancelled=false;ready();say('Rendering preview…');
+    let doc;
+    try{
+        doc=await renderDoc(file);
+        const {c}=await renderPage(doc,index,navigator.deviceMemory<=2?800:1280);
+        if(files[0]!==file)return;
+        const canvas=$('canvas'), preview=$('preview');
+        canvas.width=c.width;canvas.height=c.height;
+        canvas.getContext('2d').drawImage(c,0,0);
+        c.width=c.height=1;
+        const count=doc.numPages;
+        canvas.setAttribute('aria-label','Page '+(index+1)+' of '+count);
+        const bar=document.createElement('div');
+        bar.className='page-rail';
+        const add=(title,i)=>{
+            const b=document.createElement('button');
+            b.type='button';b.textContent=title;b.disabled=i<0||i>=count;
+            if(index===i)b.setAttribute('aria-current','page');
+            b.onclick=()=>previewPage(i);
+            bar.append(b);
+        };
+        add('‹ Prev',index-1);
+        const start=Math.max(0,Math.min(index-1,count-3));
+        for(let i=start;i<Math.min(start+3,count);i++)add(i+1,i);
+        add('Next ›',index+1);
+        preview.querySelector('.page-rail')?.remove();
+        preview.prepend(bar);
+        preview.hidden=false;
+        say('Page '+(index+1)+' of '+count);
+    }catch(e){say(cancelled?'Cancelled.':(e?.message||'Preview failed.'),!cancelled)}
+    finally{
+        $('progress').hidden=true;
+        if(doc)await doc.destroy().catch(()=>{});
+        finish();
+    }
+}
 $('cancel').onclick=()=>{cancelled=true;if(cloudJob){cloudJob.abort();say('Cancelled.')}else if(cancelPdfWorker){cancelPdfWorker();say('Cancelled.')}else say('Cancelling after current step…')};$('clear').onclick=()=>setMode(mode);$('file').onchange=()=>{add(Array.from($('file').files||[]));$('file').value=''};$('drop').ondragover=e=>{e.preventDefault();if(!busy)$('drop').classList.add('over')};$('drop').ondragleave=()=>$('drop').classList.remove('over');$('drop').ondrop=e=>{e.preventDefault();$('drop').classList.remove('over');add(e.dataTransfer.files)};window.addEventListener('pagehide',e=>{cloudJob?.abort();clearPermission();if(!e.persisted&&resultUrl)URL.revokeObjectURL(resultUrl)});function pdfTheme(){const dark=document.documentElement.dataset.theme==='dark';
  $('theme').setAttribute('aria-label',dark?'Switch to light mode':'Switch to dark mode');
  if(window.parent&&window.parent!==window)window.parent.postMessage({sonicTheme:dark?'dark':'light'},location.origin)}

@@ -11,10 +11,12 @@ with sync_playwright() as pw:
     p.goto('http://localhost:3000/image-upscaler.html')
     data=BytesIO()
     Image.new('RGB',(120,65),'purple').save(data,'PNG')
-    p.locator('.local-zoom input').set_input_files(dict(name='test.png',mimeType='image/png',buffer=data.getvalue()))
+    p.locator('.local-zoom input[type=file]').set_input_files(dict(name='test.png',mimeType='image/png',buffer=data.getvalue()))
     p.locator('.local-zoom > button').click()
     with p.expect_download() as result:
         p.locator('.local-zoom a').click(timeout=45000)
+    p.get_by_label("Reveal upscaled image").fill("75")
+    assert "75%" in p.locator(".proof-view img").last.evaluate("e=>e.style.clipPath")
     with Image.open(result.value.path()) as image:
         assert image.size==(240,130) and image.getpixel((30,30))[0]>50
     p.goto('http://localhost:3000/')
