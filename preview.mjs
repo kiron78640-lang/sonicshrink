@@ -1,10 +1,12 @@
 // Private development gateway. Only serve built assets and a local, isolated test API.
 import http from 'node:http';
 import {createReadStream,statSync} from 'node:fs';
+import {fileURLToPath} from 'node:url';
 import {resolve,extname,sep} from 'node:path';
-const root=resolve('preview-dist');
+const root=fileURLToPath(new URL('./preview-dist',import.meta.url)).replace(/\/$/,'');
 const types={'.js':'application/javascript','.mjs':'application/javascript','.css':'text/css','.html':'text/html','.json':'application/json','.svg':'image/svg+xml','.webp':'image/webp','.png':'image/png','.wasm':'application/wasm','.woff2':'font/woff2','.webmanifest':'application/manifest+json','.xml':'application/xml'};
 http.createServer((req,res)=>{
+    res.setHeader('Cache-Control','private, no-store');
     const path=new URL(req.url,'http://localhost').pathname;
     const fail=()=>{if(!res.headersSent)res.writeHead(503);res.end()};
     if(/^\/(v1\/(jobs(?:\/[0-9a-f]{64}(?:\/download)?)?|tools|providers|assist|chat)|transfer\/(part|cancel|start|status)|compress(-video)?|video-to-(gif|mp3)|process-(audio|pdf)|merge-pdf)$/.test(path)){
@@ -17,6 +19,10 @@ http.createServer((req,res)=>{
         proxy.on('error',fail);
         res.on('close',()=>proxy.destroy());
         return req.pipe(proxy);
+    }
+    if(path==='/sw.js'||path==='/offline.js'){
+        res.setHeader('Content-Type','application/javascript');
+        return res.end('self.oninstall=()=>self.skipWaiting();self.onactivate=e=>e.waitUntil(self.registration.unregister());');
     }
     const file=resolve(root,'.'+(path==='/'?'/index.html':path));
     if(!file.startsWith(root+sep)||!statSync(file,{throwIfNoEntry:false})?.isFile())return res.writeHead(404).end();

@@ -6,6 +6,9 @@ import {readFileSync, writeFileSync, mkdirSync, cpSync, existsSync, readdirSync,
 import {createHash} from 'node:crypto';
 import {dirname} from 'node:path';
 
+const preview = process.env.SONIC_PREVIEW==='1';
+const destination=preview?'preview-dist':'site-dist';
+const sha=preview?(await import('node:child_process')).execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim():'';
 const stage = mkdtempSync('.site-');
 const read = file => readFileSync(file,'utf8');
 function copy(from,to=from) {
@@ -188,14 +191,16 @@ for (const file of readdirSync(stage,{recursive:true,withFileTypes:true})) {
     const full = file.parentPath+'/'+file.name;
     const url = full.slice(stage.length);
     if (url.endsWith('.html')) {
-        const additions = (process.env.SONIC_PREVIEW==='1' ? '<meta name="sonic-preview" content="local">' : '') + '<link rel="manifest" href="/manifest.json"><script src="/register.js" defer></script>';
+        const additions = (preview ? '<meta name="sonic-preview" content="local"><meta name="sonic-revision" content="'+sha+'">' : '') + '<link rel="manifest" href="/manifest.json"><script src="/register.js" defer></script>';
         writeFileSync(full,read(full).replace('</head>',additions+'</head>'));
     }
     if (url.endsWith('.css') || url.endsWith('.woff2')) shell.push(url);
     hash.update(url).update(readFileSync(full));
     paths.push(url);
 }
-copy('register.js');
+if(preview){
+    writeFileSync(stage+'/register.js',"if('serviceWorker' in navigator)navigator.serviceWorker.getRegistration('/').then(r=>r?.unregister()).catch(()=>{});");
+}else copy('register.js');
 shell.push('/register.js');
 paths.push('/register.js');
 hash.update(read('register.js')).update(read('sw.js'));
@@ -203,11 +208,18 @@ const config = 'const BUILD_VERSION='+JSON.stringify(hash.digest('hex').slice(0,
     ', SHELL='+JSON.stringify(shell)+', PUBLIC_FILES='+JSON.stringify(paths)+';\n';
 // Keep the original worker URL for existing registrations.
 for(const file of ['sw.js','offline.js'])writeFileSync(stage+'/'+file,config+read('sw.js'));
-if (existsSync('site-dist')) {
-    if (!existsSync('site-dist/_headers')) throw Error('Refusing to replace unrecognized site-dist');
+if(preview){
+    const assets={};
+    for(const path of paths.filter(p=>/\.(css|js|html)$/.test(p))){
+        assets[path]=createHash('sha256').update(readFileSync(stage+path)).digest('hex');
+    }
+    writeFileSync(stage+'/revision.json',JSON.stringify({sha,assets}));
+}
+if (existsSync(destination)) {
+    if (!existsSync(destination+'/_headers')) throw Error('Refusing to replace unrecognized site-dist');
     const previous=stage+'-old';
-    renameSync('site-dist',previous);
-    try { renameSync(stage,'site-dist'); }
-    catch (error) {renameSync(previous,'site-dist');throw error;}
+    renameSync(destination,previous);
+    try { renameSync(stage,destination); }
+    catch (error) {renameSync(previous,destination);throw error;}
     rmSync(previous,{recursive:true});
-} else renameSync(stage,'site-dist');
+} else renameSync(stage,destination);
