@@ -144,7 +144,8 @@ export function workspace(catalog,chat){
     document.body.append(rail,hub);
     spatial(library,utilities);
     if(document.querySelector('meta[name="sonic-preview"]')&&location.pathname==='/'){
-        const panel=new URLSearchParams(location.search).get('review');
+        const entry=performance.getEntriesByType('navigation')[0];
+        const panel=new URL(entry?.name||location.href).searchParams.get('review');
         const open=new Map([['chat',chat],['library',library],['utilities',utilities],['jobs',()=>document.querySelector('.ss-jobs')?.click()]]);
         if(open.has(panel))requestAnimationFrame(()=>open.get(panel)());
     }
