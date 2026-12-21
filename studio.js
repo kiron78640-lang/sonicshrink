@@ -398,6 +398,19 @@ function previews() {
         if (!uploading) {
             const remove=button('×',()=>{files.splice(i,1);previews();});
             remove.setAttribute('aria-label',t('Remove ','সরান ')+file.name);
+            if(files.length>1){
+                const commands=node('div','','queue-order');
+                for(const step of [-1,1]){
+                    const change=button(step<0?'↑':'↓',()=>{
+                        if(uploading||files[i]!==file)return;
+                        files.splice(i,1);files.splice(i+step,0,file);previews();
+                    });
+                    change.setAttribute('aria-label',(step<0?'Move earlier: ':'Move later: ')+file.name);
+                    change.disabled=!files[i+step];
+                    commands.append(change);
+                }
+                details.append(commands);
+            }
             row.append(remove);
         }
         list.append(row);

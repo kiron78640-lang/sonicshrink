@@ -168,3 +168,96 @@ html body #workspaceGrid #resultBox #ssStageTimes{font-variant-numeric:tabular-n
   #workspaceGrid #routeUpload:not(.hidden)>#routeChoose{grid-area:1/3/3/4!important;max-width:94px!important;white-space:normal!important;font-size:13px!important;padding:6px 10px!important}
  }
 }
+/* Editing surfaces use the existing media elements so a resize never restarts playback. */
+#workspaceGrid :is(.sound-transport,.sound-marks,.video-jog):not([hidden]){display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-block:6px}
+#workspaceGrid .sound-transport input{flex:1 1 80px;min-width:52px;max-width:100%;accent-color:var(--focus)}
+#workspaceGrid .sound-transport output{font-size:12px;font-variant-numeric:tabular-nums;margin-inline:auto}
+#workspaceGrid :is(.sound-transport,.sound-marks,.video-jog) button{border:1px solid var(--stroke);background:var(--pane);color:var(--ink);border-radius:11px;font:inherit;font-size:13px;font-weight:600;min-height:42px;padding:6px 10px;cursor:pointer}
+#workspaceGrid :is(.sound-marks,.video-jog) button{flex:1}
+#workspaceGrid .sound-marks button:first-child{background:#473acf;color:white}
+#workspaceGrid .trim-deck .page-rail{flex-wrap:wrap;align-items:center}
+#workspaceGrid .trim-deck output{font-variant-numeric:tabular-nums}
+#workspaceGrid #realWaveWrap .wave-playhead{box-shadow:0 0 0 1px #17284066}
+#workspaceGrid #realWaveWrap{border-radius:12px;overflow:hidden}
+#workspaceGrid #sourcePreviewWrap:has(#sourceVideoPlayer:not(.hidden)){padding:12px;border-radius:20px;background:#10162c;color:#edf2ff}
+#workspaceGrid #sourcePreviewWrap:has(#sourceVideoPlayer:not(.hidden)) :is(.source-metadata,.field-label){color:#e5ecff!important}
+#workspaceGrid #sourcePreviewWrap .trim-deck{background:#202944;color:#ebefff;box-shadow:none;margin-top:6px}
+#workspaceGrid .trim-deck :is(.video-jog,.page-rail) button{background:#364161!important;color:white!important;border:1px solid #ffffff21}
+#workspaceGrid .trim-deck .page-rail button:last-child{background:#624dec!important}
+#workspaceGrid #audioTrimAccordion .quick-trim-row{flex-wrap:wrap}
+.pair-stage.panning{cursor:grab}
+.pair-stage.panning:active{cursor:grabbing}
+.pair-controls button[aria-pressed=true]{background:#6652d6;color:white}
+html.pdf-page #pageTiles .page-tile[draggable=true]{cursor:grab;border:1px solid var(--stroke);padding:10px;background:var(--pane);border-radius:12px}
+html.pdf-page #pageTiles .page-tile.drop-page{outline:3px solid var(--focus)}
+html.pdf-page #pageTiles .page-tile .file-actions{display:flex;flex-wrap:wrap;gap:4px}
+html.pdf-page #pageTiles{grid-template-columns:repeat(auto-fit,minmax(min(100%,144px),1fr))}
+html.pdf-page #pageTiles .page-tile button{min-height:40px;min-width:36px}
+.conversation [aria-busy=true]:before{content:'';display:block;width:clamp(100px,28vw,180px);height:10px;margin:6px;border-radius:5px;background:var(--stroke);box-shadow:0 15px var(--stroke);margin-bottom:22px}
+@media(min-width:1024px){
+ @layer canvas{
+  body:is([data-route=audio],[data-route=cutter],[data-route=video],[data-route=extract],[data-route=gif]) #workspaceGrid:has(#routeUpload.hidden):not(.complete13,.inline-output,.hidden):not(:has(#progressWrap:not(.hidden))) {
+   grid-template-columns:minmax(0,1.35fr) minmax(350px,1fr)!important;align-items:start!important
+  }
+  body:not(.ss-processing):is([data-route=audio],[data-route=cutter],[data-route=video],[data-route=extract],[data-route=gif]) #workspaceGrid:has(#routeUpload.hidden):not(.complete13,.inline-output,.hidden)>.card:nth-of-type(2){grid-column:1!important;grid-row:1!important}
+  body:not(.ss-processing):is([data-route=audio],[data-route=cutter],[data-route=video],[data-route=extract],[data-route=gif]) #workspaceGrid:has(#routeUpload.hidden):not(.complete13,.inline-output,.hidden)>.card:first-child{grid-column:2!important;grid-row:1!important}
+  body #workspaceGrid #sourcePreviewWrap #sourceVideoPlayer{max-height:clamp(184px,29vh,360px)!important}
+  body #workspaceGrid #audioTrimAccordion #realWaveWrap{height:96px!important}
+  body #workspaceGrid:has(#routeUpload.hidden)>.card:first-child>.card-header{margin:0 0 8px!important;gap:6px!important;padding:0 0 9px!important;min-height:0!important}
+ }
+ #workspaceGrid #sourcePreviewWrap .trim-deck{display:grid;grid-template-columns:1fr;gap:2px}
+ #workspaceGrid #sourcePreviewWrap .trim-deck[hidden]{display:none}
+ #workspaceGrid #sourcePreviewWrap .video-jog button{min-height:33px}
+ #workspaceGrid #audioTrimAccordion{margin-top:12px}
+ #workspaceGrid #audioTrimAccordion .studio-acc-body{max-height:none}
+}
+@media(max-width:760px){
+ #workspaceGrid .sound-transport output{width:100%;text-align:center}
+ #workspaceGrid .video-jog button{padding-inline:5px;font-size:12px}
+ #workspaceGrid .trim-deck .page-rail button{min-height:42px}
+ #workspaceGrid :is(.sound-transport,.sound-marks) button{min-height:44px}
+ .pair-controls{gap:6px}
+ .pair-controls button{min-height:42px}
+}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ html:not(.lite-device) #studioDirectory button .dir-icon{transition:transform .22s cubic-bezier(.2,.85,.34,1.35)}
+ html:not(.lite-device) #studioDirectory button:hover .dir-icon{transform:rotate(var(--tilt,0deg)) scale(1.045)}
+}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.lite-device) body:not(.ss-processing) .conversation [aria-busy=true]:before{animation:waiting 1s ease-in-out infinite alternate}
+ @keyframes waiting{to{opacity:.38}}
+}
+@media(prefers-reduced-motion:reduce){
+ html body :is(.ss-drawer,.personal-hub,.shrinky-sheet,.pair-view,#studioDirectory,#workspaceGrid,#aiPhotoStudio) *{animation:none!important;transition:none!important}
+}
+html.lite-device body :is(.ss-drawer,.personal-hub,.shrinky-sheet,.pair-view,#studioDirectory,#workspaceGrid,#aiPhotoStudio) *{animation:none!important;transition:none!important;backdrop-filter:none!important}
+#pagePicker .head-row{display:flex;flex-wrap:wrap;gap:6px}
+#pagePicker .head-row h3{flex:1 1 100%}
+#pagePicker .head-row button{flex:1 1 auto;min-height:44px}
+#pagePicker .page-tile canvas{display:block;width:auto;max-width:100%;height:auto;max-height:112px;margin:auto;box-shadow:0 2px 8px #18203a20}
+#pagePicker .page-tile strong{text-align:center}
+#pagePicker .page-tile{align-content:end;justify-items:center;min-width:0}
+#batch-files .queue-order{display:flex;gap:4px;margin-top:4px}
+#batch-files .queue-order button{width:44px;min-height:40px;font-size:18px}
+@media(min-width:1024px){
+ @layer canvas{
+  body[data-route=cutter] #workspaceGrid:has(#routeUpload.hidden)>.card:first-child .card-header{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;align-items:center!important;justify-content:space-between!important}
+  body[data-route=cutter] #workspaceGrid:has(#routeUpload.hidden)>.card:first-child .card-header>div{margin:0!important;padding:0!important;width:auto!important}
+  body[data-route=cutter] #workspaceGrid:has(#routeUpload.hidden) .tool-intro{display:none!important}
+  body[data-route=cutter] #workspaceGrid #audioMasterAccordion .toggle-list{gap:4px!important}
+  body[data-route=cutter] #workspaceGrid #audioMasterAccordion .toggle-item{padding-block:4px!important}
+  body[data-route=cutter] #workspaceGrid #processBtnDock{position:static!important;margin-top:6px!important}
+  body[data-route=cutter] #workspaceGrid #audioTrimAccordion .studio-acc-body{padding:8px!important}
+  body[data-route=cutter] #workspaceGrid #audioTrimAccordion .quick-trim-row{gap:5px!important;margin-block:4px!important}
+  body[data-route=cutter] #workspaceGrid #audioTrimAccordion .range-sliders{margin-block:4px!important}
+ }
+}
+@media(min-width:1024px){
+ @layer canvas{
+  body[data-route=cutter] #workspaceGrid:has(#routeUpload.hidden) #routeIntro{display:none!important}
+  body[data-route=cutter] #workspaceGrid:has(#routeUpload.hidden) .card:first-child .card-header>div:first-child{display:flex!important;flex-direction:row!important;align-items:center!important;gap:8px!important}
+  body[data-route=cutter] #workspaceGrid #audioMasterAccordion .toggle-item small{line-height:1.25!important}
+  body[data-route=cutter] #workspaceGrid #audioMasterAccordion .studio-acc-body{padding-block:4px!important}
+  body[data-route=cutter] #workspaceGrid .cutter-quality{margin-block:5px!important}
+ }
+}

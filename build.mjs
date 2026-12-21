@@ -209,6 +209,12 @@ const config = 'const BUILD_VERSION='+JSON.stringify(hash.digest('hex').slice(0,
 // Keep the original worker URL for existing registrations.
 for(const file of ['sw.js','offline.js'])writeFileSync(stage+'/'+file,config+read('sw.js'));
 if(preview){
+    const extras={'?review=chat':['Shrinky AI'],'?review=library':['My Studio'],'?review=utilities':['Utilities'],'?review=jobs':['My Jobs']};
+    const links=Object.entries({...extras,...routes}).map(([url,[title]])=>
+        '<a href="/'+url+'">'+title.split('|')[0].replaceAll('&','&amp;').replaceAll('<','&lt;')+'</a>').join('');
+    writeFileSync(stage+'/review.html',`<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>SonicShrink preview</title>
+    <style>body{font:16px system-ui;color:#172147;background:#eff2fc;max-width:1080px;margin:4vw auto;padding:16px}nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:10px}a{padding:15px;border-radius:14px;background:white;color:#4038b0;text-decoration:none}a:hover,a:focus-visible{outline:2px solid}code{overflow-wrap:anywhere}</style>
+    <h1>SonicShrink Pro</h1><p>Preview <code>${sha}</code></p><nav>${links}</nav>`);
     const assets={};
     for(const path of paths.filter(p=>/\.(css|js|html)$/.test(p))){
         assets[path]=createHash('sha256').update(readFileSync(stage+path)).digest('hex');

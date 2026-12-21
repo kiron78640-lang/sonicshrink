@@ -3,6 +3,8 @@ import {heroWave} from './hero-wave.js';
 export function spatial(library,utilities){
     zoom();
     trimDeck();
+    transport();
+    studioMotion();
     sheetGestures();
     const hero=document.querySelector('#dropZone');
     if(hero){
@@ -74,6 +76,18 @@ function trimDeck(){
     video.after(deck);
     const rail=deck.querySelector('input'),time=deck.querySelector('output');
     const [a,b,play]=deck.querySelectorAll('button');
+    const jog=document.createElement('div');
+    jog.className='video-jog';
+    for(const step of [-1,-.1,.1,1]){
+        const b=document.createElement('button');
+        b.type='button';b.textContent=(step>0?'+':'')+step+'s';
+        b.onclick=()=>{
+            video.pause();
+            video.currentTime=Math.max(0,Math.min(video.duration,video.currentTime+step));
+        };
+        jog.append(b);
+    }
+    deck.append(jog);
     let audition=false;
     function sync(){
         rail.value=video.currentTime;
@@ -145,4 +159,88 @@ function sheetGestures(){
         handle.addEventListener('pointermove',move);
         for(const name of ['pointerup','pointercancel','lostpointercapture'])handle.addEventListener(name,finish);
     });
+}
+
+// Keep one media element and the original range controls as the source of truth.
+function transport(){
+    const get=id=>document.getElementById(id);
+    const player=get('sourceAudioPlayer'),trim=get('audioTrimAccordion');
+    if(!player||!trim)return;
+    const home=document.createComment('mobile trim position');
+    trim.before(home);
+    const wide=matchMedia('(min-width:1024px)');
+    const deck=document.createElement('div');
+    deck.className='sound-transport';
+    deck.innerHTML='<button type="button" aria-label="Back one second">−1s</button><input type="range" min="0" step=".01" aria-label="Audio playhead"><button type="button" aria-label="Forward one second">+1s</button><output></output>';
+    const rail=deck.querySelector('input'),time=deck.querySelector('output');
+    const marks=document.createElement('div');
+    marks.className='sound-marks';
+    const format=n=>Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0')+'.'+Math.floor(n*10)%10;
+    for(const end of [false,true]){
+        const mark=document.createElement('button');
+        mark.type='button';mark.textContent=end?'Set out':'Set in';
+        mark.onclick=()=>{
+            const field=get(end?'trimEndRange':'trimStartRange');
+            field.value=player.currentTime;
+            field.dispatchEvent(new Event('input',{bubbles:true}));
+        };
+        marks.append(mark);
+    }
+    const play=document.createElement('button');
+    play.type='button';
+    play.onclick=()=>player.paused?player.play().catch(()=>play.textContent='Retry'):player.pause();
+    marks.prepend(play);
+    function place(){
+        const cutter=document.body.dataset.route==='cutter';
+        if(cutter&&wide.matches)get('sourcePreviewWrap').after(trim);
+        else home.after(trim);
+        if(cutter)get('realWaveWrap').after(deck,marks);
+        else player.after(deck,marks);
+        marks.hidden=!cutter;
+        update();
+    }
+    function update(){
+        const ok=Number.isFinite(player.duration)&&player.duration>0&&!player.classList.contains('hidden');
+        deck.hidden=!ok;
+        marks.hidden=!ok||document.body.dataset.route!=='cutter';
+        if(!ok)return;
+        rail.max=player.duration;
+        rail.value=player.currentTime;
+        time.textContent=format(player.currentTime)+' / '+format(player.duration);
+        play.textContent=player.paused?'Play':'Pause';
+    }
+    for(const type of ['play','pause','timeupdate','loadedmetadata','emptied','durationchange'])player.addEventListener(type,update);
+    rail.oninput=()=>player.currentTime=+rail.value;
+    deck.querySelectorAll('button').forEach((button,i)=>button.onclick=()=>{
+        player.currentTime=Math.max(0,Math.min(player.duration,player.currentTime+(i?1:-1)));
+    });
+    wide.addEventListener('change',place);
+    new MutationObserver(place).observe(document.body,{attributes:true,attributeFilter:['data-route']});
+    new MutationObserver(update).observe(player,{attributes:true,attributeFilter:['class']});
+    place();
+}
+
+function studioMotion(){
+    if(matchMedia('(prefers-reduced-motion:reduce)').matches||document.documentElement.classList.contains('lite-device'))return;
+    const fine=matchMedia('(hover:hover) and (pointer:fine)');
+    const directory=document.getElementById('studioDirectory');
+    let frame=0;
+    directory?.addEventListener('pointermove',e=>{
+        if(!fine.matches||frame||document.body.classList.contains('ss-processing'))return;
+        const item=e.target.closest('button');
+        if(!item)return;
+        const icon=item.querySelector('.dir-icon');
+        if(!icon)return;
+        frame=requestAnimationFrame(()=>{
+            frame=0;
+            if(!item.matches(':hover'))return;
+            const rect=item.getBoundingClientRect();
+            icon.style.setProperty('--tilt',((e.clientX-rect.left)/rect.width-.5)*9+'deg');
+        });
+    });
+    const animate=el=>el?.animate([{opacity:.55,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:190,easing:'cubic-bezier(.2,.8,.2,1)'});
+    new MutationObserver(()=>{
+        if(document.body.dataset.route!=='home'&&!document.body.classList.contains('ss-processing'))
+            animate(document.querySelector('#studioDirectory:not([hidden]),#workspaceGrid:not(.hidden),#quickPage:not(.hidden):not([hidden]),#aiPhotoStudio:not(.hidden)'));
+    }).observe(document.body,{attributes:true,attributeFilter:['data-route']});
 }

@@ -80,6 +80,7 @@ export function conversation({sheet,composer,messages,button,bubble,reply,input,
         const requestTurns=[...(regenerate&&turns.at(-2)?.content===value?turns.slice(0,-2):turns).slice(-8),{role:'user',content:value}];
         const response=bubble('…'),body=document.createElement('span');
         response.replaceChildren(body);
+        response.setAttribute('aria-busy','true');
         const controller=current=new AbortController();
         stop.hidden=false;send.disabled=mode.disabled=again.disabled=true;
         let text='',done=false;
@@ -97,7 +98,7 @@ export function conversation({sheet,composer,messages,button,bubble,reply,input,
                 for(const line of lines){
                     const event=JSON.parse(line);
                     if(event.error)throw Error();
-                    if(event.delta)text+=event.delta;
+                    if(event.delta){response.removeAttribute('aria-busy');text+=event.delta}
                     if(event.done)done=true;
                 }
                 body.textContent=text;messages.scrollTop=messages.scrollHeight;
@@ -115,6 +116,7 @@ export function conversation({sheet,composer,messages,button,bubble,reply,input,
                 }
             }
         }finally{
+            response.removeAttribute('aria-busy');
             if(id===dialogId)history();
             stop.hidden=true;send.disabled=mode.disabled=again.disabled=false;
             current=null;messages.scrollTop=messages.scrollHeight;

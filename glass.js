@@ -295,10 +295,47 @@ function inspectPair(before,after){
         control.value=Number(control.value)+amount;
         control.oninput();
     };
-    stage.onpointerdown=e=>{stage.setPointerCapture(e.pointerId);move(e);};
+    let x=0,y=0,anchor;
+    const pan=button('Pan',()=>{
+        const on=pan.getAttribute('aria-pressed')!=='true';
+        pan.setAttribute('aria-pressed',String(on));
+        stage.classList.toggle('panning',on);
+    });
+    pan.setAttribute('aria-pressed','false');
+    function position(){
+        const ratio=+zoom.value/100,limit=(ratio-1)*50;
+        x=Math.max(-limit,Math.min(limit,x));
+        y=Math.max(-limit,Math.min(limit,y));
+        for(const img of [original,result]){
+            img.style.left=50+x+'%';img.style.top=50+y+'%';
+        }
+        result.style.clipPath='inset(0 0 0 '+(50+(+split.value-50-x)/ratio)+'%)';
+        pan.disabled=ratio===1;
+        if(pan.disabled&&stage.classList.contains('panning')){
+            stage.classList.remove('panning');pan.setAttribute('aria-pressed','false');
+        }
+    }
+    for(const field of [zoom,split]){
+        const sync=field.oninput;
+        field.oninput=()=>{sync();position()};
+    }
+    bar.insertBefore(pan,close);
+    bar.insertBefore(button('Fit',()=>{zoom.value=100;split.value=50;zoom.oninput();split.oninput()}),close);
+    position();
+    stage.onpointerdown=e=>{
+        if(!e.isPrimary)return;
+        e.preventDefault();
+        anchor={x,y,left:e.clientX,top:e.clientY};
+        stage.setPointerCapture(e.pointerId);move(e);
+    };
     stage.onpointermove=e=>{if(stage.hasPointerCapture(e.pointerId))move(e);};
     function move(e){
         const rect=stage.getBoundingClientRect();
+        if(stage.classList.contains('panning')){
+            x=anchor.x+100*(e.clientX-anchor.left)/rect.width;
+            y=anchor.y+100*(e.clientY-anchor.top)/rect.height;
+            position();return;
+        }
         split.value=100*(e.clientX-rect.left)/rect.width;split.oninput();
     }
     sheet.append(stage,bar);

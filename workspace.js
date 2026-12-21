@@ -143,6 +143,11 @@ export function workspace(catalog,chat){
     if(!document.querySelector('#dropZone'))(document.querySelector('#extra-tools')||document.querySelector('footer')||document.body).prepend(mobile);
     document.body.append(rail,hub);
     spatial(library,utilities);
+    if(document.querySelector('meta[name="sonic-preview"]')&&location.pathname==='/'){
+        const panel=new URLSearchParams(location.search).get('review');
+        const open=new Map([['chat',chat],['library',library],['utilities',utilities],['jobs',()=>document.querySelector('.ss-jobs')?.click()]]);
+        if(open.has(panel))requestAnimationFrame(()=>open.get(panel)());
+    }
     document.addEventListener('keydown',e=>{
         if(e.ctrlKey||e.metaKey){
             if(e.key.toLowerCase()==='k'&&!document.querySelector('dialog[open]')){
