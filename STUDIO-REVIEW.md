@@ -31,3 +31,12 @@ Single local Chromium runs with external resources blocked measured home LCP 312
 - Open an existing transcription, edit a cue and download edits. The original job download and ZIP remain unchanged. Timestamps in fallback transcription are approximate.
 - Use Video Studio → Embed subtitles to add one SRT track to each input. Verify the result in a player that supports selectable subtitles.
 - Install only after reviewing each change and testing the matching service separately. Roll back the frontend by restoring the previous complete site-dist artifact with its own fingerprint and service worker. Never overwrite only one script in a running version.
+
+## Resume from PR #12 and PR #6
+
+Continue on upgrade/free-media from the latest branch tips. This pass follows daa3daf and 07d7fcc. Backend d55b1ff adds optional abort handling to the style wallet. Neither PR is a deployment.
+
+- The uploaded canvas, presets, replacement controls, shared upscale picker, mask redo, quality presets, clip transport, chat history and review search are implemented. Hero mesh code is unchanged. Preserve the original route templates when changing shared element IDs.
+- Local Chromium checks covered audio, cut, video, GIF, extraction and image downloads, mask history, PDF page ordering, image comparison, local RDN, and the existing npm test suite. The compact video output adjustment was then checked separately at 1366 × 768. Download ended at y=722. Sixteen views were sampled for document overflow across the four phone and three desktop widths in both themes. These are not exhaustive interaction or device tests.
+- Run SONIC_PREVIEW=1 node build.mjs after committing. Use /review.html and /revision.json on the same preview server. Verify embedded and top-level SHA and asset digests. The authenticated external browser still needs an owner-side check.
+- Next verify physical Android/iOS, native 75% zoom, constrained memory, full error and retry coverage, each remaining tool state and signed-in provider workflows. No paid tests. The external Cloudflare editor must authenticate the user, pass its abort signal to chargedStyle, select only generative styles and settle verified images. This repo cannot prove live quota handling. Keep 6×/8× unavailable pending validation.

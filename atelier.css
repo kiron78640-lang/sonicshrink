@@ -424,3 +424,11 @@ html[data-theme=dark]{
   #aiPhotoStudio .canvas-tools output{font-size:11px}
  }
 }
+/* Once there is an actual output, a second estimate competes with the result. */
+@layer canvas{
+ #workspaceGrid.inline-output:has(#resultBox:not(.hidden)) :is(#studioMetricsGrid,#estBadge){display:none!important}
+ @media(min-width:1024px) and (max-height:850px){
+  #workspaceGrid.inline-output #resultBox:not(.hidden){padding:12px!important}
+  #workspaceGrid.inline-output #resultBox video{max-height:clamp(148px,25dvh,208px)!important;object-fit:contain}
+ }
+}
