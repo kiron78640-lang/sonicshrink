@@ -255,7 +255,7 @@ sheet.setAttribute('aria-label','Shrinky');
 const head=make('header','');
 function bot(){
     const mark=make('span','bot-mark');
-    mark.innerHTML='<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 7V4M10 3h4M2 12v4m20-4v4"/><rect x="4" y="7" width="16" height="13" rx="5"/><path d="M9 12v1m6-1v1m-5 3q2 1 4 0"/></svg>';
+    mark.innerHTML='<svg viewBox="0 0 32 32" width="24" height="24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M23 6C13 1 3 10 12 14l8 4c9 4-1 13-11 8"/><path d="M5 22C-4 12 27-1 28 11S-1 33 5 22" opacity=".68"/><circle cx="26" cy="6" r="2.4" fill="currentColor" stroke="none"/></svg>';
     return mark;
 }
 head.append(make('strong','',' Shrinky AI'),button('×',()=>sheet.close()));

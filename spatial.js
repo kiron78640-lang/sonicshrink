@@ -12,7 +12,9 @@ export function spatial(library,utilities){
         const kicker=document.createElement('span');
         kicker.className='creative-label';kicker.textContent='SONICSHRINK   /   CREATIVE SUITE';
         title.before(kicker);
-        title.replaceChildren('What will you ',document.createElement('br'),'create today?');
+        title.replaceChildren('Your media,',document.createElement('br'),Object.assign(document.createElement('span'),{textContent:'reimagined'}));
+        const line=hero.querySelector('.hero-line');
+        if(line)line.textContent='Compress. Create. Transform.';
         heroWave(hero);
         const actions=document.createElement('nav');
         actions.className='launch-strip';actions.setAttribute('aria-label','Workspace');

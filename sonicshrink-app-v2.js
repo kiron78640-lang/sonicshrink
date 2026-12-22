@@ -2655,7 +2655,7 @@ function ssMeter(value,reset=false){
       try {
         if (typeof JSZip === "undefined") {
           try { await window.__ensureJSZip(); } catch (_) {
-            btn.disabled = false; btn.textContent = "📦 Download All (ZIP)";
+            btn.disabled = false; btn.textContent = "Download All (ZIP)";
             state.batchOutputs.forEach((item, idx) => setTimeout(() => {
               const u = URL.createObjectURL(item.blob); triggerAutoDownload(u, item.filename); setTimeout(() => URL.revokeObjectURL(u), 2000);
             }, idx * 280));
@@ -2670,7 +2670,7 @@ function ssMeter(value,reset=false){
         setTimeout(() => URL.revokeObjectURL(zipUrl), 3000);
         showToast("Batch ZIP downloaded!");
       } catch (_) { showToast("Could not create ZIP archive."); }
-      finally { btn.disabled = false; btn.textContent = "📦 Download All (ZIP)"; }
+      finally { btn.disabled = false; btn.textContent = "Download All (ZIP)"; }
     });
 
     /* =========================================================================
@@ -2797,6 +2797,11 @@ function ssMeter(value,reset=false){
 const modes14=byId('modes14'),eraser14=byId('eraser14'),pen14=byId('pen14'),products14=byId('products14');
 const mask14=document.createElement('canvas');
 let active14='style',strokes14=[],stroke14=null;
+const undone14=[];
+function maskHistory14(){
+ byId('undo14').disabled=byId('clear14').disabled=!strokes14.length;
+ byId('redo14').disabled=!undone14.length;
+}
 function draw14(){
  if(active14!=='erase'||!sourceImage)return;
  const ctx=pen14.getContext('2d'),m=mask14.getContext('2d'),w=pen14.width,h=pen14.height;
@@ -2816,7 +2821,7 @@ function refreshPhotoControls(){
 }
 function reset14(){
  refreshPhotoControls();
- strokes14=[];stroke14=null;
+ strokes14=[];stroke14=null;undone14.length=0;maskHistory14();
  if(active14!=='erase'||!sourceImage){pen14.hidden=true;return}
  const k=Math.min(1,1024/Math.max(sourceImage.width,sourceImage.height));
  pen14.width=mask14.width=Math.max(1,Math.round(sourceImage.width*k));pen14.height=mask14.height=Math.max(1,Math.round(sourceImage.height*k));
@@ -2833,12 +2838,17 @@ window.ssPick14=choose14;
 function point14(e){const r=pen14.getBoundingClientRect();return [(e.clientX-r.left)*pen14.width/r.width,(e.clientY-r.top)*pen14.height/r.height]}
 pen14.onpointerdown=e=>{
  if(activeController||!e.isPrimary||stroke14)return;
- pen14.setPointerCapture(e.pointerId);stroke14={points:[point14(e)],size:Number(byId('brush14').value)*pen14.width/pen14.getBoundingClientRect().width};strokes14.push(stroke14);draw14();
+ pen14.setPointerCapture(e.pointerId);stroke14={points:[point14(e)],size:Number(byId('brush14').value)*pen14.width/pen14.getBoundingClientRect().width};strokes14.push(stroke14);undone14.length=0;maskHistory14();draw14();
 };
 let paint14=0;
 pen14.onpointermove=e=>{if(!stroke14||!e.isPrimary)return;stroke14.points.push(point14(e));if(!paint14)paint14=requestAnimationFrame(()=>{paint14=0;draw14()})};
 pen14.onpointerup=pen14.onpointercancel=pen14.onlostpointercapture=()=>{stroke14=null;draw14()};
-byId('undo14').onclick=()=>{if(!activeController){strokes14.pop();draw14()}};
+function moveStroke14(from,to){
+ if(activeController||stroke14||!from.length)return;
+ to.push(from.pop());maskHistory14();draw14();
+}
+byId('undo14').onclick=()=>moveStroke14(strokes14,undone14);
+byId('redo14').onclick=()=>moveStroke14(undone14,strokes14);
 byId('clear14').onclick=()=>{if(!activeController)reset14()};
 async function merge14(img,base){
  const c=document.createElement('canvas'),w=c.width=mask14.width,h=c.height=mask14.height,g=c.getContext('2d');
@@ -3226,7 +3236,7 @@ studio.querySelectorAll('[data-prompt]').forEach(b=>b.onclick=()=>{byId('aiEditP
           for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
           let newUrl = URL.createObjectURL(new Blob([bytes], { type: payload.mimeType || "image/png" }));
           const generated = new Image();
-          await new Promise((res, rej) => { generated.onload = res; generated.onerror = () => rej(new Error("Load error.")); generated.src = newUrl; });
+          await new Promise((res, rej) => { generated.onload = res; generated.onerror = () => { URL.revokeObjectURL(newUrl); rej(new Error("Load error.")); }; generated.src = newUrl; });
           if (controller.signal.aborted) { URL.revokeObjectURL(newUrl); throw new DOMException("Cancelled.", "AbortError"); }
           if(erase){
             const raw=newUrl;
@@ -3524,16 +3534,16 @@ cards.onclick=async e=>{const b=e.target.closest('[data-bgcard]');if(!b||b.disab
 
 ;
 
-(()=>{const $=id=>document.getElementById(id);const imageCredit=document.createElement('div');imageCredit.id='ssImageCredit';imageCredit.className='ss-wallet';imageCredit.hidden=true;$('quickPageTitle').after(imageCredit);const sync=()=>{const m=$('proPhotoMode').value;imageCredit.hidden=!['background','upscale'].includes(m) || $('panel-image').hidden;if(m==='upscale')$('proPhotoRun').textContent='AI upscale '+$('quickScale').value+'×';};new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['data-route']});$('quickScale').addEventListener('change',sync);$('proPhotoMode').addEventListener('change',sync);sync();
+(()=>{const $=id=>document.getElementById(id);const imageCredit=document.createElement('div');imageCredit.id='ssImageCredit';imageCredit.className='ss-wallet';imageCredit.hidden=true;$('quickPageTitle').after(imageCredit);const sync=()=>{const m=$('proPhotoMode').value;imageCredit.hidden=true;if(m==='upscale')$('proPhotoRun').textContent='AI upscale '+$('quickScale').value+'×';};new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['data-route']});$('quickScale').addEventListener('change',sync);$('proPhotoMode').addEventListener('change',sync);sync();
 const dialog=document.createElement('dialog');dialog.className='ss-image-zoom';dialog.innerHTML='<button type="button" class="btn-secondary">Close preview ×</button><img alt="Full image preview">';document.body.append(dialog);dialog.querySelector('button').onclick=()=>dialog.close();dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});function zoom(im){const v=dialog.querySelector('img');v.src=im.src;v.style.filter=im.style.filter||'';dialog.showModal();}dialog.addEventListener('close',()=>dialog.querySelector('img').removeAttribute('src'));$('quickResultImg').addEventListener('click',e=>zoom(e.currentTarget));$('quickOriginalImg').addEventListener('click',e=>zoom(e.currentTarget));$('aiPhotoPreview').addEventListener('click',e=>{if(e.target.matches('img')&&e.target.closest('.ai-photo-preview-pane')?.querySelector('.after-tag'))zoom(e.target);});const z=document.createElement('button');z.type='button';z.className='btn-secondary';z.textContent='⤢ Zoom result';$('aiExportDock').append(z);z.onclick=()=>{const im=document.querySelector('#aiCompareStage > img')||document.querySelector('#aiPhotoPreview .ai-photo-preview-pane:last-child img');if(im)zoom(im);};
 })();
 
 ;
 
 (()=>{const $=id=>document.getElementById(id);let seq=0,last=0,lastUser=null,inFlight=false,queued=false;
-const specs=[{id:'ssStyleCredit',label:'Style credits',limit:3,rules:'Public Beta · 3 requests per account per UTC day, 10 total across accounts. 30-second cooldown. Failed or cancelled requests may count.'},{id:'ssImageCredit',label:'Image credits',limit:5,rules:'Public Beta · 5 requests per account per UTC day, 10 total across accounts. 15-second cooldown. Background removal and upscale share this budget. Failed or cancelled requests may count.'}];
+const specs=[{id:'ssStyleCredit',label:'Style credits',limit:5,rules:'Daily style allowance. Availability depends on the signed-in account and provider.'}];
 for(const spec of specs){const el=$(spec.id);el.className='ss-wallet';el.removeAttribute('role');el.innerHTML=`<div class="ss-wallet-main"><div class="ss-wallet-title"><span class="ss-wallet-icon" aria-hidden="true">✦</span><span>${spec.label}</span></div><div class="ss-wallet-balance"><span class="ss-wallet-coins" aria-hidden="true"></span><strong class="ss-wallet-count" role="status" aria-live="polite">— / ${spec.limit}</strong></div></div><div class="ss-wallet-state" role="status" aria-live="polite"></div><details class="ss-wallet-details"><summary>Credit details</summary><p>${spec.rules}</p><p>Credits refresh daily at 00:00 UTC. The live balance also reflects the shared daily limit. Local tools do not use AI credits.</p><p class="ss-wallet-extra"></p></details>`;}
-function active(){return document.body.dataset.route==='photo'||(document.body.dataset.route==='tool'&&['background','upscale'].includes($('proPhotoMode').value)&&!$('panel-image').hidden);}
+function active(){return document.body.dataset.route==='photo'&&!['erase','product'].includes($('aiPhotoStudio').dataset.edit);}
 function paint(spec,state,data=null,message='',extra=''){const el=$(spec.id),count=el.querySelector('.ss-wallet-count'),coins=el.querySelector('.ss-wallet-coins');const valid=data&&Number.isInteger(data.remaining)&&Number.isInteger(data.dailyLimit)&&data.dailyLimit>=0&&data.remaining>=0&&data.remaining<=data.dailyLimit;const limit=valid?data.dailyLimit:spec.limit;const available=valid?data.remaining:null;el.dataset.state=state;const label=`${available===null?'—':available} / ${limit}`;if(count.textContent!==label)count.textContent=label;const visualKey=`${available}/${limit}`;if(coins.dataset.balance!==visualKey){coins.dataset.balance=visualKey;coins.replaceChildren(...Array.from({length:Math.min(limit,10)},(_,i)=>{const x=document.createElement('span');x.className='ss-wallet-coin'+(available===null?' unknown':i>=available?' spent':'');x.textContent='✦';return x;}));}el.querySelector('.ss-wallet-state').textContent=message;el.querySelector('.ss-wallet-extra').textContent=extra;}
 function unknown(state,message,extra=''){specs.forEach(spec=>paint(spec,state,null,message,extra));}
 window.ssRefreshCloudUsage=async(force=false)=>{
@@ -3544,9 +3554,9 @@ window.ssRefreshCloudUsage=async(force=false)=>{
  try{const token=await user.getIdToken();const requestHeaders=await window.ssCloudHeaders(token,ctrl.signal);const r=await fetch('https://sonicshrink-ai-v2.kiron78640.workers.dev/api/usage',{method:'POST',headers:requestHeaders,signal:ctrl.signal,cache:'no-store'});
  if(id!==seq||window.ssCurrentCloudUser?.()!==user)return;if(r.status===404||r.status===405){unknown('error','Live credits unavailable.','The usage endpoint is not available yet.');return;}
  if(!r.ok){const e=await window.ssCloudError(r);throw e;}const d=await r.json();if(id!==seq||window.ssCurrentCloudUser?.()!==user)return;
- if(![d.styles,d.images].every(v=>v&&Number.isInteger(v.remaining)&&Number.isInteger(v.dailyLimit)&&v.dailyLimit>=0&&v.remaining>=0&&v.remaining<=v.dailyLimit))throw Error('Usage unavailable');
+ if(![d.styles].every(v=>v&&Number.isInteger(v.remaining)&&Number.isInteger(v.dailyLimit)&&v.dailyLimit>=0&&v.remaining>=0&&v.remaining<=v.dailyLimit))throw Error('Usage unavailable');
  const reset=new Date(d.resetAt),resetText=Number.isFinite(+reset)?'Resets '+reset.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):'Daily reset';const verified=d.appCheckVerified===true?'App Check verified':'App Check not confirmed';
- [d.styles,d.images].forEach((data,i)=>paint(specs[i],data.remaining===0?'empty':'ready',data,`${data.remaining===0?'Daily credits used · ':''}${resetText} · ${verified}`));
+ [d.styles].forEach((data,i)=>paint(specs[i],data.remaining===0?'empty':'ready',data,`${data.remaining===0?'Daily credits used · ':''}${resetText} · ${verified}`));
  }catch(e){if(id===seq&&window.ssCurrentCloudUser?.()===user)unknown('error','Live credits unavailable.',e.message||'Try again later.');}finally{clearTimeout(timer);inFlight=false;if(queued){queued=false;window.ssRefreshCloudUsage(true);}}
 };
 new MutationObserver(()=>window.ssRefreshCloudUsage()).observe(document.body,{attributes:true,attributeFilter:['data-route']});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&active())window.ssRefreshCloudUsage()});window.addEventListener('focus',()=>{if(active())window.ssRefreshCloudUsage()});window.ssRefreshCloudUsage();})();

@@ -880,7 +880,7 @@ html body #quickPage #ssImageCredit:not([hidden]) {
 }
 #quickPage #ssImageCredit :is(.ss-wallet-title,.ss-wallet-state,.ss-wallet-details,.ss-wallet-coins) {display:none!important}
 #quickPage #ssImageCredit .ss-wallet-count {font-size:13px;color:var(--ink)}
-#quickPage #ssImageCredit .ss-wallet-count::before {content:"🪙 "}
+#quickPage #ssImageCredit .ss-wallet-count::before {content:""}
 /* Retain the route h1 for screen readers without repeating the editor title. */
 body:is([data-route=photo]:not(.image-only),[data-route=directory-photo],:has(#quickPage:not([hidden]) #panel-image:is(.is-upscale,.is-cutout))) {
   & :is(#ssSeoGuide,.help-faq,#faqSection,#ssSeoHead>:not(h1)) {display:none!important}

@@ -30,7 +30,7 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
         b=pw.chromium.launch(executable_path='/usr/bin/chromium')
         p=b.new_page()
         p.goto('http://localhost:3000/image-upscaler.html')
-        p.locator('.local-zoom input[type=file]').set_input_files(path)
+        p.locator('#proPhoto').set_input_files(path)
         peak=0
         stop=threading.Event()
         threading.Thread(target=measure,args=(stop,),daemon=True).start()
@@ -47,7 +47,7 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
                         resolve(Math.round(performance.now()-start));
                     }
                 };
-                worker.postMessage({file:document.querySelector('.local-zoom input[type=file]').files[0],scale,low:false});
+                worker.postMessage({file:document.querySelector('#proPhoto').files[0],scale,low:false});
             })""",n)
         stop.set()
         out=Image.open(dl.value.path()).convert('RGB')

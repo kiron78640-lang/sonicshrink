@@ -99,10 +99,40 @@ function preparePhoto(){
     categories.before(gallery);
     gallery.append(make('h3','','Style Presets'),categories,q('.style-search',studio),q('.ss-style-grid',studio),q('.style-empty',studio),$('ssStyleMore'),$('ssSelectedPreset'));
     const scenes=$('products14');
-    left.append(scenes);
+    const inspector=q('.generation13',studio);
+    const mask=$('eraser14');
+    const stage=$('aiPhotoPreview');
+    stage.after(mask);
+    inspector.querySelector('#aiEditPrompt').before(scenes);
+    const canvasBar=make('div','canvas-tools');
+    const dimensions=make('output','');
+    const replace=button('Replace',()=>$('aiPhotoInput').click());
+    const clear=button('Clear',()=>$('aiPhotoClearBtn').click());
+    canvasBar.append(dimensions,replace,clear);
+    left.prepend(canvasBar);
+    function syncPhoto(){
+        const img=q('img',stage);
+        const ready=studio.classList.contains('has-photo');
+        canvasBar.hidden=!ready;
+        dimensions.textContent=img?.naturalWidth?img.naturalWidth+' × '+img.naturalHeight+' px':'Source photo';
+        if(img&&!img.complete)img.onload||img.addEventListener('load',syncPhoto,{once:true});
+    }
+    new MutationObserver(syncPhoto).observe(studio,{attributes:true,attributeFilter:['class']});
+    new MutationObserver(syncPhoto).observe(stage,{childList:true});
+    syncPhoto();
+    const actions=q('.ai-request-actions',studio);
+    const dock=document.createComment('mobile generation actions');
+    actions.before(dock);
+    function placeActions(){
+        if(desktopView.matches && studio.dataset.edit==='style' && studio.classList.contains('has-photo')){
+            stage.after(actions);
+        }else dock.after(actions);
+    }
+    new MutationObserver(placeActions).observe(studio,{attributes:true,attributeFilter:['class','data-edit']});
     function placeGallery(){
-        if(desktopView.matches) q('.generation13',studio).before(gallery);
-        else scenes.before(gallery);
+        placeActions();
+        if(desktopView.matches)inspector.before(gallery);
+        else left.append(gallery);
     }
     placeGallery();
     desktopView.addEventListener('change',placeGallery);
@@ -113,7 +143,7 @@ function preparePhoto(){
     credits.append(summary,wallet);
     q('.ai-studio-heading',studio).after(credits);
     function balance(){
-        summary.textContent='🪙 '+(q('.ss-wallet-count',wallet)?.textContent||'—/3').replaceAll(' ','');
+        summary.textContent=(q('.ss-wallet-count',wallet)?.textContent||'—/5').replaceAll(' ','');
     }
     new MutationObserver(balance).observe(wallet,{childList:true,subtree:true});
     balance();
@@ -124,6 +154,8 @@ function preparePhoto(){
     function refresh(){
         const mode=studio.dataset.edit;
         credits.hidden=mode==='erase'||mode==='product';
+        if(!credits.hidden)window.ssRefreshCloudUsage?.();
+        studio.dataset.inspector=mode==='product'?'scene':mode==='erase'?'mask':'style';
         const title=mode==='product'?'Product Studio':mode==='erase'?'Magic Eraser':'AI Styles';
         if(!document.body.classList.contains('image-only'))heading.lastChild.textContent=title;
         const key=mode==='product'?'product14':mode==='erase'?'erase14':'photo';
@@ -149,7 +181,20 @@ function prepareBackground(){
     const left=make('div','cutout-left');
     const upload=q('.quick-filebox',panel);
     const preview=$('quickPhotoPreview');
+    const picker=$('proPhoto');
     const photoIcon=icon('upload');
+    const pickerName=q('strong',upload);
+    let emptyName=pickerName.textContent;
+    function compactPicker(){
+        const ready=!!picker.files.length&&!preview.hidden;
+        upload.classList.toggle('has-media',ready);
+        if(ready){
+            if(pickerName.textContent!=='Replace')emptyName=pickerName.textContent;
+            pickerName.textContent='Replace';
+        }else if(pickerName.textContent==='Replace')pickerName.textContent=emptyName;
+    }
+    picker.addEventListener('change',compactPicker);
+    new MutationObserver(compactPicker).observe(preview,{attributes:true,attributeFilter:['hidden']});
     q('svg',upload)?.replaceWith(photoIcon);
     const crop=$('ssResizeStage');
     const cropHome=document.createComment('Crop canvas');
@@ -173,7 +218,8 @@ function prepareBackground(){
         }
         if(imageEdit && crop.parentNode!==left)preview.before(crop);
         else if(!imageEdit && crop.parentNode===left)cropHome.after(crop);
-        q('strong',upload).textContent=active?'Upload Photo to Cut Out':upscale?'Choose a photo to upscale':'Choose an image';
+        emptyName=active?'Upload Photo to Cut Out':upscale?'Choose a photo to upscale':'Choose an image';
+        pickerName.textContent=upload.classList.contains('has-media')?'Replace':emptyName;
     };
     desktopView.addEventListener('change',update);
     $('proPhotoMode').addEventListener('change',update);
