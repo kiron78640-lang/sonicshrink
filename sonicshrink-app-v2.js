@@ -354,8 +354,7 @@ window.__ensureJSZip=function(){if(typeof window.JSZip!=='undefined')return Prom
       jobCancelled: false,
       activeWorkers: [],
       activeRecorder: null,
-      activeVideoEl: null,
-      previewStopTimer: null
+      activeVideoEl: null
     };
 
     function formatBytes(bytes) {
@@ -563,38 +562,10 @@ window.__ensureJSZip=function(){if(typeof window.JSZip!=='undefined')return Prom
       }
     })();
 
-    // Preview Trimmed Audio Selection
+    // Spatial transport owns the shared audio/video cut preview lifecycle.
     function stopSelectionPreview() {
-      clearTimeout(state.previewStopTimer);
-      const ap = $("sourceAudioPlayer");
-      const btn = $("previewTrimBtn");
-      if (ap && !ap.paused) ap.pause();
-      if (btn) {
-        btn.classList.remove("preview-active");
-        btn.textContent = "▶ Preview Clip";
-      }
+      $("sourceAudioPlayer")?.pause();
     }
-
-    $("previewTrimBtn")?.addEventListener("click", () => {
-      const ap = $("sourceAudioPlayer");
-      const btn = $("previewTrimBtn");
-      if (!ap || !state.activeDuration) return;
-      if (btn.classList.contains("preview-active")) {
-        stopSelectionPreview();
-        return;
-      }
-      const start = Math.max(0, state.trimStart || 0);
-      const end = Math.min(state.activeDuration, state.trimEnd || state.activeDuration);
-      const durMs = Math.max(300, (end - start) * 1000);
-      ap.currentTime = start;
-      ap.playbackRate = Number($("audioSpeedSelect")?.value || 1);
-      ap.play().catch(() => {});
-      btn.classList.add("preview-active");
-      btn.textContent = "⏹ Stop Preview";
-      clearTimeout(state.previewStopTimer);
-      state.previewStopTimer = setTimeout(stopSelectionPreview, durMs / ap.playbackRate);
-    });
-    $("sourceAudioPlayer")?.addEventListener("pause", stopSelectionPreview);
 
     const dropZone = $("dropZone");
     function routeFile14(list){

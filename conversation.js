@@ -12,7 +12,7 @@ function rich(el,text){
     }
 }
 
-export function conversation({sheet,composer,messages,button,bubble,reply,input,reset,send}){
+export function conversation({sheet,composer,messages,button,bubble,reply,input,reset,send,restoreTools}){
     input.maxLength=2400;
     const tools=document.createElement('div');tools.className='chat-controls';
     let turns=[],current,provider='',last='',dialogId=0;
@@ -53,15 +53,22 @@ export function conversation({sheet,composer,messages,button,bubble,reply,input,
     }
     function history(){
         try{
-            const rows=[...messages.children].slice(-20).map(row=>[row.classList.contains('user-bubble'),row.firstChild?.textContent?.slice(0,4000)]);
+            const rows=[...messages.children].slice(-20).map(row=>[row.classList.contains('user-bubble'),row.firstChild?.textContent?.slice(0,4000),[...row.querySelectorAll('[data-action]')].map(b=>b.dataset.action)]);
             sessionStorage.setItem('ss-chat-v1',JSON.stringify(rows));
         }catch{}
     }
     try{
-        for(const [user,text] of JSON.parse(sessionStorage.getItem('ss-chat-v1')||'[]').slice(-20)){
-            if(typeof text==='string')bubble(text,user);
+        for(const [user,text,ids] of JSON.parse(sessionStorage.getItem('ss-chat-v1')||'[]').slice(-20)){
+            if(typeof text!=='string'||!text)continue;
+            const row=bubble(text,user);
+            if(user)last=text;
+            else{
+                if(Array.isArray(ids))restoreTools(row,ids.slice(0,3));
+                copy(row,text);
+            }
         }
     }catch{}
+    if(last){again.hidden=false;prompts.hidden=true}
     async function ask(value,regenerate=false){
         if(!value||current)return;
         prompts.hidden=true;
@@ -74,7 +81,7 @@ export function conversation({sheet,composer,messages,button,bubble,reply,input,
             else if(/^(hi|hello|হাই|হ্যালো|नमस्ते)[!. ]*$/i.test(value))bubble(bn?'হ্যালো! ছবি, ভিডিও বা PDF নিয়ে সাহায্য লাগবে?':hi?'नमस्ते! फोटो, वीडियो या PDF में मदद चाहिए?':'Hello! Try “compress video” or “passport photo”.');
             else reply(value);
             const row=messages.lastElementChild;
-            if(row)copy(row,row.textContent);
+            if(row)copy(row,row.firstChild?.textContent||row.textContent);
             history();messages.scrollTop=messages.scrollHeight;return;
         }
         const requestTurns=[...(regenerate&&turns.at(-2)?.content===value?turns.slice(0,-2):turns).slice(-8),{role:'user',content:value}];

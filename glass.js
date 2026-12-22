@@ -108,7 +108,13 @@ function preparePhoto(){
     const dimensions=make('output','');
     const replace=button('Replace',()=>$('aiPhotoInput').click());
     const clear=button('Clear',()=>$('aiPhotoClearBtn').click());
-    canvasBar.append(dimensions,replace,clear);
+    const settings=button('Settings',()=>{
+        const control=$('aiEditPrompt');
+        if(control.getClientRects().length)control.focus({preventScroll:true});
+        inspector.scrollIntoView({block:'start',behavior:'instant'});
+    });
+    settings.className='jump-settings';
+    canvasBar.append(dimensions,settings,replace,clear);
     left.prepend(canvasBar);
     function syncPhoto(){
         const img=q('img',stage);
@@ -196,12 +202,33 @@ function prepareBackground(){
     picker.addEventListener('change',compactPicker);
     new MutationObserver(compactPicker).observe(preview,{attributes:true,attributeFilter:['hidden']});
     q('svg',upload)?.replaceWith(photoIcon);
+    const quality=$('quickImageQuality');
+    const presets=make('div','quality-shortcuts');
+    presets.setAttribute('role','group');
+    presets.setAttribute('aria-label','Image quality presets');
+    function syncQuality(){
+        for(const b of presets.children)b.setAttribute('aria-pressed',String(b.value===quality.value));
+    }
+    for(const [label,level] of [['Small',55],['Balanced',75],['Fine',92]]){
+        const option=button(label,()=>{
+            if(quality.disabled)return;
+            quality.value=level;
+            quality.dispatchEvent(new Event('input',{bubbles:true}));
+        });
+        option.value=level;
+        option.append(make('small','',level+'%'));
+        presets.append(option);
+    }
+    $('quickQualityLabel').closest('.quick-control-grid').after(presets);
+    quality.addEventListener('input',syncQuality);
+    syncQuality();
     const crop=$('ssResizeStage');
     const cropHome=document.createComment('Crop canvas');
     crop.before(cropHome);
     const placeholder=document.createComment('Image preview');
     preview.before(placeholder);
     const update=()=>{
+        syncQuality();
         const active=!controls.hidden&&!panel.hidden;
         panel.classList.toggle('is-cutout',active);
         const upscale=!panel.hidden && $('proPhotoMode').value==='upscale';

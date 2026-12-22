@@ -118,6 +118,11 @@ def check_slim(page, root):
     page.locator("#audioOnlyInput").set_input_files({"name":"sample.wav","mimeType":"audio/wav","buffer":sample.getvalue()})
     page.wait_for_function("document.querySelector('#sourceAudioPlayer').duration===1")
     page.locator("#realAudioWaveform").wait_for()
+    page.locator("#trimEndRange").evaluate("e=>{e.value=.5;e.dispatchEvent(new Event('input',{bubbles:true}))}")
+    page.locator("#previewTrimBtn").evaluate("e=>e.click()")
+    page.wait_for_function("sourceAudioPlayer.currentTime>.35 && sourceAudioPlayer.paused")
+    assert page.locator("#sourceAudioPlayer").evaluate("e=>e.currentTime<.85")
+    page.locator("#trimEndRange").evaluate("e=>{e.value=1;e.dispatchEvent(new Event('input',{bubbles:true}))}")
     page.locator("#realAudioWaveform").click()
     page.wait_for_function("Math.abs(sourceAudioPlayer.currentTime-.5)<.03")
     page.wait_for_function("parseFloat(document.querySelector('.wave-playhead').style.left)>45")
@@ -367,6 +372,21 @@ def check_guide(page, root):
     assert not page.locator("#aiCompareStage").is_visible()
     page.locator("[data-ss-filter]").first.evaluate("e=>{e.value='120';e.dispatchEvent(new Event('input',{bubbles:true}))}")
     page.locator("#aiCompareStage").wait_for()
+    page.goto(root + "?action=erase14")
+    page.locator("#aiPhotoInput").set_input_files("icon-192.png")
+    pen = page.locator("#pen14")
+    pen.wait_for()
+    assert page.locator("#redo14").is_disabled()
+    clean = pen.evaluate("p=>p.toDataURL()")
+    pen.click()
+    painted = pen.evaluate("p=>p.toDataURL()")
+    assert clean != painted
+    page.locator("#undo14").click()
+    assert pen.evaluate("p=>p.toDataURL()") == clean
+    page.locator("#redo14").click()
+    assert pen.evaluate("p=>p.toDataURL()") == painted
+    page.locator("#clear14").click()
+    assert page.locator("#redo14").is_disabled()
     page.goto(root + "?action=product14")
     page.locator(".scene-pills button").nth(1).click()
     assert page.locator("#scene14").evaluate("el=>el.selectedIndex") == 1
@@ -392,7 +412,12 @@ def check_guide(page, root):
     assert page.locator(".user-bubble").count() == 4
     page.locator(".composer input").fill("repair pdf")
     page.locator(".composer button").click()
+    page.reload()
+    page.locator(".shrinky-pill").click()
+    assert page.locator(".shrinky-sheet .chat-action").last.is_visible()
     assert page.locator(".shrinky-results").last.locator("button").first.get_attribute("data-action") == "pdf-repair"
+    page.get_by_role("button",name="New chat",exact=True).click()
+    assert not page.locator(".user-bubble").count()
     page.keyboard.press("Escape")
 
 

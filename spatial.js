@@ -68,6 +68,40 @@ export function spatial(library,utilities){
     }
 }
 
+// Preview a cut without mutating the source, export range or native full playback.
+function auditionCut(media,start,end,button,speed){
+    let timer,active=false;
+    function reset(){
+        clearTimeout(timer);
+        active=false;
+        button.textContent='Play cut';
+    }
+    function schedule(){
+        clearTimeout(timer);
+        if(!active||media.paused||media.seeking)return;
+        const left=Number(end.value)-media.currentTime;
+        if(left<=.01){
+            media.pause();
+            reset();
+        }else if(media.playbackRate>0){
+            timer=setTimeout(schedule,Math.max(16,Math.min(60000,left*1000/media.playbackRate)));
+        }
+    }
+    for(const event of ['pause','ended','emptied','error'])media.addEventListener(event,reset);
+    for(const event of ['playing','seeked','ratechange'])media.addEventListener(event,schedule);
+    end.addEventListener('input',schedule);
+    button.onclick=async()=>{
+        if(active){media.pause();reset();return}
+        if(!Number.isFinite(media.duration)||Number(end.value)<=Number(start.value))return;
+        if(speed)media.playbackRate=Number(speed.value)||1;
+        media.currentTime=Number(start.value);
+        active=true;
+        button.textContent='Pause cut';
+        try{await media.play();schedule()}
+        catch{if(active){reset();button.textContent='Retry'}}
+    };
+}
+
 function trimDeck(){
     const video=document.querySelector('#sourceVideoPlayer');
     const bounds=['Start','End'].map(key=>document.querySelector('#vTrim'+key+'Range'));
@@ -90,11 +124,10 @@ function trimDeck(){
         jog.append(b);
     }
     deck.append(jog);
-    let audition=false;
+    auditionCut(video,...bounds,play);
     function sync(){
         rail.value=video.currentTime;
         time.textContent=video.currentTime.toFixed(1)+'s';
-        if(audition&&video.currentTime>=+bounds[1].value)video.pause();
     }
     function selection(){
         const [start,end]=bounds.map(el=>100*el.value/video.duration+'%');
@@ -113,15 +146,8 @@ function trimDeck(){
         deck.hidden=!(Number.isFinite(video.duration)&&video.duration>=.4);
         rail.max=video.duration;sync();selection();
     }));
-    video.addEventListener('emptied',()=>{deck.hidden=true;audition=false;play.textContent='Play cut'});
+    video.addEventListener('emptied',()=>{deck.hidden=true});
     video.addEventListener('timeupdate',sync);
-    video.addEventListener('pause',()=>{audition=false;play.textContent='Play cut'});
-    play.onclick=async()=>{
-        if(audition){video.pause();return}
-        video.currentTime=+bounds[0].value;
-        audition=true;play.textContent='Pause';
-        try{await video.play()}catch{audition=false;play.textContent='Retry'}
-    };
 }
 
 // Only the handle tracks a downward drag. Leave scrolling and form controls native.
@@ -192,12 +218,31 @@ function transport(){
     play.type='button';
     play.onclick=()=>player.paused?player.play().catch(()=>play.textContent='Retry'):player.pause();
     marks.prepend(play);
+    const cut=get('previewTrimBtn');
+    const cutHome=document.createComment('export trim preview');
+    cut.before(cutHome);
+    const start=get('trimStartRange'),end=get('trimEndRange');
+    auditionCut(player,start,end,cut,get('audioSpeedSelect'));
+    function highlight(){
+        if(!player.duration||!Number.isFinite(player.duration))return;
+        const lo=100*start.value/player.duration+'%',hi=100*end.value/player.duration+'%';
+        rail.style.background='linear-gradient(to right,#8086a742 '+lo+',#866bff '+lo+' '+hi+',#8086a742 '+hi+')';
+        cut.title='Preview '+format(+start.value)+' – '+format(+end.value);
+    }
+    for(const input of [start,end])input.addEventListener('input',highlight);
+    document.querySelectorAll('[data-quick-trim]').forEach(b=>b.addEventListener('click',highlight));
+    player.addEventListener('loadedmetadata',highlight);
     function place(){
         const cutter=document.body.dataset.route==='cutter';
         if(cutter&&wide.matches)get('sourcePreviewWrap').after(trim);
         else home.after(trim);
-        if(cutter)get('realWaveWrap').after(deck,marks);
-        else player.after(deck,marks);
+        if(cutter){
+            marks.append(cut);
+            get('realWaveWrap').after(deck,marks);
+        }else{
+            cutHome.after(cut);
+            player.after(deck,marks);
+        }
         marks.hidden=!cutter;
         update();
     }

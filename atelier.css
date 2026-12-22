@@ -402,3 +402,25 @@ html[data-theme=dark]{
   body .brand .pro-badge{font-size:8px!important;padding:3px 4px!important}
  }
 }
+@layer canvas{
+ #workspaceGrid .sound-marks button{white-space:nowrap!important;min-width:fit-content!important;padding-inline:9px!important}
+ #workspaceGrid .sound-marks button:last-child{flex:1.4!important;color:var(--instrument)!important;background:var(--tray)!important}
+ @media(max-width:410px){
+  #workspaceGrid .sound-marks button,#workspaceGrid .sound-marks button:last-child{flex:1 1 42%!important}
+ }
+}
+@layer canvas{
+ .quality-shortcuts,.jump-settings{display:none!important}
+ #panel-image:not(.is-cutout,.is-upscale) #quickImageControls:has(#quickQualityLabel:not([hidden])) .quality-shortcuts{
+  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:12px
+ }
+ .quality-shortcuts button{cursor:pointer;background:var(--tray)!important;color:var(--quiet)!important;border:1px solid transparent!important;border-radius:13px!important;min-height:50px!important;font-size:13px!important;padding:5px 2px!important}
+ .quality-shortcuts small{display:block;font-size:11px;font-variant-numeric:tabular-nums}
+ .quality-shortcuts button[aria-pressed=true]{border-color:var(--instrument)!important;color:var(--instrument)!important;font-weight:620;background:var(--surface)!important}
+ @media(max-width:1023px){
+  #aiPhotoStudio[data-edit=style] .canvas-tools .jump-settings{display:block!important;color:var(--instrument)!important}
+  #aiPhotoStudio .generation13{scroll-margin-top:85px}
+  #aiPhotoStudio .canvas-tools button{padding-inline:8px!important;font-size:12px!important}
+  #aiPhotoStudio .canvas-tools output{font-size:11px}
+ }
+}

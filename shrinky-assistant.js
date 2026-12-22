@@ -283,7 +283,6 @@ function bubble(text,user=false){
 function reply(value){
     const q=value.toLowerCase().normalize('NFC');
     const answer=bubble('');
-    const list=make('div','shrinky-results');
     const stop=new Set(['to','the','is','in','my','it','can','how','do','me','want','file','please','make','for','and','with','of','you','open','what','are','on','from','use']);
 
     const tokens=q.split(/[^\p{L}\p{N}\p{M}]+/u).filter(w=>w.length>1&&!stop.has(w));
@@ -330,20 +329,26 @@ function reply(value){
     if(!best.score&&!limitQuery)answer.textContent=/^(hi|hello|hey|হাই|হ্যালো|नमस्ते|hola|வணக்கம்|నమస్కారం|नमस्कार)(?:$|[\s!?.,])/iu.test(q)?local(welcome):local(unknown);
     if(extended&&!best.score&&!limitQuery)answer.textContent=translate('Search tools')+'…';
     if(lang!=='en'&&best.score)answer.textContent=translate(best.label)+' · '+answer.textContent;
-    for(const item of ranked.slice(0,3)){
-        if(!item.score || item.score<best.score*.65)continue;
+    restoreTools(answer,ranked.slice(0,3).filter(item=>item.score&&item.score>=best.score*.65).map(item=>item.id));
+}
+// History stores identifiers only. Never execute a URL from browser storage.
+function restoreTools(answer,ids){
+    const list=make('div','shrinky-results');
+    for(const id of ids){
+        const item=catalog.find(tool=>tool.id===id);
+        if(!item)continue;
         const action=button(translate('Open')+' '+translate(item.label)+' →',()=>{sheet.close();item.open()});
         action.dataset.action=item.id;
         list.append(action);
     }
     if(list.childElementCount)answer.append(list);
 }
-conversation({sheet,composer,messages,button,bubble,reply,input,send,reset:()=>previous=null});
+conversation({sheet,composer,messages,button,bubble,reply,input,send,restoreTools,reset:()=>previous=null});
 function openChat(){
     input.placeholder=codes.indexOf(lang)>6?translate('Search tools'):local(prompt);
     input.setAttribute('aria-label',input.placeholder);
     send.setAttribute('aria-label',local(['Send','পাঠান','भेजें','அனுப்பு','పంపు','पाठवा','Enviar']));
-    if(!messages.childElementCount||messages.lang!==lang)bubble(codes.indexOf(lang)>6?translate('Need help? Ask Shrinky AI'):local(welcome));
+    if(!messages.childElementCount||(messages.lang&&messages.lang!==lang))bubble(codes.indexOf(lang)>6?translate('Need help? Ask Shrinky AI'):local(welcome));
     messages.lang=lang;
     sheet.showModal();
     fitChat();
