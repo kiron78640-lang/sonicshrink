@@ -1,3 +1,7 @@
+import {workbench} from './workbench.js';
+import {conversation} from './conversation.js';
+import {workspace} from './workspace.js';
+import {openAssistant} from './creative.js';
 import {mountGlass,syncMetadata} from './glass.js';
 import {groups as batches} from './studio.js';
 
@@ -228,7 +232,7 @@ const catalog=[];
 function add(id,label,open,hint='',keywords=''){
     catalog.push({id,label,open,hint,keywords});
 }
-const route=id=>{location.href='/?action='+encodeURIComponent(id)};
+const route=id=>{const host=window.frameElement?.dataset.documentPane?parent:window;host.location.href='/?action='+encodeURIComponent(id)};
 for(const [id,[label,description]] of Object.entries(tools)){
     add(id,label,()=>window.ssFindTools?window.ssFindTools.openTool(id):route(id),description);
 }
@@ -244,7 +248,7 @@ for(const [group,ops] of Object.entries(batches)){
 for(const [id,label] of Object.entries(docs)){
     add('pdf-'+id,label,()=>{
         const entry=document.querySelector('[data-tool="'+id+'"]');
-        if(entry)entry.click();else location.href='/pdf-studio.html#'+id;
+        if(entry)entry.click();else if(!window.ssDocumentPane?.open(id))location.href='/pdf-studio.html#'+id;
     },'PDF',id==='ocr'?'scan text বাংলা hindi হিন্দি':'' );
 }
 const sheet=make('dialog','shrinky-sheet');
@@ -252,7 +256,7 @@ sheet.setAttribute('aria-label','Shrinky');
 const head=make('header','');
 function bot(){
     const mark=make('span','bot-mark');
-    mark.innerHTML='<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 7V4M10 3h4M2 12v4m20-4v4"/><rect x="4" y="7" width="16" height="13" rx="5"/><path d="M9 12v1m6-1v1m-5 3q2 1 4 0"/></svg>';
+    mark.innerHTML='<svg viewBox="0 0 32 32" width="24" height="24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M23 6C13 1 3 10 12 14l8 4c9 4-1 13-11 8"/><path d="M5 22C-4 12 27-1 28 11S-1 33 5 22" opacity=".68"/><circle cx="26" cy="6" r="2.4" fill="currentColor" stroke="none"/></svg>';
     return mark;
 }
 head.append(make('strong','',' Shrinky AI'),button('×',()=>sheet.close()));
@@ -265,7 +269,9 @@ const messages=make('div','conversation');
 messages.setAttribute('role','log');
 messages.setAttribute('aria-live','polite');
 const composer=make('form','composer');
-const send=make('button','','➤');
+const send=make('button','','');
+send.setAttribute('aria-label','Send message');
+send.innerHTML='<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M12 20V4M5 11l7-7 7 7"/></svg>';
 send.type='submit';
 composer.append(input,send);
 sheet.append(head,messages,composer);
@@ -280,7 +286,35 @@ function bubble(text,user=false){
 function reply(value){
     const q=value.toLowerCase().normalize('NFC');
     const answer=bubble('');
-    const list=make('div','shrinky-results');
+    // Match the user's language even if the website is still in English.
+    const bengali=/[\u0980-\u09ff]/.test(q);
+    const bnText=q.replace(/[০-৯]/g,n=>'০১২৩৪৫৬৭৮৯'.indexOf(n));
+    const length=bnText.match(/(\d+(?:\.\d+)?)\s*(min(?:ute)?s?|মিনিট|s(?:ec(?:onds?)?)?|সেকেন্ড)(?![a-z])/);
+    const size=bnText.match(/(\d+(?:\.\d+)?)\s*(mb|এমবি)(?![a-z])/);
+    if(length&&size&&/video|ভিডিও/.test(q)){
+        const seconds=+length[1]*(/^(min|মিনিট)/.test(length[2])?60:1);
+        const rate=Math.floor(+size[1]*8000*.96/seconds-128);
+        if(seconds>0&&Number.isSafeInteger(rate)&&+size[1]>0){
+            answer.textContent=rate>=100?(bengali?
+                'আনুমানিক ভিডিও বিটরেট '+rate+' kbps। অডিওর জন্য 128 kbps আর ফাইলের অন্য ডেটার জন্য 4% রাখা হয়েছে। Target MB-তে '+size[1]+' দাও। চূড়ান্ত সাইজ কিছুটা বদলাতে পারে।':
+                'Try about '+rate+' kbps for video. This reserves 128 kbps for audio and 4% for overhead. Set Target MB to '+size[1]+'. Actual size can vary.'):
+                (bengali?'এই সময়ের জন্য সাইজটা খুব কম। ক্লিপ ছোট করো বা Target MB বাড়াও।':'Try a shorter clip or a larger target for a usable result.');
+            restoreTools(answer,['video']);return;
+        }
+    }
+    const localHelp=[
+        [/ভিডিও|video/i,/কম্প্রেস|ছোট|সাইজ|choto|komabo/,'video','ভিডিও বেছে Target MB-তে সাইজ দাও। কাটতে চাইলে টাইমলাইনের দুই প্রান্ত টেনে Play cut দিয়ে দেখে নাও।'],
+        [/অডিও|গান|audio|gaan|mp3/i,/কাট|trim|katbo|cut/,'cutter','গান বেছে ওয়েভফর্মের দুই প্রান্ত টেনে অংশটা ঠিক করো। Play cut দিয়ে শুনে Export selected MP3 চাপো।'],
+        [/ছবি|photo|image|chobi/i,/বড়|বড়|upscale|boro/,'upscale','ছবি বেছে 2× বা 4× দাও। ফোনেই করতে Upscale on device চাপো। বড় ছবিতে বেশি মেমরি লাগতে পারে।'],
+        [/ব্যাকগ্রাউন্ড|background|bg/i,/বাদ|মুছ|সরাতে|remove|sorabo/,'background','ছবি বেছে ব্রাশ দিয়ে ব্যাকগ্রাউন্ড মুছতে পারো। স্বচ্ছ রাখতে PNG ডাউনলোড করো।'],
+        [/পিডিএফ|pdf/i,/যোগ|জোড়|জোড়|একসাথে|merge|jora/,'pdf-merge','ফাইলগুলো বেছে নাও। ক্রমটা মিলিয়ে নিয়ে Merge করো, তারপর নতুন PDF ডাউনলোড করো।'],
+        [/পিডিএফ|pdf/i,/ভাগ|আলাদা|split|alada/,'pdf-split','PDF বেছে পেজ নম্বর বা রেঞ্জ দাও। প্রিভিউ দেখে ভাগ করা ফাইলগুলো ডাউনলোড করো।'],
+        [/পিডিএফ|pdf/i,/লেখা|ocr|স্ক্যান|lekha/,'pdf-ocr','স্ক্যান করা PDF বেছে ভাষা ঠিক করো। OCR শেষ হলে লেখাটা মিলিয়ে নিয়ে ডাউনলোড করো।']
+    ];
+    if(bengali||/\b(kivabe|kivbe|korbo|korte|gaan|komabo|chobi|choto|sorabo)\b/.test(q)){
+        const item=localHelp.find(([subject,action])=>subject.test(q)&&action.test(q));
+        if(item){answer.textContent=item[3];restoreTools(answer,[item[2]]);return}
+    }
     const stop=new Set(['to','the','is','in','my','it','can','how','do','me','want','file','please','make','for','and','with','of','you','open','what','are','on','from','use']);
 
     const tokens=q.split(/[^\p{L}\p{N}\p{M}]+/u).filter(w=>w.length>1&&!stop.has(w));
@@ -292,7 +326,8 @@ function reply(value){
         const keys=extra.split(split);
         const score=tokens.reduce((n,w)=>n+(terms.includes(w)?10:keys.includes(w)?6:
             w.length>=3&&terms.some(t=>t.startsWith(w))?4:w.length>=3&&extra.includes(w)?2:0),0);
-        return {...item,score};
+        const exact=[item.label,translate(item.label)].some(name=>name.toLowerCase().normalize('NFC')===q.trim());
+        return {...item,score:score+(exact?20:0)};
     }).sort((a,b)=>b.score-a.score);
     const followUp=previous && /^(how|what about|its|and|limit|size|কিভাবে|কীভাবে|সীমা|कैसे|cómo|எப்படி|ఎలా|कसे)/i.test(q);
     if (!ranked[0].score && followUp)ranked.unshift(previous);
@@ -326,29 +361,26 @@ function reply(value){
     if(!best.score&&!limitQuery)answer.textContent=/^(hi|hello|hey|হাই|হ্যালো|नमस्ते|hola|வணக்கம்|నమస్కారం|नमस्कार)(?:$|[\s!?.,])/iu.test(q)?local(welcome):local(unknown);
     if(extended&&!best.score&&!limitQuery)answer.textContent=translate('Search tools')+'…';
     if(lang!=='en'&&best.score)answer.textContent=translate(best.label)+' · '+answer.textContent;
-    for(const item of ranked.slice(0,3)){
-        if(!item.score || item.score<best.score*.65)continue;
+    restoreTools(answer,ranked.slice(0,3).filter(item=>item.score&&item.score>=best.score*.65).map(item=>item.id));
+}
+// History stores identifiers only. Never execute a URL from browser storage.
+function restoreTools(answer,ids){
+    const list=make('div','shrinky-results');
+    for(const id of ids){
+        const item=catalog.find(tool=>tool.id===id);
+        if(!item)continue;
         const action=button(translate('Open')+' '+translate(item.label)+' →',()=>{sheet.close();item.open()});
         action.dataset.action=item.id;
         list.append(action);
     }
     if(list.childElementCount)answer.append(list);
 }
-composer.onsubmit=event=>{
-    event.preventDefault();
-    const text=input.value.trim();
-    if(!text)return;
-    input.value='';
-    bubble(text,true);
-    reply(text);
-    messages.scrollTop=messages.scrollHeight;
-    input.focus({preventScroll:true});
-};
+conversation({sheet,composer,messages,button,bubble,reply,input,send,restoreTools,reset:()=>previous=null});
 function openChat(){
     input.placeholder=codes.indexOf(lang)>6?translate('Search tools'):local(prompt);
     input.setAttribute('aria-label',input.placeholder);
     send.setAttribute('aria-label',local(['Send','পাঠান','भेजें','அனுப்பு','పంపు','पाठवा','Enviar']));
-    if(!messages.childElementCount||messages.lang!==lang)bubble(codes.indexOf(lang)>6?translate('Need help? Ask Shrinky AI'):local(welcome));
+    if(!messages.childElementCount||(messages.lang&&messages.lang!==lang))bubble(codes.indexOf(lang)>6?translate('Need help? Ask Shrinky AI'):local(welcome));
     messages.lang=lang;
     sheet.showModal();
     fitChat();
@@ -360,11 +392,12 @@ function openChat(){
 function fitChat(){
     const vp=window.visualViewport;
     const height=vp?.height||innerHeight;
-    const h=Math.min(640,innerHeight*.85,height);
+    const h=Math.min(messages.childElementCount<=1?490:640,innerHeight*.85,height-22);
     sheet.style.setProperty('--chat-h',h+'px');
     sheet.style.setProperty('--chat-y',((vp?.offsetTop||0)+height-h)+'px');
     messages.scrollTop=messages.scrollHeight;
 }
+new MutationObserver(()=>{if(sheet.open)fitChat()}).observe(messages,{childList:true});
 sheet.onclose=()=>{
     window.visualViewport?.removeEventListener('resize',fitChat);
     window.visualViewport?.removeEventListener('scroll',fitChat);
@@ -394,7 +427,10 @@ if(scene){
     update();
 }
 
+window.ssAssist=openAssistant;
 mountGlass(pill,openChat);
+workspace(catalog,openChat);
+workbench();
 syncMetadata();
 if(lang!=='en')translateControls();
 const requested=params.get('action');

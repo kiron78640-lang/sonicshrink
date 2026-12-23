@@ -71,6 +71,14 @@ function home(){
     compress.href='/pdf-studio.html#compress';
     compress.append(icon('pdf'),make('span','','Compress PDF'));
     cutout.after(compress);
+    const shortcuts=make('nav','studio-shortcuts');
+    shortcuts.setAttribute('aria-label','Quick launches');
+    for(const [slug,label] of [['mp3-cutter','MP3 Cutter'],['video-to-gif','Video to GIF']]){
+        const link=make('a','',label);
+        link.href='/'+slug+'.html';
+        shortcuts.append(link);
+    }
+    q('h2',more).append(shortcuts);
     const reviews=q('.reviews-section');
     const links=q('.ss-seo-links');
     more.after($('faqSection'));
@@ -91,10 +99,47 @@ function preparePhoto(){
     categories.before(gallery);
     gallery.append(make('h3','','Style Presets'),categories,q('.style-search',studio),q('.ss-style-grid',studio),q('.style-empty',studio),$('ssStyleMore'),$('ssSelectedPreset'));
     const scenes=$('products14');
-    left.append(scenes);
+    const inspector=q('.generation13',studio);
+    const mask=$('eraser14');
+    const stage=$('aiPhotoPreview');
+    stage.after(mask);
+    inspector.querySelector('#aiEditPrompt').before(scenes);
+    const canvasBar=make('div','canvas-tools');
+    const dimensions=make('output','');
+    const replace=button('Replace',()=>$('aiPhotoInput').click());
+    const clear=button('Clear',()=>$('aiPhotoClearBtn').click());
+    const settings=button('Settings',()=>{
+        const control=$('aiEditPrompt');
+        if(control.getClientRects().length)control.focus({preventScroll:true});
+        inspector.scrollIntoView({block:'start',behavior:'instant'});
+    });
+    settings.className='jump-settings';
+    canvasBar.append(dimensions,settings,replace,clear);
+    left.prepend(canvasBar);
+    function syncPhoto(){
+        const img=q('img',stage);
+        const ready=studio.classList.contains('has-photo');
+        canvasBar.hidden=!ready;
+        dimensions.textContent=img?.naturalWidth?img.naturalWidth+' × '+img.naturalHeight+' px':'Source photo';
+        if(img&&!img.complete)img.onload||img.addEventListener('load',syncPhoto,{once:true});
+    }
+    new MutationObserver(syncPhoto).observe(studio,{attributes:true,attributeFilter:['class']});
+    new MutationObserver(syncPhoto).observe(stage,{childList:true});
+    syncPhoto();
+    const actions=q('.ai-request-actions',studio);
+    const dock=document.createComment('mobile generation actions');
+    actions.before(dock);
+    function placeActions(){
+        if(desktopView.matches && !document.body.classList.contains('image-only') && studio.dataset.edit==='style' && studio.classList.contains('has-photo')){
+            stage.after(actions);
+        }else dock.after(actions);
+    }
+    new MutationObserver(placeActions).observe(studio,{attributes:true,attributeFilter:['class','data-edit']});
+    new MutationObserver(placeActions).observe(document.body,{attributes:true,attributeFilter:['class']});
     function placeGallery(){
-        if(desktopView.matches) q('.generation13',studio).before(gallery);
-        else scenes.before(gallery);
+        placeActions();
+        if(desktopView.matches)inspector.before(gallery);
+        else left.append(gallery);
     }
     placeGallery();
     desktopView.addEventListener('change',placeGallery);
@@ -105,7 +150,7 @@ function preparePhoto(){
     credits.append(summary,wallet);
     q('.ai-studio-heading',studio).after(credits);
     function balance(){
-        summary.textContent='🪙 '+(q('.ss-wallet-count',wallet)?.textContent||'—/3').replaceAll(' ','');
+        summary.textContent=(q('.ss-wallet-count',wallet)?.textContent||'—/5').replaceAll(' ','');
     }
     new MutationObserver(balance).observe(wallet,{childList:true,subtree:true});
     balance();
@@ -115,6 +160,9 @@ function preparePhoto(){
     credits.after(subtitle);
     function refresh(){
         const mode=studio.dataset.edit;
+        credits.hidden=mode==='erase'||mode==='product';
+        if(!credits.hidden)window.ssRefreshCloudUsage?.();
+        studio.dataset.inspector=mode==='product'?'scene':mode==='erase'?'mask':'style';
         const title=mode==='product'?'Product Studio':mode==='erase'?'Magic Eraser':'AI Styles';
         if(!document.body.classList.contains('image-only'))heading.lastChild.textContent=title;
         const key=mode==='product'?'product14':mode==='erase'?'erase14':'photo';
@@ -140,14 +188,48 @@ function prepareBackground(){
     const left=make('div','cutout-left');
     const upload=q('.quick-filebox',panel);
     const preview=$('quickPhotoPreview');
+    const picker=$('proPhoto');
     const photoIcon=icon('upload');
+    const pickerName=q('strong',upload);
+    let emptyName=pickerName.textContent;
+    function compactPicker(){
+        const ready=!!picker.files.length&&!preview.hidden;
+        upload.classList.toggle('has-media',ready);
+        if(ready){
+            if(pickerName.textContent!=='Replace')emptyName=pickerName.textContent;
+            pickerName.textContent='Replace';
+        }else if(pickerName.textContent==='Replace')pickerName.textContent=emptyName;
+    }
+    picker.addEventListener('change',compactPicker);
+    new MutationObserver(compactPicker).observe(preview,{attributes:true,attributeFilter:['hidden']});
     q('svg',upload)?.replaceWith(photoIcon);
+    const quality=$('quickImageQuality');
+    const presets=make('div','quality-shortcuts');
+    presets.setAttribute('role','group');
+    presets.setAttribute('aria-label','Image quality presets');
+    function syncQuality(){
+        for(const b of presets.children)b.setAttribute('aria-pressed',String(b.value===quality.value));
+    }
+    for(const [label,level] of [['Small',55],['Balanced',75],['Fine',92]]){
+        const option=button(label,()=>{
+            if(quality.disabled)return;
+            quality.value=level;
+            quality.dispatchEvent(new Event('input',{bubbles:true}));
+        });
+        option.value=level;
+        option.append(make('small','',level+'%'));
+        presets.append(option);
+    }
+    $('quickQualityLabel').closest('.quick-control-grid').after(presets);
+    quality.addEventListener('input',syncQuality);
+    syncQuality();
     const crop=$('ssResizeStage');
     const cropHome=document.createComment('Crop canvas');
     crop.before(cropHome);
     const placeholder=document.createComment('Image preview');
     preview.before(placeholder);
     const update=()=>{
+        syncQuality();
         const active=!controls.hidden&&!panel.hidden;
         panel.classList.toggle('is-cutout',active);
         const upscale=!panel.hidden && $('proPhotoMode').value==='upscale';
@@ -164,7 +246,8 @@ function prepareBackground(){
         }
         if(imageEdit && crop.parentNode!==left)preview.before(crop);
         else if(!imageEdit && crop.parentNode===left)cropHome.after(crop);
-        q('strong',upload).textContent=active?'Upload Photo to Cut Out':upscale?'Choose a photo to upscale':'Choose an image';
+        emptyName=active?'Upload Photo to Cut Out':upscale?'Choose a photo to upscale':'Choose an image';
+        pickerName.textContent=upload.classList.contains('has-media')?'Replace':emptyName;
     };
     desktopView.addEventListener('change',update);
     $('proPhotoMode').addEventListener('change',update);
@@ -185,6 +268,12 @@ function prepareBackground(){
     const white=button('Pure White',()=>choose('solid','#ffffff'));
     first.prepend(make('span','checker'));
     white.prepend(make('span','white'));
+    if('filter' in CanvasRenderingContext2D.prototype){
+        mode.add(new Option('Blur','blur'));
+        const blur=button('Blur',()=>choose('blur'));
+        blur.prepend(make('span','blur-sample'));
+        rail.prepend(blur);
+    }
     rail.prepend(first,white);
     function choose(value,color){
         if(!$('proCancel').disabled)return;
@@ -205,7 +294,7 @@ function prepareBackground(){
     const more=make('details','more-backdrops');
     more.append(make('summary','','More backdrops'));
     const extraRail=make('div','bgRail14');
-    const keep=['Transparent','Pure White','Aurora','Peach','Sky','Forest'];
+    const keep=['Transparent','Pure White','Blur','Aurora','Peach','Sky'];
     for(const item of [...rail.children])if(!keep.includes(item.textContent))extraRail.append(item);
     more.append(extraRail);
     backdrop.append(more);
@@ -218,6 +307,14 @@ function prepareBackground(){
     handle.oninput=()=>preview.style.setProperty('--split',handle.value+'%');
     compare.append(handle);
     preview.append(compare);
+    const view=button('⤢  Compare & zoom',()=>inspectPair($('quickOriginalImg'),$('quickResultImg')));
+    view.className='inspect-pair';
+    preview.append(view);
+    const stage=$('aiCompareStage');
+    const inspect=button('⤢  Compare & zoom',()=>inspectPair(q('#aiWipeLayer img',stage),q('img',stage)));
+    inspect.className='inspect-pair';
+    stage.after(inspect);
+    $('quickScaleLabel').after(make('small','scale-info','2× and 4× · Choose the on-device option below for private export.'));
     function compareResult(){
         const ready=!$('quickResultFigure').hidden && !!$('quickOriginalImg').getAttribute('src');
         compare.hidden=!ready;
@@ -230,6 +327,95 @@ function prepareBackground(){
     new MutationObserver(compareResult).observe($('quickResultFigure'),{attributes:true,attributeFilter:['hidden']});
     compareResult();
 
+}
+
+// Work with the existing object URLs. Neither image needs another upload.
+function inspectPair(before,after){
+    if(!before?.src||!after?.src)return;
+    const sheet=make('dialog','pair-view');
+    sheet.setAttribute('aria-label','Compare images');
+    const close=button('Close',()=>sheet.close());
+    const stage=make('div','pair-stage');
+    const original=before.cloneNode(),result=after.cloneNode();
+    for(const img of [original,result])img.removeAttribute('id');
+    stage.append(original,result);
+    function control(label,key,min,max,start){
+        const field=make('label','',label);
+        const slider=make('input','');
+        slider.type='range';slider.min=min;slider.max=max;slider.value=start;
+        slider.oninput=()=>{
+            stage.style.setProperty(key,slider.value+'%');
+            if(key==='--magnify')stage.style.setProperty('--ratio',100/slider.value);
+        };
+        slider.oninput();
+        field.append(slider);
+        return field;
+    }
+    const bar=make('div','pair-controls');
+    bar.append(control('Before / After','--cut',0,100,50),control('Zoom','--magnify',100,400,100),close);
+    if(stage.requestFullscreen)bar.append(button('Full screen',async()=>{
+        try{if(document.fullscreenElement===stage)await document.exitFullscreen();
+            else await stage.requestFullscreen();}
+        catch{/* The modal already fits the viewport. */}
+    }));
+    stage.tabIndex=0;
+    stage.setAttribute('aria-label','Use left and right arrows to compare and plus or minus to zoom');
+    const [split,zoom]=bar.querySelectorAll('input');
+    stage.onkeydown=e=>{
+        const changes={ArrowLeft:[split,-5],ArrowRight:[split,5],'+':[zoom,25],'-':[zoom,-25]};
+        if(!Object.hasOwn(changes,e.key))return;
+        e.preventDefault();
+        const [control,amount]=changes[e.key];
+        control.value=Number(control.value)+amount;
+        control.oninput();
+    };
+    let x=0,y=0,anchor;
+    const pan=button('Pan',()=>{
+        const on=pan.getAttribute('aria-pressed')!=='true';
+        pan.setAttribute('aria-pressed',String(on));
+        stage.classList.toggle('panning',on);
+    });
+    pan.setAttribute('aria-pressed','false');
+    function position(){
+        const ratio=+zoom.value/100,limit=(ratio-1)*50;
+        x=Math.max(-limit,Math.min(limit,x));
+        y=Math.max(-limit,Math.min(limit,y));
+        for(const img of [original,result]){
+            img.style.left=50+x+'%';img.style.top=50+y+'%';
+        }
+        result.style.clipPath='inset(0 0 0 '+(50+(+split.value-50-x)/ratio)+'%)';
+        pan.disabled=ratio===1;
+        if(pan.disabled&&stage.classList.contains('panning')){
+            stage.classList.remove('panning');pan.setAttribute('aria-pressed','false');
+        }
+    }
+    for(const field of [zoom,split]){
+        const sync=field.oninput;
+        field.oninput=()=>{sync();position()};
+    }
+    bar.insertBefore(pan,close);
+    bar.insertBefore(button('Fit',()=>{zoom.value=100;split.value=50;zoom.oninput();split.oninput()}),close);
+    position();
+    stage.onpointerdown=e=>{
+        if(!e.isPrimary)return;
+        e.preventDefault();
+        anchor={x,y,left:e.clientX,top:e.clientY};
+        stage.setPointerCapture(e.pointerId);move(e);
+    };
+    stage.onpointermove=e=>{if(stage.hasPointerCapture(e.pointerId))move(e);};
+    function move(e){
+        const rect=stage.getBoundingClientRect();
+        if(stage.classList.contains('panning')){
+            x=anchor.x+100*(e.clientX-anchor.left)/rect.width;
+            y=anchor.y+100*(e.clientY-anchor.top)/rect.height;
+            position();return;
+        }
+        split.value=100*(e.clientX-rect.left)/rect.width;split.oninput();
+    }
+    sheet.append(stage,bar);
+    document.body.append(sheet);
+    sheet.onclose=()=>sheet.remove();
+    sheet.showModal();
 }
 
 function prepareMedia(){
@@ -287,6 +473,47 @@ function prepareMedia(){
         }
         if(box.nextSibling!==row)box.after(row);
         setup.replaceChildren(choice);
+        // Reflect real encoder controls before upload. Keep a single value per setting.
+        function mirror(id,title){
+            const select=$(id),tabs=make('div','glass-segments');
+            function mark(){
+                [...tabs.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(select.selectedIndex===i)));
+            }
+            for(const option of select.options){
+                const b=button(option.textContent.split(' (')[0],()=>{
+                    select.value=option.value;
+                    select.dispatchEvent(new Event('change',{bubbles:true}));
+                    mark();
+                });
+                b.disabled=option.disabled;
+                tabs.append(b);
+            }
+            mark();
+            setup.append(make('strong','',title),tabs);
+        }
+        if(kind==='gif'){
+            mirror('gifWidthSelect','GIF width');
+            mirror('gifFpsSelect','Frame rate');
+            return;
+        }
+        if(kind==='extract'){
+            mirror('extractKbpsSelect','MP3 bitrate');
+            return;
+        }
+        if(kind==='cutter'){
+            const tabs=make('div','glass-segments');
+            for(const [id,label] of [['fadeToggle','Fade'],['normalizeToggle','Normalize']]){
+                const field=$(id);
+                const toggle=button(label,()=>{
+                    field.click();
+                    toggle.setAttribute('aria-pressed',String(field.checked));
+                });
+                toggle.setAttribute('aria-pressed',String(field.checked));
+                tabs.append(toggle);
+            }
+            setup.append(make('strong','','Clip finishing'),tabs,make('small','','Select a track, then drag the trim handles to preview your cut.'));
+            return;
+        }
         if(!['video','audio'].includes(kind))return;
         const presets=Array.from(panel.querySelectorAll(video?'[data-vpreset]':'[data-kbps]'));
         const options=video?['lite','social','hd']:['48','96','128'];
@@ -294,9 +521,11 @@ function prepareMedia(){
         const buttons=options.map(key=>presets.find(b=>(video?b.dataset.vpreset:b.dataset.kbps)===key));
         if(buttons.some(b=>!b))return;
         const mark=()=>[...list.children].forEach((el,i)=>el.setAttribute('aria-pressed',String(buttons[i].classList.contains('active'))));
+        list.classList.add('quality-menu');
         buttons.forEach((preset,i)=>{
             const tab=button(['Compact','Balanced','Studio HQ'][i],()=>{preset.click();mark()});
             tab.append(make('small','preset-detail',q('.preset-val',preset)?.textContent));
+            tab.append(make('span','quality-note',['Smaller files for messages','Everyday sharing','Keep more detail'][i]));
             list.append(tab);
         });
         mark();
@@ -311,7 +540,7 @@ function prepareMedia(){
 function segments(){
     const mounted=new WeakMap();
     function render(select){
-        if(!select.isConnected||select.multiple||['proPhotoMode','scene14','batch-tool','batch-format','batch-language','ssBgModel'].includes(select.id))return;
+        if(!select.isConnected||select.multiple||['proPhotoMode','scene14','batch-tool','batch-format','batch-language','batch-height','assist-task','ssBgModel'].includes(select.id))return;
         let group=mounted.get(select);
         if(!group){
             group=make('span','glass-segments');
@@ -373,23 +602,57 @@ function pdf(){
     const home=q('.pdf-home-pill');
     home.textContent='‹ Back';
     q('.hero').prepend(home);
-    q('.hero p').textContent='Edit, protect & scan';
+    q('.hero p').textContent='Organize, edit and protect your documents';
     q('#workspace>button').after($('clear'));
     const tools=$('tools');
     const filters=make('div','document-filters');
-    const categories={'Protect & repair':['lock','unlock','repair'],'Pages':['merge','split','organize','rotate','reverse','odd','batch','delete','numbers']};
-    for(const label of ['All',...Object.keys(categories),'Convert & more']){
-        const tab=button(label,()=>{
-            for(const sibling of filters.children)sibling.setAttribute('aria-pressed',String(sibling===tab));
-            for(const tile of tools.querySelectorAll('[data-tool]')){
-                const id=tile.dataset.tool;
-                tile.hidden=label!=='All'&&!(categories[label]?.includes(id)??!Object.values(categories).flat().includes(id));
+    const categories={
+        'Popular':['merge','split','compress','ocr'],
+        'Organize':['organize','rotate','remove','blank','reverse','odd','batch','number'],
+        'Convert':['imgpdf','pdfimg','text','docx'],
+        'Protect & repair':['lock','unlock','watermark','repair']
+    };
+    const sections=[];
+    const search=make('input','pdf-query');
+    search.type='search';search.placeholder='Find a PDF tool';
+    search.setAttribute('aria-label',search.placeholder);
+    const empty=make('p','pdf-no-results','No matching tools. Try a different search or category.');
+    empty.hidden=true;
+    let category='All';
+    function filter(){
+        const term=search.value.trim().toLowerCase();
+        let matches=0;
+        for(const {title,tiles,label} of sections){
+            let count=0;
+            for(const tile of tiles){
+                tile.hidden=(category!=='All'&&label!==category)||!tile.textContent.toLowerCase().includes(term);
+                if(!tile.hidden)count++;
             }
+            title.hidden=!count;matches+=count;
+        }
+        empty.hidden=matches!==0;
+    }
+    for(const [label,keys] of Object.entries(categories)){
+        const title=make('h3','pdf-group',label);
+        tools.append(title);
+        const tiles=keys.map(key=>tools.querySelector('[data-tool="'+key+'"]')).filter(Boolean);
+        for(const tile of tiles){
+            tile.dataset.family=label.split(' ')[0].toLowerCase();
+            tools.append(tile);
+        }
+        sections.push({label,title,tiles});
+    }
+    for(const label of ['All',...Object.keys(categories)]){
+        const tab=button(label,()=>{
+            for(const sibling of filters.querySelectorAll('button'))sibling.setAttribute('aria-pressed',String(sibling===tab));
+            category=label;filter();
         });
         tab.setAttribute('aria-pressed',String(label==='All'));
         filters.append(tab);
     }
-    tools.before(filters);
+    search.oninput=filter;
+    filters.prepend(search);
+    tools.before(filters,empty);
     const documentPanel=make('div','document-source');
     const controls=make('div','document-options');
     const workspace=$('workspace');
@@ -509,17 +772,19 @@ export function syncMetadata(){
         const slug=batch?'?action=batch-'+batch:pdf&&document.body.classList.contains('pdf-focus')?
             'pdf-studio.html?tool='+document.body.dataset.pdfTool:
             location.pathname.slice(1)+location.search.replace(/[?&]lang=[^&]+/,'').replace(/^&/,'?');
-        const key=Object.hasOwn(routes,slug)?slug:pdf?'pdf-studio.html':'';
+        const editor=new URLSearchParams(location.search).get('editor');
+        const target=Object.hasOwn(window.ssCatalog.studioRoutes,editor)?window.ssCatalog.studioRoutes[editor]:'?action='+editor;
+        const key=Object.hasOwn(routes,slug)?slug:pdf?'pdf-studio.html':Object.hasOwn(routes,target)?target:'';
         if(last===key)return;
         last=key;
         const [title,description]=routes[key];
-        const url=base+key;
+        const url=base+window.ssCatalog.canonicalPaths[key];
         document.title=title;
         routeTitle.hidden=!key.startsWith('?action=')||!!batch;
         routeTitle.textContent=title.split(' | ')[0];
         q('link[rel=canonical]').href=url;
         for(const el of document.querySelectorAll('link[hreflang]')){
-            el.href=url+(el.hreflang==='x-default'?'':(key.includes('?')?'&':'?')+'lang='+el.hreflang);
+            el.href=url+(el.hreflang==='x-default'?'':'?lang='+el.hreflang);
         }
         for(const [selector,value] of [
             ['meta[property="og:title"],meta[name="twitter:title"]',title],

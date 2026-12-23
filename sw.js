@@ -1,11 +1,11 @@
 // Only public application assets belong in this cache. Never store uploads or API results.
-const cacheName = 'sonicshrink-v8-' + BUILD_VERSION;
+const cacheName = 'sonicshrink-v10-' + BUILD_VERSION;
 self.addEventListener('install', event => {
     event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(SHELL.map(url=>new Request(url,{cache:'reload'})))).then(()=>self.skipWaiting()));
 });
 self.addEventListener('activate', event => {
     event.waitUntil((async () => {
-        const old = (await caches.keys()).filter(key => key !== cacheName);
+        const old = (await caches.keys()).filter(key => /^sonicshrink-v[0-9]+-/.test(key) && key !== cacheName);
         await Promise.all(old.map(key => caches.delete(key)));
         await self.clients.claim();
     })());

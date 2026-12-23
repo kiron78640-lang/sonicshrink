@@ -1,10 +1,17 @@
+import {etch} from './prism.mjs';
+import {art} from './studio-art.mjs';
 import {build,transform} from 'esbuild-wasm';
-import {renderHead} from './route-meta.mjs';
+import {renderHead,canonicalPath} from './route-meta.mjs';
 import {runInNewContext} from 'node:vm';
 import {readFileSync, writeFileSync, mkdirSync, cpSync, existsSync, readdirSync, renameSync, mkdtempSync, rmSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {dirname} from 'node:path';
 
+const preview = process.env.SONIC_PREVIEW==='1';
+const destination=preview?'preview-dist':'site-dist';
+// Git substitutes this marker in source archives, where .git is absent.
+const archivedRevision='$Format:%H$';
+const sha=preview?(!existsSync('.git')&&/^[a-f0-9]{40}$/.test(archivedRevision)?archivedRevision:(await import('node:child_process')).execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim()):'';
 const stage = mkdtempSync('.site-');
 const read = file => readFileSync(file,'utf8');
 function copy(from,to=from) {
@@ -62,17 +69,11 @@ for(const [id,label] of Object.entries(docs)){
     routes['pdf-studio.html?tool='+id]=[label+' | SonicShrink PDF Studio',label+' in SonicShrink PDF Studio. Select your files, review the options and download the result.'];
 }
 writeFileSync(stage+'/routes.json',JSON.stringify(routes));
-writeFileSync(stage+'/studio-catalog.js',read('studio-catalog.js')+'\nwindow.ssCatalog.routes='+JSON.stringify(routes)+';');
-const robots='User-agent: *\nAllow: /\n\nSitemap: '+origin+'sitemap.xml\n';
-const sitemap='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'+
-    Object.keys(routes).map(slug=>{
-        const base=origin+slug;
-        const links=locales.map(code=>{
-            const href=base+(code==='x-default'?'':(slug.includes('?')?'&amp;':'?')+'lang='+code);
-            return '    <xhtml:link rel="alternate" hreflang="'+code+'" href="'+href+'"/>';
-        });
-        return '  <url><loc>'+base+'</loc>\n'+links.join('\n')+'\n  </url>';
-    }).join('\n')+'\n</urlset>\n';
+const canonicalPaths=Object.fromEntries(Object.keys(routes).map(key=>[key,canonicalPath(key)]));
+writeFileSync(stage+'/studio-catalog.js',read('studio-catalog.js')+'\nwindow.ssCatalog.routes='+JSON.stringify(routes)+';window.ssCatalog.canonicalPaths='+JSON.stringify(canonicalPaths)+';');
+const robots='User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: '+origin+'sitemap.xml\n';
+const sitemap='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+
+    pages.map(slug=>'  <url><loc>'+origin+slug+'</loc></url>').join('\n')+'\n</urlset>\n';
 writeFileSync(stage+'/robots.txt',robots);
 writeFileSync(stage+'/sitemap.xml',sitemap);
 if(process.argv.includes('--publish-seo')){
@@ -90,11 +91,17 @@ for(const [id,uri] of Object.entries(previews)){
     if(!/^[a-f0-9]+$/.test(id)||!uri.startsWith('data:image/webp;base64,'))throw Error('Invalid style asset');
     writeFileSync(stage+'/styles/'+id+'.webp',Buffer.from(uri.split(',')[1],'base64'));
 }
-const sharedCSS=read('studio.css')+'\n'+read('glass.css');
+const sharedCSS=read('studio.css')+'\n'+read('glass.css')+'\n'+read('spatial.css');
+function stylesheet(css){
+    const hash=createHash('sha256').update(css).digest('hex').slice(0,16);
+    writeFileSync(stage+'/'+hash+'.css',css);
+    return '<link rel="stylesheet" href="/'+hash+'.css">';
+}
+const commonLink=stylesheet(sharedCSS+art+read('atelier.css')+read('clarity.css')+read('workbench.css')+etch+read('prism.css'));
 for (const slug of pages) {
     const file = slug || 'index.html';
-    // Keep the original cascade, but load one cacheable stylesheet before fonts.
-    let css='';
+    // Keep the original cascade, but share the studio styles across documents before fonts.
+    let css='@layer prism,workbench;';
     const markup=read(file)
         .replaceAll('AI Photo Studio','AI Studio')
         .replaceAll('</svg><span>Photo</span>', '</svg><span>AI Studio</span>')
@@ -110,10 +117,7 @@ for (const slug of pages) {
         css+=style+'\n';
         return '';
     }).replace(/<link rel="stylesheet" href="\/(glass|studio)\.css">/g,'');
-    css+=sharedCSS;
-    const hash=createHash('sha256').update(css).digest('hex').slice(0,16);
-    writeFileSync(stage+'/'+hash+'.css',css);
-    const html=markup.replace('<meta name="theme-color"', '<link rel="stylesheet" href="/'+hash+'.css"><meta name="theme-color"')
+    const html=markup.replace('<meta name="theme-color"', stylesheet(css)+commonLink+'<meta name="theme-color"')
         .replace(/src="sonicshrink-app-v2.js\?v=\d+"/,'src="/sonicshrink-app-v2.js"');
     const alternatives=locales.map(lang=>
         '<link rel="alternate" hreflang="'+lang+'" href="'+origin+slug+(lang==='x-default'?'':'?lang='+lang)+'">').join('\n');
@@ -154,7 +158,7 @@ for (const slug of pages) {
 const pdfScript=read('pdf-studio.js').replaceAll('https://cdn.jsdelivr.net/npm/','/vendor/')
     .replace("const base='/vendor/',fallback=", "const base=self.location.origin+'/vendor/',fallback=");
 writeFileSync(stage+'/pdf-studio.js',pdfScript);
-const script=read('sonicshrink-app-v2.js').replaceAll('https://cdn.jsdelivr.net/npm/','/vendor/')
+const script=read('pdf-pane.js')+';\n'+read('sonicshrink-app-v2.js').replaceAll('https://cdn.jsdelivr.net/npm/','/vendor/')
     .replace("const root='/vendor/'","const root=self.location.origin+'/vendor/'")
     .replace("const base='/vendor/wasm-", "const base=self.location.origin+'/vendor/wasm-")
     .replace("importScripts('/vendor/lamejs","importScripts(self.location.origin+'/vendor/lamejs");
@@ -172,7 +176,13 @@ for(const file of readdirSync(stage)){
         minifySyntax:!css,target:css?['safari16','chrome110']:'es2022'});
     writeFileSync(path,code);
 }
-const shell = ['/','/media-worker.js','/brand.svg','/studio-catalog.js','/shrinky-assistant.js','/background.html','/studio.html','/pdf-studio.js','/manifest.json',
+copy("local-tools.js");
+copy("super-resolution.js");
+for(const name of ["tf-backend-wasm.min.js","tfjs-backend-wasm.wasm","tfjs-backend-wasm-simd.wasm","tfjs-backend-wasm-threaded-simd.wasm"])copy("node_modules/@tensorflow/tfjs-backend-wasm/dist/"+name,"vendor/tf-4.11.0/"+name);
+copy("node_modules/@tensorflow/tfjs/dist/tf.min.js","vendor/tf-4.11.0/tf.min.js");
+copy("node_modules/@upscalerjs/default-model/models","vendor/rdn-1.0.0");
+copy("node_modules/@upscalerjs/default-model/LICENSE","vendor/rdn-1.0.0/LICENSE");
+const shell = ['/local-tools.js','/','/media-worker.js','/brand.svg','/studio-catalog.js','/shrinky-assistant.js','/background.html','/studio.html','/pdf-studio.js','/manifest.json',
     ...pages.map(slug=>'/'+(slug||'index.html')),'/processing.js','/sonicshrink-app-v2.js','/manifest.webmanifest','/icon-192.png','/icon-512.png'];
 const hash = createHash('sha256');
 const paths = ['/'];
@@ -181,14 +191,16 @@ for (const file of readdirSync(stage,{recursive:true,withFileTypes:true})) {
     const full = file.parentPath+'/'+file.name;
     const url = full.slice(stage.length);
     if (url.endsWith('.html')) {
-        const additions = '<link rel="manifest" href="/manifest.json"><script src="/register.js" defer></script>';
+        const additions = (preview ? '<meta name="sonic-preview" content="local"><meta name="sonic-revision" content="'+sha+'">' : '') + '<link rel="manifest" href="/manifest.json"><script src="/register.js" defer></script>';
         writeFileSync(full,read(full).replace('</head>',additions+'</head>'));
     }
     if (url.endsWith('.css') || url.endsWith('.woff2')) shell.push(url);
     hash.update(url).update(readFileSync(full));
     paths.push(url);
 }
-copy('register.js');
+if(preview){
+    writeFileSync(stage+'/register.js',"if('serviceWorker' in navigator)navigator.serviceWorker.getRegistration('/').then(r=>r?.unregister()).catch(()=>{});");
+}else copy('register.js');
 shell.push('/register.js');
 paths.push('/register.js');
 hash.update(read('register.js')).update(read('sw.js'));
@@ -196,11 +208,55 @@ const config = 'const BUILD_VERSION='+JSON.stringify(hash.digest('hex').slice(0,
     ', SHELL='+JSON.stringify(shell)+', PUBLIC_FILES='+JSON.stringify(paths)+';\n';
 // Keep the original worker URL for existing registrations.
 for(const file of ['sw.js','offline.js'])writeFileSync(stage+'/'+file,config+read('sw.js'));
-if (existsSync('site-dist')) {
-    if (!existsSync('site-dist/_headers')) throw Error('Refusing to replace unrecognized site-dist');
+if(preview){
+    const extras={'?review=chat':['Shrinky AI'],'?review=library':['My Studio'],'?review=utilities':['Utilities'],'?review=jobs':['My Jobs']};
+    const links=Object.entries({...extras,...routes}).map(([url,[title]])=>
+        '<a href="/'+url+'">'+title.split('|')[0].replaceAll('&','&amp;').replaceAll('<','&lt;')+'</a>').join('');
+    writeFileSync(stage+'/review.html',`<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>SonicShrink preview</title>
+    <style>body{font:16px system-ui;color:#172147;background:#eff2fc;max-width:1080px;margin:4vw auto;padding:16px}nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:10px}a{padding:15px;border-radius:14px;background:white;color:#4038b0;text-decoration:none}a:hover,a:focus-visible{outline:2px solid}code{overflow-wrap:anywhere}
+    input{width:100%;max-width:32em;box-sizing:border-box;padding:12px;border-radius:14px;border:1px solid #899ab8;font:inherit}
+    output{display:block;margin:16px 0;font-size:.9em}
+    @media(prefers-color-scheme:dark){body{background:#121925;color:#ebf1ff}a,input{color:#d2dfff;background:#222e44}}
+    </style>
+    <h1>SonicShrink Pro</h1><p>Studio · base <code>${sha}</code></p><input type="search" aria-label="Filter preview links" placeholder="Search studios and tools">
+    <p id="gateway" role="status">Checking local media service…</p>
+    <output aria-live="polite"></output><nav>${links}</nav>
+    <script>
+    const gateway=document.querySelector('#gateway');
+    Promise.all(['/revision.json','/v1/health'].map(async path=>{
+        const response=await fetch(path,{cache:'no-store',signal:AbortSignal.timeout(5000)});
+        if(!response.ok)throw Error();
+        return response.json();
+    })).then(([revision,health])=>{
+        if(revision.sha!=='${sha}')gateway.textContent='The build changed. Reload this review before testing.';
+        else if(health.status==='ok')gateway.textContent='Local media service connected. External AI access is separate.';
+        else throw Error();
+    }).catch(()=>gateway.textContent='Could not verify the preview and media service. On-device tools can still run.');
+    const search=document.querySelector('input');
+    const entries=[...document.querySelectorAll('nav a')];
+    function filter(){
+        const query=search.value.trim().toLowerCase();
+        let count=0;
+        for(const a of entries){
+            a.hidden=!(a.textContent+' '+a.getAttribute('href')).toLowerCase().includes(query);
+            if(!a.hidden)count++;
+        }
+        document.querySelector('output').textContent=count+' of '+entries.length+' preview links';
+    }
+    search.oninput=filter;
+    filter();
+    </script>`);
+    const assets={'/review.html':createHash('sha256').update(readFileSync(stage+'/review.html')).digest('hex')};
+    for(const path of paths.filter(p=>/\.(css|js|html)$/.test(p))){
+        assets[path]=createHash('sha256').update(readFileSync(stage+path)).digest('hex');
+    }
+    writeFileSync(stage+'/revision.json',JSON.stringify({sha,build:'studio-'+createHash('sha256').update(JSON.stringify(assets)).digest('hex').slice(0,10),assets}));
+}
+if (existsSync(destination)) {
+    if (!existsSync(destination+'/_headers')) throw Error('Refusing to replace unrecognized site-dist');
     const previous=stage+'-old';
-    renameSync('site-dist',previous);
-    try { renameSync(stage,'site-dist'); }
-    catch (error) {renameSync(previous,'site-dist');throw error;}
+    renameSync(destination,previous);
+    try { renameSync(stage,destination); }
+    catch (error) {renameSync(previous,destination);throw error;}
     rmSync(previous,{recursive:true});
-} else renameSync(stage,'site-dist');
+} else renameSync(stage,destination);

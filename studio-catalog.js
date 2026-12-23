@@ -9,11 +9,11 @@ const groups={image:['compress','resize','photoedit','filters'],audio:['audio','
 const docs={merge:'Merge PDF',split:'Split PDF',compress:'Compress PDF',ocr:'Scanned PDF OCR',repair:'Repair PDF',unlock:'Unlock PDF',lock:'Lock PDF',batch:'Batch split PDF',watermark:'Watermark PDF',organize:'Organize PDF',number:'PDF page numbers',imgpdf:'Images to PDF',pdfimg:'PDF to images',rotate:'Rotate PDF',remove:'Remove PDF pages',blank:'Insert blank PDF page',text:'Extract PDF text',reverse:'Reverse PDF pages',odd:'Odd or even PDF pages',docx:'PDF to Word (text)'};
 const batches = {
     Image:{jpg:'Target Size (KB)',png:'Convert to PNG',webp:'Convert to WebP',avif:'Convert to AVIF',
-        passport:'Passport Photo', signature:'Signature',scan:'Clean Scan'},
+        passport:'Passport Photo', signature:'Signature',scan:'Clean Scan',enhance:'Enhance photo',denoise:'Denoise photo',sharpen:'Sharpen details'},
     Audio:{mp3:'Convert to MP3',wav:'Convert to WAV',flac:'Convert to FLAC',ogg:'Convert to OGG',m4a:'Convert to M4A',voice:'Voice cleanup',
-        podcast:'Podcast Sound',boost:'Volume boost',bass:'Bass boost',silence:'Remove silence'},
+        podcast:'Podcast Sound',boost:'Volume boost',bass:'Bass boost',silence:'Remove silence',normalize:'Normalize volume',pitch:'Pitch up',ringtone:'Ringtone'},
     Video:{mp4:'Convert to MP4',target:'Target Size (MB)',mute:'Remove audio',square:'Square Video',
-        portrait:'Vertical Video',rotate:'Rotate 90°',thumbnail:'Video Thumbnail'},
+        portrait:'Vertical Video',rotate:'Rotate 90°',thumbnail:'Video Thumbnail',hevc:'Export H.265',captions:'Embed subtitles'},
     AI:{srt:'Subtitles',txt:'Transcription',cutout:'Batch Cutout'}
 };
 

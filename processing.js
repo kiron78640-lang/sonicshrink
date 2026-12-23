@@ -1,4 +1,4 @@
-const sonicApiOrigin = ['localhost','127.0.0.1'].includes(location.hostname)
+const sonicApiOrigin = document.querySelector("meta[name=sonic-preview]") ? location.origin : ['localhost','127.0.0.1'].includes(location.hostname)
     ? 'http://127.0.0.1:3100' : 'https://api.weartrendora.com';
 const ssHybrid = (() => {
   'use strict';
@@ -50,6 +50,24 @@ const ssHybrid = (() => {
   function suggest(files,kind,limit,canUseCloud=true,job={}){
     const local=note=>({cloud:false,note});
     if(!files.length)return local('Auto checks your device and connection when you choose a file.');
+    // Safety decisions precede speed estimates and are binding on retries.
+    if(kind==='video'||kind==='audio'){
+      const ram=Number(navigator.deviceMemory)||0;
+      const mobile=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)||navigator.maxTouchPoints>0;
+      const limited=weak()||mobile&&(!ram||ram<=4);
+      const budget=kind==='video'?(limited?16:mobile?48:90):(limited?8:mobile?24:64);
+      const total=files.reduce((sum,f)=>sum+f.size,0);
+      const unsafe=total>=budget*MiB || (kind==='audio'&&job.seconds*.37>(limited?64:mobile?140:360))
+        || (limited && job.seconds>90);
+      const block=note=>({cloud:false,blocked:true,required:true,note});
+      if(files.some(f=>f.size>512*MiB))return block('Maximum transfer is 512 MiB per file. Split the file first.');
+      if(unsafe){
+        if(!canUseCloud)return block('Too large for safe local processing. Choose a standard preset or smaller file.');
+        if(navigator.onLine===false||navigator.connection?.saveData)
+          return block('Cloud required for this file. Reconnect or turn off Data Saver, then retry.');
+        return {cloud:true,required:true,note:'Cloud required for memory safety. Starting uploads your files.'};
+      }
+    }
     if(!canUseCloud)return local('On this device to keep your settings. No upload.');
 
     if (navigator.onLine === false) return local('Offline · Processing on this device.');
@@ -62,6 +80,8 @@ const ssHybrid = (() => {
     const smallJob=files.length===1 && bytes<Math.min(limit,kind==='pdf'?6:kind==='video'?20:10)*MiB &&
       (job.seconds||0)<=(kind==='video'?90:240) && !job.complex;
     const pressure=kind==='audio' && job.seconds*.37>Math.max(180,(ram||4)*100);
+    if(kind==='audio'&&smallJob&&bytes<=3*MiB&&!weak()&&!pressure&&typeof Worker==='function')
+      return local('Small audio · processing on this device.');
     if(weak() || pressure || (phone && (!powerful || !smallJob))) {
       const upload=rate('up-'+net.key) || net.down*.38;
       const slow=net.slow || (upload>0 && bytes*8/1e6/upload>30);
@@ -70,12 +90,7 @@ const ssHybrid = (() => {
     if(phone)return local('On this device. No upload needed.');
     if(kind!=='pdf'&&files.length>1)return local('On this device to avoid repeated batch uploads.');
     if(cooldown>now())return local('Cloud temporarily paused after a previous attempt.');
-    const linkInfo=navigator.connection||{};
-    const probeVideo=kind==='video'&&job.standard&&files.length===1&&files[0].size>=90*MiB&&job.seconds>=30;
-    if(probeVideo){
-      if(navigator.onLine===false)return local('Offline.');
-      if(linkInfo.saveData)return local('Data Saver enabled.');
-    }else if(net.slow)return local('Offline, Data Saver or slow connection.');
+    if(net.slow)return local('Offline, Data Saver or slow connection.');
     const small=(ram>0&&ram<=4)||(cores>0&&cores<=4);
     const tiny=(ram>0&&ram<=2)||(cores>0&&cores<=2);
     const mib=bytes/MiB;
@@ -88,24 +103,6 @@ const ssHybrid = (() => {
     const history=rate('local-'+(job.standard?'video-'+job.height:type));
     const learned=type==='audio'?(probeRate&&history?probeRate*.65+history*.35:probeRate||history):history;
     const transfer=bytes*8/1e6/up;
-    // Large standard videos use the actual first two chunks as an upload estimate.
-    if(kind==='video' && job.standard && mib>=90 && sec>=30 && files.length===1){
-      const hardware=!!(window.VideoEncoder&&window.VideoDecoder&&window.Worker);
-      const factor=job.height===1080?1.65:job.height===480?.65:1;
-      // A browser network hint is not a speed test. Only use measured
-      // download throughput as a hard cost for video routing.
-      const localSecs=sec*(history || (hardware ? .35 : 1.12));
-      const observedRemote=rate('remote-video-'+job.height);
-      const compute=sec*(observedRemote||.34*factor);
-      const measuredDown=rate('down-'+net.key);
-      const receive=measuredDown?sec*(job.height===1080?4.8:job.height===480?1.4:2.6)/measuredDown:localSecs*.14;
-      const budget=Math.min(localSecs*.95-compute-receive-2,120);
-      if(compute>78)return local('Estimated Cloud encoding time is near the server timeout.');
-      if(budget<=0)return local('Estimated encoding and download time favor this device.');
-      const prior=rate('video-link-'+net.key);
-      if(prior && bytes*8/1e6/prior>budget)return local('Recent upload '+prior.toFixed(1)+' Mbps favors this device.');
-      return {...offer,videoBudget:Math.max(1,budget),videoDuration:0,note:'Start uploads video to Cloud. If the first chunks are slow, processing continues on this device.'};
-    }
     // Consistent with the in-flight upload guard.
     if(transfer>(type==='audio'&&learned>.14?55:30))return local('On this device to avoid a long upload.');
     if(kind==='pdf'){
@@ -124,10 +121,10 @@ const ssHybrid = (() => {
       remoteTime=sec*(rate('remote-'+type)||.038);
       returnMbit=sec*(job.kbps||128)/1000;
     }else{
-      const hardware=!!(window.VideoEncoder&&window.VideoDecoder&&window.Worker);
+      // API availability cannot establish hardware acceleration.
       if(sec<8 || (mib<4&&sec<30))return here;
       const scale=job.height===480 ? .75 : job.height===1080?1.4:1;
-      localTime=sec*(learned||(hardware?(tiny ? .93 : small ? .58 : .26):1.05));
+      localTime=sec*(learned||1.05);
       remoteTime=sec*(rate('remote-'+(job.standard?'video-'+job.height:type))||.39*scale);
       returnMbit=Math.max(bytes*8/1e6*.45,sec*1.2*scale);
     }
@@ -149,7 +146,7 @@ const ssHybrid = (() => {
     const timeout=setTimeout(stop,probe?3000:1600);
     signal?.addEventListener('abort',stop,{once:true});
     try{
-      const r=await fetch(sonicApiOrigin+'/',{method:'GET',credentials:'omit',
+      const r=await fetch(sonicApiOrigin+(document.querySelector('meta[name="sonic-preview"]')?'/v1/health':'/'),{method:'GET',credentials:'same-origin',
         cache:'no-store',redirect:'error',signal:test.signal});
       if(!r.ok)return false;
       const j=await r.json();
@@ -175,7 +172,7 @@ const ssHybrid = (() => {
     root.prepend(header,info);
     function refresh(){
       const d=choose();
-      badge.textContent=d.cloud?'Cloud':d.ready?'On device':'';
+      badge.textContent=d.cached?'Saved result':d.blocked?'Paused':d.cloud?'Cloud':d.ready?'On device':'';
       info.textContent=d.note;info.hidden=!d.note;
       root.dataset.engine=forced?'cloud':'smart';
       announce?.(d.cloud,forced);
@@ -386,7 +383,7 @@ async function fastMovie(file){
   }catch{return null;}
 }
 
-async function transferFiles(endpoint,list,signal,progress,budget,quality,duration){
+async function transferFiles(endpoint,list,signal,progress,budget,quality,duration,retries=0,onStatus){
   const prepared=endpoint==='/compress-video'&&quality&&list.length===1?await fastMovie(list[0]):null;
   let live=false;
   let token,finished=0;
@@ -400,20 +397,49 @@ async function transferFiles(endpoint,list,signal,progress,budget,quality,durati
     const timer=setTimeout(abort,probing?(path==='start'?5000:Math.max(5000,Math.min(10000,3000*budget*4194304/total))):90000);
     signal?.addEventListener('abort',abort,{once:true});
     try{
-      const r=await fetch(API_BASE+'/transfer/'+path,{method:'POST',credentials:'omit',redirect:'error',
+      const r=await fetch(API_BASE+'/transfer/'+path,{method:'POST',credentials:'same-origin',redirect:'error',
         signal:controller.signal,headers:{'Content-Type':token?'application/octet-stream':'application/json',
         ...(token?{'X-Sonic-Transfer':token}:{}),...headers},body});
-      if(!r.ok)throw Object.assign(Error(r.status===507?'Cloud storage is busy. Try later.':r.status===404?'The server needs the large upload update.':'Cloud transfer unavailable. Try again later.'),{status:r.status});
+      if(!r.ok){
+        const reason=r.headers.get('X-Sonic-Error');
+        const message=({
+          'preview-origin':'Preview address mismatch. Check the gateway origin.',
+          'preview-offline':'Preview media server is offline. Start the API on port 3100.',
+          'transfer-active':'An upload is already active. Finish it or wait for it to expire.'
+        })[reason] || ({
+          401:'Reopen the signed-in preview.',403:'Access denied. Check the preview gateway.',
+          404:'Large uploads are not available on this server.',409:'Upload expired or offset mismatch. Restart the upload.',
+          413:'This server rejected the upload size.',429:'Too many requests. Try again later.',
+          503:'Media server is busy. Retry shortly.',507:'Server storage is busy. Retry later.'
+        })[r.status] || 'Try again later.';
+        const retryAfter=retryDelay(r.headers.get('Retry-After'));
+        throw Object.assign(Error('Upload '+(path==='start'?'setup':'part '+(1+Math.floor(finished/partSize)))+
+          ' (HTTP '+r.status+'). '+message),{status:r.status,retryAfter,reason});
+      }
       if(path==='part')live=r.headers?.get?.('X-Sonic-Stream')==='1';
       return path==='start'?await r.json():null;
-    }catch(e){checkAbort(signal);if(probing&&e.name==='AbortError')throw slow();if(probing&&e.name==='TypeError')throw Object.assign(Error('Cloud transfer unavailable'),{code:'NETWORK'});if(e.name==='AbortError')throw Object.assign(Error('Upload timed out. Try again.'),{code:'TIMEOUT'});throw e}
+    }catch(e){checkAbort(signal);if(probing&&e.name==='AbortError')throw slow();if(e.name==='TypeError')throw Object.assign(Error(path==='start'?'Unable to reach the upload server. Check your connection and retry.':'Connection lost during upload. Retry with the selected file.'),{code:'NETWORK'});if(e.name==='AbortError')throw Object.assign(Error('Upload timed out. Try again.'),{code:'TIMEOUT'});throw e}
     finally{clearTimeout(timer);signal?.removeEventListener('abort',abort)}
   }
+  let partSize=4194304;
   try{
     notify(progress,{stage:'uploading',percent:0,attempt:1});
-    const init=await send('start',JSON.stringify({endpoint,sizes:list.map(f=>f.size),streamQuality:prepared?quality:undefined}));
-    if(!/^[a-f0-9]{64}$/.test(init.token)||init.block!==4194304)throw Error('Invalid transfer response');
-    token=init.token;
+    let init;
+    for(let attempt=0; ;attempt++){
+      try{
+        init=await send('start',JSON.stringify({endpoint,chunk:document.querySelector('meta[name=sonic-preview]')?786432:undefined,sizes:list.map(f=>f.size),streamQuality:prepared?quality:undefined}));
+        break;
+      }catch(err){
+        // Never retry ambiguous creation (lost response) or replay completed jobs.
+        if(attempt>=retries || err.reason || ![429,503].includes(err.status))throw err;
+        const wait=Math.max(1,err.retryAfter??10);
+        if(wait>30)throw err;
+        notify(onStatus,'Upload busy. Retrying in '+wait+'s.',{status:err.status,waitSec:wait,retry:attempt+1});
+        await pause(wait*1000,signal);
+      }
+    }
+    if(!/^[a-f0-9]{64}$/.test(init.token)||![4194304,786432].includes(init.block))throw Error('Invalid transfer response');
+    partSize=init.block;token=init.token;
     if(init.stream&&prepared)list=[prepared];
     const began=Date.now();let firstPart=0;
     for(const [i,file] of list.entries())for(let off=0;off<file.size;off+=init.block){
@@ -423,11 +449,24 @@ async function transferFiles(endpoint,list,signal,progress,budget,quality,durati
         await send('part', part, headers);
       } catch (err) {
         checkAbort(signal);
-        if (!(err instanceof TypeError || ['NETWORK','TIMEOUT'].includes(err.code))) throw err;
-        const status = await fetch(API_BASE+'/transfer/status', {
-          headers:{'X-Sonic-Transfer':token}, credentials:'omit', redirect:'error',
+        const interrupted=[429,502,503,504].includes(err.status)&&!err.reason;
+        if (!(interrupted || err instanceof TypeError || ['NETWORK','TIMEOUT'].includes(err.code))) throw err;
+        if(interrupted){
+          const wait=Math.max(1,err.retryAfter??2);
+          if(wait>30||!retries)throw err;
+          notify(onStatus,'Checking interrupted upload in '+wait+'s.',{status:err.status,waitSec:wait,retry:1});
+          await pause(wait*1000,signal);
+        }
+        const readStatus = () => fetch(API_BASE+'/transfer/status', {
+          headers:{'X-Sonic-Transfer':token}, credentials:'same-origin', redirect:'error',
           signal:AbortSignal.any([signal || new AbortController().signal, AbortSignal.timeout(5000)])
         }).catch(() => null);
+        checkAbort(signal);
+        let status=await readStatus();
+        if(status?.headers.get('X-Sonic-Error')==='transfer-writing'){
+          await pause(1000,signal);
+          status=await readStatus();
+        }
         checkAbort(signal);
         if (!status?.ok) throw err;
         const {remaining} = await status.json();
@@ -435,7 +474,7 @@ async function transferFiles(endpoint,list,signal,progress,budget,quality,durati
         else if (remaining !== total - finished - part.size) throw err;
       }
       finished+=part.size;
-      if(budget>0 && finished<=8388608 && finished<total){
+      if(budget>0 && finished<=2*init.block && finished<total){
         const elapsed=Math.max(.001,(Date.now()-began)/1000);
         if(!firstPart)firstPart=elapsed;
         // Include first-part startup only once. Use the second transfer for steady state.
@@ -451,7 +490,7 @@ async function transferFiles(endpoint,list,signal,progress,budget,quality,durati
   }catch(e){releaseTransfer(token);throw e}
 }
 function releaseTransfer(token){
-  if(token)fetch(API_BASE+'/transfer/cancel',{method:'POST',credentials:'omit',redirect:'error',headers:{'X-Sonic-Transfer':token}}).catch(()=>{});
+  if(token)fetch(API_BASE+'/transfer/cancel',{method:'POST',credentials:'same-origin',redirect:'error',headers:{'X-Sonic-Transfer':token}}).catch(()=>{});
 }
 
 function transmit(endpoint, body, ext, attempt, {signal, onProgress, timeoutMs, autoUploadGuard, token,options,transferStart}) {
@@ -498,7 +537,8 @@ function transmit(endpoint, body, ext, attempt, {signal, onProgress, timeoutMs, 
             const parsed = JSON.parse(await blob.slice(0,4096).text());
             if (typeof parsed.error === 'string' && !body.has('password')) message = parsed.error.slice(0,240);
           } catch {}
-          if (body.has('password')) message = xhr.status === 429 || xhr.status === 503
+          if(xhr.status===401)message='Session expired (401). Reopen the signed-in preview and retry.';
+          else if (body.has('password')) message = xhr.status === 429 || xhr.status === 503
             ? 'Server busy. Re-enter your password and try later.'
             : (body.get('action') === 'unlock' ? 'Could not unlock this PDF. Check the password and file.' : 'Could not protect this PDF. Check the file and password.');
           throw Object.assign(new Error(message), {status:xhr.status, retryAfter});
@@ -515,7 +555,10 @@ function transmit(endpoint, body, ext, attempt, {signal, onProgress, timeoutMs, 
         if(timing&&['/compress-video','/compress','/process-audio','/video-to-mp3'].includes(endpoint)){
           const server=xhr.getResponseHeader('Server-Timing')||'';
           const pipeline=/pipeline;dur=([0-9.]+)/i.exec(server);
-          if(pipeline)timing.overlap=true;
+          if(pipeline){
+            timing.overlap=true;
+            timing.pipeline=Number(pipeline[1])/1000;
+          }
           const match=/ffmpeg;dur=([0-9.]+)/i.exec(server);
           if(match&&Number.isFinite(+match[1]))timing.ffmpeg=+match[1]/1000;
         }
@@ -551,12 +594,29 @@ async function processMedia(input = {}) {
   for (const [key,value] of Object.entries(options)) form.append(key,value);
   if(list.some(f=>f.size>=LIMITS[endpoint])){
     const transferStart=Date.now();
-    const token=await transferFiles(endpoint,list,signal,onProgress,endpoint==='/compress-video'&&input.autoUploadGuard?input.videoBudget:0,options.quality,input.videoDuration);
+    const token=await transferFiles(endpoint,list,signal,onProgress,endpoint==='/compress-video'&&input.autoUploadGuard?input.videoBudget:0,options.quality,input.videoDuration,form.has('password')?0:maxRetries,onStatus);
     try{
-      const result=await transmit(endpoint,form,ext,1,{signal,onProgress,timeoutMs,token,options,transferStart});
-      checkAbort(signal);
-      notify(onProgress,{stage:'done',percent:100,attempt:1});
-      return result;
+      for(let attempt=1;;attempt++){
+        try{
+          const result=await transmit(endpoint,form,ext,attempt,{signal,onProgress,timeoutMs,token,options,transferStart});
+          checkAbort(signal);
+          notify(onProgress,{stage:'done',percent:100,attempt});
+          return result;
+        }catch(err){
+          checkAbort(signal);
+          // Retry admission only. Never replay a consumed job or send the bytes again.
+          const wait=Math.max(1,err.retryAfter ?? (err.status===429?60:10));
+          if(attempt>maxRetries || form.has('password') || ![429,503].includes(err.status) || wait>120)throw err;
+          notify(onStatus,'Upload complete. Retrying processing in '+wait+'s.',{status:err.status,waitSec:wait,retry:attempt});
+          await pause(wait*1000,signal);
+          const state=await fetch(API_BASE+'/transfer/status',{
+            headers:{'X-Sonic-Transfer':token},credentials:'same-origin',redirect:'error',cache:'no-store',
+            signal:AbortSignal.any([signal || new AbortController().signal,AbortSignal.timeout(5000)])
+          }).then(r=>r.ok?r.json():null).catch(()=>null);
+          checkAbort(signal);
+          if(state?.remaining!==0)throw err;
+        }
+      }
     }catch(e){releaseTransfer(token);throw e;}
   }
   for (let attempt = 1; ; attempt++) {

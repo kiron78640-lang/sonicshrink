@@ -60,7 +60,7 @@ def check_layout(page, root):
     page.locator(".pdf-mnav a").nth(1).click()
     page.wait_for_url(root + "?studio=audio")
     page.locator("[data-tool-key=audio]").click()
-    page.wait_for_url(root + "audio-compressor.html")
+    page.wait_for_url(root + "?studio=audio&editor=audio")
     page.locator("#backHomeBtn").click()
     page.wait_for_url(root + "?studio=audio")
 
@@ -109,7 +109,10 @@ def check_slim(page, root):
     assert page.locator("#run").evaluate("e=>e.getBoundingClientRect().bottom <= document.querySelector('.pdf-mnav').getBoundingClientRect().top")
     page.goto(root+"?studio=audio")
     page.locator("[data-tool-key=audio]").click()
-    assert page.locator("#routeUpload").bounding_box()["height"] <= 110
+    # Prism reserves a waveform illustration above the picker.
+    assert 215 <= page.locator("#routeUpload").bounding_box()["height"] <= 285
+    assert page.locator("#routeChoose").evaluate("e=>e.getBoundingClientRect().bottom < document.querySelector('.premium-nav').getBoundingClientRect().top")
+    assert page.locator('#editorLane button[aria-pressed=true]').count()==1
     assert not page.locator(".media-setup .btn-primary").count()
     sample=io.BytesIO()
     with wave.open(sample,"wb") as output:
@@ -118,6 +121,12 @@ def check_slim(page, root):
     page.locator("#audioOnlyInput").set_input_files({"name":"sample.wav","mimeType":"audio/wav","buffer":sample.getvalue()})
     page.wait_for_function("document.querySelector('#sourceAudioPlayer').duration===1")
     page.locator("#realAudioWaveform").wait_for()
+    assert page.locator("#ssOutWaveBars").evaluate("e=>!e.getAnimations({subtree:true}).length")
+    page.locator("#trimEndRange").evaluate("e=>{e.value=.5;e.dispatchEvent(new Event('input',{bubbles:true}))}")
+    page.locator("#previewTrimBtn").evaluate("e=>e.click()")
+    page.wait_for_function("sourceAudioPlayer.currentTime>.35 && sourceAudioPlayer.paused")
+    assert page.locator("#sourceAudioPlayer").evaluate("e=>e.currentTime<.85")
+    page.locator("#trimEndRange").evaluate("e=>{e.value=1;e.dispatchEvent(new Event('input',{bubbles:true}))}")
     page.locator("#realAudioWaveform").click()
     page.wait_for_function("Math.abs(sourceAudioPlayer.currentTime-.5)<.03")
     page.wait_for_function("parseFloat(document.querySelector('.wave-playhead').style.left)>45")
@@ -138,7 +147,8 @@ def check_slim(page, root):
     page.locator("#finishBack").click()
     page.locator("[data-tool-key=cutter]").click()
     assert page.locator("#progressPct").text_content()=="0%"
-    assert page.locator("#progressWrap:visible").count()==1
+    assert page.locator("#progressWrap").count()==1
+    assert page.locator("#routeUpload").is_visible() and page.locator("#progressWrap").is_hidden()
     assert not page.locator("#ssOutWaveBars.pulse-burst,#finishBar:visible").count()
 
 
@@ -186,10 +196,13 @@ def check_automatic(page, root):
         }finally{worker.terminate()}
     }""")
     page.goto(root+"pdf-studio.html")
-    assert not page.locator('#docSearch,#moreTools,.ss-hybrid select').count()
+    assert not page.locator('#moreTools,.ss-hybrid select').count()
+    page.locator('.pdf-query').fill('watermark')
+    assert page.locator('#tools .tool:visible').count() == 1
+    page.locator('.pdf-query').fill('')
     assert page.locator('#tools .tool:visible').count()==len(page.evaluate('Object.keys(ssPDFTools)'))
     page.locator('#tools [data-tool=lock]').click()
-    page.wait_for_function("document.querySelector('link[rel=canonical]').href.endsWith('?tool=lock')")
+    page.wait_for_function("document.querySelector('link[rel=canonical]').href.endsWith('/pdf-studio.html')")
     assert page.locator('h1:visible').count()==1
     assert 'Lock PDF' in page.title()
     page.goto(root+'?action=product14')
@@ -206,9 +219,9 @@ def check_automatic(page, root):
 
 def check_batches(page, root):
     studios = {
-        "audio": "mp3 wav m4a flac ogg voice podcast boost bass silence",
-        "video": "mp4 mute square rotate thumbnail portrait target",
-        "image": "jpg png avif webp passport signature scan",
+        "audio": "mp3 wav m4a flac ogg voice podcast boost bass silence normalize pitch ringtone",
+        "video": "mp4 mute square rotate thumbnail portrait target hevc captions",
+        "image": "jpg png avif webp passport signature scan enhance denoise sharpen",
         "photo": "cutout txt srt",
     }
     requests = []
@@ -311,11 +324,16 @@ def check_batches(page, root):
     page.set_viewport_size({"width":1023,"height":844})
     page.goto(root + "?action=batch-txt")
     page.locator("#batch-form").wait_for()
-    assert not page.locator("#batch-format").is_visible()
+    assert page.locator("#batch-format").is_visible()
     page.set_viewport_size({"width":1024,"height":844})
     page.select_option("#batch-format","vtt")
     page.select_option("#batch-language","bn")
-    page.locator("#batch-source").set_input_files({"name":"sample.wav","mimeType":"audio/wav","buffer":b"sample"})
+    sample=io.BytesIO()
+    with wave.open(sample,"wb") as output:
+        output.setparams((1,1,8000,0,"NONE","NONE"))
+        output.writeframes(bytes([128])*8000)
+    page.locator("#batch-source").set_input_files({"name":"sample.wav","mimeType":"audio/wav","buffer":sample.getvalue()})
+    page.wait_for_function("document.querySelector('.speech-media')?.duration===1")
     assert page.locator(".speech-media").is_visible()
     page.locator("#batch-run").click()
     page.locator("#batch-jobs article").nth(2).wait_for()
@@ -367,6 +385,21 @@ def check_guide(page, root):
     assert not page.locator("#aiCompareStage").is_visible()
     page.locator("[data-ss-filter]").first.evaluate("e=>{e.value='120';e.dispatchEvent(new Event('input',{bubbles:true}))}")
     page.locator("#aiCompareStage").wait_for()
+    page.goto(root + "?action=erase14")
+    page.locator("#aiPhotoInput").set_input_files("icon-192.png")
+    pen = page.locator("#pen14")
+    pen.wait_for()
+    assert page.locator("#redo14").is_disabled()
+    clean = pen.evaluate("p=>p.toDataURL()")
+    pen.click()
+    painted = pen.evaluate("p=>p.toDataURL()")
+    assert clean != painted
+    page.locator("#undo14").click()
+    assert pen.evaluate("p=>p.toDataURL()") == clean
+    page.locator("#redo14").click()
+    assert pen.evaluate("p=>p.toDataURL()") == painted
+    page.locator("#clear14").click()
+    assert page.locator("#redo14").is_disabled()
     page.goto(root + "?action=product14")
     page.locator(".scene-pills button").nth(1).click()
     assert page.locator("#scene14").evaluate("el=>el.selectedIndex") == 1
@@ -381,7 +414,7 @@ def check_guide(page, root):
     assert page.locator("#batch-heading").inner_text() == "Passport Photo"
     page.keyboard.press("Escape")
     page.goto(root + "audio-compressor.html")
-    assert page.locator("#ssOutWaveBars span").first.evaluate("e=>getComputedStyle(e).animationName") == "none"
+    assert page.locator("#ssOutWaveBars").is_hidden()
     assert not page.locator("#idleOverview").is_visible()
     assert not page.locator(".ss-hybrid select").count()
     page.locator(".shrinky-pill").click()
@@ -392,7 +425,12 @@ def check_guide(page, root):
     assert page.locator(".user-bubble").count() == 4
     page.locator(".composer input").fill("repair pdf")
     page.locator(".composer button").click()
+    page.reload()
+    page.locator(".shrinky-pill").click()
+    assert page.locator(".shrinky-sheet .chat-action").last.is_visible()
     assert page.locator(".shrinky-results").last.locator("button").first.get_attribute("data-action") == "pdf-repair"
+    page.get_by_role("button",name="New chat",exact=True).click()
+    assert not page.locator(".user-bubble").count()
     page.keyboard.press("Escape")
 
 
@@ -437,7 +475,7 @@ def check_workspace_flow(page, root):
         for path, fields in [("?action=erase14", ["aiEditSize"]), ("image-upscaler.html", ["quickScale","quickImageFormat"])]:
             page.goto(root+path)
             if "upscaler" in path:
-                assert page.locator("#ssImageCredit .ss-wallet-count").is_visible()
+                assert not page.locator("#ssImageCredit .ss-wallet-count").is_visible()
                 assert not page.locator("#ssImageCredit .ss-wallet-state").is_visible()
             for field in fields:
                 controls=page.locator("#"+field+" + .glass-segments button")
@@ -511,6 +549,28 @@ def check_cloud_progress(page, root):
     assert not page.locator("#ssOutWaveBars.pulse-burst").count()
 
 
+def check_photo_controls(page, root):
+    initial = page.viewport_size
+    page.goto(root + "?action=photoedit")
+    page.locator("#ulFile").set_input_files("icon-512.png")
+    page.locator("#ssPhotoReset").wait_for()
+    for width in (320, 360, 390, 430, 1366):
+        page.set_viewport_size({"width": width, "height": 768})
+        assert page.locator("#ulPreview").evaluate("""el => {
+            const stage = el.getBoundingClientRect()
+            const actions = el.querySelectorAll('.ss-photo-actions button')
+            return actions.length === 4 && Array.from(actions).every(button => {
+                const r = button.getBoundingClientRect()
+                return r.width > 0 && r.height > 0 && r.left >= stage.left &&
+                    r.right <= stage.right && r.bottom <= stage.bottom
+            })
+        }"""), width
+    page.locator("#ssPhotoBefore").click()
+    assert page.locator("#ssPhotoBefore").get_attribute("aria-pressed") == "true"
+    page.locator("#ssPhotoReset").click()
+    page.set_viewport_size(initial)
+
+
 def run():
     server = ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, directory="site-dist"))
     Thread(target=server.serve_forever, daemon=True).start()
@@ -523,7 +583,7 @@ def run():
         page.on("pageerror", lambda error: errors.append(str(error)))
         page.route("https://**", lambda route: route.abort())
         paths = re.findall(r"<loc>https://weartrendora.com/(.*?)</loc>", Path("sitemap.xml").read_text())
-        assert "pdf-studio.html?tool=lock" in paths and "?action=batch-txt" in paths
+        assert len(paths)==12 and all("?" not in path for path in paths)
         paths=[path for path in paths if '?' not in path]
         assert len(paths)==12
         check_pages(page, root, paths)
@@ -536,6 +596,19 @@ def run():
         check_guide(page, root)
         check_batches(page, root)
         check_ocr(page, root)
+        check_photo_controls(page, root)
+        page.goto(root + "?studio=photo")
+        page.locator(".ss-batches button").filter(has_text="Ask about pages").click()
+        page.fill(".creative-studio [name=source]", "[p. 7] Indigo is a colour.")
+        page.fill(".creative-studio [name=question]", "Indigo")
+        page.click(".creative-studio .start")
+        assert page.input_value(".creative-studio [name=result]").startswith("[p. 7]")
+        page.select_option("#assist-task","translate")
+        assert page.locator(".creative-studio .start").is_disabled()
+        page.keyboard.press("Escape")
+        page.goto(root + "?action=batch-captions")
+        page.locator("#batch-captions").wait_for()
+        assert page.locator("#batch-height option").count() == 6
         page.goto(root + "audio-compressor.html")
         page.locator("#backHomeBtn").click()
         page.wait_for_url(root+"?studio=audio")

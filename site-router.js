@@ -15,7 +15,15 @@ export default {
     }
     if (studio === 'ai-photo') params.set('studio','photo');
     const key = pdf ? 'tool' : params.has('action') ? 'action' : 'studio';
-    const slug = (pdf?'pdf-studio.html':'')+'?'+key+'='+params.get(key);
+    let slug = (pdf?'pdf-studio.html':'')+'?'+key+'='+params.get(key);
+    if (!pdf && url.pathname==='/index.html' && params.has('editor')) {
+      const editor=params.get('editor');
+      const pages={audio:'audio-compressor',video:'video-compressor',extract:'video-to-mp3',gif:'video-to-gif',
+        cutter:'mp3-cutter',photo:'ai-photo-editor',compress:'image-compressor',resize:'image-resizer',
+        upscale:'image-upscaler',background:'remove-background'};
+      const target=Object.hasOwn(pages,editor)?pages[editor]+'.html':'?action='+editor;
+      if(Object.hasOwn(routes,target))slug=target;
+    }
     const asset = await env.ASSETS.fetch(new Request(url,request));
     if (request.method !== 'GET' || asset.status !== 200 || !Object.hasOwn(routes,slug)) return asset;
     // Social crawlers and search engines should see the right head before JS runs.
