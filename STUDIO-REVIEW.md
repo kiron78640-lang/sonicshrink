@@ -2,7 +2,15 @@
 
 This branch is for review only. Build with Node 24, npm ci --omit=optional, npm run build and npm test. The browser suite also needs Python Playwright and Chromium. Serve only site-dist (python3 -m http.server 3000 --bind 127.0.0.1 --directory site-dist). The local API origin is loopback port 3100. With no API, batch and provider actions are unavailable. No secrets or backend code belong in this site.
 
-## Current checkpoint · SonicShrink-Studio.zip integration
+## Current checkpoint · Prism (draft #12 + backend draft #6 e4452b3)
+
+- Integrated Prism against d01f50a and fa0a713, retaining the newer gateway, PDF history owner, timeline editing, home mesh and original processing implementations. Build compiles the studio artwork and shared responsive Prism layer. Studio editors have reloadable URLs such as /?studio=audio&editor=cutter. At 320px the PDF Home button and assistant now have separate hit areas.
+- Same-origin transfer requests retain the preview session, without credentials on cross-origin requests. The gateway still isolates the API. No retry of 401, password jobs or unknown admission state. Retryable final admission checks for a live, complete transfer before reusing it. The API validates offsets and distinguishes pending writes. External authenticated proxy logs were unavailable, so the reported external 401 is not certified resolved.
+- Chromium on the isolated preview processed 226,762,302 bytes of generated PCM WAV to a 13,713,283-byte MP3 (857.05s) and 182,840,624 bytes of video to a 17,928,129-byte H.264/AAC MP4 (94.02s). Final HTTP 200 at 25.54s and 31.11s respectively from clicking Process. Actual downloads probed with ffprobe. These are local fixture results, not Oracle speed or quality comparisons. Heavy parallel tests triggered admission 503s. Isolated retries passed. SONIC_TEST_BUSY=1 python3 tests/large-preview.py <large.wav> injects one admission failure then uses real processing (observed one upload, one status query, two admission requests). Long PCM/float WAV previews sample bounded windows; compressed formats still obey decode safety limits.
+- tests/prism.py exercised Chromium 75/100/125% zoom, switching and reload. tests/route-layout.py checked 86 entries across 320/360/390/430/1366/1440/1920 widths with alternating themes. This is a layout check, not every workflow at each size. PDF history, real export and scroll restoration passed at 1366/390 and after correction at 320. Local generated-fixture runs produced downloads for 20 PDF and 35 batch actions including retries. Hybrid, hero FFT, workbench and ten backend studio tests passed.
+- Provider metadata only: Gemini listed models; Groq returned 403 (1010). No paid inference or live credentials in this preview. Provider billing, remote auth, worker reconciliation, high-scale quality and production performance remain unverified. No public 6x/8x enablement, new credit limits or deployment. See review.html for all launches and revision.json for the exact built SHA.
+
+## Previous checkpoint · SonicShrink-Studio.zip integration
 
 Frontend draft #12 continues e65a6af on upgrade/free-media. Pair this commit with backend draft #6 fa0a713. No production change. Rebuild the ZIP sources rather than copying preview-dist. Git substitutes the commit into build.mjs for standalone source archives.
 

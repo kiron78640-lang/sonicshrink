@@ -3,7 +3,7 @@ import asyncio,csv,json,sys
 from pathlib import Path
 import shutil
 from playwright.async_api import async_playwright
-widths=[(1366,768),(1600,900),(1920,1080),(430,932),(390,844),(360,800),(320,700)]
+widths=[(1366,768),(1440,900),(1920,1080),(430,932),(390,844),(360,800),(320,700)]
 routes=json.loads(Path('preview-dist/routes.json').read_text())
 for view in ['jobs','chat','utilities','library']:
     routes['?review='+view]=[view]
@@ -15,6 +15,8 @@ async def audit():
             async with slots:
                 page=await browser.new_page(service_workers='block')
                 errors=[]
+                await page.route("https://**",lambda route:route.abort())
+                await page.emulate_media(color_scheme="dark" if list(routes).index(url)%2 else "light")
                 page.on('pageerror',lambda e:errors.append(str(e)[:80]))
                 row=[url or '/',routes[url][0]]
                 try:

@@ -1,3 +1,4 @@
+import {etch} from './prism.mjs';
 import {art} from './studio-art.mjs';
 import {build,transform} from 'esbuild-wasm';
 import {renderHead} from './route-meta.mjs';
@@ -100,7 +101,7 @@ const sharedCSS=read('studio.css')+'\n'+read('glass.css')+'\n'+read('spatial.css
 for (const slug of pages) {
     const file = slug || 'index.html';
     // Keep the original cascade, but load one cacheable stylesheet before fonts.
-    let css='@layer workbench;';
+    let css='@layer prism,workbench;';
     const markup=read(file)
         .replaceAll('AI Photo Studio','AI Studio')
         .replaceAll('</svg><span>Photo</span>', '</svg><span>AI Studio</span>')
@@ -116,7 +117,7 @@ for (const slug of pages) {
         css+=style+'\n';
         return '';
     }).replace(/<link rel="stylesheet" href="\/(glass|studio)\.css">/g,'');
-    css+=sharedCSS+art+read('atelier.css')+read('clarity.css')+read('workbench.css');
+    css+=sharedCSS+art+read('atelier.css')+read('clarity.css')+read('workbench.css')+etch+read('prism.css');
     const hash=createHash('sha256').update(css).digest('hex').slice(0,16);
     writeFileSync(stage+'/'+hash+'.css',css);
     const html=markup.replace('<meta name="theme-color"', '<link rel="stylesheet" href="/'+hash+'.css"><meta name="theme-color"')

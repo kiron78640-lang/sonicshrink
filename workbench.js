@@ -24,6 +24,7 @@ function illustrations(){
 }
 export function workbench(){
  illustrations();
+ studioBar();
  timeline();
  const lab=document.getElementById('ultimateLab');
  if(lab)photoPresets(lab);
@@ -58,4 +59,33 @@ function photoPresets(lab){
  for(const el of [controls,document.getElementById('ulPreview')])
    observe.observe(el,{attributes:true,attributeFilter:['hidden','class','style'],childList:true,subtree:true});
  lab.addEventListener('click',()=>requestAnimationFrame(sync));
+}
+
+function studioBar(){
+ const dir=document.querySelector('#studioDirectory')
+ if(!dir)return
+ const bar=document.createElement('nav')
+ bar.id='editorLane'
+ bar.setAttribute('aria-label','Studio tools')
+ dir.after(bar)
+ function render(){
+  const state=history.state?.sonic15,group=state?.studio
+  bar.hidden=!group||state.depth!==2||document.body.dataset.route==='home'||document.body.dataset.route.startsWith('directory-')
+  if(bar.hidden)return
+  const {groups,tools}=window.ssCatalog
+  bar.replaceChildren()
+  for(const key of groups[group]||[]){
+    const button=document.createElement('button')
+    button.type='button'
+    button.textContent=tools[key][0]
+    button.setAttribute('aria-pressed',String(key===state.key))
+    button.onclick=()=>{if(key!==state.key)window.ssFindTools.openTool(key)}
+    bar.append(button)
+    if(key===state.key)bar.scrollLeft=button.offsetLeft-bar.offsetLeft-15
+  }
+ }
+ const update=()=>queueMicrotask(render)
+ new MutationObserver(update).observe(document.body,{attributes:true,attributeFilter:['data-route','data-analytics-tool']})
+ window.addEventListener('popstate',update)
+ render()
 }

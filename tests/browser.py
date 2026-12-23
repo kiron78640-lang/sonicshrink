@@ -60,7 +60,7 @@ def check_layout(page, root):
     page.locator(".pdf-mnav a").nth(1).click()
     page.wait_for_url(root + "?studio=audio")
     page.locator("[data-tool-key=audio]").click()
-    page.wait_for_url(root + "audio-compressor.html")
+    page.wait_for_url(root + "?studio=audio&editor=audio")
     page.locator("#backHomeBtn").click()
     page.wait_for_url(root + "?studio=audio")
 
@@ -109,7 +109,10 @@ def check_slim(page, root):
     assert page.locator("#run").evaluate("e=>e.getBoundingClientRect().bottom <= document.querySelector('.pdf-mnav').getBoundingClientRect().top")
     page.goto(root+"?studio=audio")
     page.locator("[data-tool-key=audio]").click()
-    assert page.locator("#routeUpload").bounding_box()["height"] <= 110
+    # Prism reserves a waveform illustration above the picker.
+    assert 215 <= page.locator("#routeUpload").bounding_box()["height"] <= 285
+    assert page.locator("#routeChoose").evaluate("e=>e.getBoundingClientRect().bottom < document.querySelector('.premium-nav').getBoundingClientRect().top")
+    assert page.locator('#editorLane button[aria-pressed=true]').count()==1
     assert not page.locator(".media-setup .btn-primary").count()
     sample=io.BytesIO()
     with wave.open(sample,"wb") as output:
@@ -118,6 +121,7 @@ def check_slim(page, root):
     page.locator("#audioOnlyInput").set_input_files({"name":"sample.wav","mimeType":"audio/wav","buffer":sample.getvalue()})
     page.wait_for_function("document.querySelector('#sourceAudioPlayer').duration===1")
     page.locator("#realAudioWaveform").wait_for()
+    assert page.locator("#ssOutWaveBars span").first.evaluate("e=>getComputedStyle(e).animationName") == "none"
     page.locator("#trimEndRange").evaluate("e=>{e.value=.5;e.dispatchEvent(new Event('input',{bubbles:true}))}")
     page.locator("#previewTrimBtn").evaluate("e=>e.click()")
     page.wait_for_function("sourceAudioPlayer.currentTime>.35 && sourceAudioPlayer.paused")
@@ -143,7 +147,8 @@ def check_slim(page, root):
     page.locator("#finishBack").click()
     page.locator("[data-tool-key=cutter]").click()
     assert page.locator("#progressPct").text_content()=="0%"
-    assert page.locator("#progressWrap:visible").count()==1
+    assert page.locator("#progressWrap").count()==1
+    assert page.locator("#routeUpload").is_visible() and page.locator("#progressWrap").is_hidden()
     assert not page.locator("#ssOutWaveBars.pulse-burst,#finishBar:visible").count()
 
 
@@ -409,7 +414,7 @@ def check_guide(page, root):
     assert page.locator("#batch-heading").inner_text() == "Passport Photo"
     page.keyboard.press("Escape")
     page.goto(root + "audio-compressor.html")
-    assert page.locator("#ssOutWaveBars span").first.evaluate("e=>getComputedStyle(e).animationName") == "none"
+    assert page.locator("#ssOutWaveBars").is_hidden()
     assert not page.locator("#idleOverview").is_visible()
     assert not page.locator(".ss-hybrid select").count()
     page.locator(".shrinky-pill").click()

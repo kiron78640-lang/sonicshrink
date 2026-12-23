@@ -1,0 +1,75 @@
+@layer prism {
+body{--tint:#a0a7ff;--mist:#90ceff;--inkstage:radial-gradient(ellipse at 78% -45%,color-mix(in srgb,var(--tint) 52%,transparent),transparent 68%),radial-gradient(ellipse at 100% 146%,color-mix(in srgb,var(--mist) 43%,transparent),transparent 57%),linear-gradient(120deg,#0f1830,#222949)}
+.directory-head,html.pdf-page body:not(.pdf-focus) main .hero{
+ background:var(--inkstage)!important;border:1px solid #ffffff38!important;border-radius:26px!important;box-shadow:0 10px 25px #172d641c,inset 0 1px #ffffff35!important;padding:30px 38% 30px 32px!important}
+.directory-head:after,html.pdf-page body:not(.pdf-focus) main .hero:after{inset:0 0 0 31%!important;background:var(--etch,var(--scene)) right center/cover no-repeat!important;mask-image:linear-gradient(90deg,transparent,#000 30%)}
+.directory-head h1,.pdf-page .hero h1{font-size:clamp(30px,3.2vw,50px)!important;letter-spacing:-.05em!important;line-height:1.12!important}
+.directory-head p{opacity:.84;margin-top:7px!important}
+.directory-grid,.batch-grid,html.pdf-page #tools .grid{gap:13px!important}
+.directory-card,.batch-grid button,html.pdf-page #tools .tool,.instrument-dock,.document-filters,.media-setup,#editorLane{
+ border:1px solid var(--rim)!important;box-shadow:0 6px 18px #172b5809,inset 0 1px #ffffff21!important;background:var(--frost)!important;border-radius:18px!important}
+.directory-card,html.pdf-page #tools .tool{
+ background:radial-gradient(ellipse at 0 0,color-mix(in srgb,var(--tint) 18%,transparent),transparent 80%),var(--frost)!important;transition:transform .18s,border-color .18s!important}
+.directory-card:hover,html.pdf-page #tools .tool:hover,.batch-grid button:hover{border-color:var(--tint)!important;transform:translateY(-2px)}
+.directory-card .dir-icon,.batch-grid button>span:first-child:has(svg){background:linear-gradient(145deg,#ffffff50,transparent),color-mix(in srgb,var(--tint) 35%,var(--flat))!important;color:#253265!important;box-shadow:inset 0 1px #ffffff90!important}
+[data-theme=dark] .directory-card .dir-icon,[data-theme=dark] .batch-grid button>span:first-child:has(svg){color:white!important;background:#ffffff15!important}
+#editorLane:not([hidden]){display:flex!important;overflow:auto;gap:4px;scrollbar-width:none;padding:5px;margin:8px 0 14px;max-width:100%;min-width:0}
+#editorLane button{background:none;color:var(--copy);border:0;font-family:inherit;font-weight:600;font-size:13px;padding:11px 14px;white-space:nowrap;border-radius:13px;cursor:pointer}
+#editorLane button:hover{background:var(--flat)}
+#editorLane button[aria-pressed=true]{background:var(--action);color:white}
+#routeUpload:not(.hidden),.quick-filebox:not(.has-media),#batch-drop,#aiPhotoPreview .is-upload-trigger,.pdf-focus #drop{background:var(--inkstage)!important;border-radius:22px!important;box-shadow:inset 0 1px 1px #ffffff38,0 12px 24px #15265017!important}
+#routeUpload:not(.hidden) #routeChoose{background:#f5f8ff!important;color:#212e55!important;box-shadow:0 5px 20px #0002!important;border-radius:14px!important}
+#progressWrap:has(#progressBar[style*="width: 0%"]){box-shadow:none!important}
+.media-setup,.local-zoom,.glass-gallery{padding:18px!important}
+@media(min-width:960px){
+.directory-card{display:grid!important;grid-template-columns:1fr auto!important;grid-template-rows:auto auto auto!important;align-content:start!important;justify-items:start!important;padding:18px!important;gap:6px!important;text-align:left!important;min-height:145px!important}
+.directory-card .dir-icon{grid-area:1/1!important;width:42px!important;height:42px!important;margin:0 0 6px!important}
+.directory-card strong{grid-area:2/1/3/3!important;font-size:16px!important;letter-spacing:-.025em!important}
+.directory-card small{grid-area:3/1/4/3!important;font-size:12px!important;line-height:1.45!important;color:var(--copy)!important}
+.directory-card .dir-link{display:block!important;font-size:0!important;grid-area:1/2!important;position:static!important}
+.directory-card .dir-link:after{content:'↗';font-size:18px;color:var(--copy)}
+.batch-grid button{min-height:62px!important;padding:12px!important}
+#workspaceGrid:has(#routeUpload:not(.hidden)) .card-header{margin-bottom:12px!important}
+}
+@media(max-width:700px){
+.directory-head,html.pdf-page body:not(.pdf-focus) main .hero{padding:21px 28% 21px 18px!important;border-radius:20px!important}
+.directory-head:after,html.pdf-page body:not(.pdf-focus) main .hero:after{left:52%!important;background-position:62% center!important;opacity:.8!important}
+.directory-head h1,.pdf-page .hero h1{font-size:26px!important}
+.directory-head p{font-size:12px!important}
+.directory-grid,.batch-grid{gap:9px!important}
+#editorLane button{padding:10px 12px;font-size:12px}
+.media-setup,.local-zoom,.glass-gallery{padding:12px!important}
+}
+}
+@layer prism {
+#editorLane button{padding:10px 14px!important;font-size:13px!important;font-weight:600!important;line-height:1.4!important}
+#editorLane:not([hidden]){padding:5px!important;gap:4px!important}
+.directory-card .dir-icon,.batch-grid button>span:first-child:has(svg){background:linear-gradient(140deg,color-mix(in srgb,var(--tint) 65%,#18266a),color-mix(in srgb,var(--mist) 34%,#192169))!important;color:white!important}
+.directory-card .dir-icon svg,.batch-grid button>span:first-child svg{color:white!important}
+.directory-card .dir-link{color:transparent!important}
+#workspaceGrid:has(#routeUpload:not(.hidden)) #progressWrap{display:none!important}
+@media(max-width:700px){#editorLane button{padding:9px 11px!important;font-size:12px!important}}
+}
+@layer prism {
+#editorLane button{flex:0 0 auto!important;width:max-content!important;max-width:none!important;min-width:max-content!important;white-space:nowrap!important}
+#editorLane:not([hidden]){overflow-x:auto!important;overflow-y:hidden!important;flex-wrap:nowrap!important;scrollbar-width:none!important}
+.directory-card .dir-link:after{content:none!important}
+@media(max-width:700px){
+#workspaceGrid #routeUpload:not(.hidden){display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:center!important;min-height:215px!important;gap:7px!important;padding:16px!important}
+#workspaceGrid #routeUpload:not(.hidden):before{width:180px!important;height:70px!important}
+#workspaceGrid #routeUpload:not(.hidden)>:is(strong,small){text-align:center!important;max-width:100%!important}
+#workspaceGrid #routeUpload:not(.hidden)>#routeChoose{width:auto!important;max-width:100%!important;padding:11px 22px!important}
+}
+}
+
+@layer prism {
+  /* Keep both document navigation controls outside the hero artwork's padding. */
+  html.pdf-page body:not(.pdf-focus) main .hero {
+    padding-right:clamp(12px,2vw,32px)!important;
+    column-gap:6px!important;
+  }
+  html.pdf-page body:not(.pdf-focus) main .hero .shrinky-pill {
+    justify-self:end!important;
+  }
+  html.pdf-page body:not(.pdf-focus) main .hero:after {pointer-events:none!important}
+}

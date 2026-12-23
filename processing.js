@@ -146,7 +146,7 @@ const ssHybrid = (() => {
     const timeout=setTimeout(stop,probe?3000:1600);
     signal?.addEventListener('abort',stop,{once:true});
     try{
-      const r=await fetch(sonicApiOrigin+(document.querySelector('meta[name="sonic-preview"]')?'/v1/health':'/'),{method:'GET',credentials:'omit',
+      const r=await fetch(sonicApiOrigin+(document.querySelector('meta[name="sonic-preview"]')?'/v1/health':'/'),{method:'GET',credentials:'same-origin',
         cache:'no-store',redirect:'error',signal:test.signal});
       if(!r.ok)return false;
       const j=await r.json();
@@ -397,7 +397,7 @@ async function transferFiles(endpoint,list,signal,progress,budget,quality,durati
     const timer=setTimeout(abort,probing?(path==='start'?5000:Math.max(5000,Math.min(10000,3000*budget*4194304/total))):90000);
     signal?.addEventListener('abort',abort,{once:true});
     try{
-      const r=await fetch(API_BASE+'/transfer/'+path,{method:'POST',credentials:'omit',redirect:'error',
+      const r=await fetch(API_BASE+'/transfer/'+path,{method:'POST',credentials:'same-origin',redirect:'error',
         signal:controller.signal,headers:{'Content-Type':token?'application/octet-stream':'application/json',
         ...(token?{'X-Sonic-Transfer':token}:{}),...headers},body});
       if(!r.ok){
@@ -457,10 +457,16 @@ async function transferFiles(endpoint,list,signal,progress,budget,quality,durati
           notify(onStatus,'Checking interrupted upload in '+wait+'s.',{status:err.status,waitSec:wait,retry:1});
           await pause(wait*1000,signal);
         }
-        const status = await fetch(API_BASE+'/transfer/status', {
-          headers:{'X-Sonic-Transfer':token}, credentials:'omit', redirect:'error',
+        const readStatus = () => fetch(API_BASE+'/transfer/status', {
+          headers:{'X-Sonic-Transfer':token}, credentials:'same-origin', redirect:'error',
           signal:AbortSignal.any([signal || new AbortController().signal, AbortSignal.timeout(5000)])
         }).catch(() => null);
+        checkAbort(signal);
+        let status=await readStatus();
+        if(status?.headers.get('X-Sonic-Error')==='transfer-writing'){
+          await pause(1000,signal);
+          status=await readStatus();
+        }
         checkAbort(signal);
         if (!status?.ok) throw err;
         const {remaining} = await status.json();
@@ -484,7 +490,7 @@ async function transferFiles(endpoint,list,signal,progress,budget,quality,durati
   }catch(e){releaseTransfer(token);throw e}
 }
 function releaseTransfer(token){
-  if(token)fetch(API_BASE+'/transfer/cancel',{method:'POST',credentials:'omit',redirect:'error',headers:{'X-Sonic-Transfer':token}}).catch(()=>{});
+  if(token)fetch(API_BASE+'/transfer/cancel',{method:'POST',credentials:'same-origin',redirect:'error',headers:{'X-Sonic-Transfer':token}}).catch(()=>{});
 }
 
 function transmit(endpoint, body, ext, attempt, {signal, onProgress, timeoutMs, autoUploadGuard, token,options,transferStart}) {
@@ -531,7 +537,8 @@ function transmit(endpoint, body, ext, attempt, {signal, onProgress, timeoutMs, 
             const parsed = JSON.parse(await blob.slice(0,4096).text());
             if (typeof parsed.error === 'string' && !body.has('password')) message = parsed.error.slice(0,240);
           } catch {}
-          if (body.has('password')) message = xhr.status === 429 || xhr.status === 503
+          if(xhr.status===401)message='Session expired (401). Reopen the signed-in preview and retry.';
+          else if (body.has('password')) message = xhr.status === 429 || xhr.status === 503
             ? 'Server busy. Re-enter your password and try later.'
             : (body.get('action') === 'unlock' ? 'Could not unlock this PDF. Check the password and file.' : 'Could not protect this PDF. Check the file and password.');
           throw Object.assign(new Error(message), {status:xhr.status, retryAfter});
@@ -589,10 +596,27 @@ async function processMedia(input = {}) {
     const transferStart=Date.now();
     const token=await transferFiles(endpoint,list,signal,onProgress,endpoint==='/compress-video'&&input.autoUploadGuard?input.videoBudget:0,options.quality,input.videoDuration,form.has('password')?0:maxRetries,onStatus);
     try{
-      const result=await transmit(endpoint,form,ext,1,{signal,onProgress,timeoutMs,token,options,transferStart});
-      checkAbort(signal);
-      notify(onProgress,{stage:'done',percent:100,attempt:1});
-      return result;
+      for(let attempt=1;;attempt++){
+        try{
+          const result=await transmit(endpoint,form,ext,attempt,{signal,onProgress,timeoutMs,token,options,transferStart});
+          checkAbort(signal);
+          notify(onProgress,{stage:'done',percent:100,attempt});
+          return result;
+        }catch(err){
+          checkAbort(signal);
+          // Retry admission only. Never replay a consumed job or send the bytes again.
+          const wait=Math.max(1,err.retryAfter ?? (err.status===429?60:10));
+          if(attempt>maxRetries || form.has('password') || ![429,503].includes(err.status) || wait>120)throw err;
+          notify(onStatus,'Upload complete. Retrying processing in '+wait+'s.',{status:err.status,waitSec:wait,retry:attempt});
+          await pause(wait*1000,signal);
+          const state=await fetch(API_BASE+'/transfer/status',{
+            headers:{'X-Sonic-Transfer':token},credentials:'same-origin',redirect:'error',cache:'no-store',
+            signal:AbortSignal.any([signal || new AbortController().signal,AbortSignal.timeout(5000)])
+          }).then(r=>r.ok?r.json():null).catch(()=>null);
+          checkAbort(signal);
+          if(state?.remaining!==0)throw err;
+        }
+      }
     }catch(e){releaseTransfer(token);throw e;}
   }
   for (let attempt = 1; ; attempt++) {

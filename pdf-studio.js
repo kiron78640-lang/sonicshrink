@@ -275,7 +275,7 @@ function renderPdfCloud(reset=false){
   if(mode==='ocr')addField('Document language','cloudLang','<select><option value="eng">English</option><option value="ben">বাংলা + English</option><option value="hin">हिन्दी + English</option></select>');
   if(mode==='ocr'&&typeof fetch==='function'){
  const field=$('cloudLang'),labels={'tam': 'தமிழ்', 'tel': 'తెలుగు', 'mar': 'मराठी', 'guj': 'ગુજરાતી', 'urd': 'اردو', 'fra': 'Français', 'spa': 'Español', 'deu': 'Deutsch', 'ara': 'العربية'};
- fetch(sonicApiOrigin+(document.querySelector('meta[name="sonic-preview"]')?'/v1/health':'/'),{cache:'no-store',credentials:'omit'}).then(r=>r.json()).then(j=>{
+ fetch(sonicApiOrigin+(document.querySelector('meta[name="sonic-preview"]')?'/v1/health':'/'),{cache:'no-store',credentials:'same-origin'}).then(r=>r.json()).then(j=>{
  if(!field||field!==$('cloudLang'))return;
  for(const [code,label] of Object.entries(labels))if(j.ocrLanguages?.includes(code))field.add(new Option(label+' + English',code));
  }).catch(()=>{});
