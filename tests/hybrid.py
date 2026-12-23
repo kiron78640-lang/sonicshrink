@@ -1,11 +1,12 @@
 """Run against the isolated localhost preview. Never send a test file to a remote origin."""
+import shutil
 from playwright.sync_api import sync_playwright
 from subprocess import check_output
 with sync_playwright() as pw:
-    browser=pw.chromium.launch(executable_path='/usr/bin/chromium')
+    browser=pw.chromium.launch(executable_path=shutil.which('chromium'))
     p=browser.new_page(service_workers='block')
     p.set_default_timeout(10000)
-    p.goto('http://localhost:3000/audio-compressor.html')
+    p.goto('http://127.0.0.1:3000/audio-compressor.html')
     mp3=check_output(['ffmpeg','-loglevel','error','-f','lavfi','-i','sine=frequency=400:duration=15','-b:a','64k','-f','mp3','pipe:1'])
     p.locator('#audioOnlyInput').set_input_files(dict(name='low.mp3',mimeType='audio/mpeg',buffer=mp3))
     p.locator('#realAudioWaveform').wait_for()

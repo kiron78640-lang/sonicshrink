@@ -23,16 +23,12 @@ html body #studioDirectory :is(.directory-card,.batch-grid button):after{content
 html body #studioDirectory .dir-link,html body #studioDirectory :is(.directory-grid,.batch-grid) button.filtered-out{display:none!important}
 html body #studioDirectory .ss-batches{padding:14px!important;margin:0!important}
 html body #studioDirectory .ss-batches .batch-grid button{min-height:62px!important;padding:9px 12px!important;box-shadow:none!important}
-@media(min-width:1100px){
- html body #studioDirectory[data-view=all]:not([hidden]):has(.ss-batches:not([hidden])){
-  display:grid!important;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:0 18px;align-items:start
- }
- #studioDirectory[data-view=all]>*{grid-column:1/-1;min-width:0}
- html body #studioDirectory[data-view=all]:has(.ss-batches:not([hidden])) .directory-grid{grid-column:1;grid-template-columns:repeat(2,minmax(0,1fr))!important}
- html body #studioDirectory[data-view=all] .ss-batches{grid-column:2}
- html body #studioDirectory[data-view=all] .ss-batches .batch-grid{grid-template-columns:1fr!important;gap:6px!important}
- html body #studioDirectory[data-view=all] .directory-grid .directory-card{min-height:104px!important}
- html body #studioDirectory[data-view=all] .directory-grid .directory-card:first-child:not(.filtered-out){grid-column:1/-1;background:linear-gradient(115deg,#6648ee24,#509ffd1c),var(--pane)!important;border-color:#8660ef66!important}
+@media(min-width:960px){
+ html body #studioDirectory[data-view=all]:not([hidden]):has(.ss-batches:not([hidden])){display:block!important}
+ html body #studioDirectory[data-view=all] :is(.directory-grid,.ss-batches .batch-grid){grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))!important;gap:12px!important}
+ html body #studioDirectory[data-view=all] .directory-grid .directory-card{min-height:88px!important;grid-column:auto!important}
+ html body #studioDirectory[data-view=all] .ss-batches{margin-top:18px!important;padding:16px!important}
+
 }
 html body #workspaceGrid #routeUpload:not(.hidden),html body #quickPage .premium-panel .quick-filebox:not([hidden]):not(.has-media),html body #aiPhotoStudio #aiPhotoPreview .ai-photo-preview-pane:has(.ai-empty-content),html.pdf-page body.pdf-focus #workspace #drop,html body dialog.ss-drawer[open] #batch-drop{
  background:var(--night)!important;color:white!important;border:0!important;outline:1px dashed #ffffff57;outline-offset:-9px;border-radius:24px!important;box-shadow:inset 0 1px 1px #ffffff55,0 12px 22px #18255a18!important;text-align:center;position:relative
@@ -535,5 +531,25 @@ html[data-theme=dark]{
   body #ultimateLab #ulControls:not(:empty){padding:8px!important;gap:7px!important}
   body #ultimateLab .ulUpload strong{font-size:13px!important;flex-shrink:0}
   body #ultimateLab #ulPreview #ssPhotoCanvas{max-width:100%!important;max-height:30dvh!important;width:auto!important;margin:auto}
+ }
+}
+
+@layer canvas{
+ html body #workspaceGrid #progressWrap.transfer-error:not(.hidden){display:block!important;height:auto!important;max-height:none!important;padding:14px!important}
+ html body #progressWrap.transfer-error>:not(.progress-top),html body #progressWrap.transfer-error #progressPct{display:none!important}
+ html body #progressWrap.transfer-error :is(.progress-top,#progressLabel){display:block!important;position:static!important;white-space:normal!important;line-height:1.5!important;height:auto!important;overflow-wrap:anywhere;color:var(--graphite)!important}
+}
+@layer canvas {
+ html.pdf-page body #workspace .pdf-zoom{flex-wrap:wrap!important;min-width:0}
+ .doc-mobile{display:none!important}
+ html.pdf-page #workspace #preview .doc-viewport{overscroll-behavior:contain}
+ @media(max-width:959px){
+ .doc-mobile{display:inline-flex!important;align-items:center}
+ html.pdf-page body #workspace #preview .page-rail.folded{display:none!important}
+ html.pdf-page #workspace .pdf-sheet[open]{border:1px solid var(--edge-soft);border-radius:22px 22px 0 0;margin:auto auto 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));color:var(--graphite);background:var(--surface);width:100%;box-sizing:border-box;max-height:78dvh;overflow:auto}
+ .pdf-sheet::backdrop{background:#07153166}
+ html.pdf-page #workspace #preview .doc-viewport{max-height:44dvh}
+ html.pdf-page #workspace:has(#preview:not([hidden])) #drop{min-height:54px!important;padding:12px!important}
+ html.pdf-page #workspace:has(#preview:not([hidden])) #drop:before{display:none!important}
  }
 }

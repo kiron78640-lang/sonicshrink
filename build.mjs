@@ -10,7 +10,7 @@ const preview = process.env.SONIC_PREVIEW==='1';
 const destination=preview?'preview-dist':'site-dist';
 // Git substitutes this marker in source archives, where .git is absent.
 const archivedRevision='$Format:%H$';
-const sha=preview?(/^[a-f0-9]{40}$/.test(archivedRevision)?archivedRevision:(await import('node:child_process')).execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim()):'';
+const sha=preview?(!existsSync('.git')&&/^[a-f0-9]{40}$/.test(archivedRevision)?archivedRevision:(await import('node:child_process')).execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim()):'';
 const stage = mkdtempSync('.site-');
 const read = file => readFileSync(file,'utf8');
 function copy(from,to=from) {
@@ -100,7 +100,7 @@ const sharedCSS=read('studio.css')+'\n'+read('glass.css')+'\n'+read('spatial.css
 for (const slug of pages) {
     const file = slug || 'index.html';
     // Keep the original cascade, but load one cacheable stylesheet before fonts.
-    let css='';
+    let css='@layer workbench;';
     const markup=read(file)
         .replaceAll('AI Photo Studio','AI Studio')
         .replaceAll('</svg><span>Photo</span>', '</svg><span>AI Studio</span>')
@@ -116,7 +116,7 @@ for (const slug of pages) {
         css+=style+'\n';
         return '';
     }).replace(/<link rel="stylesheet" href="\/(glass|studio)\.css">/g,'');
-    css+=sharedCSS+art+read('atelier.css');
+    css+=sharedCSS+art+read('atelier.css')+read('clarity.css')+read('workbench.css');
     const hash=createHash('sha256').update(css).digest('hex').slice(0,16);
     writeFileSync(stage+'/'+hash+'.css',css);
     const html=markup.replace('<meta name="theme-color"', '<link rel="stylesheet" href="/'+hash+'.css"><meta name="theme-color"')
@@ -160,7 +160,7 @@ for (const slug of pages) {
 const pdfScript=read('pdf-studio.js').replaceAll('https://cdn.jsdelivr.net/npm/','/vendor/')
     .replace("const base='/vendor/',fallback=", "const base=self.location.origin+'/vendor/',fallback=");
 writeFileSync(stage+'/pdf-studio.js',pdfScript);
-const script=read('sonicshrink-app-v2.js').replaceAll('https://cdn.jsdelivr.net/npm/','/vendor/')
+const script=read('pdf-pane.js')+';\n'+read('sonicshrink-app-v2.js').replaceAll('https://cdn.jsdelivr.net/npm/','/vendor/')
     .replace("const root='/vendor/'","const root=self.location.origin+'/vendor/'")
     .replace("const base='/vendor/wasm-", "const base=self.location.origin+'/vendor/wasm-")
     .replace("importScripts('/vendor/lamejs","importScripts(self.location.origin+'/vendor/lamejs");
@@ -220,7 +220,7 @@ if(preview){
     output{display:block;margin:16px 0;font-size:.9em}
     @media(prefers-color-scheme:dark){body{background:#121925;color:#ebf1ff}a,input{color:#d2dfff;background:#222e44}}
     </style>
-    <h1>SonicShrink Pro</h1><p>Preview <code>${sha}</code></p><input type="search" aria-label="Filter preview links" placeholder="Search studios and tools">
+    <h1>SonicShrink Pro</h1><p>Studio · base <code>${sha}</code></p><input type="search" aria-label="Filter preview links" placeholder="Search studios and tools">
     <p id="gateway" role="status">Checking local media service…</p>
     <output aria-live="polite"></output><nav>${links}</nav>
     <script>
@@ -252,7 +252,7 @@ if(preview){
     for(const path of paths.filter(p=>/\.(css|js|html)$/.test(p))){
         assets[path]=createHash('sha256').update(readFileSync(stage+path)).digest('hex');
     }
-    writeFileSync(stage+'/revision.json',JSON.stringify({sha,assets}));
+    writeFileSync(stage+'/revision.json',JSON.stringify({sha,build:'studio-'+createHash('sha256').update(JSON.stringify(assets)).digest('hex').slice(0,10),assets}));
 }
 if (existsSync(destination)) {
     if (!existsSync(destination+'/_headers')) throw Error('Refusing to replace unrecognized site-dist');

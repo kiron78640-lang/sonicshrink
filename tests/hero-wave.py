@@ -1,4 +1,5 @@
 """Run against preview.mjs. Exercise real browser playback and FFT, without network audio."""
+import shutil
 from playwright.sync_api import sync_playwright
 import io, math, struct, wave
 
@@ -11,7 +12,7 @@ def tones():
     return dict(name='tones.wav',mimeType='audio/wav',buffer=buf.getvalue())
 
 with sync_playwright() as pw:
-    browser=pw.chromium.launch(executable_path='/usr/bin/chromium')
+    browser=pw.chromium.launch(executable_path=shutil.which('chromium'))
     for w,h in [(1440,900),(390,844),(360,800)]:
         p=browser.new_page(viewport=dict(width=w,height=h),has_touch=w<500,is_mobile=w<500)
         p.set_default_timeout(5000)
@@ -37,7 +38,7 @@ with sync_playwright() as pw:
             if(Math.max(...bytes)>100) peaks.push(bytes.indexOf(Math.max(...bytes)));
         };
         """)
-        p.goto('http://localhost:3000/')
+        p.goto('http://127.0.0.1:3000/')
         p.locator('canvas.prism').wait_for()
         p.wait_for_timeout(300)
         def count(): return p.evaluate('framesDrawn')

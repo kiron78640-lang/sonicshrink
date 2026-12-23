@@ -314,7 +314,7 @@ function prepareBackground(){
     const inspect=button('⤢  Compare & zoom',()=>inspectPair(q('#aiWipeLayer img',stage),q('img',stage)));
     inspect.className='inspect-pair';
     stage.after(inspect);
-    $('quickScaleLabel').after(make('small','scale-info','Local 2× and 4× · 6× and 8× are experimental and unavailable here.'));
+    $('quickScaleLabel').after(make('small','scale-info','2× and 4× · Choose the on-device option below for private export.'));
     function compareResult(){
         const ready=!$('quickResultFigure').hidden && !!$('quickOriginalImg').getAttribute('src');
         compare.hidden=!ready;
@@ -602,40 +602,57 @@ function pdf(){
     const home=q('.pdf-home-pill');
     home.textContent='‹ Back';
     q('.hero').prepend(home);
-    q('.hero p').textContent='Edit, protect & scan';
+    q('.hero p').textContent='Organize, edit and protect your documents';
     q('#workspace>button').after($('clear'));
     const tools=$('tools');
     const filters=make('div','document-filters');
     const categories={
         'Popular':['merge','split','compress','ocr'],
-        'Protect & repair':['lock','unlock','repair'],
-        'Pages':['organize','rotate','remove','blank','number','reverse','odd','batch','watermark'],
-        'Convert & more':['imgpdf','pdfimg','text','docx']
+        'Organize':['organize','rotate','remove','blank','reverse','odd','batch','number'],
+        'Convert':['imgpdf','pdfimg','text','docx'],
+        'Protect & repair':['lock','unlock','watermark','repair']
     };
     const sections=[];
+    const search=make('input','pdf-query');
+    search.type='search';search.placeholder='Find a PDF tool';
+    search.setAttribute('aria-label',search.placeholder);
+    const empty=make('p','pdf-no-results','No matching tools. Try a different search or category.');
+    empty.hidden=true;
+    let category='All';
+    function filter(){
+        const term=search.value.trim().toLowerCase();
+        let matches=0;
+        for(const {title,tiles,label} of sections){
+            let count=0;
+            for(const tile of tiles){
+                tile.hidden=(category!=='All'&&label!==category)||!tile.textContent.toLowerCase().includes(term);
+                if(!tile.hidden)count++;
+            }
+            title.hidden=!count;matches+=count;
+        }
+        empty.hidden=matches!==0;
+    }
     for(const [label,keys] of Object.entries(categories)){
         const title=make('h3','pdf-group',label);
         tools.append(title);
         const tiles=keys.map(key=>tools.querySelector('[data-tool="'+key+'"]')).filter(Boolean);
         for(const tile of tiles){
-            tile.classList.toggle('popular-pdf',label==='Popular');
+            tile.dataset.family=label.split(' ')[0].toLowerCase();
             tools.append(tile);
         }
         sections.push({label,title,tiles});
     }
     for(const label of ['All',...Object.keys(categories)]){
         const tab=button(label,()=>{
-            for(const sibling of filters.children)sibling.setAttribute('aria-pressed',String(sibling===tab));
-            for(const section of sections){
-                const hide=label!=='All' && section.label!==label;
-                section.title.hidden=hide;
-                for(const tile of section.tiles)tile.hidden=hide;
-            }
+            for(const sibling of filters.querySelectorAll('button'))sibling.setAttribute('aria-pressed',String(sibling===tab));
+            category=label;filter();
         });
         tab.setAttribute('aria-pressed',String(label==='All'));
         filters.append(tab);
     }
-    tools.before(filters);
+    search.oninput=filter;
+    filters.prepend(search);
+    tools.before(filters,empty);
     const documentPanel=make('div','document-source');
     const controls=make('div','document-options');
     const workspace=$('workspace');

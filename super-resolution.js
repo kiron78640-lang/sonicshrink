@@ -16,13 +16,16 @@ onmessage=async ({data:{file,low,scale=2}})=>{
             if(!await tf.setBackend('wasm'))throw Error('wasm');
         }catch{await tf.setBackend('cpu')}
         model=await tf.loadLayersModel(new URL('/vendor/rdn-1.0.0/model.json',self.location).href);
-        const tile=low?32:64;
+        const tile=low?32:56;
         let done=0,total=0,last=-1;
         for(let i=0;i<passes;i++)total+=Math.ceil(w*2**i/tile)*Math.ceil(h*2**i/tile);
         function double(bitmap){
             const {width:w,height:h}=bitmap;
             const output=new OffscreenCanvas(w*2,h*2),ctx=output.getContext('2d');
             const step=tile,pad=14;
+            // Reuse a bounded tile buffer. No Int32 pixel tensor or toFloat copy.
+            const rgb=new Float32Array((step+pad*2)**2*3);
+            const images=new Map();
             const patch=new OffscreenCanvas(1,1),g=patch.getContext('2d',{willReadFrequently:true});
 
             for(let y=0;y<h;y+=step)for(let x=0;x<w;x+=step){
@@ -35,9 +38,14 @@ onmessage=async ({data:{file,low,scale=2}})=>{
                 const src=g.getImageData(0,0,patch.width,patch.height);
                 // ImageData clamps float RGB values directly. Only materialize the tile core,
                 // never copy the overlap or allocate extra clip/round tensors.
-                const pixels=tf.tidy(()=>model.predict(tf.browser.fromPixels(src).toFloat().expandDims()).dataSync());
+                for(let i=0,j=0;i<src.data.length;i+=4){
+                    rgb[j++]=src.data[i];rgb[j++]=src.data[i+1];rgb[j++]=src.data[i+2];
+                }
+                const pixels=tf.tidy(()=>model.predict(tf.tensor4d(rgb.subarray(0,pw*ph*3),[1,ph,pw,3])).dataSync());
                 const tw=Math.min(step,w-x)*2,th=Math.min(step,h-y)*2;
-                const image=new ImageData(tw,th);
+                const key=tw*1024+th;
+                if(!images.has(key))images.set(key,new ImageData(tw,th));
+                const image=images.get(key);
                 for(let row=0,j=0;row<th;row++){
                     const sy=(y-t)*2+row;
                     let i=(sy*pw*2+(x-l)*2)*3;
@@ -59,7 +67,7 @@ onmessage=async ({data:{file,low,scale=2}})=>{
             output=double(bitmap);
             if(i<passes-1){bitmap=output.transferToImageBitmap();output.width=output.height=1;}
         }
-        model.dispose();model=null;
+        model.dispose();model=null;tf.disposeVariables();
         // Lab only: 6x uses three 2x passes followed by resampling.
         if(scale===6){
             const reduced=new OffscreenCanvas(w*6,h*6);

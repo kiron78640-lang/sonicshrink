@@ -2,7 +2,18 @@
 
 This branch is for review only. Build with Node 24, npm ci --omit=optional, npm run build and npm test. The browser suite also needs Python Playwright and Chromium. Serve only site-dist (python3 -m http.server 3000 --bind 127.0.0.1 --directory site-dist). The local API origin is loopback port 3100. With no API, batch and provider actions are unavailable. No secrets or backend code belong in this site.
 
-## Current checkpoint · upgrade/free-media
+## Current checkpoint · SonicShrink-Studio.zip integration
+
+Frontend draft #12 continues e65a6af on upgrade/free-media. Pair this commit with backend draft #6 fa0a713. No production change. Rebuild the ZIP sources rather than copying preview-dist. Git substitutes the commit into build.mjs for standalone source archives.
+
+- Integrated the supplied workbench, media timelines, image controls, Shrinky routing, document pane and preview gateway. Only pdf-pane.js owns embedded PDF history. Retained mobile settings and thumbnail controls and view rotation. Hero mesh now pauses while the pane covers it.
+- The development gateway can pin SONIC_PREVIEW_ORIGIN to the exact HTTPS preview origin. Set SONIC_PREVIEW_BIND=0.0.0.0 only inside the private environment. SONIC_PREVIEW_API_PORT defaults to 3100. This session uses loopback 3103 with working PDF isolation. Run npm run preview then python3 tests/verify-preview.py. Use /review.html for all links.
+- Retained optional 768 KiB preview chunks alongside 4 MiB default, exact streamed lengths, active transfer diagnostics, stale session cleanup and bounded retry. A rewritten Host with the preview Origin previously reproduced HTTP 403. The original external failure was not traced end-to-end.
+- npm test, tests/workbench.py, tests/hero-wave.py and tests/document-pane.py passed. PDF navigation, search, zoom, export, cleanup and scroll tested at 1366, 390 and 320. Backend studio.test.cjs passed 10/10 including local AI. The outer sandbox blocked bubblewrap PDF jobs so the final loopback API runs with native sandbox support. No PDF isolation bypass.
+- Chromium via the private gateway processed a generated 226762302-byte 857-second WAV into a 13713283-byte MP3 (857.05 s) and 182840624-byte video into a 17928129-byte H.264/AAC MP4 (94.02 s). Verified browser downloads with ffprobe. These are local runs, not Oracle benchmarks.
+- 6× and 8× remain small-input private preview experiments from the ZIP. The tiny sample export check does not certify quality. Keep public scales at 2× and 4×. External providers, live Worker settlement, authenticated external ingress and physical phones remain unverified.
+
+## Previous checkpoint · upgrade/free-media
 
 Continued frontend 08386ec through cc7b73d and the commit containing this note. Pair with backend e994863 (from d55b1ff). Use the draft branch tips. Older notes below are historical.
 

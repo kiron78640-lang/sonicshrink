@@ -484,7 +484,9 @@ window.__ensureJSZip=function(){if(typeof window.JSZip!=='undefined')return Prom
       const ex = endFrac * w;
 
       const cutter = document.body.dataset.route === "cutter";
-      ctx.fillStyle = cutter ? "rgba(13,148,136,.14)" : "rgba(219,95,159,.13)";
+      const tint = ctx.createLinearGradient(0,0,w,0);
+      tint.addColorStop(0,"#68cef6"); tint.addColorStop(.55,"#a89bff"); tint.addColorStop(1,"#efb4fa");
+      ctx.fillStyle = "rgba(136,158,255,.11)";
       ctx.fillRect(sx, 0, Math.max(2, ex - sx), h);
 
       const bars = Math.min(peaks.length, Math.max(1,Math.floor(w/4)));
@@ -496,10 +498,10 @@ window.__ensureJSZip=function(){if(typeof window.JSZip!=='undefined')return Prom
         const inRange = frac >= startFrac && frac <= endFrac;
         let amp=0;
         for(let j=Math.floor(i*peaks.length/bars);j<Math.floor((i+1)*peaks.length/bars);j++)amp=Math.max(amp,peaks[j]);
-        const barH = Math.max(4, amp * (h - 12));
+        const barH = Math.max(4, amp * (h - 36));
         const x = i * (barW + gap), y = (h - barH) / 2;
         ctx.fillStyle = inRange
-          ? (cutter ? (isDark ? "#5eead4" : "#0d9488") : (isDark ? "#f0abdc" : "#c05b9c"))
+          ? tint
           : (isDark ? "rgba(148, 163, 184, 0.25)" : "rgba(100, 116, 139, 0.24)");
         ctx.beginPath();
         if (ctx.roundRect) ctx.roundRect(x, y, barW, barH, 2);
@@ -511,7 +513,7 @@ window.__ensureJSZip=function(){if(typeof window.JSZip!=='undefined')return Prom
       // Left & Right Interactive Drag Handle Markers
       [sx, ex].forEach((hx, idx) => {
         const clampedX = Math.max(2, Math.min(w - 2, hx));
-        ctx.fillStyle = cutter ? "#0f766e" : "#a34b8a";
+        ctx.fillStyle = "#c5d8ff";
         ctx.fillRect(clampedX - 1.5, 2, 3, h - 4);
         ctx.beginPath();
         ctx.arc(clampedX, idx === 0 ? 8 : h - 8, 4.5, 0, Math.PI * 2);
@@ -573,6 +575,7 @@ window.__ensureJSZip=function(){if(typeof window.JSZip!=='undefined')return Prom
  if(!files.length)return;
  if(files.some(f=>f.type==='application/pdf'||/\.pdf$/i.test(f.name))){
  if(!files.every(f=>f.type==='application/pdf'||/\.pdf$/i.test(f.name)))return showToast('Select PDFs separately.');
+ if(window.ssDocumentPane?.importFiles(files))return;
  const d=document.createElement('dialog');d.className='pdf14';d.innerHTML='<header class="pdf-head"><strong>PDF Studio</strong><button type="button" class="btn-secondary" aria-label="Close PDF Studio">Close ×</button></header><iframe title="PDF Studio" src="/pdf-studio.html?v=23"></iframe>';
  const frame=d.querySelector('iframe');
  frame.onload=()=>{try{frame.contentWindow.ssImport14(files)}catch(e){showToast('Choose your file inside PDF Studio.')}};
@@ -742,6 +745,7 @@ $("universalFileInput").addEventListener("change",e=>{routeFile14(e.target.files
       });
     }
     function restoreHomeTop(){
+      if(document.documentElement.dataset.restoringPdf||history.state?.studioPDF||document.querySelector('.document-pane[open]'))return;
       if(document.body.dataset.route==='home')requestAnimationFrame(()=>{
         if(document.body.dataset.route==='home'&&!location.hash)ssScrollTop();
       });
@@ -1891,7 +1895,7 @@ $("universalFileInput").addEventListener("change",e=>{routeFile14(e.target.files
       return !!ssLastTrack.key && ssLastTrack.key===ssTrackKey();
     }
     function ssSmartChoice(kind) {
-      if(kind===state.mediaType&&ssReusable())return {ready:true,cloud:false,note:'Same settings · last result ready.'};
+      if(kind===state.mediaType&&ssReusable())return {ready:true,cloud:false,cached:true,note:'Last result ready · '+(ssLastTrack.output.engine||'On device')};
       const files=state.mediaType===kind ? state.files : [];
       const route=document.body.dataset.route;
       let plan;
@@ -1944,7 +1948,7 @@ $("universalFileInput").addEventListener("change",e=>{routeFile14(e.target.files
     function ssResultStats(first,cloud,totalSec,wasCached,canLearn){
       const timing=first.timing;
       const label=$('ssEngineNoteText');
-      if(label)label.textContent=cloud?'Oracle Cloud · Upload complete':wasCached?'Reused result · '+(first.engine||'On device'):first.cloudAttempt?'On device · After Cloud attempt':'On device';
+      if(label)label.textContent=cloud?'Media server · Upload complete':wasCached?'Reused result · '+(first.engine||'On device'):first.cloudAttempt?'On device · After Cloud attempt':'On device';
       const kind=state.mediaType==='video'&&state.videoMode==='extract'?'extract':state.mediaType;
       const normalVideo=kind==='video'&&state.videoMode==='shrink'&&!!ssTrackKey();
       if(!wasCached&&state.files.length===1&&canLearn){
@@ -2072,7 +2076,7 @@ function ssMeter(value,reset=false){
         else meter(99);
       }
       try {
-        result=await client.processMedia({...plan,signal,maxRetries:0,autoUploadGuard:auto,
+        result=await client.processMedia({...plan,signal,maxRetries:auto?0:1,autoUploadGuard:auto,
           onProgress:stageChanged,onStatus:status});
       } finally {
         clearInterval(estimate);
@@ -2080,7 +2084,7 @@ function ssMeter(value,reset=false){
       const ext = result.filename.split('.').pop();
       const kbps = parseInt(params.bitrate,10) || undefined;
       return {...result, filename:file.name.replace(/\.[^.]+$/,'')+'_sonicshrink'+(kbps?'_'+kbps+'kbps':'')+'.'+ext,
-        kbps, originalSize:file.size, format:ext.toUpperCase(), isAudio:ext==='mp3', isGif:ext==='gif', engine:'Oracle Cloud'};
+        kbps, originalSize:file.size, format:ext.toUpperCase(), isAudio:ext==='mp3', isGif:ext==='gif', engine:'Media server'};
     }
 
     // Avoid a redundant device-rate conversion on common MPEG-1 Layer III tracks.
@@ -2338,7 +2342,8 @@ function ssMeter(value,reset=false){
       $("cancelProcessBtn").classList.remove("hidden");
       $("progressCancelBtn").classList.remove("hidden");
       $("resultBox").classList.add("hidden");
-      $("progressWrap").classList.remove("hidden");
+      $("progressWrap").classList.remove("hidden","transfer-error");
+      $("progressLabel").removeAttribute("role");
       focusOutput("progressWrap");
       const videoCompression=state.mediaType==='video'&&['shrink','vtarget'].includes(state.videoMode);
       const sourcePreview=$('sourceVideoPlayer');
@@ -2477,7 +2482,7 @@ function ssMeter(value,reset=false){
           $("liveCompressStage").textContent = `Done in ${totalSec}s — Ready!`;
           $("resultSizeSummary").textContent = `Actual · ${formatBytes(totalOrig)} → ${formatBytes(totalNew)} • ${totalSec}s`;
           $("resultSavingBadge").classList.toggle("larger",totalNew>totalOrig);$("resultSavingBadge").textContent = totalNew === totalOrig ? 'Same size' : totalNew < totalOrig ? `${savedPct}% smaller` : `${Math.round((totalNew / totalOrig - 1)*100)}% larger`;
-          $("progressLabel").textContent=cloud?"Oracle Cloud • MP3 ready — preview and download":cached?"Last result ready • No new upload":"On device • Audio ready — preview and download";
+          $("progressLabel").textContent=cloud?"Media server • MP3 ready — preview and download":cached?"Last result ready • No new upload":"On device • Audio ready — preview and download";
           $("outVideoPlayer").classList.add("hidden");
           $("outAudioPlayer").src = url; $("outAudioPlayer").classList.remove("hidden");
           $("downloadSingleBtn").href = url;
@@ -2588,14 +2593,13 @@ function ssMeter(value,reset=false){
           $("resultBox").classList.add("hidden");
           showToast("Processing cancelled. Your files are ready to retry.");
         } else {
-          $("outWaveTag").textContent = "Error";
-          $("liveCompressStage").textContent = err.message || "Processing failed. Please retry.";
-          $("progressLabel").textContent = cloud ? "Cloud stopped. Check your connection or try again later." : "Processing failed — review the error above.";
-          if(required && cloud){
-            const note='Cloud processing stopped. '+(err.message||'Check your connection.')+' Retry or use a smaller file.';
-            $('progressLabel').textContent=note;
-            showToast(note);
-          }else showToast(err.message || "Processing failed.");
+          const errorPanel=$('progressWrap');
+          errorPanel.classList.add('transfer-error');
+          $('progressLabel').setAttribute('role','alert');
+          $('liveCompressStage').textContent='';
+          $('progressLabel').textContent=(cloud?'Server processing stopped. ':'Processing stopped. ')+
+            (err.message==='Failed to fetch'?'Connection interrupted. Check the server and retry.':err.message||'Retry with the selected file.');
+          focusOutput('progressWrap');
         }
       } finally {
         if (controller) state.cancelEncoding = null;
@@ -3408,7 +3412,7 @@ if(from.startsWith('directory-') && groups[from.slice(10)]?.includes(k))lastDire
 else lastDirectory=Object.keys(groups).find(g=>groups[g].includes(k))||'';
 const t=tools[k];window.ssKey15?.(k);
 if(k==='erase14'||k==='product14'){if(window.ssRoute('photo',true,true))window.ssPick14(k==='erase14'?'erase':'product');return;}
-if(k==='filters'||k==='photoedit'){if(!window.ssRoute('photo',true,true))return;document.body.classList.add('image-only');lastDirectory='image';selectNav('more');if(k==='photoedit')requestAnimationFrame(()=>{if(document.body.classList.contains('image-only'))window.ssImageLab()});return;}if(!t)return;if(k==='pdf'){location.href='/pdf-studio.html';return;}if(t[3]==='tool'){if(!window.ssRoute('home',false,true))return;const sel={record:'[data-panel=record]',noise:'[data-panel=noise]',merge:'[data-panel=merge][data-mode=""]',split:'[data-mode=split]',video:'[data-panel=video]',background:'[data-mode=background]',upscale:'[data-mode=upscale]',compress:'[data-mode=compress]',resize:'[data-mode=resize]'}[t[4]];q('.premium-tool'+sel)?.click();return;}if(window.ssRoute(t[3],true,true)&&t[4]==='lab'){requestAnimationFrame(()=>{if(k==='master')window.ssOpenMastering();else q('#routeTabs button:nth-child(2)')?.click();});}};
+if(k==='filters'||k==='photoedit'){if(!window.ssRoute('photo',true,true))return;document.body.classList.add('image-only');lastDirectory='image';selectNav('more');if(k==='photoedit')requestAnimationFrame(()=>{if(document.body.classList.contains('image-only'))window.ssImageLab()});return;}if(!t)return;if(k==='pdf'){if(window.ssDocumentPane?.open())return;location.href='/pdf-studio.html';return;}if(t[3]==='tool'){if(!window.ssRoute('home',false,true))return;const sel={record:'[data-panel=record]',noise:'[data-panel=noise]',merge:'[data-panel=merge][data-mode=""]',split:'[data-mode=split]',video:'[data-panel=video]',background:'[data-mode=background]',upscale:'[data-mode=upscale]',compress:'[data-mode=compress]',resize:'[data-mode=resize]'}[t[4]];q('.premium-tool'+sel)?.click();return;}if(window.ssRoute(t[3],true,true)&&t[4]==='lab'){requestAnimationFrame(()=>{if(k==='master')window.ssOpenMastering();else q('#routeTabs button:nth-child(2)')?.click();});}};
 window.ssFindTools={tools,openTool,groups};q('.directory-back',dir).onclick=()=>{lastDirectory='';window.ssRoute('home');};dir.addEventListener('click',e=>{const b=e.target.closest('[data-tool-key]');if(b)openTool(b.dataset.toolKey);});
 // Window capture runs before the older document-level navigation handler.
 window.addEventListener('click',e=>{if(e.isTrusted&&e.target.closest('#ulClose')&&document.body.classList.contains('ss-mastering')&&$('ulCancel').disabled){e.preventDefault();e.stopImmediatePropagation();showDirectory('audio');return;}const studioCard=e.target.closest('#bentoAudioCompressCard,#premium-video-card,#bentoAIPhotoCard');if(studioCard){e.preventDefault();e.stopImmediatePropagation();showDirectory(({bentoAudioCompressCard:'audio','premium-video-card':'video',bentoAIPhotoCard:'photo'})[studioCard.id]);return;}const b=e.target.closest('[data-nav]');if(b){e.preventDefault();e.stopImmediatePropagation();if(b.dataset.nav==='home'){lastDirectory='';window.ssRoute('home',true,true);}else showDirectory(b.dataset.nav);return;}
@@ -3658,7 +3662,6 @@ for(const id of ['audioSpeedSelect','videoSpeedSelect']){const s=$(id);if(!s)con
 
 ;(()=>{for(const id of ['sourceAudioPlayer','sourceVideoPlayer','outAudioPlayer','outVideoPlayer']){const el=document.getElementById(id);if(el)el.preload='metadata';}})();
 
-;(()=>{const link=document.getElementById('bentoPdfCard');if(!link)return;let requested=false;function warm(){if(requested||navigator.connection?.saveData||/2g/.test(navigator.connection?.effectiveType||''))return;requested=true;const p=document.createElement('link');p.rel='prefetch';p.href=link.href;document.head.append(p);}link.addEventListener('pointerenter',warm,{passive:true});link.addEventListener('focus',warm);})();
 
 ;(()=>{
 'use strict';
@@ -3685,7 +3688,7 @@ input.oninput=()=>{
  for(const [k,name] of [['audio','Audio Studio'],['video','Video Studio'],['photo','AI Studio'],['image','Image Studio']])add(name,'',()=>window.ssShowDirectory(k));
  Object.entries(tools).forEach(([k,t])=>add(t[0],t[1],()=>openTool(k)));
  window.ssBatchTools?.forEach(({label,group,open})=>add(label+' · '+group,'batch conversion',open));
- Object.entries(docs).forEach(([k,label])=>add(label,'document',()=>location.href='/pdf-studio.html#'+k));
+ Object.entries(docs).forEach(([k,label])=>add(label,'document',()=>window.ssDocumentPane?.open(k)||(location.href='/pdf-studio.html#'+k)));
  if(!results.childElementCount)results.textContent='No tools found. Try “video” or “PDF”.';
 };
 input.onkeydown=e=>{

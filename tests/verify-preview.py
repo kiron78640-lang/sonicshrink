@@ -1,7 +1,7 @@
 """Check the local review gateway after npm run preview. No uploads or third party traffic."""
 from hashlib import sha256
 from pathlib import Path
-import subprocess
+import subprocess, shutil
 
 from playwright.sync_api import sync_playwright
 
@@ -11,7 +11,7 @@ if Path('.git').exists():
 else:
     expected = Path('build.mjs').read_text().split("const archivedRevision='")[1].split("'")[0]
 with sync_playwright() as pw:
-    browser = pw.chromium.launch(executable_path='/usr/bin/chromium')
+    browser = pw.chromium.launch(executable_path=shutil.which('chromium'))
     page = browser.new_page()
     page.set_default_timeout(8000)
     page.route('https://**', lambda route: route.abort())

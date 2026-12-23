@@ -92,7 +92,7 @@ export function workspace(catalog,chat){
     }
     const path=location.pathname,links=['audio','video','image','pdf','photo'];
     rail.setAttribute('aria-label','Workspace shortcuts');
-    rail.append(el('small','WORKSPACE'),btn('☆  My studio',library),btn('Local utilities',utilities));
+    rail.append(el('small','WORKSPACE'),btn('My studio',library),btn('Local utilities',utilities));
     const switcher=el('details','','studio-switcher');
     switcher.append(el('summary','Switch studio'));
     rail.append(switcher);
@@ -140,7 +140,7 @@ export function workspace(catalog,chat){
         focus.textContent=full?'Show sidebar':'Expand canvas';
     });
     rail.append(focus);
-    const mobile=btn('☆ My studio',library);mobile.className='hub-mobile';
+    const mobile=btn('My studio',library);mobile.className='hub-mobile';
     if(!document.querySelector('#dropZone'))(document.querySelector('#extra-tools')||document.querySelector('footer')||document.body).prepend(mobile);
     document.body.append(rail,hub);
     spatial(library,utilities);

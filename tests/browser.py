@@ -191,7 +191,10 @@ def check_automatic(page, root):
         }finally{worker.terminate()}
     }""")
     page.goto(root+"pdf-studio.html")
-    assert not page.locator('#docSearch,#moreTools,.ss-hybrid select').count()
+    assert not page.locator('#moreTools,.ss-hybrid select').count()
+    page.locator('.pdf-query').fill('watermark')
+    assert page.locator('#tools .tool:visible').count() == 1
+    page.locator('.pdf-query').fill('')
     assert page.locator('#tools .tool:visible').count()==len(page.evaluate('Object.keys(ssPDFTools)'))
     page.locator('#tools [data-tool=lock]').click()
     page.wait_for_function("document.querySelector('link[rel=canonical]').href.endsWith('?tool=lock')")

@@ -63,7 +63,7 @@ export function heroWave(hero){
             ctx.stroke();
         }
     }
-    const visible=()=>page&&inView&&!document.hidden&&document.body.dataset.route==='home';
+    const visible=()=>page&&inView&&!document.hidden&&!root.classList.contains("viewing-documents")&&document.body.dataset.route==='home';
     function tick(now){
         frame=0;
         if(!visible()||reduced.matches)return;
@@ -100,7 +100,7 @@ export function heroWave(hero){
     }
     new ResizeObserver(resize).observe(canvas);
     new IntersectionObserver(([item])=>{inView=item.isIntersecting;sync()}).observe(hero);
-    new MutationObserver(()=>{dark=root.dataset.theme==='dark';sync()}).observe(root,{attributes:true,attributeFilter:['data-theme']});
+    new MutationObserver(()=>{dark=root.dataset.theme==='dark';sync()}).observe(root,{attributes:true,attributeFilter:['data-theme','class']});
     document.addEventListener('visibilitychange',sync);
     reduced.addEventListener('change',sync);
     window.addEventListener('pageshow',()=>{page=true;sync()});

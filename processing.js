@@ -172,7 +172,7 @@ const ssHybrid = (() => {
     root.prepend(header,info);
     function refresh(){
       const d=choose();
-      badge.textContent=d.blocked?'Paused':d.cloud?'Cloud':d.ready?'On device':'';
+      badge.textContent=d.cached?'Saved result':d.blocked?'Paused':d.cloud?'Cloud':d.ready?'On device':'';
       info.textContent=d.note;info.hidden=!d.note;
       root.dataset.engine=forced?'cloud':'smart';
       announce?.(d.cloud,forced);
@@ -383,7 +383,7 @@ async function fastMovie(file){
   }catch{return null;}
 }
 
-async function transferFiles(endpoint,list,signal,progress,budget,quality,duration){
+async function transferFiles(endpoint,list,signal,progress,budget,quality,duration,retries=0,onStatus){
   const prepared=endpoint==='/compress-video'&&quality&&list.length===1?await fastMovie(list[0]):null;
   let live=false;
   let token,finished=0;
@@ -400,17 +400,46 @@ async function transferFiles(endpoint,list,signal,progress,budget,quality,durati
       const r=await fetch(API_BASE+'/transfer/'+path,{method:'POST',credentials:'omit',redirect:'error',
         signal:controller.signal,headers:{'Content-Type':token?'application/octet-stream':'application/json',
         ...(token?{'X-Sonic-Transfer':token}:{}),...headers},body});
-      if(!r.ok)throw Object.assign(Error(r.status===413?'File exceeds the server transfer limit. Choose a smaller file.':r.status===507?'Cloud storage is busy. Try later.':r.status===404?'The server needs the large upload update.':'Cloud transfer unavailable. Try again later.'),{status:r.status});
+      if(!r.ok){
+        const reason=r.headers.get('X-Sonic-Error');
+        const message=({
+          'preview-origin':'Preview address mismatch. Check the gateway origin.',
+          'preview-offline':'Preview media server is offline. Start the API on port 3100.',
+          'transfer-active':'An upload is already active. Finish it or wait for it to expire.'
+        })[reason] || ({
+          401:'Reopen the signed-in preview.',403:'Access denied. Check the preview gateway.',
+          404:'Large uploads are not available on this server.',409:'Upload expired or offset mismatch. Restart the upload.',
+          413:'This server rejected the upload size.',429:'Too many requests. Try again later.',
+          503:'Media server is busy. Retry shortly.',507:'Server storage is busy. Retry later.'
+        })[r.status] || 'Try again later.';
+        const retryAfter=retryDelay(r.headers.get('Retry-After'));
+        throw Object.assign(Error('Upload '+(path==='start'?'setup':'part '+(1+Math.floor(finished/partSize)))+
+          ' (HTTP '+r.status+'). '+message),{status:r.status,retryAfter,reason});
+      }
       if(path==='part')live=r.headers?.get?.('X-Sonic-Stream')==='1';
       return path==='start'?await r.json():null;
-    }catch(e){checkAbort(signal);if(probing&&e.name==='AbortError')throw slow();if(probing&&e.name==='TypeError')throw Object.assign(Error('Cloud transfer unavailable'),{code:'NETWORK'});if(e.name==='AbortError')throw Object.assign(Error('Upload timed out. Try again.'),{code:'TIMEOUT'});throw e}
+    }catch(e){checkAbort(signal);if(probing&&e.name==='AbortError')throw slow();if(e.name==='TypeError')throw Object.assign(Error(path==='start'?'Unable to reach the upload server. Check your connection and retry.':'Connection lost during upload. Retry with the selected file.'),{code:'NETWORK'});if(e.name==='AbortError')throw Object.assign(Error('Upload timed out. Try again.'),{code:'TIMEOUT'});throw e}
     finally{clearTimeout(timer);signal?.removeEventListener('abort',abort)}
   }
+  let partSize=4194304;
   try{
     notify(progress,{stage:'uploading',percent:0,attempt:1});
-    const init=await send('start',JSON.stringify({endpoint,sizes:list.map(f=>f.size),streamQuality:prepared?quality:undefined}));
-    if(!/^[a-f0-9]{64}$/.test(init.token)||init.block!==4194304)throw Error('Invalid transfer response');
-    token=init.token;
+    let init;
+    for(let attempt=0; ;attempt++){
+      try{
+        init=await send('start',JSON.stringify({endpoint,chunk:document.querySelector('meta[name=sonic-preview]')?786432:undefined,sizes:list.map(f=>f.size),streamQuality:prepared?quality:undefined}));
+        break;
+      }catch(err){
+        // Never retry ambiguous creation (lost response) or replay completed jobs.
+        if(attempt>=retries || err.reason || ![429,503].includes(err.status))throw err;
+        const wait=Math.max(1,err.retryAfter??10);
+        if(wait>30)throw err;
+        notify(onStatus,'Upload busy. Retrying in '+wait+'s.',{status:err.status,waitSec:wait,retry:attempt+1});
+        await pause(wait*1000,signal);
+      }
+    }
+    if(!/^[a-f0-9]{64}$/.test(init.token)||![4194304,786432].includes(init.block))throw Error('Invalid transfer response');
+    partSize=init.block;token=init.token;
     if(init.stream&&prepared)list=[prepared];
     const began=Date.now();let firstPart=0;
     for(const [i,file] of list.entries())for(let off=0;off<file.size;off+=init.block){
@@ -420,7 +449,14 @@ async function transferFiles(endpoint,list,signal,progress,budget,quality,durati
         await send('part', part, headers);
       } catch (err) {
         checkAbort(signal);
-        if (!(err instanceof TypeError || ['NETWORK','TIMEOUT'].includes(err.code))) throw err;
+        const interrupted=[429,502,503,504].includes(err.status)&&!err.reason;
+        if (!(interrupted || err instanceof TypeError || ['NETWORK','TIMEOUT'].includes(err.code))) throw err;
+        if(interrupted){
+          const wait=Math.max(1,err.retryAfter??2);
+          if(wait>30||!retries)throw err;
+          notify(onStatus,'Checking interrupted upload in '+wait+'s.',{status:err.status,waitSec:wait,retry:1});
+          await pause(wait*1000,signal);
+        }
         const status = await fetch(API_BASE+'/transfer/status', {
           headers:{'X-Sonic-Transfer':token}, credentials:'omit', redirect:'error',
           signal:AbortSignal.any([signal || new AbortController().signal, AbortSignal.timeout(5000)])
@@ -432,7 +468,7 @@ async function transferFiles(endpoint,list,signal,progress,budget,quality,durati
         else if (remaining !== total - finished - part.size) throw err;
       }
       finished+=part.size;
-      if(budget>0 && finished<=8388608 && finished<total){
+      if(budget>0 && finished<=2*init.block && finished<total){
         const elapsed=Math.max(.001,(Date.now()-began)/1000);
         if(!firstPart)firstPart=elapsed;
         // Include first-part startup only once. Use the second transfer for steady state.
@@ -551,7 +587,7 @@ async function processMedia(input = {}) {
   for (const [key,value] of Object.entries(options)) form.append(key,value);
   if(list.some(f=>f.size>=LIMITS[endpoint])){
     const transferStart=Date.now();
-    const token=await transferFiles(endpoint,list,signal,onProgress,endpoint==='/compress-video'&&input.autoUploadGuard?input.videoBudget:0,options.quality,input.videoDuration);
+    const token=await transferFiles(endpoint,list,signal,onProgress,endpoint==='/compress-video'&&input.autoUploadGuard?input.videoBudget:0,options.quality,input.videoDuration,form.has('password')?0:maxRetries,onStatus);
     try{
       const result=await transmit(endpoint,form,ext,1,{signal,onProgress,timeoutMs,token,options,transferStart});
       checkAbort(signal);

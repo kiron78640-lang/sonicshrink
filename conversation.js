@@ -14,6 +14,9 @@ function rich(el,text){
 
 export function conversation({sheet,composer,messages,button,bubble,reply,input,reset,send,restoreTools}){
     input.maxLength=2400;
+    messages.setAttribute('role','log');
+    messages.setAttribute('aria-live','polite');
+    messages.setAttribute('aria-label','Shrinky conversation');
     const tools=document.createElement('div');tools.className='chat-controls';
     let turns=[],current,provider='',last='',dialogId=0;
     const mode=button('On device',async()=>{
@@ -71,14 +74,18 @@ export function conversation({sheet,composer,messages,button,bubble,reply,input,
     if(last){again.hidden=false;prompts.hidden=true}
     async function ask(value,regenerate=false){
         if(!value||current)return;
+        // Never leave a spent retry button on an offline help response.
+        again.hidden=true;
         prompts.hidden=true;
         const id=dialogId;
         if(!regenerate)bubble(value,true);
-        last=value;again.hidden=false;
+        last=value;again.hidden=!provider;
         const bn=/[\u0980-\u09ff]/.test(value),hi=/[\u0900-\u097f]/.test(value);
         if(!provider){
             if(/how are you|কেমন আছ|कैसे हो/i.test(value))bubble(bn?'ভালো আছি! আজ কী বানাতে চাও?':hi?'मैं ठीक हूँ। आज क्या बनाना है?':'Doing well! What are we making today?');
-            else if(/^(hi|hello|হাই|হ্যালো|नमस्ते)[!. ]*$/i.test(value))bubble(bn?'হ্যালো! ছবি, ভিডিও বা PDF নিয়ে সাহায্য লাগবে?':hi?'नमस्ते! फोटो, वीडियो या PDF में मदद चाहिए?':'Hello! Try “compress video” or “passport photo”.');
+            else if(/^(thanks?( you)?|thank you|ধন্যবাদ|शुक्रिया|धन्यवाद)[!. ]*$/i.test(value))bubble(bn?'স্বাগতম! আর কিছু সাহায্য লাগবে?':hi?'कोई बात नहीं! और कुछ मदद चाहिए?':"You're welcome! Anything else I can help with?");
+            else if(/^(who are you|তুমি কে|তুই কে|तुम कौन हो)[?!. ]*$/i.test(value))bubble(bn?'আমি Shrinky। অডিও, ভিডিও, ছবি আর PDF-এর কাজের জন্য সঠিক টুল খুঁজে দিতে পারি।':hi?'मैं Shrinky हूँ। ऑडियो, वीडियो, फोटो और PDF के लिए सही टूल ढूँढने में मदद करता हूँ।':"I'm Shrinky, your on-device guide to audio, video, photos and PDF tools.");
+            else if(/^(hi|hello|hey|good (morning|afternoon|evening)|হাই|হ্যালো|নমস্কার|नमस्ते)( shrinky)?[!. ]*$/i.test(value))bubble(bn?'হ্যালো! ছবি, ভিডিও বা PDF নিয়ে সাহায্য লাগবে?':hi?'नमस्ते! फोटो, वीडियो या PDF में मदद चाहिए?':'Hello! Try “compress video” or “passport photo”.');
             else reply(value);
             const row=messages.lastElementChild;
             if(row)copy(row,row.firstChild?.textContent||row.textContent);
@@ -117,7 +124,11 @@ export function conversation({sheet,composer,messages,button,bubble,reply,input,
                     if(event.delta){response.removeAttribute('aria-busy');text+=event.delta}
                     if(event.done)done=true;
                 }
-                if(text)body.textContent=text;messages.scrollTop=messages.scrollHeight;
+                if(text){
+                    const follow=messages.scrollHeight-messages.clientHeight-messages.scrollTop<70;
+                    body.textContent=text;
+                    if(follow)messages.scrollTop=messages.scrollHeight;
+                }
             }
             if(!done||!text||id!==dialogId||controller.signal.aborted)throw Error();
             rich(body,text);copy(response,text);
@@ -126,7 +137,7 @@ export function conversation({sheet,composer,messages,button,bubble,reply,input,
             if(id===dialogId){
                 if(controller.signal.aborted)body.textContent=text+' · Stopped';
                 else{
-                    provider='';mode.textContent='On device';turns=[];
+                    provider='';mode.textContent='On device';turns=[];again.hidden=true;input.value=value;
                     if(error?.name==='TimeoutError')problem=bn?'সময় শেষ।':hi?'समय समाप्त।':'Request timed out.';
                     const local=bn?'লোকাল গাইড চালু আছে।':hi?'स्थानीय गाइड चालू है।':'Using the local guide.';
                     body.textContent=[text,problem||'Cloud unavailable.',local].filter(Boolean).join(' ');
@@ -137,7 +148,7 @@ export function conversation({sheet,composer,messages,button,bubble,reply,input,
             response.removeAttribute('aria-busy');
             if(id===dialogId)history();
             stop.hidden=true;send.disabled=mode.disabled=again.disabled=false;
-            current=null;messages.scrollTop=messages.scrollHeight;
+            current=null;
         }
     }
     sheet.addEventListener('close',()=>{current?.abort();turns=[];provider='';mode.textContent='On device'});

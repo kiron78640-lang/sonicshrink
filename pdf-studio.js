@@ -667,7 +667,62 @@ async function previewPage(index){
         preview.prepend(jump);
         preview.querySelector('.page-rail')?.remove();
         preview.prepend(bar);
+        preview.querySelector('.pdf-stage')?.remove();
+        const stage=document.createElement('div');
+        stage.className='pdf-stage';
+        stage.append(canvas);
+        const zoom=document.createElement('div');
+        zoom.className='pdf-zoom';
+        let scale=1;
+        for(const [label,step] of [['−',-.25],['Fit',0],['+',.25]]){
+            const b=document.createElement('button');
+            b.type='button';b.textContent=label;
+            b.setAttribute('aria-label',step<0?'Zoom out':step?'Zoom in':'Fit page');
+            b.onclick=()=>{
+                scale=step?Math.min(3,Math.max(.5,scale+step)):1;
+                canvas.style.setProperty('width',scale*100+'%','important');
+                readout.textContent=Math.round(scale*100)+'%';
+            };
+            zoom.append(b);
+        }
+        const readout=document.createElement('output');readout.textContent='100%';
+        zoom.append(readout);
+        const rotate=document.createElement('button');
+        rotate.type='button';rotate.textContent='Rotate view';
+        let turn=0;
+        canvas.style.transform='';
+        rotate.onclick=()=>{
+            turn=(turn+90)%360;
+            canvas.style.transform='rotate('+turn+'deg)';
+        };
+        zoom.append(rotate);
+        const toggle=document.createElement('button');
+        toggle.type='button';toggle.textContent='Pages';toggle.className='doc-mobile';
+        toggle.setAttribute('aria-expanded','true');
+        toggle.onclick=()=>toggle.setAttribute('aria-expanded',String(!bar.classList.toggle('folded')));
+        zoom.append(toggle);
+        const settingsGroup=$(pdfUseCloud()?'cloudOptions':'options');
+        if(settingsGroup&&!settingsGroup.hidden&&settingsGroup.children.length){
+            const settings=document.createElement('button');
+            settings.type='button';settings.textContent='Settings';settings.className='doc-mobile';
+            settings.onclick=()=>{
+                const dialog=document.createElement('dialog'),close=document.createElement('button');
+                dialog.className='pdf-sheet';dialog.setAttribute('aria-label','PDF settings');
+                close.type='button';close.className='btn primary';close.textContent='Done';
+                const marker=document.createComment('settings');
+                settingsGroup.before(marker);
+                $('workspace').append(dialog);dialog.append(settingsGroup,close);
+                close.onclick=()=>dialog.close();
+                dialog.onclose=()=>{marker.replaceWith(settingsGroup);dialog.remove()};
+                dialog.showModal();
+            };
+            zoom.append(settings);
+        }
+        preview.querySelector('.pdf-zoom')?.remove();
+        preview.append(zoom,stage);
+        canvas.style.removeProperty('width');
         preview.hidden=false;
+        preview.scrollIntoView({block:matchMedia('(max-width:760px)').matches?'start':'nearest'});
         say('Page '+(index+1)+' of '+count);
         for(const [i,b] of pages){
             if(cancelled||files[0]!==file)break;
@@ -692,36 +747,61 @@ $('cancel').onclick=()=>{cancelled=true;if(cloudJob){cloudJob.abort();say('Cance
  $('theme').setAttribute('aria-label',dark?'Switch to light mode':'Switch to dark mode');
  if(window.parent&&window.parent!==window)window.parent.postMessage({sonicTheme:dark?'dark':'light'},location.origin)}
  pdfTheme();$('theme').onclick=()=>{const t=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=t;pdfTheme();try{localStorage.setItem('ss_theme',t)}catch(e){}};
+const pane=window.frameElement?.dataset.documentPane && parent.ssDocumentPane;
+let pdfScroll=0;
+window.ssDocumentDirty=()=>!!files.length||!!resultUrl||!!document.querySelector('input[type=password]');
+window.ssDocumentView=key=>{
+    if(!document.body.classList.contains('pdf-focus'))pdfScroll=scrollY;
+    if(key&&defs[key]&&key!==mode)setMode(key,true);
+    focusPDF(!!key);
+    if(!key)requestAnimationFrame(()=>scrollTo(0,pdfScroll));
+};
+if(pane){
+    window.addEventListener('click',e=>{
+        const a=e.target.closest('a[href]');
+        if(!a||a.download||a.origin!==location.origin||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+        e.preventDefault();e.stopImmediatePropagation();
+        if(busy)return;
+        if(a.pathname==='/'&&!a.search)pane.exit();
+        else if(a.pathname==='/pdf-studio.html')pane.open(a.hash.slice(1)||new URL(a.href).searchParams.get('tool')||'');
+        else parent.location.assign(a.href);
+    },true);
+    window.addEventListener('keydown',e=>{
+        if(e.key==='Escape'&&!document.querySelector('dialog[open]')){e.preventDefault();pane.back()}
+    });
+}
 const back=document.createElement('button');
 back.className='btn';
 back.textContent='‹ Back';
 back.hidden=true;
 $('workspace').prepend(back);
 function focusPDF(active){
+    document.querySelector('.pdf-sheet[open]')?.close();
     document.body.classList.toggle('pdf-focus',active);
     back.hidden=!active;
     window.ssScrollStart({top:0});
 }
 back.onclick=()=>{
     if(busy)return;
+    if(pane)return pane.back();
     if(history.state?.pdfFromLibrary){history.back();return}
     const url=new URL(location.href);url.searchParams.delete('tool');url.hash='';history.replaceState(history.state,'',url);
     focusPDF(false);
     document.querySelector('[data-tool="'+mode+'"]')?.focus();
 };
 window.ssPDFTools=defs;
-const core=['lock','unlock','repair','ocr','compress','merge','split','imgpdf','pdfimg','organize'];const order=[...core,...Object.keys(defs).filter(k=>!core.includes(k))];for(const k of order){const v=defs[k];const b=document.createElement('button');b.type='button';b.className='tool';b.dataset.tool=k;b.innerHTML='<span class="ico">'+icon(v[2])+'</span><span>'+v[0]+'</span>';b.onclick=()=>{if(busy)return;focusPDF(true);history.pushState({...history.state,pdfFromLibrary:true},'','#'+k);if(k!==mode)setMode(k,true);else if(k==='organize'&&files.length&&!originalOrder.length&&!orderLoading)prepareOrder();if(matchMedia('(max-width:760px)').matches)$('workspace').scrollIntoView({block:'start',behavior:'auto'})};$('tools').append(b)}setMode('compress');
+const core=['lock','unlock','repair','ocr','compress','merge','split','imgpdf','pdfimg','organize'];const order=[...core,...Object.keys(defs).filter(k=>!core.includes(k))];for(const k of order){const v=defs[k];const b=document.createElement('button');b.type='button';b.className='tool';b.dataset.tool=k;b.innerHTML='<span class="ico">'+icon(v[2])+'</span><span>'+v[0]+'</span>';b.onclick=()=>{if(busy)return;if(pane)return pane.open(k);focusPDF(true);history.pushState({...history.state,pdfFromLibrary:true},'','#'+k);if(k!==mode)setMode(k,true);else if(k==='organize'&&files.length&&!originalOrder.length&&!orderLoading)prepareOrder();if(matchMedia('(max-width:760px)').matches)$('workspace').scrollIntoView({block:'start',behavior:'auto'})};$('tools').append(b)}setMode('compress');
 window.ssPdfBusy14=()=>busy;
 window.ssImport14=list=>{if(busy)return;focusPDF(true);setMode(list.length>1?'merge':'compress');add(list);$('workspace').scrollIntoView({block:'start'})};
-if(window.parent&&window.parent!==window){document.querySelectorAll('header a').forEach(a=>a.onclick=e=>{e.preventDefault();if(!busy)window.frameElement?.closest('dialog')?.close()})}
+if(!pane&&window.parent&&window.parent!==window){document.querySelectorAll('header a').forEach(a=>a.onclick=e=>{e.preventDefault();if(!busy)window.frameElement?.closest('dialog')?.close()})}
 
 window.addEventListener('hashchange', () => {
-  const next = location.hash.slice(1) || 'compress';
+  const next = location.hash.slice(1)||new URLSearchParams(location.search).get('tool')||'compress';
   if (busy || !order.includes(next)) {
     history.replaceState(history.state,'','#'+mode);
     return;
   }
-  focusPDF(!!location.hash);
+  focusPDF(!!location.hash||new URLSearchParams(location.search).has('tool'));
   if (next !== mode) setMode(next,true);
 });
 const key=location.hash.slice(1)||new URLSearchParams(location.search).get('tool');

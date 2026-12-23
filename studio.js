@@ -850,7 +850,7 @@ if (directory) {
                 for(const [title,tasks] of Object.entries(categories)){
                     const list=node('div','','batch-grid');
                     for(const [task,label] of Object.entries(tasks)){
-                        const entry=button('',()=>task==='pdf'?location.assign('/pdf-studio.html'):openAssistant(task));
+                        const entry=button('',()=>task==='pdf'?(window.ssDocumentPane?.open()||location.assign('/pdf-studio.html')):openAssistant(task));
                         const glyph={titles:'video',captions:'text',hashtags:'spark',summary:'text',question:'help',keywords:'specs',pdf:'pdf',prompt:'wand',describe:'image',translate:'text',grammar:'adjust'}[task];
                         const tile=node('span','','dir-icon');
                         tile.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><use href="#ico-'+glyph+'"></use></svg>';

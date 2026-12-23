@@ -1,3 +1,4 @@
+import {workbench} from './workbench.js';
 import {conversation} from './conversation.js';
 import {workspace} from './workspace.js';
 import {openAssistant} from './creative.js';
@@ -231,7 +232,7 @@ const catalog=[];
 function add(id,label,open,hint='',keywords=''){
     catalog.push({id,label,open,hint,keywords});
 }
-const route=id=>{location.href='/?action='+encodeURIComponent(id)};
+const route=id=>{const host=window.frameElement?.dataset.documentPane?parent:window;host.location.href='/?action='+encodeURIComponent(id)};
 for(const [id,[label,description]] of Object.entries(tools)){
     add(id,label,()=>window.ssFindTools?window.ssFindTools.openTool(id):route(id),description);
 }
@@ -247,7 +248,7 @@ for(const [group,ops] of Object.entries(batches)){
 for(const [id,label] of Object.entries(docs)){
     add('pdf-'+id,label,()=>{
         const entry=document.querySelector('[data-tool="'+id+'"]');
-        if(entry)entry.click();else location.href='/pdf-studio.html#'+id;
+        if(entry)entry.click();else if(!window.ssDocumentPane?.open(id))location.href='/pdf-studio.html#'+id;
     },'PDF',id==='ocr'?'scan text বাংলা hindi হিন্দি':'' );
 }
 const sheet=make('dialog','shrinky-sheet');
@@ -268,7 +269,9 @@ const messages=make('div','conversation');
 messages.setAttribute('role','log');
 messages.setAttribute('aria-live','polite');
 const composer=make('form','composer');
-const send=make('button','','➤');
+const send=make('button','','');
+send.setAttribute('aria-label','Send message');
+send.innerHTML='<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M12 20V4M5 11l7-7 7 7"/></svg>';
 send.type='submit';
 composer.append(input,send);
 sheet.append(head,messages,composer);
@@ -283,6 +286,35 @@ function bubble(text,user=false){
 function reply(value){
     const q=value.toLowerCase().normalize('NFC');
     const answer=bubble('');
+    // Match the user's language even if the website is still in English.
+    const bengali=/[\u0980-\u09ff]/.test(q);
+    const bnText=q.replace(/[০-৯]/g,n=>'০১২৩৪৫৬৭৮৯'.indexOf(n));
+    const length=bnText.match(/(\d+(?:\.\d+)?)\s*(min(?:ute)?s?|মিনিট|s(?:ec(?:onds?)?)?|সেকেন্ড)(?![a-z])/);
+    const size=bnText.match(/(\d+(?:\.\d+)?)\s*(mb|এমবি)(?![a-z])/);
+    if(length&&size&&/video|ভিডিও/.test(q)){
+        const seconds=+length[1]*(/^(min|মিনিট)/.test(length[2])?60:1);
+        const rate=Math.floor(+size[1]*8000*.96/seconds-128);
+        if(seconds>0&&Number.isSafeInteger(rate)&&+size[1]>0){
+            answer.textContent=rate>=100?(bengali?
+                'আনুমানিক ভিডিও বিটরেট '+rate+' kbps। অডিওর জন্য 128 kbps আর ফাইলের অন্য ডেটার জন্য 4% রাখা হয়েছে। Target MB-তে '+size[1]+' দাও। চূড়ান্ত সাইজ কিছুটা বদলাতে পারে।':
+                'Try about '+rate+' kbps for video. This reserves 128 kbps for audio and 4% for overhead. Set Target MB to '+size[1]+'. Actual size can vary.'):
+                (bengali?'এই সময়ের জন্য সাইজটা খুব কম। ক্লিপ ছোট করো বা Target MB বাড়াও।':'Try a shorter clip or a larger target for a usable result.');
+            restoreTools(answer,['video']);return;
+        }
+    }
+    const localHelp=[
+        [/ভিডিও|video/i,/কম্প্রেস|ছোট|সাইজ|choto|komabo/,'video','ভিডিও বেছে Target MB-তে সাইজ দাও। কাটতে চাইলে টাইমলাইনের দুই প্রান্ত টেনে Play cut দিয়ে দেখে নাও।'],
+        [/অডিও|গান|audio|gaan|mp3/i,/কাট|trim|katbo|cut/,'cutter','গান বেছে ওয়েভফর্মের দুই প্রান্ত টেনে অংশটা ঠিক করো। Play cut দিয়ে শুনে Export selected MP3 চাপো।'],
+        [/ছবি|photo|image|chobi/i,/বড়|বড়|upscale|boro/,'upscale','ছবি বেছে 2× বা 4× দাও। ফোনেই করতে Upscale on device চাপো। বড় ছবিতে বেশি মেমরি লাগতে পারে।'],
+        [/ব্যাকগ্রাউন্ড|background|bg/i,/বাদ|মুছ|সরাতে|remove|sorabo/,'background','ছবি বেছে ব্রাশ দিয়ে ব্যাকগ্রাউন্ড মুছতে পারো। স্বচ্ছ রাখতে PNG ডাউনলোড করো।'],
+        [/পিডিএফ|pdf/i,/যোগ|জোড়|জোড়|একসাথে|merge|jora/,'pdf-merge','ফাইলগুলো বেছে নাও। ক্রমটা মিলিয়ে নিয়ে Merge করো, তারপর নতুন PDF ডাউনলোড করো।'],
+        [/পিডিএফ|pdf/i,/ভাগ|আলাদা|split|alada/,'pdf-split','PDF বেছে পেজ নম্বর বা রেঞ্জ দাও। প্রিভিউ দেখে ভাগ করা ফাইলগুলো ডাউনলোড করো।'],
+        [/পিডিএফ|pdf/i,/লেখা|ocr|স্ক্যান|lekha/,'pdf-ocr','স্ক্যান করা PDF বেছে ভাষা ঠিক করো। OCR শেষ হলে লেখাটা মিলিয়ে নিয়ে ডাউনলোড করো।']
+    ];
+    if(bengali||/\b(kivabe|kivbe|korbo|korte|gaan|komabo|chobi|choto|sorabo)\b/.test(q)){
+        const item=localHelp.find(([subject,action])=>subject.test(q)&&action.test(q));
+        if(item){answer.textContent=item[3];restoreTools(answer,[item[2]]);return}
+    }
     const stop=new Set(['to','the','is','in','my','it','can','how','do','me','want','file','please','make','for','and','with','of','you','open','what','are','on','from','use']);
 
     const tokens=q.split(/[^\p{L}\p{N}\p{M}]+/u).filter(w=>w.length>1&&!stop.has(w));
@@ -398,6 +430,7 @@ if(scene){
 window.ssAssist=openAssistant;
 mountGlass(pill,openChat);
 workspace(catalog,openChat);
+workbench();
 syncMetadata();
 if(lang!=='en')translateControls();
 const requested=params.get('action');
