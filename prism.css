@@ -47,7 +47,7 @@ body{--tint:#a0a7ff;--mist:#90ceff;--inkstage:radial-gradient(ellipse at 78% -45
 .directory-card .dir-icon,.batch-grid button>span:first-child:has(svg){background:linear-gradient(140deg,color-mix(in srgb,var(--tint) 65%,#18266a),color-mix(in srgb,var(--mist) 34%,#192169))!important;color:white!important}
 .directory-card .dir-icon svg,.batch-grid button>span:first-child svg{color:white!important}
 .directory-card .dir-link{color:transparent!important}
-#workspaceGrid:has(#routeUpload:not(.hidden)) #progressWrap{display:none!important}
+body:not(.ss-processing) #workspaceGrid:has(#routeUpload:not(.hidden)) #progressWrap:not(.transfer-error){display:none!important}
 @media(max-width:700px){#editorLane button{padding:9px 11px!important;font-size:12px!important}}
 }
 @layer prism {

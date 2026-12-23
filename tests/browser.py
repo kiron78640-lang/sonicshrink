@@ -121,7 +121,7 @@ def check_slim(page, root):
     page.locator("#audioOnlyInput").set_input_files({"name":"sample.wav","mimeType":"audio/wav","buffer":sample.getvalue()})
     page.wait_for_function("document.querySelector('#sourceAudioPlayer').duration===1")
     page.locator("#realAudioWaveform").wait_for()
-    assert page.locator("#ssOutWaveBars span").first.evaluate("e=>getComputedStyle(e).animationName") == "none"
+    assert page.locator("#ssOutWaveBars").evaluate("e=>!e.getAnimations({subtree:true}).length")
     page.locator("#trimEndRange").evaluate("e=>{e.value=.5;e.dispatchEvent(new Event('input',{bubbles:true}))}")
     page.locator("#previewTrimBtn").evaluate("e=>e.click()")
     page.wait_for_function("sourceAudioPlayer.currentTime>.35 && sourceAudioPlayer.paused")
