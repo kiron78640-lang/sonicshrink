@@ -320,7 +320,12 @@ def check_batches(page, root):
     page.set_viewport_size({"width":1024,"height":844})
     page.select_option("#batch-format","vtt")
     page.select_option("#batch-language","bn")
-    page.locator("#batch-source").set_input_files({"name":"sample.wav","mimeType":"audio/wav","buffer":b"sample"})
+    sample=io.BytesIO()
+    with wave.open(sample,"wb") as output:
+        output.setparams((1,1,8000,0,"NONE","NONE"))
+        output.writeframes(bytes([128])*8000)
+    page.locator("#batch-source").set_input_files({"name":"sample.wav","mimeType":"audio/wav","buffer":sample.getvalue()})
+    page.wait_for_function("document.querySelector('.speech-media')?.duration===1")
     assert page.locator(".speech-media").is_visible()
     page.locator("#batch-run").click()
     page.locator("#batch-jobs article").nth(2).wait_for()

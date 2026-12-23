@@ -162,7 +162,7 @@ docx:['PDF to Word','Export selectable text as an editable DOCX.','text']});
 opts.reverse='';opts.odd='<label class="field">Keep<select id="parity"><option value="1">Odd pages</option><option value="0">Even pages</option></select></label>';opts.docx=rangeField;
 notices.reverse=notices.odd='Page copies can lose interactive forms or bookmarks. Keep your original.';
 notices.docx='Text only. Images and layout are omitted. For scans, use OCR first.';
-const cloudOnly = new Set(['batch','lock','unlock','ocr','repair']);
+const cloudOnly = new Set(['lock','unlock','ocr','repair']);
 const sensitive = () => mode==='lock'||mode==='unlock';
 Object.assign(paths,{
   batch:'M5 3h10l4 4v14H5z M5 12h3m3 0h2m3 0h3 M15 3v4h4',
@@ -179,7 +179,9 @@ Object.assign(defs,{
   ocr:['Scanned PDF OCR','Add searchable text to scanned pages in a PDF.','ocr']
 });
 for(const k of cloudOnly){opts[k]='';notices[k]=defs[k][1]}
-const cloudModes = new Set(['merge','compress','pdfimg','text','rotate','split',...cloudOnly]);
+opts.batch='<label class="field">Pages per PDF<input type="number" value="1" min="1" max="200" step="1" id="localStep"></label>';
+notices.batch='Local ZIP • Up to 60 parts. Page copies may lose forms or signatures.';
+const cloudModes = new Set(['batch','merge','compress','pdfimg','text','rotate','split',...cloudOnly]);
 let cloudJob = null;
 const cloudHints = {
   merge:'Merge 2–4 PDFs in the order above.',
@@ -196,6 +198,10 @@ const cloudHints = {
 };
 function smartPdfParams(){
   // Suggest upload only if it can preserve the user's current local settings.
+  if(mode==='batch'){
+    const step=Number($('localStep')?.value);
+    return Number.isInteger(step)&&step>=1&&step<=200?{action:'split',pagesPerFile:String(step)}:null;
+  }
   if(mode==='merge' && files.length>=2 && files.length<=4)return {};
   if(mode==='compress' && ['balanced','extreme','high'].includes($('compression')?.value))return {action:'compress',quality:$('compression').value};
   if(mode==='compress' && $('compression')?.value==='optimize')return {action:'optimize'};
@@ -269,7 +275,7 @@ function renderPdfCloud(reset=false){
   if(mode==='ocr')addField('Document language','cloudLang','<select><option value="eng">English</option><option value="ben">বাংলা + English</option><option value="hin">हिन्दी + English</option></select>');
   if(mode==='ocr'&&typeof fetch==='function'){
  const field=$('cloudLang'),labels={'tam': 'தமிழ்', 'tel': 'తెలుగు', 'mar': 'मराठी', 'guj': 'ગુજરાતી', 'urd': 'اردو', 'fra': 'Français', 'spa': 'Español', 'deu': 'Deutsch', 'ara': 'العربية'};
- fetch(sonicApiOrigin+'/',{cache:'no-store',credentials:'omit'}).then(r=>r.json()).then(j=>{
+ fetch(sonicApiOrigin+(document.querySelector('meta[name="sonic-preview"]')?'/v1/health':'/'),{cache:'no-store',credentials:'omit'}).then(r=>r.json()).then(j=>{
  if(!field||field!==$('cloudLang'))return;
  for(const [code,label] of Object.entries(labels))if(j.ocrLanguages?.includes(code))field.add(new Option(label+' + English',code));
  }).catch(()=>{});
@@ -318,7 +324,7 @@ async function processCloudPdf(settings=null){
     const params=settings??pdfParams();
     wipePasswords();
     const result=await api.processMedia({
-      endpoint:mode==='merge'?'/merge-pdf':'/process-pdf', files:files.slice(), params, signal:cloudJob.signal, maxRetries:settings?0:2,
+      endpoint:mode==='merge'?'/merge-pdf':'/process-pdf', files:files.slice(), params, signal:cloudJob.signal, maxRetries:settings||sensitive()?0:2,
       onStatus:message=>{ $('progress').removeAttribute('value');say(message); },
       onProgress:({stage,percent})=>{
         if(cancelled) return;
@@ -493,6 +499,26 @@ if(z){await progress(pages.length,pages.length,'Packaging images…');return sav
 const P=await lib();stop();if(mode==='imgpdf'){const d=await P.PDFDocument.create();for(let i=0;i<files.length;i++){await progress(i,files.length,'Adding image '+(i+1));const {data,w,h}=await imgBytes(files[i]);const im=await d.embedJpg(data);let size=$('paper').value==='fit'?[w*.75,h*.75]:$('paper').value==='a4'?[595.28,841.89]:[612,792];if($('paper').value!=='fit'&&($('orient').value==='landscape'||($('orient').value==='auto'&&w>h)))size.reverse();const p=d.addPage(size),margin=$('paper').value==='fit'?0:24;const s=Math.min((size[0]-2*margin)/w,(size[1]-2*margin)/h);p.drawImage(im,{x:(size[0]-w*s)/2,y:(size[1]-h*s)/2,width:w*s,height:h*s})}return saveResult(await savePdf(d),'images-to-pdf.pdf',pdf,files.length+' pages')}
 if(mode==='merge'){const d=await P.PDFDocument.create();for(let i=0;i<files.length;i++){await progress(i,files.length,'Merging document '+(i+1));const s=await loadPdf(P,files[i]);for(const p of await d.copyPages(s,s.getPageIndices()))d.addPage(p)}return saveResult(await savePdf(d),'merged.pdf',pdf,d.getPageCount()+' pages')}
 const d=await loadPdf(P,src);const count=d.getPageCount();if(!count)throw new Error('This PDF contains no pages.');await progress(1,3,'Processing document…');if(mode==='compress'){const out=await savePdf(d);return saveResult(out.length<src.size?out:await src.arrayBuffer(),name+'-optimized.pdf',pdf,out.length<src.size?Math.round((1-out.length/src.size)*100)+'% smaller':'Already optimized; original kept')}
+if(mode==='batch'){
+ const step=Number($('localStep').value);
+ if(!Number.isInteger(step)||step<1||step>200)throw Error('Choose 1 to 200 pages per PDF.');
+ const parts=Math.ceil(count/step);
+ if(parts>60)throw Error('Choose a larger group size for 60 parts or fewer.');
+ const z=new(await ziplib())();
+ let size=0;
+ for(let i=0;i<count;i+=step){
+   const end=Math.min(i+step,count);
+   await progress(i,count,'Saving pages '+(i+1)+'–'+end);
+   const part=await P.PDFDocument.create();
+   const pages=await part.copyPages(d,Array.from({length:end-i},(_,j)=>i+j));
+   for(const page of pages)part.addPage(page);
+   const data=await savePdf(part);
+   size+=data.byteLength;
+   if(size>50*1024*1024)throw Error('ZIP exceeds 50 MiB. Choose a larger group size.');
+   z.file('pages-'+(i+1)+'-'+end+'.pdf',data);
+ }
+ return saveResult(await z.generateAsync({type:'blob'}),name+'-groups.zip','application/zip',parts+' PDFs');
+}
 if(mode==='split'){const pages=pageList(count);if($('splitType').value==='zip'){if(pages.length>60)throw new Error('Select at most 60 pages for a ZIP.');const z=new(await ziplib())();for(let i=0;i<pages.length;i++){await progress(i,pages.length,'Extracting page '+(pages[i]+1));const p=await P.PDFDocument.create();p.addPage((await p.copyPages(d,[pages[i]]))[0]);z.file('page-'+(pages[i]+1)+'.pdf',await savePdf(p))}return saveResult(await z.generateAsync({type:'blob'}),name+'-pages.zip','application/zip')}const p=await P.PDFDocument.create();for(const page of await p.copyPages(d,pages))p.addPage(page);return saveResult(await savePdf(p),name+'-selected.pdf',pdf,pages.length+' pages')}
 if(mode==='reverse'||mode==='odd'){
  const selected=mode==='reverse'?d.getPageIndices().reverse():d.getPageIndices().filter(i=>(i+1)%2===Number($('parity').value));
@@ -535,7 +561,7 @@ if(mode==='rotate'){for(const i of pageList(count)){const p=d.getPage(i);p.setRo
 // Performance V4: isolate parsing, copying, object-stream optimization and ZIP creation.
 // This worker receives File objects and a snapshot of option values only; no network upload.
 let activePdfWorker=null, cancelPdfWorker=null;
-const purePdfModes=new Set(['merge','split','compress','rotate','remove','number','organize','watermark','blank','reverse','odd']);
+const purePdfModes=new Set(['batch','merge','split','compress','rotate','remove','number','organize','watermark','blank','reverse','odd']);
 function workerPdfProcess(){
   const options=Object.fromEntries([...$('options').querySelectorAll('input,select')].map(el=>[el.id,{value:el.value}]));
   const code=`
@@ -616,6 +642,29 @@ async function previewPage(index){
             pages.push([i,b]);
         }
         add('Next ›',index+1);
+        const jump=document.createElement('form');
+        jump.className='page-jump';
+        const page=document.createElement('input');
+        page.type='number';page.min=1;page.max=count;page.value=index+1;page.required=true;
+        page.setAttribute('aria-label','Jump to page');
+        const go=document.createElement('button');
+        go.textContent='Go';go.type='submit';
+        jump.append(page,' / '+count,go);
+        jump.onsubmit=e=>{e.preventDefault();if(page.checkValidity())previewPage(page.valueAsNumber-1)};
+        const range=$('pages');
+        if(range&&!pdfUseCloud()){
+            const use=document.createElement('button');
+            use.type='button';use.textContent=mode==='remove'?'Mark for removal':'Use page';
+            use.onclick=()=>{
+                const n=String(index+1),v=range.value.trim();
+                if(!v.split(',').map(x=>x.trim()).includes(n))range.value=v?v+', '+n:n;
+                range.dispatchEvent(new Event('input',{bubbles:true}));
+                say('Selected pages: '+range.value);
+            };
+            jump.append(use);
+        }
+        preview.querySelector('.page-jump')?.remove();
+        preview.prepend(jump);
         preview.querySelector('.page-rail')?.remove();
         preview.prepend(bar);
         preview.hidden=false;

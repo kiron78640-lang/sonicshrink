@@ -146,7 +146,7 @@ const ssHybrid = (() => {
     const timeout=setTimeout(stop,probe?3000:1600);
     signal?.addEventListener('abort',stop,{once:true});
     try{
-      const r=await fetch(sonicApiOrigin+'/',{method:'GET',credentials:'omit',
+      const r=await fetch(sonicApiOrigin+(document.querySelector('meta[name="sonic-preview"]')?'/v1/health':'/'),{method:'GET',credentials:'omit',
         cache:'no-store',redirect:'error',signal:test.signal});
       if(!r.ok)return false;
       const j=await r.json();

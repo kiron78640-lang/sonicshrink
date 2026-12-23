@@ -432,3 +432,107 @@ html[data-theme=dark]{
   #workspaceGrid.inline-output #resultBox video{max-height:clamp(148px,25dvh,208px)!important;object-fit:contain}
  }
 }
+
+/* File stage, inspector and results for all batches, including transcription. */
+@layer canvas {
+ .utility-workbench,.page-jump,.ss-drawer .batch-row,.ss-drawer #batch-form{min-width:0!important}
+ body .ss-drawer :is(.batch-row,#batch-files,.batch-presets,.batch-alert){overflow-wrap:anywhere}
+ body .ss-drawer.has-files #batch-form #batch-drop:not([hidden]){
+   min-height:48px!important;height:auto!important;align-self:start!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;
+   background:var(--tray)!important;border:1px dashed var(--edge-soft)!important;outline:0!important;border-radius:13px!important;box-shadow:none!important;color:var(--instrument)!important;padding:9px 12px!important;gap:8px!important;margin:0!important
+ }
+ body .ss-drawer.has-files #batch-drop :is(strong,output){font-size:13px!important;color:var(--instrument)!important;text-shadow:none!important;position:static!important;margin:0!important}
+ body .ss-drawer.has-files #batch-drop:before,body .ss-drawer.has-files #batch-drop :is(svg,small){display:none!important}
+ body .ss-drawer .speech-media,body .ss-drawer .job-proof{
+   background:var(--tray)!important;object-fit:contain;width:100%!important;border-radius:14px!important;max-height:clamp(136px,31dvh,330px)!important;display:block;flex:1 1 100%;min-width:0;margin:8px auto!important
+ }
+ body .ss-drawer .batch-row{background:var(--tray)!important;color:var(--graphite)!important;padding:10px!important;border-radius:14px!important;border:1px solid var(--edge-soft)!important;gap:7px!important}
+ body .ss-drawer .batch-row :is(strong,small){display:block;overflow-wrap:anywhere;color:var(--graphite)!important}
+ body .ss-drawer .batch-row .review-file{width:100%!important;min-height:38px!important;white-space:normal!important;text-align:left!important;font-size:14px!important;padding:5px!important;background:transparent!important;color:var(--graphite)!important}
+ body .ss-drawer .batch-row .review-file[aria-pressed=true],body .ss-drawer .proof-toggle[aria-expanded=true]{color:var(--instrument)!important;box-shadow:inset 3px 0 var(--instrument)!important}
+ body .ss-drawer #batch-jobs .batch-row{flex-wrap:wrap!important}
+ body .ss-drawer #batch-jobs .batch-row>div:first-child{flex:1 1 180px!important}
+ body .ss-drawer :is(#batch-stop,#batch-pause,.proof-toggle,.batch-row a,.batch-presets button){min-height:42px!important;border-radius:12px!important;padding:9px 13px!important}
+ body .ss-drawer #batch-jobs .batch-row a{background:#4143aa!important;color:white!important;display:inline-flex;align-items:center;justify-content:center}
+ body .ss-drawer #batch-stop{background:var(--tray)!important;color:var(--graphite)!important}
+ #batch-progress:not([hidden]){padding:12px;border-radius:14px;overflow-wrap:anywhere}
+ body .ss-drawer #batch-form :is(select,input[type=number],textarea){background:var(--tray)!important;color:var(--graphite)!important;border:1px solid var(--edge-soft)!important;border-radius:12px!important;min-height:44px!important}
+ body .ss-drawer #batch-notice:not(:empty){padding:12px;background:var(--tray);color:var(--graphite);border-inline-start:3px solid var(--instrument);border-radius:9px}
+ body .personal-hub .utility-workbench{display:grid;gap:12px;align-items:center;color:var(--graphite);padding:8px 0}
+ .utility-workbench>*{min-width:0;overflow-wrap:anywhere;margin:0!important}
+ .utility-workbench p{color:var(--quiet);font-size:14px;line-height:1.55}
+ .utility-picker{display:grid;gap:10px;place-content:center;justify-items:center;position:relative;min-height:118px;overflow:hidden;border:1px dashed var(--instrument);border-radius:18px;background:var(--tray);padding:12px;text-align:center;cursor:pointer}
+ .utility-picker svg{width:30px;height:30px;color:var(--instrument)}
+ .utility-picker input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+ .utility-picker:focus-within{outline:2px solid var(--instrument)}
+ body .personal-hub .utility-workbench>button{min-height:46px!important;background:#4243ad!important;color:white!important}
+ .utility-workbench button:disabled{opacity:.58}
+ .utility-workbench canvas{width:100%;max-width:100%;height:auto;border-radius:12px}
+ .utility-workbench [role=status]:empty{display:none}
+ #workspace .page-jump{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap;margin-block:7px;font-size:14px;color:var(--quiet)}
+ #workspace .page-jump input{width:72px!important;min-height:42px;text-align:center;background:var(--tray);color:var(--graphite);border-radius:10px;border:1px solid var(--edge-soft)}
+ #workspace .page-jump button{min-height:42px;padding:7px 12px;border:1px solid var(--edge-soft);background:var(--surface);border-radius:11px;color:var(--instrument);cursor:pointer}
+ #workspace #canvas{max-height:42dvh!important;width:auto!important;max-width:100%!important;object-fit:contain;margin-inline:auto}
+ #workspace #result:not([hidden]){scroll-margin-block:95px 130px;border-radius:15px!important;border:1px solid var(--edge-soft)!important;background:var(--tray)!important;color:var(--graphite)!important;overflow-wrap:anywhere}
+ @media(min-width:960px){
+   html body .ss-drawer.focused.has-files[open] #batch-form:not([hidden]){grid-template-columns:minmax(0,1.2fr) minmax(280px,1fr)!important;grid-auto-rows:min-content!important;align-content:start!important;gap:10px 18px!important}
+   html body .ss-drawer.has-files #batch-form #batch-drop:not([hidden]){grid-area:1/1!important}
+   html body .ss-drawer.has-files #batch-form #batch-files{grid-area:2/1/14/2!important;align-self:start!important;min-width:0}
+   body .ss-drawer #batch-form :is(label,p){margin-block:3px!important}
+   body .ss-drawer #batch-form #batch-run{position:static!important}
+ }
+ @media(max-width:959px){
+   body .ss-drawer #batch-form:not([hidden]){display:flex!important;flex-direction:column!important;gap:9px!important}
+   body .ss-drawer.has-files #batch-form #batch-drop{order:-3;width:100%!important}
+   body .ss-drawer.has-files #batch-files{order:-2}
+   body .ss-drawer #batch-form :is(label,p){margin-block:3px!important}
+   body .ss-drawer .speech-media:not(audio){max-height:24dvh!important}
+   body .ss-drawer #batch-form #batch-run{position:static!important;min-height:46px!important}
+   body dialog.ss-drawer[open] #batch-form{padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+   .personal-hub[open]{padding-bottom:calc(18px + env(safe-area-inset-bottom))!important}
+   #workspace #canvas{max-height:34dvh!important}
+ }
+}
+@layer canvas {
+ body.image-only :is(.style-balance,.jump-settings),body.image-only #aiPhotoStudio .ai-request-actions,body.image-only:has(#ultimateLab:not([hidden])) #aiPhotoStudio :is(.ai-photo-layout,.card-header,.tool-intro){display:none!important}
+ body.image-only #ssLocalWorkspace,body #ultimateLab :is(#ulControls,#ulPreview,#ssLabResult):not(:empty){
+   min-width:0!important;border-radius:18px!important;padding:13px!important;box-sizing:border-box;background:var(--surface)!important;border:1px solid var(--edge-soft)!important;color:var(--graphite)!important;box-shadow:var(--reflection)!important
+ }
+ body #ultimateLab :is(#ulControls,#ulPreview):empty,body #ultimateLab #ssEditorHelp:has(~ #ulRun:enabled),.eq-presets{display:none!important}
+ body #ultimateLab #ulControls label{min-width:0!important;box-sizing:border-box;background:var(--tray)!important;border-radius:13px!important;border:0!important;padding:11px!important}
+ #ultimateLab[data-editor=audio]:has(#ulPreview audio):has([data-lab-tab="0"][aria-pressed=true]) .eq-presets{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+ #ultimateLab .eq-presets button{background:var(--tray);color:var(--graphite);border:1px solid transparent;min-height:42px;border-radius:12px;font:inherit;font-size:13px;cursor:pointer;padding:0}
+ #ultimateLab .eq-presets button[aria-pressed=true]{color:var(--instrument);background:var(--surface);border-color:var(--instrument)}
+ #ultimateLab:has(#ulPreview:not(:empty)) .ulUpload{display:flex!important;flex-direction:row!important;align-items:center!important;gap:8px!important;padding:10px 13px!important;margin:0!important;min-height:52px!important;background:var(--tray)!important;border-radius:15px!important}
+ #ultimateLab:has(#ulPreview:not(:empty)) .ulUpload svg{width:24px;height:24px;flex:none}
+ #ultimateLab .ulUpload small{min-width:0;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+ #ultimateLab :is(#ulDownload,#ulCancel,#ulRun):not([hidden]){min-height:46px!important;scroll-margin-block:84px 110px!important}
+ body #ultimateLab #ulRun{background:#4243ad!important;color:white!important}
+ #ultimateLab :is(#ssLivePhoto, #ssVideoCanvas, #ulPreview video){max-width:100%!important;object-fit:contain}
+ #ultimateLab :is(#ulControls,#ulPreview,#ssLabResult) :is(audio,video){max-width:100%;width:100%}
+ @media(min-width:1024px){
+  body #ultimateLab:not([hidden]):has(#ulPreview:not(:empty)){
+   display:grid!important;grid-template-columns:minmax(0,1.25fr) minmax(325px,1fr)!important;grid-auto-rows:min-content!important;align-items:start!important;align-content:start!important;gap:10px 16px!important
+  }
+  #ultimateLab:not([hidden]):has(#ulPreview:not(:empty))>*{grid-column:2!important;min-width:0;margin-block:0!important}
+  #ultimateLab:not([hidden]):has(#ulPreview:not(:empty)) :is(header,#ulDesc){grid-column:1/-1!important}
+  #ultimateLab:not([hidden]):has(#ulPreview:not(:empty)) .ulUpload{grid-area:3/1!important}
+  #ultimateLab:not([hidden]):has(#ulPreview:not(:empty)) #ulPreview{grid-area:4/1/10/2!important}
+  #ultimateLab:not([hidden])[data-editor=audio]:has(#ulPreview audio) #ulPreview{grid-area:4/1!important}
+  #ultimateLab:not([hidden])[data-editor=audio]:has(#ulPreview audio) #ssEditorSummary{grid-area:5/1/7/2!important}
+  #ultimateLab:not([hidden])[data-editor=audio]:has(#ulPreview audio) #ssLabResult{grid-area:7/1/10/2!important}
+  #ultimateLab:has(#ulPreview:not(:empty)) #labToolTabs{grid-area:3/2!important}
+  #ultimateLab #ulControls{gap:8px!important}
+  #ultimateLab #ulControls label{min-height:0!important}
+  #ultimateLab #ulPreview #ssLivePhoto{max-height:46dvh!important;width:auto!important;margin:auto}
+ }
+ @media(max-width:959px){
+  body .ss-drawer.ai-work.has-files #batch-form #batch-run{order:2;margin-block:0 12px!important}
+  body .ss-drawer.ai-work.has-files #batch-form #batch-info{order:3}
+  body .ss-drawer.ai-work.has-files #batch-form .batch-presets{order:4}
+  body .ss-drawer.ai-work.has-files #batch-form{padding-bottom:calc(88px + env(safe-area-inset-bottom))!important}
+  body #ultimateLab #ulControls:not(:empty){padding:8px!important;gap:7px!important}
+  body #ultimateLab .ulUpload strong{font-size:13px!important;flex-shrink:0}
+  body #ultimateLab #ulPreview #ssLivePhoto{max-width:100%!important;max-height:34dvh!important;width:auto!important;margin:auto}
+ }
+}

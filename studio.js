@@ -84,6 +84,7 @@ drawer.innerHTML = `
         <p id="batch-info"></p>
         <div id="batch-notice" class="batch-alert" role="alert"></div>
         <div id="batch-progress" hidden><p role="status"></p><div class="batch-track"><i></i></div></div>
+        <button type="button" id="batch-stop" hidden></button>
         <button type="button" id="batch-pause" hidden></button>
         <button type="submit" class="batch-primary" id="batch-run"></button>
     </form>
@@ -151,7 +152,17 @@ function dismissDrawer(){
     else drawer.close();
 }
 drawer.addEventListener('cancel',event=>{event.preventDefault();dismissDrawer()});
+let activeProof;
+function closeProof(){
+    if(!activeProof)return;
+    const {media,control}=activeProof;
+    activeProof=null;
+    media.pause?.();media.removeAttribute('src');media.load?.();media.remove();
+    control.setAttribute('aria-expanded','false');
+}
+drawer.addEventListener('close',closeProof);
 function showJobs(history) {
+    if(!history)closeProof();
     drawer.classList.toggle('focused',!history);
     el('edit').hidden=!group;
     el('edit').setAttribute('aria-pressed',String(!history));
@@ -190,6 +201,7 @@ function labels() {
     el('toolLabel').textContent=t('Tool','টুল');
     el('choose').textContent=t('Choose files or drop here','ফাইল বাছুন বা এখানে ফেলুন');
     el('info').textContent=t('SonicShrink processes these files on the server. Up to 8 files, 512 MiB each. Results expire in 15 minutes.','ফাইল সার্ভারে যাবে। সর্বোচ্চ ৮টি, প্রতিটি ৫১২ MiB পর্যন্ত। ফলাফল ১৫ মিনিট থাকবে।');
+    el('stop').textContent=t('Stop upload','আপলোড থামান');
     el('pause').textContent=paused?t('Resume within 3 min','৩ মিনিটের মধ্যে চালু করুন'):t('Pause','বিরতি');
     el('run').textContent=uploading?t('Uploading…','আপলোড হচ্ছে…'):failed?t('Retry remaining files','বাকি ফাইলে আবার চেষ্টা করুন'):t('Upload & process','আপলোড করে শুরু করুন');
 }
@@ -257,8 +269,10 @@ function configure() {
     tools.disabled=uploading;
     source.disabled=uploading || !enabled;
     el('run').disabled=source.disabled || !files.length;
-    el('progress').hidden=!uploading;
+    drawer.classList.toggle('has-files',files.length>0);
+    el('stop').hidden=el('progress').hidden=!uploading;
     labels();
+    if(files.length)el('choose').textContent=t('Add files','আরও ফাইল');
 }
 function choose(next) {
     if (next!==op) {
@@ -330,24 +344,33 @@ drawer.addEventListener('close',()=>{
     el('captions').value='';
     releaseMedia();
 });
-let mediaURL;
+let mediaURL,selectedFile;
 function releaseMedia(){
-    if(!mediaURL)return;
-    el('files').querySelector('.speech-media')?.remove();
-    URL.revokeObjectURL(mediaURL);
+    const player=el('files').querySelector('.speech-media');
+    if(player){
+        player.pause?.();player.removeAttribute('src');player.load?.();player.remove();
+    }
+    if(mediaURL)URL.revokeObjectURL(mediaURL);
     mediaURL=null;
 }
 function previewSpeech(){
-    if(mediaURL||!files.length||!['srt','txt'].includes(op)||uploading)return;
-    const file=files[0];
-    const player=node(file.type.startsWith('video/')?'video':'audio');
-    player.controls=true;
+    if(mediaURL||!files.length||uploading)return;
+    const file=files.includes(selectedFile)?selectedFile:files[0];
+    selectedFile=file;
+    const type=file.type.split('/')[0];
+    if(!['audio','video','image'].includes(type))return;
+    if(type==='image'&&file.size>(navigator.deviceMemory<=2?2:8)*1024**2)return;
+    const player=node(type==='image'?'img':type);
+    if(type!=='image'){
+        player.controls=true;player.playsInline=true;player.preload='metadata';
+    }else player.alt=file.name;
     player.className='speech-media';
-    player.preload='metadata';
     player.setAttribute('aria-label',file.name);
     mediaURL=URL.createObjectURL(file);
     player.src=mediaURL;
+    player.onerror=()=>{if(player.isConnected)releaseMedia()};
     el('files').prepend(player);
+    for(const b of el('files').querySelectorAll('.review-file'))b.setAttribute('aria-pressed',String(b.dataset.index===String(files.indexOf(file))));
 }
 window.addEventListener('online',()=>{
     if(drawer.open&&!loading&&!uploading&&group==='AI'&&!available?.includes(op))loadTools();
@@ -369,6 +392,7 @@ labels();
 
 function previews() {
     releaseMedia();
+    if(!files.includes(selectedFile))selectedFile=null;
     const total=el('total');
     total.hidden=!files.length;
     const bytes=files.reduce((sum,file)=>sum+file.size,0);
@@ -393,6 +417,12 @@ function previews() {
             row.append(thumb);
         }
         const details=node('div');
+        if(files.length>1&&!uploading&&/^(audio|video|image)\//.test(file.type)&&(!file.type.startsWith('image/')||file.size<=(navigator.deviceMemory<=2?2:8)*1024**2)){
+            const select=button(file.name,()=>{releaseMedia();selectedFile=file;previewSpeech()},'review-file');
+            select.dataset.index=i;
+            select.setAttribute('aria-label','Preview '+file.name);
+            name.textContent='';name.append(select);
+        }
         details.append(name,node('small',ext+' · '+size,'batch-tag'));
         row.append(details);
         if (!uploading) {
@@ -449,6 +479,8 @@ drop.ondrop=event=>{
     addFiles(event.dataTransfer.files);
 };
 
+let uploadController;
+el('stop').onclick=()=>{paused=false;uploadController?.abort()};
 el('pause').onclick=()=>{paused=!paused;labels();};
 form.onsubmit=async event=>{
     event.preventDefault();
@@ -466,6 +498,8 @@ form.onsubmit=async event=>{
         captions:op==='captions'?el('captions').value:undefined
     };
     el('consent').checked=false;
+    uploadController=new AbortController();
+    const signal=uploadController.signal;
     uploading=true;
     failed=false;
     el('notice').textContent='';
@@ -474,6 +508,7 @@ form.onsubmit=async event=>{
     try {
         // Remove an input only after receiving its job ID. Retry never repeats accepted jobs.
         while (files.length) {
+            signal.throwIfAborted();
             const file=files[0], index=total-files.length;
             const large=file.size>=chunkThreshold;
             el('pause').hidden=!large;
@@ -483,7 +518,7 @@ form.onsubmit=async event=>{
             };
             progress(0);
             const response=await submit(file,format,target.hidden?'':target.value,{
-                ...extras, language, progress, async waitIfPaused() {
+                ...extras, signal, language, progress, async waitIfPaused() {
                     while (paused) await new Promise(resolve=>setTimeout(resolve,250));
                 }
             });
@@ -507,8 +542,12 @@ form.onsubmit=async event=>{
         failed=true;
         const reason=/^HTTP \d+$/.test(error.message)?' ('+error.message+')':'';
         el('notice').textContent=t('Upload interrupted. Check My jobs before retrying.','আপলোড থেমেছে। আবার চেষ্টা করার আগে আমার কাজ দেখুন।')+reason+(retryAt>Date.now()?' · '+Math.ceil((retryAt-Date.now())/1000)+'s':'');
+        if(signal.aborted)el('notice').textContent=t('Upload stopped. Accepted files remain in My jobs.','আপলোড থেমেছে। গৃহীত ফাইল আমার কাজ-এ আছে।');
+        else if(error.name==='TimeoutError')el('notice').textContent=t('Timed out. Check My jobs before retrying.','সময় শেষ। আবার চেষ্টা করার আগে আমার কাজ দেখুন।');
+        else if(/HTTP (429|503)/.test(error.message))el('notice').textContent=t('Server busy. Retry remaining files','সার্ভার ব্যস্ত। বাকি ফাইলগুলো আবার চেষ্টা করুন')+(retryAt>Date.now()?' · '+Math.ceil((retryAt-Date.now())/1000)+'s':'');
         showJobs(false);
     } finally {
+        uploadController=null;
         uploading=paused=false;
         el('pause').hidden=true;
         previews();
@@ -548,6 +587,7 @@ function track(record,initial) {
         remember();
     }
     function expire(){
+        if(row.contains(activeProof?.media||null))closeProof();
         clearTimeout(timer);
         completed.delete(id);
         record.expired=true;
@@ -631,9 +671,33 @@ function track(record,initial) {
                 };
                 actions.append(link,copy,reader);
                 action.replaceWith(actions);
-            } else action.replaceWith(link);
+            } else {
+                action.replaceWith(link);
+                const type=/^(mp3|wav|ogg|m4a|flac)$/.test(ext)?'audio':ext==='mp4'?'video':/^(png|jpg|jpeg|webp|avif)$/.test(ext)?'img':null;
+                if(type&&!(type==='img'&&(!job.bytes||job.bytes>(navigator.deviceMemory<=2?2:8)*1024**2))){
+                    const control=button(t('Preview','প্রিভিউ'),()=>{
+                        const opened=activeProof?.control===control;
+                        closeProof();
+                        if(opened)return;
+                        const media=node(type);
+                        if(type!=='img'){media.controls=true;media.playsInline=true;media.preload='metadata'}
+                        else media.alt=name;
+                        media.className='job-proof';
+                        media.onerror=()=>{
+                            if(activeProof?.media!==media)return;
+                            closeProof();
+                            announce(t('Preview unavailable. Download the result to open it.','ডাউনলোড করে ফলাফল দেখুন।'));
+                        };
+                        activeProof={media,control};
+                        control.setAttribute('aria-expanded','true');
+                        media.src=link.href;row.append(media);
+                    },'proof-toggle');
+                    control.setAttribute('aria-expanded','false');
+                    link.before(control);
+                }
+            }
             completed.set(id,{url:link.href,name,ext});
-            status.textContent=prefix+t('Ready','প্রস্তুত')+(job.engine?' · '+job.engine:'')+(job.elapsedMs?' · '+(job.elapsedMs/1000).toFixed(1)+'s':'');
+            status.textContent=prefix+t('Ready','প্রস্তুত')+(job.bytes?' · '+(job.bytes<1048576?Math.ceil(job.bytes/1024)+' KiB':(job.bytes/1048576).toFixed(2)+' MiB'):'')+(job.engine?' · '+job.engine:'')+(job.elapsedMs?' · '+(job.elapsedMs/1000).toFixed(1)+'s':'');
             remember();
             if (initial) announce(name+t(' is ready',' প্রস্তুত'));
             record.expires=job.expires||record.expires||Date.now()+900000;

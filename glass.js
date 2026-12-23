@@ -130,11 +130,12 @@ function preparePhoto(){
     const dock=document.createComment('mobile generation actions');
     actions.before(dock);
     function placeActions(){
-        if(desktopView.matches && studio.dataset.edit==='style' && studio.classList.contains('has-photo')){
+        if(desktopView.matches && !document.body.classList.contains('image-only') && studio.dataset.edit==='style' && studio.classList.contains('has-photo')){
             stage.after(actions);
         }else dock.after(actions);
     }
     new MutationObserver(placeActions).observe(studio,{attributes:true,attributeFilter:['class','data-edit']});
+    new MutationObserver(placeActions).observe(document.body,{attributes:true,attributeFilter:['class']});
     function placeGallery(){
         placeActions();
         if(desktopView.matches)inspector.before(gallery);

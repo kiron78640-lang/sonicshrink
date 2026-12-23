@@ -38,12 +38,13 @@ export function workspace(catalog,chat){
                 .filter(t=>t.label.toLowerCase().includes(search.value.toLowerCase()));
             for(const tool of results){
                 const row=el('div'),pins=load('pinned'),pinned=pins.includes(tool.id);
-                const star=btn(pinned?'★':'☆',()=>{
+                const star=btn('',()=>{
                     const next=load('pinned').filter(id=>id!==tool.id);
                     if(!pinned)next.unshift(tool.id);
                     if(!save('pinned',next))return star.textContent='!';
                     draw();
                 });
+                star.innerHTML='<svg width="18" height="18" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-linejoin="round" stroke-width="1.6" fill="'+(pinned?'currentColor':'none')+'"><path d="m12 2 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/></svg>';
                 star.setAttribute('aria-label','Favorite '+tool.label);star.setAttribute('aria-pressed',String(pinned));
                 row.append(btn(tool.label,()=>{
                     save('recent',[tool.id,...load('recent').filter(x=>x!==tool.id)].slice(0,12));
@@ -51,7 +52,7 @@ export function workspace(catalog,chat){
                 }),star);list.append(row);
             }
             if(!results.length){
-                const message=search.value?'No matches. Try a shorter name.':filter==='Favorites'?'Tap ☆ next to any tool to save it here.':'Tools you open here will appear in Recent.';
+                const message=search.value?'No matches. Try a shorter name.':filter==='Favorites'?'Tap the star next to any tool to save it here.':'Tools you open here will appear in Recent.';
                 list.append(el('p',message,'hub-empty'),btn('Browse all tools',()=>{
                     search.value='';filter='All';draw();search.focus();
                 }));
@@ -108,7 +109,7 @@ export function workspace(catalog,chat){
         const {groups,studioRoutes}=window.ssCatalog;
         const route=document.body.dataset.route||'';
         const current=Object.keys(studioRoutes).find(id=>location.pathname.endsWith('/'+studioRoutes[id]));
-        const key=route.startsWith('directory-')?route.slice(10):
+        const key=document.body.classList.contains('image-only')?'image':route.startsWith('directory-')?route.slice(10):
             ['audio','video','image','photo'].find(k=>groups[k].includes(current||route))||
             (['background','product14','erase14'].includes(current||new URLSearchParams(location.search).get('action'))?'photo':document.body.dataset.tone);
         const pdf=document.documentElement.classList.contains('pdf-page');
@@ -124,7 +125,7 @@ export function workspace(catalog,chat){
             contextual.append(b);
         }
     }
-    new MutationObserver(refresh).observe(document.body,{attributes:true,attributeFilter:['data-route','data-tone']});
+    new MutationObserver(refresh).observe(document.body,{attributes:true,attributeFilter:['data-route','data-tone','class']});
     refresh();
     if(document.fullscreenEnabled){
         const full=btn('Full screen',async()=>{

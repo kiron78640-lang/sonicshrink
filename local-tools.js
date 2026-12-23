@@ -62,7 +62,23 @@ export function mount(key,area){
         support:'Test browser playback or decoding support for one media file.'
     };
     const page=make('input');page.type='number';page.min='1';page.value=1;page.setAttribute('aria-label','Page number');
-    area.append(make('p',description[key]),input);if(key==='compare')area.append(page);
+    area.className='utility-workbench';
+    const picker=make('label'),name=make('strong','Choose '+(input.multiple?'files':'a file'));
+    picker.className='utility-picker';
+    const glyph=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    glyph.setAttribute('viewBox','0 0 24 24');
+    glyph.setAttribute('aria-hidden','true');
+    glyph.innerHTML='<path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7"/>';
+    picker.append(glyph,name,input);
+    const labels={audio:'Measure audio',privacy:'Scan text',video:'Create contact sheet',compare:'Compare pages',photo:'Check GPS tags',support:'Check format',duplicates:'Compare files',captions:'Inspect subtitles',passport:'Prepare A4 sheet'};
+    start.textContent=labels[key];
+    start.disabled=true;
+    input.onchange=()=>{
+        clear();status.textContent='';
+        start.disabled=!input.files.length;
+        name.textContent=Array.from(input.files,f=>f.name).join(' · ')||'Choose files';
+    };
+    area.append(make('p',description[key]),picker);if(key==='compare')area.append(page);
     status.setAttribute('role','status');
     area.append(start,status,result);
     let url,media,disposed=false;
@@ -85,7 +101,7 @@ export function mount(key,area){
     start.onclick=async()=>{
         clear();
         const files=Array.from(input.files),[file]=files;
-        start.disabled=input.disabled=true;status.textContent='Checking…';
+        start.disabled=input.disabled=true;area.setAttribute('aria-busy','true');status.textContent='Checking…';
         try{
             check(file?.size,'Choose a non-empty file.');
             if(key==='duplicates'){
@@ -206,7 +222,7 @@ export function mount(key,area){
             }
             status.textContent='Checked on this device';
         }catch(e){status.textContent=e.message}
-        finally{input.disabled=start.disabled=false;if(disposed)clear()}
+        finally{area.removeAttribute('aria-busy');input.disabled=false;start.disabled=!input.files.length;if(disposed)clear()}
     };
     return ()=>{disposed=true;clear()};
 }
