@@ -282,10 +282,3 @@ body .language-menu button[aria-pressed=true]::after {content:"✓"; float:right
 body .bento-card h3,body .directory-card strong {overflow-wrap:anywhere}
 #batch-jobs .text-output {display:grid; gap:4px; flex-shrink:0}
 #batch-jobs .text-output button {font-size:12px}
-/* v25: Shrinky AI icon aspect-ratio & native file input safety */
-.shrinky-sheet img, .shrinky-sheet svg { object-fit: contain; flex-shrink: 0; }
-.shrinky-results button { display: flex; align-items: center; gap: 10px; }
-.ss-drawer input[type="file"]::file-selector-button {
-  border: 0; border-radius: 11px; padding: 9px 14px; margin-right: 10px;
-  background: var(--brand); color: #fff; font: 700 13px var(--ui-font); cursor: pointer;
-}

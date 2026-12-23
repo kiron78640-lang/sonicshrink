@@ -880,7 +880,7 @@ html body #quickPage #ssImageCredit:not([hidden]) {
 }
 #quickPage #ssImageCredit :is(.ss-wallet-title,.ss-wallet-state,.ss-wallet-details,.ss-wallet-coins) {display:none!important}
 #quickPage #ssImageCredit .ss-wallet-count {font-size:13px;color:var(--ink)}
-#quickPage #ssImageCredit .ss-wallet-count::before {content:"🪙 "}
+#quickPage #ssImageCredit .ss-wallet-count::before {content:""}
 /* Retain the route h1 for screen readers without repeating the editor title. */
 body:is([data-route=photo]:not(.image-only),[data-route=directory-photo],:has(#quickPage:not([hidden]) #panel-image:is(.is-upscale,.is-cutout))) {
   & :is(#ssSeoGuide,.help-faq,#faqSection,#ssSeoHead>:not(h1)) {display:none!important}
@@ -899,7 +899,6 @@ html body:not(.image-only) #aiPhotoStudio :is(.glass-gallery,.generation13) {pad
 html body:not(.image-only) #aiPhotoStudio :is(.ai-request-actions,.ss-size-line) button,
 html body #panel-image:is(.is-upscale,.is-cutout) :is(#proPhotoRun,.glass-segments button) {min-height:44px}
 @media(max-width:1023px){
-  #batch-speech {display:none}
 }
 @media(min-width:1024px){
   html body main.container,html body .topbar-inner {max-width:1160px!important;margin-inline:auto}
@@ -1075,396 +1074,126 @@ html.pdf-page .wrap>.footer {margin-top:auto}
   #batch-form:has(#batch-speech:not([hidden])) #batch-drop {grid-area:1/1/5/2}
   #batch-form:has(#batch-speech:not([hidden])) #batch-files {grid-area:5/1/9/2}
 }
-/* ==========================================================================
-   SonicShrink v25 — Apple visionOS Spatial Glass Inner-Studio Polish
-   (Home screen untouched; fixes navbar overlap, mobile dock, bitrate grid,
-    AI Studio one-handed rail, unified PDF Studio, file inputs & Shrinky AI)
-   ========================================================================== */
 
-:root {
-  --vision-bar-bg: rgba(246, 248, 255, 0.90);
-  --vision-bar-border: rgba(255, 255, 255, 0.88);
-  --vision-bar-shadow: 0 8px 28px -12px rgba(24, 34, 82, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.95);
-  --vision-card-bg: rgba(255, 255, 255, 0.80);
-  --vision-card-border: rgba(255, 255, 255, 0.92);
-  --vision-card-shadow: 0 12px 32px -16px rgba(30, 41, 92, 0.14), 0 2px 8px rgba(15, 23, 42, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.96);
-  --vision-pill-bg: rgba(255, 255, 255, 0.72);
-  --vision-accent-glow: 0 8px 22px -6px rgba(82, 69, 206, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+/* Focused, consent-first AI and document sheets */
+dialog.creative-studio {
+  margin:auto;position:fixed;inset:0;width:min(630px,94vw);max-height:87dvh;
+  padding:clamp(16px,3vw,28px);border:var(--studio-edge);border-radius:26px;
+  color:var(--ink);background:var(--paper,#f6f7ff);box-shadow:0 22px 90px #1014364a;overflow:auto
 }
-
-html[data-theme="dark"] {
-  --vision-bar-bg: rgba(13, 18, 36, 0.90);
-  --vision-bar-border: rgba(186, 196, 255, 0.16);
-  --vision-bar-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.12);
-  --vision-card-bg: rgba(20, 26, 48, 0.78);
-  --vision-card-border: rgba(186, 196, 255, 0.15);
-  --vision-card-shadow: 0 14px 36px -14px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.10);
-  --vision-pill-bg: rgba(28, 36, 66, 0.78);
-  --vision-accent-glow: 0 10px 26px -6px rgba(108, 92, 231, 0.50), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+.creative-studio::backdrop {background:#0b112b80}
+.creative-studio :is(form,label),.assist-row {display:grid;gap:10px;min-width:0}
+.creative-studio header {display:flex;align-items:center;justify-content:space-between;font-size:20px}
+.creative-studio label {font-size:14px;font-weight:600}
+.creative-studio :is(input:not([type=checkbox]),textarea,select,button) {
+  width:100%;min-width:0;min-height:44px;border-radius:14px;padding:10px;
+  font:inherit;color:var(--ink);background:var(--ice);border:1px solid #8f89b950
 }
-
-/* 1. Top Navbar & Bottom Nav: True visionOS Frosted Glass (Zero Text Bleed/Overlap) */
-html:not(.embedded) body :is(header.topbar, header.top),
-html.pdf-page:not(.embedded) body header.top {
-  position: fixed !important;
-  top: 0 !important;
-  left: 0 !important;
-  right: 0 !important;
-  z-index: 1200 !important;
-  background: var(--vision-bar-bg) !important;
-  backdrop-filter: blur(24px) saturate(185%) !important;
-  -webkit-backdrop-filter: blur(24px) saturate(185%) !important;
-  border-bottom: 1px solid var(--vision-bar-border) !important;
-  box-shadow: var(--vision-bar-shadow) !important;
+.creative-studio button {cursor:pointer}
+dialog.creative-studio button.close {width:44px;flex:none;font-size:20px}
+.creative-studio .permission {display:flex;align-items:center;font-weight:400}
+dialog.creative-studio button.start {color:white;background:var(--brand)}
+.creative-studio :disabled {opacity:.6}
+.creative-studio [hidden] {display:none!important}
+@media(min-width:600px){.assist-row {grid-template-columns:1fr 1fr}}
+#batch-form [hidden],.creative-studio [hidden] {display:none!important}
+#batch-groq {grid-column:1/-1;line-height:1.55}
+#batch-form #batch-consent {width:auto;accent-color:var(--highlight)}
+#batch-form :is(#batch-height,textarea),.speech-reader textarea,#batch-speech select {
+  display:block;box-sizing:border-box;width:100%;min-height:44px;background:var(--ice);color:var(--ink);
+  border:1px solid #9281e96b;padding:10px;border-radius:14px;font:inherit;margin:6px 0 12px
 }
+#batch-form textarea,.speech-reader textarea {resize:vertical}
 
-html[data-ss-lite] body :is(header.topbar, header.top, .premium-nav, .pdf-mnav) {
-  background: var(--paper) !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
+/* Editorial controls share the existing brand and theme tokens. */
+#extra-tools h2,.studio-shortcuts {display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+#extra-tools h2 {justify-content:space-between}
+.studio-shortcuts a,.inspect-pair,.pair-view button,.trim-seconds {
+  background:var(--ice);color:var(--ink);border:var(--studio-edge);border-radius:14px;
+  font:600 13px var(--ui-font);padding:10px 12px;min-height:42px;text-decoration:none
 }
-
-html:not(.embedded) body main.container,
-html.pdf-page:not(.embedded) body .wrap {
-  padding-top: calc(var(--top-space, 56px) + 12px) !important;
+.studio-shortcuts a {display:inline-flex;align-items:center;box-shadow:var(--ice-shadow)}
+.studio-shortcuts a:hover,.inspect-pair:hover {border-color:var(--highlight)}
+.trim-seconds {max-width:100%;width:100%;font-variant-numeric:tabular-nums}
+#quickPage .blur-sample {background:radial-gradient(ellipse at top left,#faaac9,transparent 75%),linear-gradient(135deg,#6141de,#51e3eb)}
+.scale-info {display:none}
+.is-upscale .scale-info {display:block;grid-column:1/-1;line-height:1.5}
+#quickPhotoPreview:not(.comparing) .inspect-pair,#aiCompareStage.hidden+.inspect-pair {display:none}
+.inspect-pair {grid-column:1/-1;cursor:pointer;margin:6px auto}
+dialog.pair-view[open] {
+  position:fixed;inset:0;margin:auto;width:98vw;height:96dvh;max-width:100%;max-height:100%;
+  background:#101428;color:#fff;border:0;border-radius:20px;display:grid;grid-template-rows:minmax(0,1fr) auto;
+  padding:12px 12px max(12px,env(safe-area-inset-bottom))
 }
-
-html:not(.embedded) body .premium-nav,
-html.pdf-page:not(.embedded) body .pdf-mnav {
-  z-index: 1150 !important;
-  background: var(--vision-bar-bg) !important;
-  backdrop-filter: blur(24px) saturate(185%) !important;
-  -webkit-backdrop-filter: blur(24px) saturate(185%) !important;
-  border-top: 1px solid var(--vision-bar-border) !important;
-  box-shadow: 0 -8px 28px -12px rgba(24, 34, 82, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.65) !important;
-}
-
-html:not(.embedded) body .premium-nav [aria-current="true"],
-html.pdf-page:not(.embedded) body .pdf-mnav a.active {
-  background: rgba(var(--rgb, 102, 98, 237), 0.14) !important;
-  border-radius: 14px !important;
-  color: var(--highlight) !important;
-}
-
-/* 2. Inner Studio Spatial Glass Surfaces (Home screen untouched) */
-body:not([data-route="home"]) :is(#workspaceGrid > .card, #aiPhotoStudio > .card, #quickPage #premium-work, #ultimateLab, dialog.ss-drawer),
-html.pdf-page .layout .panel {
-  background: var(--vision-card-bg) !important;
-  border: 1px solid var(--vision-card-border) !important;
-  border-radius: 22px !important;
-  box-shadow: var(--vision-card-shadow) !important;
-}
-
-/* Crisp visionOS Primary Action Buttons */
-:is(#processBtn, #aiEditRunBtn, #proPhotoRun, #proNoise, #proVideoRun, #ulRun, .pdf-page .btn.primary, .ss-drawer .batch-primary) {
-  border-radius: 16px !important;
-  box-shadow: var(--vision-accent-glow) !important;
-  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease !important;
-}
-:is(#processBtn, #aiEditRunBtn, #proPhotoRun, #proNoise, #proVideoRun, #ulRun, .pdf-page .btn.primary, .ss-drawer .batch-primary):active:not(:disabled) {
-  transform: scale(0.975) !important;
-}
-
-/* 3. Sticky Action Bar & Bottom Clearance (Zero Overlap over Settings) */
-@media (max-width: 899px) {
-  html body.media-actions main.container #workspaceGrid #processBtnDock {
-    background: var(--vision-bar-bg) !important;
-    backdrop-filter: blur(22px) saturate(180%) !important;
-    -webkit-backdrop-filter: blur(22px) saturate(180%) !important;
-    border-top: 1px solid var(--vision-bar-border) !important;
-    box-shadow: 0 -8px 26px -10px rgba(24, 34, 82, 0.16) !important;
-    z-index: 1080 !important;
-  }
-
-  html body:not([data-route="home"]) main.container,
-  html body #quickPage,
-  html body #aiPhotoStudio,
-  html.pdf-page .wrap {
-    padding-bottom: calc(var(--bottom-space, 74px) + 92px + env(safe-area-inset-bottom, 0px)) !important;
-  }
-
-  html body #workspaceGrid #audioControlsPanel,
-  html body #workspaceGrid #videoControlsPanel,
-  html body #ssBgOptions,
-  html body #panel-image {
-    padding-bottom: 24px !important;
+.pair-view::backdrop {background:#02041bc9}
+.pair-stage {touch-action:none;cursor:ew-resize;position:relative;overflow:hidden}
+.pair-stage img {position:absolute;top:50%;left:50%;translate:-50% -50%;width:var(--magnify);height:var(--magnify);max-width:none;object-fit:contain}
+.pair-stage img+img {clip-path:inset(0 0 0 calc(50% + (var(--cut) - 50%) * var(--ratio,1)))}
+.pair-stage::after {content:'';position:absolute;left:var(--cut);top:0;bottom:0;width:2px;background:white}
+.pair-controls {display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:center;padding-top:8px}
+.pair-controls label {display:grid;gap:4px;font-size:14px;flex:1 1 110px;max-width:320px}
+.pair-controls input {min-width:0;width:100%;accent-color:#ae94ff;min-height:34px}
+.pair-view button {background:#393760;color:white;cursor:pointer}
+@media(min-width:1280px){
+  html body #aiPhotoStudio .ai-photo-layout,html body #quickPage #panel-image:not([hidden]) {
+    grid-template-columns:minmax(0,64fr) minmax(360px,36fr)!important
   }
 }
-
-/* 4. Mobile 2-Column Bitrate & Preset Grid (Fixes 3-Column Squished Text) */
-@media (max-width: 640px) {
-  #workspaceGrid .preset-grid,
-  #workspaceGrid #videoPresetPane .preset-grid,
-  #workspaceGrid #audioPresetPane .preset-grid,
-  .quick-profile-grid {
-    display: grid !important;
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    gap: 8px !important;
-  }
-
-  #workspaceGrid .preset-btn,
-  .quick-profile-grid button {
-    padding: 11px 8px !important;
-    min-height: 60px !important;
-    border-radius: 15px !important;
-    background: var(--vision-pill-bg) !important;
-    border: 1px solid var(--border) !important;
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: center !important;
-    justify-content: center !important;
-    gap: 3px !important;
-    line-height: 1.28 !important;
-    white-space: normal !important;
-    overflow-wrap: break-word !important;
-  }
-
-  #workspaceGrid .preset-val {
-    font-size: 0.84rem !important;
-    font-weight: 750 !important;
-    white-space: nowrap !important;
-  }
-
-  #workspaceGrid .preset-lbl {
-    font-size: 0.70rem !important;
-    line-height: 1.25 !important;
-  }
-
-  #workspaceGrid .media-setup .glass-segments {
-    display: grid !important;
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    gap: 6px !important;
-    min-height: 0 !important;
-  }
-
-  #workspaceGrid .media-setup .glass-segments button {
-    min-height: 48px !important;
-    padding: 8px 6px !important;
-    font-size: 0.78rem !important;
-    white-space: normal !important;
-    line-height: 1.25 !important;
-  }
+@media(prefers-reduced-motion:reduce){
+  .creative-studio *,.pair-view * {transition:none!important;animation:none!important}
 }
+.batch-track.indeterminate {background:repeating-linear-gradient(120deg,#9483ef4d 0 6px,#6d6dcd24 6px 12px)}
+html[data-theme=dark] dialog.creative-studio {background:#111932}
 
-/* 5. Compact One-Handed AI Photo Studio on Mobile */
-@media (max-width: 779px) {
-  html body #aiPhotoStudio .ai-photo-layout {
-    gap: 10px !important;
-  }
-
-  html body #aiPhotoStudio:not(.has-photo) #aiPhotoPreview.is-single-upload .ai-photo-preview-pane.is-upload-trigger {
-    --picker-height: 148px !important;
-    min-height: 148px !important;
-    padding: 14px 12px !important;
-  }
-
-  html body #aiPhotoStudio .ai-empty-content {
-    min-height: 112px !important;
-    gap: 5px !important;
-  }
-
-  html body #aiPhotoStudio .ai-photo-preview img,
-  html body #aiPhotoStudio .ai-compare-stage img {
-    max-height: 30vh !important;
-  }
-
-  html body #aiPhotoStudio .glass-gallery {
-    padding: 12px !important;
-    margin: 8px 0 !important;
-    border-radius: 18px !important;
-  }
-
-  html body #aiPhotoStudio .ss-style-grid:not(.expanded13) {
-    display: flex !important;
-    flex-wrap: nowrap !important;
-    overflow-x: auto !important;
-    scroll-snap-type: x mandatory !important;
-    -webkit-overflow-scrolling: touch !important;
-    gap: 9px !important;
-    padding: 4px 2px 8px !important;
-    scrollbar-width: none !important;
-  }
-  html body #aiPhotoStudio .ss-style-grid:not(.expanded13)::-webkit-scrollbar {
-    display: none !important;
-  }
-
-  html body #aiPhotoStudio .ss-style-grid:not(.expanded13) .ss-style {
-    flex: 0 0 98px !important;
-    width: 98px !important;
-    scroll-snap-align: start !important;
-    border-radius: 15px !important;
-    padding: 5px !important;
-    background: var(--vision-pill-bg) !important;
-  }
-
-  html body #aiPhotoStudio .ai-request-actions {
-    position: sticky !important;
-    bottom: calc(var(--bottom-space, 70px) + 8px) !important;
-    z-index: 1060 !important;
-    background: var(--vision-bar-bg) !important;
-    backdrop-filter: blur(22px) saturate(180%) !important;
-    -webkit-backdrop-filter: blur(22px) saturate(180%) !important;
-    border: 1px solid var(--vision-bar-border) !important;
-    border-radius: 18px !important;
-    box-shadow: var(--vision-bar-shadow) !important;
-    padding: 8px !important;
-  }
+/* Desktop tools remain outside the canvas; compact layouts share the same library. */
+.studio-rail {display:none}
+.personal-hub,.studio-rail,.hub-mobile {
+ color:var(--ink);background:color-mix(in srgb,var(--canvas) 94%,var(--brand));
+ border:1px solid color-mix(in srgb,var(--brand) 19%,transparent);
+ box-shadow:0 18px 64px #24206514;border-radius:24px;font-family:inherit
 }
-
-/* 6. Unified Spatial Glass PDF Studio (Eliminates Boxy Look & 2-Line Tabs) */
-@media (max-width: 680px) {
-  html.pdf-page .layout .panel .tool-grid,
-  html.pdf-page .tool-grid {
-    display: grid !important;
-    grid-template-columns: 1fr !important;
-    gap: 9px !important;
-  }
-
-  html.pdf-page .layout .tool-grid .tool:not([hidden]) {
-    display: grid !important;
-    grid-template-columns: 44px minmax(0, 1fr) auto !important;
-    grid-template-rows: auto !important;
-    align-items: center !important;
-    gap: 4px 13px !important;
-    padding: 13px 14px !important;
-    min-height: 68px !important;
-    border-radius: 18px !important;
-    background: var(--vision-pill-bg) !important;
-    border: 1px solid var(--vision-card-border) !important;
-    box-shadow: 0 4px 14px -6px rgba(30, 41, 92, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.8) !important;
-    text-align: left !important;
-  }
-
-  html.pdf-page .tool-grid .tool .ico {
-    width: 42px !important;
-    height: 42px !important;
-    border-radius: 13px !important;
-  }
-
-  html.pdf-page .tool-copy {
-    font-size: 15px !important;
-    line-height: 1.25 !important;
-  }
-
-  html.pdf-page .tool-copy small {
-    font-size: 12.5px !important;
-    margin-top: 2px !important;
-  }
-
-  html.pdf-page .pills,
-  html.pdf-page .glass-segments {
-    flex-wrap: nowrap !important;
-    overflow-x: auto !important;
-    scrollbar-width: none !important;
-    -webkit-overflow-scrolling: touch !important;
-    padding-bottom: 4px !important;
-  }
-  html.pdf-page .pills::-webkit-scrollbar,
-  html.pdf-page .glass-segments::-webkit-scrollbar {
-    display: none !important;
-  }
-  html.pdf-page .pills > *,
-  html.pdf-page .glass-segments > * {
-    flex: 0 0 auto !important;
-    white-space: nowrap !important;
-  }
+.personal-hub {margin:auto;width:min(475px,94vw);padding:0;max-height:88dvh}
+.personal-hub::backdrop{background:#11133866}
+.personal-hub header,.hub-tabs,.hub-list>div{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.personal-hub header{padding:12px 18px;font-size:18px}
+.hub-pane{overflow:auto;max-height:calc(85dvh - 74px);padding:0 18px 20px;overscroll-behavior:contain}
+.hub-pane section{display:grid;gap:12px;min-width:0}
+.hub-pane canvas,.hub-pane video,.hub-pane audio{max-width:100%;border-radius:14px}
+.hub-pane p,.hub-pane pre{font:inherit;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0}
+.hub-pane input,.hub-pane textarea,.hub-pane select{width:100%;min-width:0;box-sizing:border-box;background:var(--canvas);border-radius:14px;color:inherit;padding:12px;margin:6px 0;border:1px solid #927be955}
+.hub-pane textarea{min-height:130px}
+.personal-hub button,.studio-rail :is(a,button),.hub-mobile,.chat-controls :is(select,button),.chat-action {
+ color:inherit;font:inherit;font-size:14px;font-weight:600;cursor:pointer;border:0;padding:10px 13px;
+ border-radius:14px;min-height:42px;text-decoration:none;background:color-mix(in srgb,var(--brand) 8%,transparent)
 }
-
-/* Smooth horizontal fade hint for scrollable studio tab rows */
-:is(.route-tabs, #ssStyleCategories, .glass-segments) {
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
+.personal-hub button:is(:hover,[aria-pressed=true]),.studio-rail :is(a,button):is(:hover,[aria-current]){color:var(--brand);background:color-mix(in srgb,var(--brand) 17%,var(--canvas))}
+.hub-list button:first-child,.hub-tabs button{flex:1}
+.hub-list button:first-child{text-align:left;background:none}
+.hub-pane>button{width:100%;display:block;margin-bottom:7px;text-align:start}
+.hub-list>div{margin-top:5px;border-bottom:1px solid #9992}
+.hub-mobile{display:block;margin:8px auto 16px}
+@media(min-width:1280px){
+ html:not(.embedded) body:has(.studio-rail){padding-inline-start:200px!important}
+ html:not(.embedded) .studio-rail{position:fixed;inset:86px auto 28px 16px;width:174px;display:flex;flex-direction:column;gap:6px;padding:15px 10px;box-sizing:border-box;z-index:50;overflow:auto}
+ .studio-rail small{font-size:10px;letter-spacing:.14em;color:var(--muted);font-weight:700;margin:12px 10px 6px}
+ .studio-rail :is(a,button){display:flex;align-items:center;gap:11px;text-align:start;background:transparent}
+ .studio-rail svg{color:var(--brand)}
+ .studio-rail button:first-of-type{color:white;background:linear-gradient(125deg,#6551dd,#8754ed)}
+ html:not(.embedded) body.wide-editor:has(.studio-rail){padding-inline-start:0!important}
+ html:not(.embedded) body.wide-editor .studio-rail{inset:auto auto 10px 10px;padding:4px;width:auto}
+ .wide-editor .studio-rail>:not(:last-child){display:none}
+ .hub-mobile{display:none}
 }
-:is(.route-tabs, #ssStyleCategories, .glass-segments)::-webkit-scrollbar {
-  display: none;
+@media(max-width:620px){
+ .personal-hub{width:100%;max-width:none;margin:auto 0 0;border-radius:26px 26px 0 0;padding-bottom:env(safe-area-inset-bottom)}
+ .personal-hub button{min-height:44px}
 }
-
-/* 7. Modern Glass Styling for Any Native File Inputs (Kills Default Browser Chrome) */
-:is(.ss-drawer, .premium-panel, .ulUpload, #workspace, #aiPhotoStudio) input[type="file"]:not([hidden]) {
-  width: 100%;
-  max-width: 100%;
-  padding: 12px 14px;
-  border-radius: 16px;
-  border: 1.5px dashed rgba(var(--rgb, 102, 98, 237), 0.42);
-  background: var(--vision-pill-bg);
-  color: var(--ink);
-  font-family: inherit;
-  font-size: 13.5px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: border-color 0.18s ease, background-color 0.18s ease;
-}
-
-:is(.ss-drawer, .premium-panel, .ulUpload, #workspace, #aiPhotoStudio) input[type="file"]::file-selector-button {
-  border: 0;
-  border-radius: 11px;
-  padding: 9px 14px;
-  margin-right: 12px;
-  background: linear-gradient(135deg, #4f46e5, #7c3aed);
-  color: #ffffff;
-  font-family: inherit;
-  font-size: 13px;
-  font-weight: 700;
-  cursor: pointer;
-  box-shadow: 0 4px 12px -4px rgba(79, 70, 229, 0.45);
-  transition: transform 0.14s ease, opacity 0.14s ease;
-}
-
-:is(.ss-drawer, .premium-panel, .ulUpload, #workspace, #aiPhotoStudio) input[type="file"]::file-selector-button:hover {
-  opacity: 0.92;
-}
-
-/* 8. Shrinky AI Sheet: Keyboard-Safe dvh Layout + Unstretched Icons */
-body .shrinky-sheet[open] {
-  background: var(--vision-bar-bg) !important;
-  backdrop-filter: blur(26px) saturate(185%) !important;
-  -webkit-backdrop-filter: blur(26px) saturate(185%) !important;
-  border: 1px solid var(--vision-bar-border) !important;
-  box-shadow: var(--vision-bar-shadow) !important;
-}
-
-body .shrinky-sheet :is(img, svg),
-body .shrinky-results :is(img, svg) {
-  object-fit: contain !important;
-  flex-shrink: 0 !important;
-}
-
-body .shrinky-results button {
-  display: flex !important;
-  align-items: center !important;
-  gap: 10px !important;
-  border-radius: 14px !important;
-  padding: 10px 13px !important;
-  min-height: 44px !important;
-}
-
-body .shrinky-results button :is(img, svg) {
-  width: 22px !important;
-  height: 22px !important;
-  aspect-ratio: 1 / 1 !important;
-  border-radius: 6px !important;
-}
-
-@media (max-width: 550px) {
-  html body .shrinky-sheet[open] {
-    height: min(var(--chat-h, 82dvh), 82dvh) !important;
-    max-height: 82dvh !important;
-    bottom: 0 !important;
-    top: auto !important;
-    border-radius: 26px 26px 0 0 !important;
-    gap: 10px !important;
-    padding: 14px 14px max(12px, env(safe-area-inset-bottom, 0px)) !important;
-  }
-
-  html body .shrinky-sheet .composer {
-    flex-shrink: 0 !important;
-    padding-top: 6px !important;
-  }
-
-  html body .shrinky-sheet .composer input {
-    font-size: 16px !important;
-    min-height: 44px !important;
-    padding: 8px 14px !important;
-    border-radius: 22px !important;
-  }
-}
+html.lite-device body :is(.topbar,.premium-nav,dialog,.glass,.studio-rail,.bento-card){backdrop-filter:none!important;box-shadow:none!important}
+html.lite-device body :is(.bento-card,#miniDropWave rect,.hero-art){animation:none!important}
+.chat-controls{display:flex;gap:6px;overflow:auto;flex-shrink:0;scrollbar-width:thin}
+.chat-controls button,.reply-bubble button.chat-action{white-space:nowrap;font-size:12px;min-height:38px;padding:6px 10px}
+.chat-action{display:block;margin-top:6px}
+.reply-bubble>span{white-space:pre-wrap}
+.chat-controls button[hidden]{display:none}
+.batch-presets:not([hidden]){display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.batch-presets button,.cutout-shortcut{padding:9px 12px;border:1px solid #8474e84a;border-radius:16px;background:#8474e817;color:inherit;font:inherit;font-size:.83rem}
