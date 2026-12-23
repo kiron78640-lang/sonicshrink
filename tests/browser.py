@@ -541,6 +541,28 @@ def check_cloud_progress(page, root):
     assert not page.locator("#ssOutWaveBars.pulse-burst").count()
 
 
+def check_photo_controls(page, root):
+    initial = page.viewport_size
+    page.goto(root + "?action=photoedit")
+    page.locator("#ulFile").set_input_files("icon-512.png")
+    page.locator("#ssPhotoReset").wait_for()
+    for width in (320, 360, 390, 430, 1366):
+        page.set_viewport_size({"width": width, "height": 768})
+        assert page.locator("#ulPreview").evaluate("""el => {
+            const stage = el.getBoundingClientRect()
+            const actions = el.querySelectorAll('.ss-photo-actions button')
+            return actions.length === 4 && Array.from(actions).every(button => {
+                const r = button.getBoundingClientRect()
+                return r.width > 0 && r.height > 0 && r.left >= stage.left &&
+                    r.right <= stage.right && r.bottom <= stage.bottom
+            })
+        }"""), width
+    page.locator("#ssPhotoBefore").click()
+    assert page.locator("#ssPhotoBefore").get_attribute("aria-pressed") == "true"
+    page.locator("#ssPhotoReset").click()
+    page.set_viewport_size(initial)
+
+
 def run():
     server = ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, directory="site-dist"))
     Thread(target=server.serve_forever, daemon=True).start()
@@ -566,6 +588,7 @@ def run():
         check_guide(page, root)
         check_batches(page, root)
         check_ocr(page, root)
+        check_photo_controls(page, root)
         page.goto(root + "?studio=photo")
         page.locator(".ss-batches button").filter(has_text="Ask about pages").click()
         page.fill(".creative-studio [name=source]", "[p. 7] Indigo is a colour.")

@@ -524,7 +524,8 @@ html[data-theme=dark]{
   #ultimateLab:has(#ulPreview:not(:empty)) #labToolTabs{grid-area:3/2!important}
   #ultimateLab #ulControls{gap:8px!important}
   #ultimateLab #ulControls label{min-height:0!important}
-  #ultimateLab #ulPreview #ssLivePhoto{max-height:46dvh!important;width:auto!important;margin:auto}
+  #ultimateLab #ulPreview #ssPhotoCanvas{max-height:min(42dvh,520px)!important}
+  #ultimateLab #ssLivePhoto .ss-photo-actions{grid-template-columns:repeat(4,minmax(0,1fr))!important}
  }
  @media(max-width:959px){
   body .ss-drawer.ai-work.has-files #batch-form #batch-run{order:2;margin-block:0 12px!important}
@@ -533,6 +534,6 @@ html[data-theme=dark]{
   body .ss-drawer.ai-work.has-files #batch-form{padding-bottom:calc(88px + env(safe-area-inset-bottom))!important}
   body #ultimateLab #ulControls:not(:empty){padding:8px!important;gap:7px!important}
   body #ultimateLab .ulUpload strong{font-size:13px!important;flex-shrink:0}
-  body #ultimateLab #ulPreview #ssLivePhoto{max-width:100%!important;max-height:34dvh!important;width:auto!important;margin:auto}
+  body #ultimateLab #ulPreview #ssPhotoCanvas{max-width:100%!important;max-height:30dvh!important;width:auto!important;margin:auto}
  }
 }

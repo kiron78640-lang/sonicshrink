@@ -8,7 +8,9 @@ import {dirname} from 'node:path';
 
 const preview = process.env.SONIC_PREVIEW==='1';
 const destination=preview?'preview-dist':'site-dist';
-const sha=preview?(await import('node:child_process')).execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim():'';
+// Git substitutes this marker in source archives, where .git is absent.
+const archivedRevision='$Format:%H$';
+const sha=preview?(/^[a-f0-9]{40}$/.test(archivedRevision)?archivedRevision:(await import('node:child_process')).execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim()):'';
 const stage = mkdtempSync('.site-');
 const read = file => readFileSync(file,'utf8');
 function copy(from,to=from) {
@@ -219,8 +221,19 @@ if(preview){
     @media(prefers-color-scheme:dark){body{background:#121925;color:#ebf1ff}a,input{color:#d2dfff;background:#222e44}}
     </style>
     <h1>SonicShrink Pro</h1><p>Preview <code>${sha}</code></p><input type="search" aria-label="Filter preview links" placeholder="Search studios and tools">
+    <p id="gateway" role="status">Checking local media service…</p>
     <output aria-live="polite"></output><nav>${links}</nav>
     <script>
+    const gateway=document.querySelector('#gateway');
+    Promise.all(['/revision.json','/v1/health'].map(async path=>{
+        const response=await fetch(path,{cache:'no-store',signal:AbortSignal.timeout(5000)});
+        if(!response.ok)throw Error();
+        return response.json();
+    })).then(([revision,health])=>{
+        if(revision.sha!=='${sha}')gateway.textContent='The build changed. Reload this review before testing.';
+        else if(health.status==='ok')gateway.textContent='Local media service connected. External AI access is separate.';
+        else throw Error();
+    }).catch(()=>gateway.textContent='Could not verify the preview and media service. On-device tools can still run.');
     const search=document.querySelector('input');
     const entries=[...document.querySelectorAll('nav a')];
     function filter(){
@@ -235,7 +248,7 @@ if(preview){
     search.oninput=filter;
     filter();
     </script>`);
-    const assets={};
+    const assets={'/review.html':createHash('sha256').update(readFileSync(stage+'/review.html')).digest('hex')};
     for(const path of paths.filter(p=>/\.(css|js|html)$/.test(p))){
         assets[path]=createHash('sha256').update(readFileSync(stage+path)).digest('hex');
     }

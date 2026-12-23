@@ -21,7 +21,7 @@ export function conversation({sheet,composer,messages,button,bubble,reply,input,
         const available=await providers();
         if(!sheet.open)return;
         for(const p of ['groq','gemini']){
-            if(available[p]&&confirm('Send future text and up to 4 prior turns from this session to '+p+'? Do not include confidential information. Closing the sheet resets consent.')){
+            if((p==='groq'?available.groqChat:available.gemini)&&confirm('Send future text and up to 4 prior turns from this session to '+p+'? Do not include confidential information. Closing the sheet resets consent.')){
                 provider=p;turns=[];mode.textContent=p+' • turn off';return;
             }
         }
@@ -90,12 +90,21 @@ export function conversation({sheet,composer,messages,button,bubble,reply,input,
         response.setAttribute('aria-busy','true');
         const controller=current=new AbortController();
         stop.hidden=false;send.disabled=mode.disabled=again.disabled=true;
-        let text='',done=false;
+        let text='',done=false,problem='';
+        const waiting=bn?'উত্তর তৈরি হচ্ছে…':hi?'जवाब तैयार हो रहा है…':'Writing a reply…';
+        body.textContent=waiting;
         try{
             const res=await fetch(api+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},
                 signal:AbortSignal.any([controller.signal,AbortSignal.timeout(40000)]),
                 body:JSON.stringify({provider,consent:provider,turns:requestTurns})});
-            if(!res.ok)throw Error('Unavailable');
+            if(!res.ok){
+                if(res.status===429||res.status===503){
+                    const seconds=Number(res.headers.get('Retry-After'));
+                    problem=bn?'সেবা এখন ব্যস্ত।':hi?'सेवा अभी व्यस्त है।':'Provider busy.';
+                    if(seconds>0&&seconds<=300)problem+=' '+(bn?'আবার চেষ্টা করুন':hi?'फिर प्रयास करें':'Retry in')+' '+seconds+'s.';
+                }
+                throw Error('Unavailable');
+            }
             const reader=res.body.pipeThrough(new TextDecoderStream()).getReader();
             let buffer='';
             while(true){
@@ -108,17 +117,19 @@ export function conversation({sheet,composer,messages,button,bubble,reply,input,
                     if(event.delta){response.removeAttribute('aria-busy');text+=event.delta}
                     if(event.done)done=true;
                 }
-                body.textContent=text;messages.scrollTop=messages.scrollHeight;
+                if(text)body.textContent=text;messages.scrollTop=messages.scrollHeight;
             }
             if(!done||!text||id!==dialogId||controller.signal.aborted)throw Error();
             rich(body,text);copy(response,text);
             turns=[...requestTurns,{role:'assistant',content:text.slice(0,4000)}].slice(-8);
-        }catch{
+        }catch(error){
             if(id===dialogId){
                 if(controller.signal.aborted)body.textContent=text+' · Stopped';
                 else{
                     provider='';mode.textContent='On device';turns=[];
-                    body.textContent=text+' · Cloud unavailable. Using the local guide.';
+                    if(error?.name==='TimeoutError')problem=bn?'সময় শেষ।':hi?'समय समाप्त।':'Request timed out.';
+                    const local=bn?'লোকাল গাইড চালু আছে।':hi?'स्थानीय गाइड चालू है।':'Using the local guide.';
+                    body.textContent=[text,problem||'Cloud unavailable.',local].filter(Boolean).join(' ');
                     reply(value);
                 }
             }

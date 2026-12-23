@@ -2,6 +2,29 @@
 
 This branch is for review only. Build with Node 24, npm ci --omit=optional, npm run build and npm test. The browser suite also needs Python Playwright and Chromium. Serve only site-dist (python3 -m http.server 3000 --bind 127.0.0.1 --directory site-dist). The local API origin is loopback port 3100. With no API, batch and provider actions are unavailable. No secrets or backend code belong in this site.
 
+## Current checkpoint · upgrade/free-media
+
+Continued frontend 08386ec through cc7b73d and the commit containing this note. Pair with backend e994863 (from d55b1ff). Use the draft branch tips. Older notes below are historical.
+
+### Reopen the private preview
+
+1. Run the development API on loopback port 3100 in a separate directory with isolated scratch space and provider keys disabled. Use the backend README for native dependencies. Whisper and cutout require their local models. PDF isolation requires working bubblewrap and binaries including qpdf. A private development process may use SONIC_DEV_QPDF with a trusted extracted executable. Keep sandboxing enabled.
+2. In the frontend use npm run preview on port 3000. If the gateway is already running, rebuild via SONIC_PREVIEW=1 node build.mjs after committing. The preview reads preview-dist, separate from the production build. Source ZIPs include the archived revision. The gateway process and API must both be running after a runtime reset.
+3. Open /review.html and run python3 tests/verify-preview.py against the local gateway. This checks all manifest digests, review inventory, gateway status, iframe and top-level media page. The previous session had no active preview listener. The private gateway now routes /v1/health to API health instead of home HTML. Authenticated external opening still needs owner confirmation. The outbound proxy denied a direct check with HTTP 403.
+
+### Implementation and evidence
+
+- Shared batch workspace now previews selected media and completed files, shows verified sizes and handles upload cancellation, retry and busy services. Audio mastering has EQ presets. Editing invalidates stale results. Photo controls stay outside the constrained canvas. The regression checks the four controls at 320, 360, 390, 430 and 1366 px. Home waveform untouched.
+- npm test passed including build, metadata, browser, retry, offline and export tests. The backend passed 22 tests with local models. Chromium opened 86 unique links with one light phone and one dark desktop viewport each, rotating sizes, no document overflow or page errors. Five native 75% checks covered home, mastering, photo editor, MP4 batch and PDF. These checks do not exercise every state.
+- Separate file tests in this session covered downloads across all 35 batch operations. Inspected media streams/duration, decoded images, real Whisper SRT and TXT, and RGBA cutout. Rechecked changed MP3 selection, inline playback and download. Six standalone media downloads, audio/photo edits, noise, merge, split, video join, resize, manual transparency export and nine utility actions also exercised. Recorder used virtual input.
+- All 20 PDF tools produced files on test inputs across initial and targeted runs. Checked OCR text, protected and authorized unlocked PDFs, three-page repair with preserved text and three-file local group ZIP after correcting failed paths. Page navigation and selection support direct entry. Structural repair tries qpdf before Ghostscript. Arbitrary damaged files and all OCR languages are unverified.
+- RDN reuses tile storage, copies only core pixels and frees intermediates. Single local Chromium sample at 2×/4×/6×/8× took 24.08/24.74/24.66/23.99 s for different inputs. Output sizes were 1536×1152, 1536×1152, 1152×864, 1536×1152. Aggregate Chromium RSS peaked at 946–977 MiB. PSNR trailed Lanczos at every scale. Keep 6×/8× disabled. No measured mobile RAM savings.
+- Shrinky distinguishes speech from Groq chat, handles waiting, 429/503 and timeout with local guidance. Gemini metadata accessible, Groq discovery HTTP 403. Secrets were present but free account status, model allowlist and quota settings unconfirmed. No external generation. The server adapter charges only style operations (default 5 successful edits per UTC day, configurable up to 10). Original deployed Worker source, verified UID/App Check wiring and end-to-end settlement are outstanding.
+
+### Remaining checks
+
+Prioritize authenticated external preview, real Worker and free provider configuration, signed-in AI style, product and eraser outputs, real phones and Oracle ARM. Test constrained memory, larger clips, each cancellation and error path, physical microphone, and quality across a larger image set before enabling more scales. No production deployment or infrastructure changes.
+
 ## Changelog and coverage
 
 |Phase|Change and validation|Boundary|
@@ -32,7 +55,7 @@ Single local Chromium runs with external resources blocked measured home LCP 312
 - Use Video Studio → Embed subtitles to add one SRT track to each input. Verify the result in a player that supports selectable subtitles.
 - Install only after reviewing each change and testing the matching service separately. Roll back the frontend by restoring the previous complete site-dist artifact with its own fingerprint and service worker. Never overwrite only one script in a running version.
 
-## Resume from PR #12 and PR #6
+## Previous checkpoint on PR #12 and PR #6
 
 Continue on upgrade/free-media from the latest branch tips. This pass follows daa3daf and 07d7fcc. Backend d55b1ff adds optional abort handling to the style wallet. Neither PR is a deployment.
 
