@@ -29,6 +29,7 @@ export default {
     // Social crawlers and search engines should see the right head before JS runs.
     const headers = new Headers(asset.headers);
     for (const name of ['content-length','content-encoding','etag','last-modified']) headers.delete(name);
+    headers.set('Cache-Control','no-store, no-transform');
     return new Response(renderHead(await asset.text(),slug,routes[slug]),{headers});
   }
 };

@@ -163,7 +163,11 @@ const script=read('pdf-pane.js')+';\n'+read('sonicshrink-app-v2.js').replaceAll(
     .replace("const base='/vendor/wasm-", "const base=self.location.origin+'/vendor/wasm-")
     .replace("importScripts('/vendor/lamejs","importScripts(self.location.origin+'/vendor/lamejs");
 writeFileSync(stage+'/sonicshrink-app-v2.js',script);
-writeFileSync(stage+'/_headers','/sw.js\n  Cache-Control: no-cache\n/offline.js\n  Cache-Control: no-cache\n/vendor/*\n  Cache-Control: public, max-age=31536000, immutable\n/vendor/mediabunny@1.59.0/dist/bundles/mediabunny.min.cjs\n  Content-Type: application/javascript\n');
+// Mutable entry points must be revalidated, and their exact release bytes preserved.
+const entryHeaders=['/',...pages.filter(Boolean).map(name=>'/'+name),'/index.html','/sw.js','/offline.js',
+    '/processing.js','/sitemap.xml','/robots.txt','/sonic-release.txt']
+    .map(path=>path+'\n  Cache-Control: no-cache, no-transform\n').join('');
+writeFileSync(stage+'/_headers',entryHeaders+'/vendor/*\n  Cache-Control: public, max-age=31536000, immutable\n/vendor/mediabunny@1.59.0/dist/bundles/mediabunny.min.cjs\n  Content-Type: application/javascript\n');
 // Collapse the assistant's module waterfall, keeping the classic editor
 // scripts separate and deferred. Their worker sources rely on function names.
 await build({entryPoints:['shrinky-assistant.js'],bundle:true,format:'esm',target:'es2022',

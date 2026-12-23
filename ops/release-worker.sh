@@ -22,9 +22,16 @@ rollback(){
 trap 'rollback' EXIT
 "$worker" versions deploy "$next@100%" -y
 for i in {1..8}; do
-  if [[ "$(active)" == "$next" ]] && python3 ops/live-check.py "$GITHUB_SHA"; then
+  echo "Release verification attempt $i"
+  if [[ "$(active)" == "$next" ]] && python3 -u ops/live-check.py "$GITHUB_SHA" 2>&1 | tee "$RUNNER_TEMP/probe-$i.log"; then
     trap - EXIT
     exit 0
+  fi
+  if [[ -f "$RUNNER_TEMP/probe-$i.log" && ! -f "$RUNNER_TEMP/first-probe-failure.log" ]]; then
+    cp "$RUNNER_TEMP/probe-$i.log" "$RUNNER_TEMP/first-probe-failure.log"
+    if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
+      sed 's/^/    /' "$RUNNER_TEMP/first-probe-failure.log" >> "$GITHUB_STEP_SUMMARY"
+    fi
   fi
   sleep 6
 done
