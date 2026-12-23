@@ -2,7 +2,24 @@
 
 This branch is for review only. Build with Node 24, npm ci --omit=optional, npm run build and npm test. The browser suite also needs Python Playwright and Chromium. Serve only site-dist (python3 -m http.server 3000 --bind 127.0.0.1 --directory site-dist). The local API origin is loopback port 3100. With no API, batch and provider actions are unavailable. No secrets or backend code belong in this site.
 
-## Current checkpoint · Prism (draft #12 + backend draft #6 e4452b3)
+## Current checkpoint · release candidate, production HOLD
+
+Continuation of #12 6b8d6f5 and #6 e4452b3. Pair with backend ed8f12a. GitHub Pages currently publishes main /, custom domain weartrendora.com. A frontend merge can publish raw sources before the matching site-dist and Worker. The two ops YAML templates are not active release workflows. No merge or production actions.
+
+- 12 canonical sitemap entries, no query or alternate entries in XML. Keep 82 launch metadata records, 22 languages and x-default in HTML. Shared canonical mapping for client and Worker. No anchor to /api/ in tested generated pages. AI POST requests are legitimate and retained. robots disallow is crawl control only.
+- Moved test HTML under tests, extracted a common hashed CSS file across page variants without purging dynamic rules. Responsive sweep across 86 launches and eight widths, Chromium desktop zoom 75/100/125. Earlier Prism 20 PDF and 35 batch results are historical. No physical phones or authenticated external upload verification. Local GIF produced 320x240. Backend provider/chat, wallet, queue/headroom and export suites passed (13 tests). Seven local pull/rollback tests passed. Disabled AI remains gated. Groq metadata without credentials returned 401 with application UA. No inference or billing verification.
+- Source snapshot ZIPs locally verified for frontend main 4f88e70 and backend main 536ef50. These do not establish live versions. No authenticated Worker, Oracle, data or configuration snapshot or restore proof. No live benchmark. Live HEAD blocked by outbound proxy. No GA4 or Search Console administration.
+
+### Required release sequence
+
+1. Export current deployed Pages assets, Cloudflare Worker versions and bindings, Oracle release, Nginx and PM2 configuration and consistent data snapshot to encrypted owner storage. Verify restore on an isolated target and record old IDs.
+2. Replace automatic root publication with a gated built-artifact workflow before merging. Bind the authenticated AI Worker and validate App Check, per-UID credit reservations and duplicate/cancel/timeout cases. Test signed-in chunked uploads and downloads through staging using the actual proxy and ARM host.
+3. Verify pull agent and approved workflow on staging. Require green PR checks and reviewed commit IDs. Merge only after all gates pass. Deploy compatible backend with health check then Worker and site-dist as a pair. Refresh caches and verify hashes, HTTPS, CORS, upload and export. Restore previous releases on failure. Keep SONIC_FREE_AI=0.
+4. Check successful export events in GA4 DebugView and test internal traffic filters. Only after live verification submit https://weartrendora.com/sitemap.xml in Search Console and inspect indexed examples before requesting validation.
+
+Clean npm ci, npm test and tests/release.mjs passed. PDF history, search, zoom, extraction and return passed at 320, 390 and 1366.
+
+## Previous checkpoint · Prism (draft #12 + backend draft #6 e4452b3)
 
 Build gate: npm test passed (production build, metadata and browser suite). Private preview verification matched 33 assets, 86 links and embedded/standalone revisions.
 

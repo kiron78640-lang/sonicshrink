@@ -202,7 +202,7 @@ def check_automatic(page, root):
     page.locator('.pdf-query').fill('')
     assert page.locator('#tools .tool:visible').count()==len(page.evaluate('Object.keys(ssPDFTools)'))
     page.locator('#tools [data-tool=lock]').click()
-    page.wait_for_function("document.querySelector('link[rel=canonical]').href.endsWith('?tool=lock')")
+    page.wait_for_function("document.querySelector('link[rel=canonical]').href.endsWith('/pdf-studio.html')")
     assert page.locator('h1:visible').count()==1
     assert 'Lock PDF' in page.title()
     page.goto(root+'?action=product14')
@@ -583,7 +583,7 @@ def run():
         page.on("pageerror", lambda error: errors.append(str(error)))
         page.route("https://**", lambda route: route.abort())
         paths = re.findall(r"<loc>https://weartrendora.com/(.*?)</loc>", Path("sitemap.xml").read_text())
-        assert "pdf-studio.html?tool=lock" in paths and "?action=batch-txt" in paths
+        assert len(paths)==12 and all("?" not in path for path in paths)
         paths=[path for path in paths if '?' not in path]
         assert len(paths)==12
         check_pages(page, root, paths)

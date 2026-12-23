@@ -772,17 +772,19 @@ export function syncMetadata(){
         const slug=batch?'?action=batch-'+batch:pdf&&document.body.classList.contains('pdf-focus')?
             'pdf-studio.html?tool='+document.body.dataset.pdfTool:
             location.pathname.slice(1)+location.search.replace(/[?&]lang=[^&]+/,'').replace(/^&/,'?');
-        const key=Object.hasOwn(routes,slug)?slug:pdf?'pdf-studio.html':'';
+        const editor=new URLSearchParams(location.search).get('editor');
+        const target=Object.hasOwn(window.ssCatalog.studioRoutes,editor)?window.ssCatalog.studioRoutes[editor]:'?action='+editor;
+        const key=Object.hasOwn(routes,slug)?slug:pdf?'pdf-studio.html':Object.hasOwn(routes,target)?target:'';
         if(last===key)return;
         last=key;
         const [title,description]=routes[key];
-        const url=base+key;
+        const url=base+window.ssCatalog.canonicalPaths[key];
         document.title=title;
         routeTitle.hidden=!key.startsWith('?action=')||!!batch;
         routeTitle.textContent=title.split(' | ')[0];
         q('link[rel=canonical]').href=url;
         for(const el of document.querySelectorAll('link[hreflang]')){
-            el.href=url+(el.hreflang==='x-default'?'':(key.includes('?')?'&':'?')+'lang='+el.hreflang);
+            el.href=url+(el.hreflang==='x-default'?'':'?lang='+el.hreflang);
         }
         for(const [selector,value] of [
             ['meta[property="og:title"],meta[name="twitter:title"]',title],

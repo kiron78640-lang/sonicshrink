@@ -3,7 +3,7 @@ import asyncio,csv,json,sys
 from pathlib import Path
 import shutil
 from playwright.async_api import async_playwright
-widths=[(1366,768),(1440,900),(1920,1080),(430,932),(390,844),(360,800),(320,700)]
+widths=[(1366,768),(1440,900),(1920,1080),(768,1024),(430,932),(390,844),(360,800),(320,700)]
 routes=json.loads(Path('preview-dist/routes.json').read_text())
 for view in ['jobs','chat','utilities','library']:
     routes['?review='+view]=[view]

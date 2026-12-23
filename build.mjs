@@ -1,7 +1,7 @@
 import {etch} from './prism.mjs';
 import {art} from './studio-art.mjs';
 import {build,transform} from 'esbuild-wasm';
-import {renderHead} from './route-meta.mjs';
+import {renderHead,canonicalPath} from './route-meta.mjs';
 import {runInNewContext} from 'node:vm';
 import {readFileSync, writeFileSync, mkdirSync, cpSync, existsSync, readdirSync, renameSync, mkdtempSync, rmSync} from 'node:fs';
 import {createHash} from 'node:crypto';
@@ -69,17 +69,11 @@ for(const [id,label] of Object.entries(docs)){
     routes['pdf-studio.html?tool='+id]=[label+' | SonicShrink PDF Studio',label+' in SonicShrink PDF Studio. Select your files, review the options and download the result.'];
 }
 writeFileSync(stage+'/routes.json',JSON.stringify(routes));
-writeFileSync(stage+'/studio-catalog.js',read('studio-catalog.js')+'\nwindow.ssCatalog.routes='+JSON.stringify(routes)+';');
-const robots='User-agent: *\nAllow: /\n\nSitemap: '+origin+'sitemap.xml\n';
-const sitemap='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'+
-    Object.keys(routes).map(slug=>{
-        const base=origin+slug;
-        const links=locales.map(code=>{
-            const href=base+(code==='x-default'?'':(slug.includes('?')?'&amp;':'?')+'lang='+code);
-            return '    <xhtml:link rel="alternate" hreflang="'+code+'" href="'+href+'"/>';
-        });
-        return '  <url><loc>'+base+'</loc>\n'+links.join('\n')+'\n  </url>';
-    }).join('\n')+'\n</urlset>\n';
+const canonicalPaths=Object.fromEntries(Object.keys(routes).map(key=>[key,canonicalPath(key)]));
+writeFileSync(stage+'/studio-catalog.js',read('studio-catalog.js')+'\nwindow.ssCatalog.routes='+JSON.stringify(routes)+';window.ssCatalog.canonicalPaths='+JSON.stringify(canonicalPaths)+';');
+const robots='User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: '+origin+'sitemap.xml\n';
+const sitemap='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+
+    pages.map(slug=>'  <url><loc>'+origin+slug+'</loc></url>').join('\n')+'\n</urlset>\n';
 writeFileSync(stage+'/robots.txt',robots);
 writeFileSync(stage+'/sitemap.xml',sitemap);
 if(process.argv.includes('--publish-seo')){
@@ -98,9 +92,15 @@ for(const [id,uri] of Object.entries(previews)){
     writeFileSync(stage+'/styles/'+id+'.webp',Buffer.from(uri.split(',')[1],'base64'));
 }
 const sharedCSS=read('studio.css')+'\n'+read('glass.css')+'\n'+read('spatial.css');
+function stylesheet(css){
+    const hash=createHash('sha256').update(css).digest('hex').slice(0,16);
+    writeFileSync(stage+'/'+hash+'.css',css);
+    return '<link rel="stylesheet" href="/'+hash+'.css">';
+}
+const commonLink=stylesheet(sharedCSS+art+read('atelier.css')+read('clarity.css')+read('workbench.css')+etch+read('prism.css'));
 for (const slug of pages) {
     const file = slug || 'index.html';
-    // Keep the original cascade, but load one cacheable stylesheet before fonts.
+    // Keep the original cascade, but share the studio styles across documents before fonts.
     let css='@layer prism,workbench;';
     const markup=read(file)
         .replaceAll('AI Photo Studio','AI Studio')
@@ -117,10 +117,7 @@ for (const slug of pages) {
         css+=style+'\n';
         return '';
     }).replace(/<link rel="stylesheet" href="\/(glass|studio)\.css">/g,'');
-    css+=sharedCSS+art+read('atelier.css')+read('clarity.css')+read('workbench.css')+etch+read('prism.css');
-    const hash=createHash('sha256').update(css).digest('hex').slice(0,16);
-    writeFileSync(stage+'/'+hash+'.css',css);
-    const html=markup.replace('<meta name="theme-color"', '<link rel="stylesheet" href="/'+hash+'.css"><meta name="theme-color"')
+    const html=markup.replace('<meta name="theme-color"', stylesheet(css)+commonLink+'<meta name="theme-color"')
         .replace(/src="sonicshrink-app-v2.js\?v=\d+"/,'src="/sonicshrink-app-v2.js"');
     const alternatives=locales.map(lang=>
         '<link rel="alternate" hreflang="'+lang+'" href="'+origin+slug+(lang==='x-default'?'':'?lang='+lang)+'">').join('\n');
