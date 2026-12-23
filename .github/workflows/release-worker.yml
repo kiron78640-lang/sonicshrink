@@ -47,6 +47,8 @@ jobs:
           pid=$!
           trap 'kill "$pid" 2>/dev/null || true' EXIT
           python3 tests/worker-assets.py "$GITHUB_SHA"
+      - name: Verify runner access before any Worker upload
+        run: python3 ops/live-check.py --runner-access
       - name: Promote matched assets and Worker with rollback
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
