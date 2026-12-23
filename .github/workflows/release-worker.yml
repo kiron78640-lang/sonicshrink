@@ -1,0 +1,50 @@
+name: Release verified Worker and site
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: Reviewed main SHA
+        required: true
+      previous:
+        description: Currently active sonicshrink Worker version UUID
+        required: true
+      decision:
+        type: choice
+        options: [CANCEL, DEPLOY]
+        default: CANCEL
+permissions:
+  contents: read
+concurrency:
+  group: sonic-web-production
+  cancel-in-progress: false
+jobs:
+  release:
+    if: github.actor == 'kiron78640-lang' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.commit == github.sha && inputs.decision == 'DEPLOY'
+    runs-on: ubuntu-24.04
+    environment: sonic-production
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Verify release and build production assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(gh api repos/$GITHUB_REPOSITORY/commits/main --jq .sha)" = "$GITHUB_SHA"
+          npm ci --omit=optional --ignore-scripts
+          npm run build
+          node tests/routes.mjs
+          node tests/release.mjs
+          echo "$GITHUB_SHA" > site-dist/sonic-release.txt
+          npm ci --prefix ops/cloud --ignore-scripts --no-audit --no-fund # wrangler@4.54.0
+      - name: Promote matched assets and Worker with rollback
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          PREVIOUS: ${{ inputs.previous }}
+          SAFETY_SHA: ${{ vars.SAFETY_SHA }}
+        run: bash ops/release-worker.sh
