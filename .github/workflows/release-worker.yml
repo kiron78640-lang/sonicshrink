@@ -41,6 +41,12 @@ jobs:
           node tests/release.mjs
           echo "$GITHUB_SHA" > site-dist/sonic-release.txt
           npm ci --prefix ops/cloud --ignore-scripts --no-audit --no-fund # wrangler@4.54.0
+      - name: Check packaged Worker before promotion
+        run: |
+          ops/cloud/node_modules/.bin/wrangler dev --local --ip 127.0.0.1 --port 8794 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          python3 tests/worker-assets.py "$GITHUB_SHA"
       - name: Promote matched assets and Worker with rollback
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
